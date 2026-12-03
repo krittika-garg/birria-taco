@@ -1,12 +1,14 @@
 """Recent restaurant rankings from the users you follow."""
 
+from datetime import timezone
+
 from flask import g
 from flask_restx import Namespace, Resource
 
 import data.db_connect as dbc
-from server.rankings import RANKINGS_COLLECT
 from security.jwt_auth import login_required
 from server.follows import following_usernames
+from server.rankings import RANKINGS_COLLECT
 
 ns = Namespace('feed', path='/')
 
@@ -37,4 +39,13 @@ class FriendsFeed(Resource):
         following = following_usernames(g.current_user)
         if not following:
             return {'feed': []}
-        return {'feed': []}
+
+        entries = get_followed_rankings(following)
+        entries.sort(key=lambda entry: entry['ranked_at'], reverse=True)
+        entries = entries[:FEED_LIMIT]
+
+        for entry in entries:
+            entry['ranked_at'] = entry['ranked_at'].replace(
+                tzinfo=timezone.utc).isoformat()
+
+        return {'feed': entries}
