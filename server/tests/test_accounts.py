@@ -187,6 +187,53 @@ def test_logout_all_needs_access_token(mock_revoke_all):
     mock_revoke_all.assert_not_called()
 
 
+def put_password(payload):
+    token = create_access_token('bob', TEST_JWT_SECRET)
+    return TEST_CLIENT.put(acc.PASSWORD_EP, json=payload,
+                           headers={'Authorization': f'Bearer {token}'})
+
+
+@patch('security.refresh_tokens.issue_refresh_token', return_value='new-rt',
+       autospec=True)
+@patch('security.refresh_tokens.revoke_all_refresh_tokens', autospec=True)
+@patch('security.auth.change_password', return_value=True, autospec=True)
+def test_change_password(mock_change, mock_revoke_all, mock_issue):
+    resp = put_password({'current_password': 'pw', 'new_password': 'new-pw',
+                         'username': 'alice'})
+    assert resp.status_code == OK
+    body = resp.get_json()
+    assert body['refresh_token'] == 'new-rt'
+    claims = decode_access_token(body['access_token'], TEST_JWT_SECRET)
+    assert claims['sub'] == 'bob'
+    # The user comes only from the token, never the body.
+    mock_change.assert_called_once_with('bob', 'pw', 'new-pw')
+    mock_revoke_all.assert_called_once_with('bob')
+
+
+@patch('security.refresh_tokens.issue_refresh_token', autospec=True)
+@patch('security.refresh_tokens.revoke_all_refresh_tokens', autospec=True)
+@patch('security.auth.change_password', return_value=False, autospec=True)
+def test_change_password_wrong_current(mock_change, mock_revoke_all,
+                                       mock_issue):
+    resp = put_password({'current_password': 'x', 'new_password': 'new-pw'})
+    assert resp.status_code == 403
+    mock_revoke_all.assert_not_called()
+    mock_issue.assert_not_called()
+
+
+@pytest.mark.parametrize('payload', [
+    None, [1], 'x', {}, {'current_password': 'pw'}, {'new_password': 'pw'},
+    {'current_password': 'pw', 'new_password': ''},
+    {'current_password': {'$ne': None}, 'new_password': 'new-pw'},
+    {'current_password': 'pw', 'new_password': 42},
+    {'current_password': 'pw', 'new_password': 'pw'},
+])
+@patch('security.auth.change_password', autospec=True)
+def test_change_password_rejects_bad_body(mock_change, payload):
+    assert put_password(payload).status_code == BAD_REQUEST
+    mock_change.assert_not_called()
+
+
 @pytest.mark.parametrize('endpoint', [
     acc.REGISTER_EP, acc.LOGIN_EP, acc.REFRESH_EP, acc.LOGOUT_EP,
 ])

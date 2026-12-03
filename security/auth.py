@@ -29,3 +29,14 @@ def login(username: str, password: str) -> bool:
     """
     user = dbc.read_one(USERS, {USERNAME: username})
     return bool(user) and check_password_hash(user[PASSWORD_HASH], password)
+
+
+def change_password(username: str, current: str, new: str) -> bool:
+    """
+    Returns False, changing nothing, if current is not the password.
+    """
+    if not login(username, current):
+        return False
+    dbc.update(USERS, {USERNAME: username},
+               {PASSWORD_HASH: generate_password_hash(new)})
+    return True

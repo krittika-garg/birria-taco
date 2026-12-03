@@ -1,5 +1,5 @@
 """
-Accounts: register, log in, refresh tokens and log out.
+Accounts: register, log in, refresh tokens, log out and change password.
 """
 from http import HTTPStatus
 
@@ -19,6 +19,7 @@ LOGIN_EP = '/login'
 REFRESH_EP = '/refresh'
 LOGOUT_EP = '/logout'
 LOGOUT_ALL_EP = '/logout/all'
+PASSWORD_EP = '/password'
 
 # These only document the request bodies in Swagger; the handlers validate.
 CREDENTIALS = ns.model('Credentials', {
@@ -30,6 +31,10 @@ REFRESH_BODY = ns.model('RefreshBody', {
 })
 LOGOUT_BODY = ns.model('LogoutBody', {
     'refresh_token': fields.String(),
+})
+PASSWORD_BODY = ns.model('PasswordBody', {
+    'current_password': fields.String(required=True),
+    'new_password': fields.String(required=True),
 })
 
 
@@ -57,6 +62,17 @@ def _credentials():
             and username and password):
         return None
     return username, password
+
+
+def _password_change():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return None
+    current, new = data.get('current_password'), data.get('new_password')
+    if not (isinstance(current, str) and isinstance(new, str)
+            and current and new):
+        return None
+    return current, new
 
 
 @ns.route(REGISTER_EP)
@@ -149,3 +165,34 @@ class LogoutAll(Resource):
         ended = refresh.revoke_all_refresh_tokens(g.current_user)
         session.clear()
         return {MESSAGE: 'logged out everywhere', 'sessions_ended': ended}
+
+
+@ns.route(PASSWORD_EP)
+class Password(Resource):
+    method_decorators = [login_required]
+
+    @ns.expect(PASSWORD_BODY)
+    def put(self):
+        """
+        Change your password with JSON {current_password, new_password}.
+        Logs out every device and returns new tokens for this one.
+        """
+        passwords = _password_change()
+        if not passwords:
+            return {MESSAGE: 'current_password and new_password required'}, \
+                HTTPStatus.BAD_REQUEST
+        current, new = passwords
+        if current == new:
+            return {MESSAGE: 'new_password must be different'}, \
+                HTTPStatus.BAD_REQUEST
+        username = g.current_user
+        # Not 401: clients answer that by refreshing and retrying.
+        if not auth.change_password(username, current, new):
+            return {MESSAGE: 'current password is incorrect'}, \
+                HTTPStatus.FORBIDDEN
+        # Revoke before issuing, so the new token survives.
+        refresh.revoke_all_refresh_tokens(username)
+        session.clear()
+        # login_required already checked that the secret is configured.
+        return {MESSAGE: 'password changed', **_token_response(
+            username, current_app.config['JWT_SECRET_KEY'])}

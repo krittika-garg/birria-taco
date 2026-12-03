@@ -99,6 +99,36 @@ def test_logout_all_ends_every_session(login, anon):
         'refresh_token': alice.refresh_token}).status_code == 200
 
 
+def test_change_password(login, anon):
+    bob = login('bob')
+    alice = login('alice')
+    new_creds = {**CREDS, 'password': 'a different password'}
+
+    response = bob.put('/password', json={
+        'current_password': PASSWORD, 'new_password': new_creds['password']})
+    assert response.status_code == 200
+    new_token = response.get_json()['refresh_token']
+
+    assert anon.post('/login', json=CREDS).status_code == 401
+    assert anon.post('/login', json=new_creds).status_code == 200
+    # Old sessions end; this device's new one and other users' survive.
+    assert anon.post('/refresh', json={
+        'refresh_token': bob.refresh_token}).status_code == 401
+    for token in (new_token, alice.refresh_token):
+        assert anon.post('/refresh', json={
+            'refresh_token': token}).status_code == 200
+
+
+def test_wrong_current_password_changes_nothing(login, anon):
+    bob = login('bob')
+    response = bob.put('/password', json={
+        'current_password': 'nope', 'new_password': 'a different password'})
+    assert response.status_code == 403
+    assert anon.post('/login', json=CREDS).status_code == 200
+    assert anon.post('/refresh', json={
+        'refresh_token': bob.refresh_token}).status_code == 200
+
+
 def test_only_token_hashes_are_stored(login, db):
     bob = login('bob')
     stored = db['refresh_tokens'].find_one({'username': 'bob'})

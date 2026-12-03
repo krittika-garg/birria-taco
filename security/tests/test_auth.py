@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 import pymongo.errors as pme
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 import security.auth as auth
 
@@ -28,3 +28,22 @@ def test_login(read_one):
     assert not auth.login('bob', 'wrong')
     read_one.return_value = None
     assert not auth.login('nobody', 'pw')
+
+
+@patch('security.auth.dbc.update')
+@patch('security.auth.dbc.read_one')
+def test_change_password(read_one, update):
+    read_one.return_value = {auth.PASSWORD_HASH: generate_password_hash('pw')}
+    assert auth.change_password('bob', 'pw', 'new-pw')
+    collection, filt, changes = update.call_args.args
+    assert collection == auth.USERS
+    assert filt == {auth.USERNAME: 'bob'}
+    assert check_password_hash(changes[auth.PASSWORD_HASH], 'new-pw')
+
+
+@patch('security.auth.dbc.update')
+@patch('security.auth.dbc.read_one')
+def test_change_password_wrong_current(read_one, update):
+    read_one.return_value = {auth.PASSWORD_HASH: generate_password_hash('pw')}
+    assert not auth.change_password('bob', 'wrong', 'new-pw')
+    update.assert_not_called()

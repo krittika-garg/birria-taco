@@ -111,6 +111,12 @@ the refresh token, and discard both tokens. To log out on every device, send
 tokens and returns how many with `sessions_ended`. Either way, an access token
 that was already issued keeps working until it expires.
 
+To change your password, send `PUT /password` with the access token and JSON
+`{"current_password": "...", "new_password": "..."}`. It revokes all of your
+refresh tokens, so other devices must log in again, and returns new tokens for
+this one with the same fields as `/login`. A wrong current password returns
+`403`; a missing password, or a new one equal to the current one, returns `400`.
+
 - `POST /restaurants` saves an entry to the logged-in user's list and returns
   `201` with `{"restaurant": {...}}`. Send a JSON object with nonblank `name` and
   `city` strings. `cuisine` and `notes` are optional strings, defaulting to empty.
