@@ -85,6 +85,8 @@ For deployment, configure a persistent key in the hosting environment.
 
 Sign up through `POST /register` or log in through `POST /login`, both with JSON
 `{"username": "...", "password": "..."}`. Signing up also logs the new user in.
+New usernames must be 3-30 letters, digits, underscores or hyphens, since they
+appear in URLs like `/users/<username>/follow`; others return `400`.
 Both responses contain `access_token`, `refresh_token`, `token_type` (`Bearer`),
 and `expires_in` (900 seconds). `/register` returns `201`, or `409` if the
 username is taken. Include the access token on all restaurant requests:

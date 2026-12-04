@@ -44,6 +44,13 @@ def test_duplicate_username_conflicts(anon, db):
     assert db['users'].count_documents({'username': 'bob'}) == 1
 
 
+def test_username_with_slash_is_refused(anon, db):
+    # It could never be followed: /users/a/b/follow matches no route.
+    response = anon.post('/register', json={**CREDS, 'username': 'a/b'})
+    assert response.status_code == 400
+    assert db['users'].count_documents({}) == 0
+
+
 def test_bad_logins_look_the_same(anon, db):
     anon.post('/register', json=CREDS)
     wrong_password = anon.post('/login', json={**CREDS, 'password': 'nope'})

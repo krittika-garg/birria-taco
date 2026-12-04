@@ -71,6 +71,10 @@ class Register(Resource):
         if not creds:
             return {MESSAGE: 'username and password required'}, \
                 HTTPStatus.BAD_REQUEST
+        # Only for new accounts; existing usernames can still log in.
+        if not auth.valid_username(creds[0]):
+            return {MESSAGE: f'username must be {auth.USERNAME_RULES}'}, \
+                HTTPStatus.BAD_REQUEST
         # Checked first so a config problem doesn't leave an account
         # that was created but never logged in.
         secret = current_app.config.get('JWT_SECRET_KEY')

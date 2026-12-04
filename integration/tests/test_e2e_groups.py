@@ -4,16 +4,30 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from bson import ObjectId
 
+from integration.tests.support import TEST_JWT_SECRET
+from security.tokens import create_access_token
+from server.endpoints import app
 from server.states import haversine_km
 
-# Usernames are free-form; Mongo-special characters must be safe.
+# /register now refuses this, but accounts made before its username rules
+# can still have Mongo-special characters, and those must stay safe.
 ODD_USER = 'a.b$c'
 
 
+def _existing_user(db, username):
+    """A client for an account stored before the username rules."""
+    db['users'].insert_one({'username': username})
+    client = app.test_client()
+    token = create_access_token(username, TEST_JWT_SECRET)
+    client.environ_base['HTTP_AUTHORIZATION'] = f'Bearer {token}'
+    return client
+
+
 @pytest.fixture
-def group(login):
+def group(login, db):
     """bob hosts a group that alice and ODD_USER joined."""
-    bob, alice, odd = login('bob'), login('alice'), login(ODD_USER)
+    bob, alice = login('bob'), login('alice')
+    odd = _existing_user(db, ODD_USER)
     created = bob.post('/groups')
     assert created.status_code == 201
     info = created.get_json()['group']

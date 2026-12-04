@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 import pymongo.errors as pme
+import pytest
 from werkzeug.security import generate_password_hash
 
 import security.auth as auth
@@ -28,3 +29,18 @@ def test_login(read_one):
     assert not auth.login('bob', 'wrong')
     read_one.return_value = None
     assert not auth.login('nobody', 'pw')
+
+
+@pytest.mark.parametrize('username', [
+    'bob', 'Bob_Smith-2', 'a' * 30, '___',
+])
+def test_valid_username(username):
+    assert auth.valid_username(username)
+
+
+@pytest.mark.parametrize('username', [
+    'ab', 'a' * 31, 'a/b', 'bob smith', 'bob.smith', 'bob?', 'bob#1',
+    'bob%2F', 'jos\u00e9', 'bob\n', '', None, 42, {'$ne': None},
+])
+def test_invalid_username(username):
+    assert not auth.valid_username(username)

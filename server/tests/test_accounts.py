@@ -37,6 +37,25 @@ def test_register(mock_reg, mock_issue):
     mock_issue.assert_called_once_with('bob')
 
 
+@pytest.mark.parametrize('username', ['ab', 'a/b', 'bob smith', 'a' * 31])
+@patch('security.auth.register', autospec=True)
+def test_register_rejects_bad_username(mock_reg, username):
+    resp = TEST_CLIENT.post(
+        acc.REGISTER_EP, json={'username': username, 'password': 'pw'})
+    assert resp.status_code == BAD_REQUEST
+    assert '3-30' in resp.get_json()['Message']
+    mock_reg.assert_not_called()
+
+
+@patch('security.auth.login', return_value=True, autospec=True)
+def test_login_does_not_check_username_rules(mock_login):
+    # Accounts made before the rules existed must still be able to log in.
+    resp = TEST_CLIENT.post(
+        acc.LOGIN_EP, json={'username': 'a b', 'password': 'pw'})
+    assert resp.status_code == OK
+    mock_login.assert_called_once_with('a b', 'pw')
+
+
 def test_register_missing_fields():
     resp = TEST_CLIENT.post(acc.REGISTER_EP, json={'username': 'bob'})
     assert resp.status_code == BAD_REQUEST
