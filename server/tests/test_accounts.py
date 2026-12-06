@@ -47,8 +47,10 @@ def test_register_rejects_bad_username(mock_reg, username):
     mock_reg.assert_not_called()
 
 
+@patch('security.refresh_tokens.issue_refresh_token', return_value='rt',
+       autospec=True)
 @patch('security.auth.login', return_value=True, autospec=True)
-def test_login_does_not_check_username_rules(mock_login):
+def test_login_does_not_check_username_rules(mock_login, mock_issue):
     # Accounts made before the rules existed must still be able to log in.
     resp = TEST_CLIENT.post(
         acc.LOGIN_EP, json={'username': 'a b', 'password': 'pw'})
