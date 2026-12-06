@@ -1,0 +1,202 @@
+# Deploys every green commit on main to PythonAnywhere, checks the live
+# site, and rolls back automatically if the check fails.
+#
+# Off until the repository variable DEPLOY_ENABLED is "true" and the
+# production environment has its secrets; until then it only writes a
+# note and succeeds. See docs/CI_CD.md for setup and manual rollbacks.
+
+name: Deploy
+
+on:
+  # After CI finishes on main. Never on pull requests: this workflow has
+  # the production secrets.
+  workflow_run:
+    workflows: [ CI ]
+    types: [ completed ]
+    branches: [ main ]
+  # Manual deploys and rollbacks: pick a commit SHA, tag or branch.
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit SHA, tag or branch to deploy (empty = main)
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+# One deploy at a time, and never cancel one halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  not-configured:
+    name: Deploy (not configured)
+    if: vars.DEPLOY_ENABLED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Explain the skip
+        run: >-
+          echo "Deploy skipped: set DEPLOY_ENABLED and the production
+          secrets (see docs/CI_CD.md)." >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy to PythonAnywhere
+    # Automatic runs only for a successful CI run of a push to this
+    # repository's main branch (not a fork PR whose branch is "main").
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' && (
+        github.event_name == 'workflow_dispatch' || (
+          github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.head_branch == 'main' &&
+          github.event.workflow_run.head_repository.full_name ==
+            github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - name: Pick the commit to deploy
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_REF: ${{ inputs.ref }}
+          # The exact commit CI tested.
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            ref=${INPUT_REF:-main}
+          else
+            ref=$TESTED_SHA
+          fi
+          if [[ ! $ref =~ ^[A-Za-z0-9._/][A-Za-z0-9._/-]*$ ]]; then
+            echo "::error::Not a valid ref: $ref"
+            exit 1
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.pick.outputs.ref }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: Settings
+        env:
+          PA_USER: ${{ secrets.PA_USER }}
+          PA_DOMAIN: ${{ secrets.PA_DOMAIN }}
+          HAS_KEY: ${{ secrets.PA_SSH_KEY != '' }}
+          HAS_PASSWORD: ${{ secrets.PA_PASSWORD != '' }}
+        run: |
+          if [ -z "$PA_USER" ]; then
+            echo "::error::DEPLOY_ENABLED is true but the PA_USER secret is missing"
+            exit 1
+          fi
+          if [ "$HAS_KEY" != true ] && [ "$HAS_PASSWORD" != true ]; then
+            echo "::error::Set the PA_SSH_KEY (preferred) or PA_PASSWORD secret"
+            exit 1
+          fi
+          domain=${PA_DOMAIN:-$PA_USER.pythonanywhere.com}
+          # Derived from a secret, so keep it out of the logs too.
+          echo "::add-mask::$domain"
+          {
+            echo "SITE_URL=https://$domain"
+            echo "DEPLOY_SHA=$(git rev-parse HEAD)"
+            echo "USE_KEY=$HAS_KEY"
+          } >> "$GITHUB_ENV"
+
+      - name: Record the version running now (for rollback)
+        run: |
+          previous=$(python scripts/smoke_test.py "$SITE_URL" --current-version)
+          if [[ ! $previous =~ ^[0-9a-f]{7,40}$ ]]; then
+            echo "No deployed version found (got '${previous}'); rollback won't be possible."
+            previous=
+          fi
+          echo "PREVIOUS_SHA=$previous" >> "$GITHUB_ENV"
+
+      - name: Install sshpass
+        if: env.USE_KEY != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+
+      - name: Deploy
+        id: deploy
+        continue-on-error: true
+        env:
+          PA_USER: ${{ secrets.PA_USER }}
+          PA_DOMAIN: ${{ secrets.PA_DOMAIN }}
+          PA_SSH_KEY: ${{ secrets.PA_SSH_KEY }}
+          PA_PASSWORD: ${{ secrets.PA_PASSWORD }}
+          PA_KNOWN_HOSTS: ${{ secrets.PA_KNOWN_HOSTS }}
+          PA_SSH_HOST: ${{ vars.PA_SSH_HOST }}
+          PROJ_DIR: ${{ vars.PA_PROJ_DIR }}
+          VENV: ${{ vars.PA_VENV }}
+        run: REF="$DEPLOY_SHA" APP_VERSION="$DEPLOY_SHA" ./deploy.sh
+
+      # About 2 minutes of retries with backoff, then the same read-only
+      # checks as CI's smoke job.
+      - name: Check the live site
+        id: verify
+        if: steps.deploy.outcome == 'success'
+        continue-on-error: true
+        run: >-
+          python scripts/smoke_test.py "$SITE_URL"
+          --expect-version "$DEPLOY_SHA" --timeout 120
+
+      - name: Roll back to the previous version
+        id: rollback
+        if: >-
+          (steps.deploy.outcome != 'success' ||
+           steps.verify.outcome != 'success') && env.PREVIOUS_SHA != ''
+        env:
+          PA_USER: ${{ secrets.PA_USER }}
+          PA_DOMAIN: ${{ secrets.PA_DOMAIN }}
+          PA_SSH_KEY: ${{ secrets.PA_SSH_KEY }}
+          PA_PASSWORD: ${{ secrets.PA_PASSWORD }}
+          PA_KNOWN_HOSTS: ${{ secrets.PA_KNOWN_HOSTS }}
+          PA_SSH_HOST: ${{ vars.PA_SSH_HOST }}
+          PROJ_DIR: ${{ vars.PA_PROJ_DIR }}
+          VENV: ${{ vars.PA_VENV }}
+        run: |
+          REF="$PREVIOUS_SHA" APP_VERSION="$PREVIOUS_SHA" ./deploy.sh
+          python scripts/smoke_test.py "$SITE_URL" \
+            --expect-version "$PREVIOUS_SHA" --timeout 120
+
+      - name: Summary
+        if: always()
+        env:
+          DEPLOY: ${{ steps.deploy.outcome }}
+          VERIFY: ${{ steps.verify.outcome }}
+          ROLLBACK: ${{ steps.rollback.outcome }}
+        run: |
+          {
+            echo "## Deploy"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Commit | \`$DEPLOY_SHA\` |"
+            echo "| Previously running | \`${PREVIOUS_SHA:-unknown}\` |"
+            echo "| Deploy | $DEPLOY |"
+            echo "| Live checks | ${VERIFY:-not run} |"
+            echo "| Rollback | ${ROLLBACK:-not needed} |"
+            echo ""
+            if [ "$DEPLOY" = success ] && [ "$VERIFY" = success ]; then
+              echo "Deployed. To roll back, run this workflow with ref \`${PREVIOUS_SHA:-<older SHA>}\`."
+            elif [ "$ROLLBACK" = success ]; then
+              echo "**The new version failed, so \`$PREVIOUS_SHA\` is running again.** See the Deploy and Check the live site steps."
+            elif [ -z "$PREVIOUS_SHA" ]; then
+              echo "**The deploy failed and there was no known previous version to roll back to.** Fix forward, or run this workflow with an older ref."
+            else
+              echo "**The deploy failed and the rollback failed too: the site may be down.** Run this workflow with ref \`$PREVIOUS_SHA\`, or follow the manual steps in docs/CI_CD.md."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail if the new version is not live
+        if: steps.deploy.outcome != 'success' || steps.verify.outcome != 'success'
+        run: |
+          echo "::error::Deploy of $DEPLOY_SHA failed (deploy: ${{ steps.deploy.outcome }}, checks: ${{ steps.verify.outcome }}, rollback: ${{ steps.rollback.outcome || 'not run' }})"
+          exit 1

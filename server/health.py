@@ -16,6 +16,12 @@ ns = Namespace('health', path='/', description='Service health')
 HEALTH_EP = '/health'
 VERSION_ENV = 'APP_VERSION'
 DEV_VERSION = 'dev'
+# rebuild.sh writes the deployed SHA here (gitignored): PythonAnywhere's
+# WSGI process doesn't see variables set during a deploy, but it can
+# read a file in the project folder.
+VERSION_FILE = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    'APP_VERSION')
 OK = 'ok'
 UNREACHABLE = 'unreachable'
 
@@ -24,16 +30,32 @@ HEALTH = ns.model('Health', {
         example=OK, description='Always ok: the app itself is answering'),
     'version': fields.String(
         example='3f9c2e1',
-        description=f'Deployed git SHA, from {VERSION_ENV}, or '
-                    f'{DEV_VERSION}'),
+        description=f'Deployed git SHA, from the {VERSION_ENV} variable '
+                    f'or file, else {DEV_VERSION}'),
     'db': fields.String(enum=[OK, UNREACHABLE],
                         description='Whether MongoDB answered a ping'),
 })
 
 
+def read_version_file(path=VERSION_FILE):
+    """The first line of the version file, or None if there isn't one."""
+    try:
+        with open(path, encoding='utf-8') as version:
+            return version.readline().strip() or None
+    except OSError:
+        return None
+
+
+# Read once at startup; a deploy reloads the app, which reads it again.
+FILE_VERSION = read_version_file()
+
+
 def app_version():
-    """The deployed git SHA, or 'dev' when none was set."""
-    return os.environ.get(VERSION_ENV) or DEV_VERSION
+    """
+    The deployed git SHA: APP_VERSION from the environment, else the
+    version file, else 'dev'.
+    """
+    return os.environ.get(VERSION_ENV) or FILE_VERSION or DEV_VERSION
 
 
 @ns.route(HEALTH_EP)
