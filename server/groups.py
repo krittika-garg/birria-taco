@@ -13,6 +13,7 @@ from flask_restx import Namespace, Resource
 
 import data.db_connect as dbc
 from security.jwt_auth import login_required
+from server.docs import AUTH_UNAVAILABLE, UNAUTHORIZED
 
 ns = Namespace('groups', path='/')
 
@@ -40,9 +41,12 @@ def _live(group):
 
 
 @ns.route(GROUPS_EP)
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class Groups(Resource):
     method_decorators = [login_required]
 
+    @ns.response(200, 'The live groups you belong to, as {groups: [...]}')
     def get(self):
         """Return the live groups you are a member of, newest first."""
         groups = dbc.read(GROUPS_COLLECT, no_id=False,
@@ -52,6 +56,7 @@ class Groups(Resource):
         live.sort(key=lambda group: group['expires_at'], reverse=True)
         return {'groups': live}
 
+    @ns.response(201, 'Group created, as {group: {...}}')
     def post(self):
         """
         Start a group with you as host and only member. Share
@@ -69,9 +74,14 @@ class Groups(Resource):
 
 
 @ns.route(GROUP_EP)
+@ns.param('group_id', 'The group id')
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class Group(Resource):
     method_decorators = [login_required]
 
+    @ns.response(200, 'The group, as {group: {...}}')
+    @ns.response(404, GROUP_NOT_FOUND + ', or you are not a member')
     def get(self, group_id):
         """Return a group you are a member of."""
         try:
@@ -88,9 +98,14 @@ class Group(Resource):
 
 
 @ns.route(JOIN_EP)
+@ns.param('token', 'The invite token from the group\x27s invite link')
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class JoinGroup(Resource):
     method_decorators = [login_required]
 
+    @ns.response(200, 'Joined (or already a member), as {group: {...}}')
+    @ns.response(404, GROUP_NOT_FOUND)
     def post(self, token):
         """Join the group behind an invite link. Joining twice is fine."""
         group = dbc.read_one(GROUPS_COLLECT, {'invite_token': token})
@@ -105,9 +120,15 @@ class JoinGroup(Resource):
 
 
 @ns.route('/groups/<string:group_id>/leave')
+@ns.param('group_id', 'The group id')
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class LeaveGroup(Resource):
     method_decorators = [login_required]
 
+    @ns.response(200, 'Left the group')
+    @ns.response(404, GROUP_NOT_FOUND + ', or you are not a member')
+    @ns.response(409, 'The host cannot leave the group')
     def post(self, group_id):
         """Leave a live group; hosts must remain."""
         try:

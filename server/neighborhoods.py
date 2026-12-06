@@ -171,8 +171,19 @@ def parse_limit():
     return limit, None
 
 
+LAT_PARAM = 'Latitude in decimal degrees, from -90 to 90'
+LON_PARAM = 'Longitude in decimal degrees, from -180 to 180'
+LIMIT_PARAM = (f'How many results, from 1 to {MAX_LEADERBOARD_LIMIT} '
+               f'(default {DEFAULT_LEADERBOARD_LIMIT})')
+
+
 @ns.route(NEIGHBORHOODS_EP)
 class Neighborhoods(Resource):
+    @ns.param('borough', 'Only this borough, ignoring case: '
+              + ', '.join(BOROUGHS), type='string')
+    @ns.response(200, 'Neighborhoods without boundaries, as '
+                 '{neighborhoods: [...]}')
+    @ns.response(400, BOROUGH_ERROR)
     def get(self):
         """
         List NYC neighborhoods sorted by name, optionally in one borough.
@@ -191,6 +202,11 @@ class Neighborhoods(Resource):
 
 @ns.route(NEIGHBORHOOD_AT_EP)
 class NeighborhoodAt(Resource):
+    @ns.param('lat', LAT_PARAM, type='number', required=True)
+    @ns.param('lon', LON_PARAM, type='number', required=True)
+    @ns.response(200, 'The neighborhood, as {neighborhood: {...}}')
+    @ns.response(400, 'lat or lon is missing, not a number or out of range')
+    @ns.response(404, 'No neighborhood found at that location')
     def get(self):
         """
         Return the neighborhood whose boundary contains lat, lon.
@@ -208,6 +224,12 @@ class NeighborhoodAt(Resource):
 
 @ns.route(LEADERBOARD_EP)
 class NeighborhoodLeaderboard(Resource):
+    @ns.param('code', 'Neighborhood code, e.g. MN17 (any case)')
+    @ns.param('limit', LIMIT_PARAM, type='integer')
+    @ns.response(200, 'The neighborhood and its ranked restaurants, as '
+                 '{neighborhood: {...}, restaurants: [...]}')
+    @ns.response(400, LIMIT_ERROR)
+    @ns.response(404, NEIGHBORHOOD_NOT_FOUND)
     def get(self, code):
         """
         Return the best-rated restaurants in one neighborhood, combining

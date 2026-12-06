@@ -8,12 +8,13 @@ from http import HTTPStatus
 from bson import ObjectId
 from bson.errors import InvalidId
 from flask import g, request
-from flask_restx import Namespace, Resource
+from flask_restx import Namespace, Resource, fields
 
 import data.db_connect as dbc
 from security.jwt_auth import login_required
+from server.docs import AUTH_UNAVAILABLE, UNAUTHORIZED
 from server.groups import GROUP_NOT_FOUND, GROUPS_COLLECT
-from server.meetup import _member_group
+from server.meetup import NOT_MEMBER, _member_group
 from server.restaurants import RESTAURANTS_COLLECT
 
 ns = Namespace('votes', path='/')
@@ -24,6 +25,12 @@ VOTES_EP = '/groups/<string:group_id>/votes'
 
 RESTAURANT_ID_REQUIRED = 'restaurant_id required'
 RESTAURANT_NOT_IN_GROUP = 'No one in this group has saved that restaurant'
+
+# Documents the request body in Swagger; GroupVote.put validates.
+VOTE_BODY = ns.model('VoteBody', {
+    'restaurant_id': fields.String(
+        required=True, description='A restaurant saved by a group member'),
+})
 
 
 def _object_id(value):
@@ -45,9 +52,16 @@ def _current_votes(group):
 
 
 @ns.route(VOTE_EP)
+@ns.param('group_id', 'The group id')
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class GroupVote(Resource):
     method_decorators = [login_required]
 
+    @ns.expect(VOTE_BODY)
+    @ns.response(200, 'Vote recorded, as {vote: {restaurant_id}}')
+    @ns.response(400, RESTAURANT_ID_REQUIRED)
+    @ns.response(404, f'{NOT_MEMBER}; or {RESTAURANT_NOT_IN_GROUP.lower()}')
     def put(self, group_id):
         """
         Vote for a restaurant saved by any group member, replacing your
@@ -79,9 +93,15 @@ class GroupVote(Resource):
 
 
 @ns.route(VOTES_EP)
+@ns.param('group_id', 'The group id')
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class GroupVotes(Resource):
     method_decorators = [login_required]
 
+    @ns.response(200, 'The tally, as {tally: [...], my_vote, voted, '
+                 'members}')
+    @ns.response(404, NOT_MEMBER)
     def get(self, group_id):
         """
         Return the tally, most votes first, with your own vote. Votes for

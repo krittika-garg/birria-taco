@@ -39,6 +39,7 @@ class HelloWorld(Resource):
     The purpose of the HelloWorld class is to have a simple test to see if the
     app is working at all.
     """
+    @api.response(200, 'Always {hello: world}')
     def get(self):
         """
         A trivial endpoint to see if the server is running.
@@ -52,6 +53,8 @@ class Endpoints(Resource):
     This class will serve as live, fetchable documentation of what endpoints
     are available in the system.
     """
+    @api.response(200, 'Every URL rule, sorted, as '
+                  '{"Available endpoints": [...]}')
     def get(self):
         """
         The `get()` method will return a sorted list of available endpoints.

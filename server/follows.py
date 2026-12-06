@@ -11,6 +11,7 @@ from flask_restx import Namespace, Resource
 import data.db_connect as dbc
 from security.auth import USERNAME, USERS
 from security.jwt_auth import login_required
+from server.docs import AUTH_UNAVAILABLE, UNAUTHORIZED
 
 ns = Namespace('follows', path='/')
 
@@ -42,9 +43,15 @@ def following_usernames(username):
 
 
 @ns.route(FOLLOW_EP)
+@ns.param('username', 'The user to follow or unfollow')
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class Follow(Resource):
     method_decorators = [login_required]
 
+    @ns.response(200, 'Following the user (or already were)')
+    @ns.response(400, 'You cannot follow yourself')
+    @ns.response(404, USER_NOT_FOUND)
     def post(self, username):
         """Follow a user. Following someone twice is fine."""
         if username == g.current_user:
@@ -61,6 +68,7 @@ class Follow(Resource):
         )
         return {MESSAGE: f'Following {username}'}
 
+    @ns.response(200, 'Not following the user any more (or never were)')
     def delete(self, username):
         """Unfollow a user. Unfollowing someone you don't follow is fine."""
         dbc.delete(FOLLOWS_COLLECT,
@@ -69,9 +77,14 @@ class Follow(Resource):
 
 
 @ns.route(FOLLOWERS_EP)
+@ns.param('username', 'Whose followers to list')
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class Followers(Resource):
     method_decorators = [login_required]
 
+    @ns.response(200, 'Sorted usernames, as {followers: [...]}')
+    @ns.response(404, USER_NOT_FOUND)
     def get(self, username):
         """List the users who follow a user."""
         if not _user_exists(username):
@@ -80,9 +93,14 @@ class Followers(Resource):
 
 
 @ns.route(FOLLOWING_EP)
+@ns.param('username', 'Whose follows to list')
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class Following(Resource):
     method_decorators = [login_required]
 
+    @ns.response(200, 'Sorted usernames, as {following: [...]}')
+    @ns.response(404, USER_NOT_FOUND)
     def get(self, username):
         """List the users a user follows."""
         if not _user_exists(username):

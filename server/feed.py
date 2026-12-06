@@ -7,6 +7,7 @@ from flask_restx import Namespace, Resource
 
 import data.db_connect as dbc
 from security.jwt_auth import login_required
+from server.docs import AUTH_UNAVAILABLE, UNAUTHORIZED
 from server.follows import following_usernames
 from server.rankings import RANKINGS_COLLECT
 
@@ -31,9 +32,13 @@ def get_followed_rankings(following):
 
 
 @ns.route(FEED_EP)
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class FriendsFeed(Resource):
     method_decorators = [login_required]
 
+    @ns.response(200, f'Up to {FEED_LIMIT} entries, newest first, each '
+                 'with user, as {feed: [...]}')
     def get(self):
         """Return the latest restaurant rankings from users you follow."""
         following = following_usernames(g.current_user)
