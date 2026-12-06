@@ -1,5 +1,8 @@
 from unittest.mock import MagicMock, patch
 
+import time
+
+import pymongo as pm
 import pytest
 from bson import ObjectId
 
@@ -214,3 +217,31 @@ def test_initialize_indexes(monkeypatch):
         call('follows', [('follower', 1), ('followee', 1)], unique=True),
         call('follows', [('followee', 1)]),
     ]
+
+
+@patch("data.db_connect.pm.MongoClient")
+def test_ping_true_when_database_answers(mock_client, fresh_connection):
+    assert dbc.ping() is True
+    mock_client.return_value.admin.command.assert_called_once_with("ping")
+
+
+@patch("data.db_connect.pm.MongoClient")
+def test_ping_false_when_database_unreachable(mock_client, fresh_connection):
+    mock_client.return_value.admin.command.side_effect = \
+        pm.errors.ServerSelectionTimeoutError("down")
+    assert dbc.ping() is False
+
+
+def test_ping_false_when_cloud_uri_missing(fresh_connection, monkeypatch):
+    monkeypatch.setenv("CLOUD_MONGO", dbc.CLOUD)
+    assert dbc.ping() is False
+
+
+def test_ping_gives_up_quickly_on_a_closed_port(fresh_connection,
+                                                monkeypatch):
+    # Port 9 (discard) refuses connections; without a bounded server
+    # selection this would block for the 30 second pymongo default.
+    monkeypatch.setenv("MONGO_LOCAL_URI", "mongodb://127.0.0.1:9/")
+    started = time.monotonic()
+    assert dbc.ping(timeout=0.5) is False
+    assert time.monotonic() - started < 5
