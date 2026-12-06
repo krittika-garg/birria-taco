@@ -7,10 +7,11 @@ from math import isfinite
 from bson import ObjectId
 from bson.errors import InvalidId
 from flask import g, request
-from flask_restx import Namespace, Resource
+from flask_restx import Namespace, Resource, fields
 
 import data.db_connect as dbc
 from security.jwt_auth import login_required
+from server.docs import AUTH_UNAVAILABLE, UNAUTHORIZED
 from places.load import geo_point
 from server.neighborhoods import (
     LAT_LON_BODY_NUMERIC_ERROR, find_neighborhood, lat_lon_error,
@@ -31,6 +32,23 @@ EARTH_RADIUS_KM = 6371
 DEFAULT_RADIUS_KM = 2
 MAX_RADIUS_KM = 50
 RADIUS_ERROR = f'radius_km must be greater than 0 and at most {MAX_RADIUS_KM}'
+RADIUS_PARAM = (f'Search radius in km, greater than 0 and at most '
+                f'{MAX_RADIUS_KM} (default {DEFAULT_RADIUS_KM})')
+NOT_FOUND = 'Restaurant not found in your list'
+
+# Documents the request body in Swagger; _parse_restaurant validates.
+RESTAURANT_BODY = ns.model('RestaurantBody', {
+    'name': fields.String(required=True, description='Nonblank name'),
+    'city': fields.String(required=True, description='Nonblank city'),
+    'cuisine': fields.String(description='Optional, default empty'),
+    'notes': fields.String(description='Optional, default empty'),
+    'status': fields.String(enum=list(STATUSES), default='visited'),
+    'rating': fields.Float(
+        min=0, max=10,
+        description='0 to 10, or null; want_to_try entries have none'),
+    'lat': fields.Float(description='Latitude; give lat and lon together'),
+    'lon': fields.Float(description='Longitude; give lat and lon together'),
+})
 
 
 def _parse_restaurant(data):
@@ -97,6 +115,8 @@ def _borough_of(restaurant):
 
 
 @ns.route(RESTAURANTS_EP)
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class Restaurants(Resource):
     method_decorators = [login_required]
 
@@ -107,6 +127,9 @@ class Restaurants(Resource):
         'min_rating': 'Minimum rating, from 0 to 10 (inclusive)',
         'status': 'visited or want_to_try; omitted returns both',
     })
+    @ns.response(200, 'Your restaurants, best rated first, as '
+                 '{restaurants: [...]}')
+    @ns.response(400, 'status or min_rating is invalid')
     def get(self):
         """Return the logged-in user's saved restaurants."""
         query = request.args.get('q', '').strip().casefold()
@@ -144,6 +167,9 @@ class Restaurants(Resource):
                                         -(r.get('rating') or 0)))
         return {'restaurants': restaurants}
 
+    @ns.expect(RESTAURANT_BODY)
+    @ns.response(201, 'Saved, as {restaurant: {...}}')
+    @ns.response(400, 'The body is not a valid restaurant')
     def post(self):
         """Save a restaurant to the logged-in user's personal list."""
         username = g.current_user
@@ -174,9 +200,19 @@ def _parse_radius_km():
 
 
 @ns.route(RESTAURANTS_NEARBY_EP)
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class RestaurantsNearby(Resource):
     method_decorators = [login_required]
 
+    @ns.param('lat', 'Latitude in decimal degrees, from -90 to 90',
+              type='number', required=True)
+    @ns.param('lon', 'Longitude in decimal degrees, from -180 to 180',
+              type='number', required=True)
+    @ns.param('radius_km', RADIUS_PARAM, type='number')
+    @ns.response(200, 'Your restaurants in range, closest first, each '
+                 'with distance_km, as {restaurants: [...]}')
+    @ns.response(400, 'lat, lon or radius_km is missing or invalid')
     def get(self):
         """
         Return the logged-in user's saved restaurants within radius_km
@@ -205,9 +241,14 @@ class RestaurantsNearby(Resource):
 
 
 @ns.route(RESTAURANT_EP)
+@ns.param('resid', 'The restaurant id')
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class Restaurant(Resource):
     method_decorators = [login_required]
 
+    @ns.response(200, 'The restaurant, as {restaurant: {...}}')
+    @ns.response(404, NOT_FOUND)
     def get(self, resid):
         """Return one of the logged-in user's restaurants."""
         username = g.current_user
@@ -223,6 +264,10 @@ class Restaurant(Resource):
         restaurant.setdefault('status', 'visited')
         return {'restaurant': restaurant}
 
+    @ns.expect(RESTAURANT_BODY)
+    @ns.response(200, 'Updated, as {restaurant: {...}}')
+    @ns.response(400, 'The body is not a valid restaurant')
+    @ns.response(404, NOT_FOUND)
     def put(self, resid):
         """Update one of the logged-in user's restaurants."""
         username = g.current_user
@@ -248,6 +293,8 @@ class Restaurant(Resource):
         restaurant['user'] = username
         return {'restaurant': restaurant}
 
+    @ns.response(200, 'Deleted; also removed from your ranking')
+    @ns.response(404, NOT_FOUND)
     def delete(self, resid):
         """Delete one of the logged-in user's restaurants."""
         username = g.current_user

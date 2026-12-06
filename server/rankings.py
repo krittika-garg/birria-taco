@@ -11,11 +11,12 @@ from http import HTTPStatus
 from bson import ObjectId
 from bson.errors import InvalidId
 from flask import g, request
-from flask_restx import Namespace, Resource
+from flask_restx import Namespace, Resource, fields
 import pymongo.errors as pme
 
 import data.db_connect as dbc
 from security.jwt_auth import login_required
+from server.docs import AUTH_UNAVAILABLE, UNAUTHORIZED
 from server.restaurants import RESTAURANTS_COLLECT
 
 ns = Namespace('rankings', path='/')
@@ -37,6 +38,20 @@ SESSION_MINUTES = 15
 
 SESSION_NOT_FOUND = 'Ranking session not found or expired'
 LIST_CHANGED = 'Your list changed while ranking; start again'
+
+# These only document the request bodies in Swagger; the handlers validate.
+RANK_SESSION_BODY = ns.model('RankSessionBody', {
+    'restaurant_id': fields.String(
+        required=True, description='One of your saved restaurants'),
+    'bucket': fields.String(required=True, enum=list(BUCKETS)),
+})
+RANK_ANSWER_BODY = ns.model('RankAnswerBody', {
+    'answer': fields.String(
+        required=True, enum=list(ANSWERS),
+        description='The new place compared with the one shown'),
+})
+STEP = ('Either {done: false, session_id, compare: {...}}, the next place '
+        'to compare with, or {done: true, position}')
 
 
 def bucket_bounds(ordered, bucket):
@@ -139,9 +154,12 @@ def forget_restaurant(username, resid):
 
 
 @ns.route(RANKINGS_EP)
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class Rankings(Resource):
     method_decorators = [login_required]
 
+    @ns.response(200, 'Your ranked list, as {rankings: [...]}')
     def get(self):
         """
         Return your ranked list, best first, each place with its bucket
@@ -159,9 +177,16 @@ class Rankings(Resource):
 
 
 @ns.route(RANK_SESSIONS_EP)
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class RankSessions(Resource):
     method_decorators = [login_required]
 
+    @ns.expect(RANK_SESSION_BODY)
+    @ns.response(201, 'Session started. ' + STEP)
+    @ns.response(400, 'bucket must be liked, fine or disliked')
+    @ns.response(404, 'Restaurant not found in your list')
+    @ns.response(409, 'Restaurant already ranked; or ' + LIST_CHANGED.lower())
     def post(self):
         """
         Start ranking one of your restaurants from JSON
@@ -204,9 +229,17 @@ class RankSessions(Resource):
 
 
 @ns.route(RANK_ANSWER_EP)
+@ns.param('session_id', 'The session_id from POST /rank-sessions')
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class RankAnswer(Resource):
     method_decorators = [login_required]
 
+    @ns.expect(RANK_ANSWER_BODY)
+    @ns.response(200, STEP)
+    @ns.response(400, 'answer must be better, worse or same')
+    @ns.response(404, SESSION_NOT_FOUND)
+    @ns.response(409, LIST_CHANGED)
     def post(self, session_id):
         """
         Answer the current comparison with JSON {answer}: better, worse

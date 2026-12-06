@@ -15,7 +15,8 @@ export PYTHONPATH := $(CURDIR)$(if $(PYTHONPATH),:$(PYTHONPATH))
 FORCE:
 
 # Packages with unit tests, and the coverage floor each must keep
-# (empty means no floor). CI reads these too, so change them only here.
+# (empty means no floor). CI runs `make unit_<package>`, so change floors
+# only here; CI's unit matrix lists the same packages.
 # data has no floor while the unused data/manus template code is there.
 UNIT_PKGS = server data security states places scripts
 COV_MIN_server = 95
@@ -27,9 +28,15 @@ COV_MIN_scripts = 90
 
 # The same checks CI runs. ci-fast needs no database; ci also runs the
 # end-to-end tests, which need MongoDB (make mongo).
-ci-fast: lint_all unit
+ci-fast: lint_all unit api_spec
 ci: ci-fast
 	REQUIRE_MONGO=1 $(MAKE) --no-print-directory e2e_tests
+
+# Export the OpenAPI spec and validate it (CI's api-contract job).
+API_SPEC = openapi.json
+api_spec: FORCE
+	python scripts/export_openapi.py $(API_SPEC)
+	openapi-spec-validator $(API_SPEC)
 
 # flake8 over every package and its tests.
 lint_all: FORCE
@@ -41,10 +48,6 @@ unit: $(addprefix unit_,$(UNIT_PKGS))
 
 unit_%: FORCE
 	$(MAKE) -C $* --no-print-directory pytests COV_MIN=$(COV_MIN_$*)
-
-# Print a package's coverage floor (CI uses this).
-cov_min_%: FORCE
-	@echo "$(COV_MIN_$*)"
 
 all_tests: FORCE
 	cd $(API_DIR); make tests
