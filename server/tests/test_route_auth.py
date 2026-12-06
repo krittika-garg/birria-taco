@@ -17,6 +17,8 @@ TEST_JWT_SECRET = 'test-only-secret-key-at-least-32-characters'
 PUBLIC_ROUTES = {
     '/',
     '/endpoints',
+    # Monitors and deploys poll it without credentials.
+    '/health',
     '/hello',
     '/login',
     '/logout',
