@@ -33,6 +33,12 @@ ci: ci-fast
 	REQUIRE_MONGO=1 $(MAKE) --no-print-directory e2e_tests
 	$(MAKE) --no-print-directory smoke
 
+# CI's mobile job, if the React Native app (mobile/) exists. Needs Node 22.
+mobile: FORCE
+	@if [ -f mobile/package.json ]; then \
+		scripts/mobile_ci.sh install && scripts/mobile_ci.sh check; \
+	else echo "No mobile/package.json yet; nothing to check."; fi
+
 # Boot the app under gunicorn against local MongoDB and hit live routes.
 smoke: FORCE
 	scripts/run_smoke.sh

@@ -329,6 +329,55 @@ jobs:
           SMOKE_LOG: ${{ runner.temp }}/gunicorn.log
         run: cat "$SMOKE_LOG" || true
 
+  # hashFiles() can't be used in a job-level `if`, so this small job
+  # looks for the mobile app and the mobile job skips itself without it.
+  detect-mobile:
+    name: Detect mobile app
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      present: ${{ steps.detect.outputs.present }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: mobile/package.json
+          sparse-checkout-cone-mode: false
+
+      - name: Look for mobile/package.json
+        id: detect
+        run: echo "present=${{ hashFiles('mobile/package.json') != '' }}" >> "$GITHUB_OUTPUT"
+
+  # Crumb, the React Native app. No app-store builds, just its own
+  # lint, typecheck and test scripts (whichever it defines).
+  mobile:
+    name: Mobile app (Crumb)
+    needs: detect-mobile
+    if: needs.detect-mobile.outputs.present == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Find the package manager from the lockfile
+        id: pm
+        run: scripts/mobile_ci.sh detect | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          # setup-node can only cache npm before pnpm/yarn exist (they
+          # come from corepack in the next step).
+          cache: ${{ steps.pm.outputs.manager == 'npm' && steps.pm.outputs.lockfile != '' && 'npm' || '' }}
+          cache-dependency-path: ${{ steps.pm.outputs.lockfile }}
+
+      - name: Install dependencies (frozen lockfile)
+        run: scripts/mobile_ci.sh install
+
+      - name: Lint, typecheck and test
+        env:
+          CI: 'true'
+        run: scripts/mobile_ci.sh check
+
   security:
     name: Security scans
     runs-on: ubuntu-latest
@@ -372,7 +421,7 @@ jobs:
     name: ci-ok
     if: always()
     needs: [ lint, unit, coverage, integration, api-contract, security,
-             smoke ]
+             smoke, detect-mobile, mobile ]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -381,7 +430,8 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
           # Jobs allowed to be skipped on purpose (they skip themselves
           # when there is nothing for them to check).
-          SKIPPABLE: '[]'
+          # mobile skips itself until mobile/package.json exists.
+          SKIPPABLE: '["mobile"]'
         run: |
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           failed=$(echo "$NEEDS" | jq -r --argjson skippable "$SKIPPABLE" '
