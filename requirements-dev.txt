@@ -3,3 +3,5 @@ flake8
 pytest
 pytest-cov
 openapi-spec-validator
+pip-audit
+bandit
