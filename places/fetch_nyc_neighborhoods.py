@@ -65,7 +65,10 @@ def trim_feature(feature):
 
 
 def main():
-    with urllib.request.urlopen(SOURCE_URL, timeout=120) as response:
+    # SOURCE_URL is a fixed https:// constant, never user input, so the
+    # file:// and custom schemes B310 warns about can't reach this call.
+    with urllib.request.urlopen(  # nosec B310
+            SOURCE_URL, timeout=120) as response:
         source = json.load(response)
     features = sorted((trim_feature(f) for f in source['features']),
                       key=lambda f: f['properties']['code'])
