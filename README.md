@@ -1,6 +1,7 @@
 # birria-taco
 
 [![CI](https://github.com/krittika-garg/birria-taco/actions/workflows/main.yml/badge.svg)](https://github.com/krittika-garg/birria-taco/actions/workflows/main.yml)
+[![Deploy](https://github.com/krittika-garg/birria-taco/actions/workflows/deploy.yml/badge.svg)](https://github.com/krittika-garg/birria-taco/actions/workflows/deploy.yml)
 
 A restaurant-ranking app in the spirit of Beli: users log places they've eaten,
 rank them against each other, and discover spots through friends. The backend is a
@@ -33,6 +34,8 @@ it with `winget install ezwinports.make`, or run the plain commands instead.
 
 ### Run the tests
 ~~~
+make ci-fast      # what CI checks, minus the database: lint, unit tests, API spec
+make ci           # everything, including end-to-end and smoke tests (needs MongoDB)
 make all_tests    # or: pytest
 ~~~
 
@@ -73,9 +76,25 @@ and registers each namespace. Add a new feature as a new module rather than
 growing an existing one.
 
 ### Deploy
-`deploy.sh` deploys to PythonAnywhere by SSHing in and running `rebuild.sh`
-there, which pulls `main` and reloads the site. It needs `PA_USER` and
-`PA_PASSWORD` set.
+Every green commit on `main` deploys to PythonAnywhere automatically, once
+the repo owner switches deploys on. `deploy.sh` also works by hand: it SSHes
+in and runs `rebuild.sh` there, which checks out `REF` (default `main`),
+installs packages and reloads the site. It needs `PA_USER` and either
+`PA_SSH_KEY_FILE` or `PA_PASSWORD`. See
+[docs/CI_CD.md](docs/CI_CD.md#deploys) for setup and rollbacks.
+
+## Quality gates
+Nothing reaches `main` unless the single `ci-ok` check passes. It requires:
+flake8 and actionlint; unit tests on Python 3.13 and 3.14 with per-package
+coverage floors; end-to-end tests against MongoDB; a valid OpenAPI spec with
+Swagger docs on every endpoint; secret, dependency and code security scans;
+a smoke test of the real server under gunicorn; and the mobile app's checks
+once `mobile/` exists. Every green commit on `main` then deploys, checks
+`/health` on the live site, and rolls back if it fails.
+
+See [docs/CI_CD.md](docs/CI_CD.md) for what each job checks, how to run
+it all locally (`make ci`), the secrets and settings deploys need, and how
+to read a failure.
 
 ## Personal restaurant list
 
