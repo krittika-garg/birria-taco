@@ -1,0 +1,18 @@
+# gitleaks config, used by CI (full history), `make security` and the
+# pre-commit hook. It extends gitleaks' default rules.
+#
+# There is deliberately no allowlist: the default rules flag nothing in
+# this repository today, including the placeholder URIs such as
+# mongodb+srv://user:secret@example.mongodb.net/ in .env.example and
+# tests. If a placeholder ever gets flagged, allowlist that exact string
+# (regexTarget = "match"), never a whole file or path, for example:
+#
+# [[allowlists]]
+# description = "Placeholder Mongo URI with an example.* host"
+# regexTarget = "match"
+# regexes = ['''mongodb\+srv://user:secret@example\.mongodb\.net/''']
+
+title = "birria-taco"
+
+[extend]
+useDefault = true

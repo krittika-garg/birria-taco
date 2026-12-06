@@ -1,0 +1,24 @@
+# Optional local hooks that catch problems before CI does.
+# Install once with `make hooks`; skip a run with `git commit --no-verify`.
+# See docs/CI_CD.md.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+        args: [ --maxkb=1024 ]
+
+  - repo: https://github.com/PyCQA/flake8
+    rev: 7.5.0
+    hooks:
+      - id: flake8
+        # Same exclusion as common.mk's PYLINTFLAGS.
+        args: [ --exclude=__main__.py ]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks

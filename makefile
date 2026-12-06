@@ -38,6 +38,22 @@ api_spec: FORCE
 	python scripts/export_openapi.py $(API_SPEC)
 	openapi-spec-validator $(API_SPEC)
 
+# CI's security job: known-vulnerable dependencies, risky code (medium
+# severity and up, tests excluded), and secrets in the whole git history.
+# gitleaks runs if installed (https://github.com/gitleaks/gitleaks).
+security: FORCE
+	pip-audit -r requirements.txt -r requirements-dev.txt
+	bandit -q -r $(UNIT_PKGS) -x '*/tests/*' --severity-level medium
+	@if command -v gitleaks >/dev/null; then \
+		gitleaks git --config .gitleaks.toml --redact --no-banner .; \
+	else echo "gitleaks not installed; skipping the secret scan"; fi
+
+# Optional git hooks (.pre-commit-config.yaml): flake8, gitleaks and
+# whitespace checks on each commit. Nobody has to install them.
+hooks: FORCE
+	pip install pre-commit
+	pre-commit install
+
 # flake8 over every package and its tests.
 lint_all: FORCE
 	@set -e; for d in $(UNIT_PKGS) $(E2E_DIR); do \
