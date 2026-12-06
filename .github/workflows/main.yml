@@ -226,12 +226,71 @@ jobs:
       - name: End-to-end tests against MongoDB
         run: make e2e_tests
 
+  # Swagger docs are a course requirement: the spec must render, validate,
+  # and document every route (server/tests/test_api_docs.py).
+  api-contract:
+    name: API contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: 'requirements*.txt'
+
+      - name: Install Python packages
+        run: make dev_env
+
+      - name: Export and validate the OpenAPI spec
+        run: make api_spec
+
+      - name: Check every endpoint is documented
+        run: python -m pytest -q -p no:cacheprovider server/tests/test_api_docs.py
+
+      - name: Upload openapi.json
+        uses: actions/upload-artifact@v7
+        with:
+          name: openapi
+          path: openapi.json
+          retention-days: 30
+
+      # Uses this PR's export script against the base branch's code, so it
+      # works even before the base branch has the script.
+      - name: Export the base branch spec
+        id: base-spec
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+          cd "$RUNNER_TEMP/base"
+          PYTHONPATH="$PWD" python "$GITHUB_WORKSPACE/scripts/export_openapi.py" \
+            "$RUNNER_TEMP/base-openapi.json"
+
+      - name: Summarize API changes for reviewers
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_OUTCOME: ${{ steps.base-spec.outcome }}
+        run: |
+          if [ "$BASE_OUTCOME" = success ]; then
+            python scripts/openapi_diff.py "$RUNNER_TEMP/base-openapi.json" \
+              openapi.json --out "$GITHUB_STEP_SUMMARY"
+          else
+            printf '## API changes\n\nCould not export the base branch spec; see the "Export the base branch spec" step.\n' \
+              >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   # The one check branch protection requires. It fails unless every job
   # above succeeded, so new jobs only need adding to `needs` here.
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [ lint, unit, coverage, integration ]
+    needs: [ lint, unit, coverage, integration, api-contract ]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

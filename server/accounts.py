@@ -10,6 +10,7 @@ import security.auth as auth
 import security.refresh_tokens as refresh
 from security.jwt_auth import login_required
 from security.tokens import ACCESS_TOKEN_MINUTES, create_access_token
+from server.docs import AUTH_UNAVAILABLE, UNAUTHORIZED
 
 ns = Namespace('accounts', path='/')
 
@@ -31,6 +32,8 @@ REFRESH_BODY = ns.model('RefreshBody', {
 LOGOUT_BODY = ns.model('LogoutBody', {
     'refresh_token': fields.String(),
 })
+TOKENS = ('Logged in, as {access_token, refresh_token, token_type, '
+          'expires_in}')
 
 
 def _token_response(username, secret):
@@ -62,6 +65,12 @@ def _credentials():
 @ns.route(REGISTER_EP)
 class Register(Resource):
     @ns.expect(CREDENTIALS)
+    @ns.doc(security=[])
+    @ns.response(201, 'Registered. ' + TOKENS)
+    @ns.response(400, 'username or password missing, or the username '
+                 f'is not {auth.USERNAME_RULES}')
+    @ns.response(409, 'username taken')
+    @ns.response(503, AUTH_UNAVAILABLE)
     def post(self):
         """
         Create an account from JSON {username, password} and log it in;
@@ -91,6 +100,10 @@ class Register(Resource):
 @ns.route(LOGIN_EP)
 class Login(Resource):
     @ns.expect(CREDENTIALS)
+    @ns.doc(security=[])
+    @ns.response(200, TOKENS)
+    @ns.response(401, 'invalid credentials')
+    @ns.response(503, AUTH_UNAVAILABLE)
     def post(self):
         """
         Log in with JSON {username, password}; returns access and refresh
@@ -110,6 +123,11 @@ class Login(Resource):
 @ns.route(REFRESH_EP)
 class Refresh(Resource):
     @ns.expect(REFRESH_BODY)
+    @ns.doc(security=[])
+    @ns.response(200, 'New tokens; the old refresh token stops working. '
+                 + TOKENS)
+    @ns.response(401, 'Invalid, expired or already used refresh token')
+    @ns.response(503, AUTH_UNAVAILABLE)
     def post(self):
         """
         Swap JSON {refresh_token} for new access and refresh tokens.
@@ -131,6 +149,8 @@ class Refresh(Resource):
 @ns.route(LOGOUT_EP)
 class Logout(Resource):
     @ns.expect(LOGOUT_BODY)
+    @ns.doc(security=[])
+    @ns.response(200, 'Logged out')
     def post(self):
         """
         Log out; JSON {refresh_token} revokes that token.
@@ -146,6 +166,9 @@ class Logout(Resource):
 class LogoutAll(Resource):
     method_decorators = [login_required]
 
+    @ns.response(200, 'Logged out everywhere, as {Message, sessions_ended}')
+    @ns.response(401, UNAUTHORIZED)
+    @ns.response(503, AUTH_UNAVAILABLE)
     def post(self):
         """
         Log out on every device by revoking all of your refresh tokens.

@@ -7,7 +7,7 @@ from math import atan2, cos, radians, sin, sqrt
 from flask_restx import Namespace, Resource
 
 import data.db_connect as dbc
-from server.neighborhoods import parse_lat_lon
+from server.neighborhoods import LAT_PARAM, LON_PARAM, parse_lat_lon
 
 ns = Namespace('states', path='/')
 
@@ -35,6 +35,7 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
 @ns.route(STATES_EP)
 class States(Resource):
+    @ns.response(200, 'Every state, as {states: [...]}')
     def get(self):
         """
         Return all states loaded by states/load.py.
@@ -44,6 +45,9 @@ class States(Resource):
 
 @ns.route('/states/<string:abbrev>')
 class State(Resource):
+    @ns.param('abbrev', 'Two-letter state abbreviation, any case, e.g. ny')
+    @ns.response(200, 'The state, as {state: {...}}')
+    @ns.response(404, 'State not found')
     def get(self, abbrev):
         """Return one state by its abbreviation."""
         state = dbc.read_one(
@@ -58,6 +62,11 @@ class State(Resource):
 
 @ns.route('/states/nearest')
 class NearestState(Resource):
+    @ns.param('lat', LAT_PARAM, type='number', required=True)
+    @ns.param('lon', LON_PARAM, type='number', required=True)
+    @ns.response(200, 'The nearest state, as {state: {...}, distance_km}')
+    @ns.response(400, 'lat or lon is missing, not a number or out of range')
+    @ns.response(404, 'No state coordinates available')
     def get(self):
         """
         Return the nearest stored state coordinate

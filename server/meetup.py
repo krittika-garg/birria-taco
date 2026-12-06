@@ -9,18 +9,19 @@ from math import cos, radians
 from bson import ObjectId
 from bson.errors import InvalidId
 from flask import g, request
-from flask_restx import Namespace, Resource
+from flask_restx import Namespace, Resource, fields
 
 import data.db_connect as dbc
 from places.load import geo_point
 from security.jwt_auth import login_required
+from server.docs import AUTH_UNAVAILABLE, UNAUTHORIZED
 from server.groups import GROUP_NOT_FOUND, GROUPS_COLLECT, _live
 from server.neighborhoods import (
-    LAT_LON_BODY_NUMERIC_ERROR, collapse_whitespace, lat_lon_error,
-    name_order, parse_limit,
+    LAT_LON_BODY_NUMERIC_ERROR, LIMIT_PARAM, collapse_whitespace,
+    lat_lon_error, name_order, parse_limit,
 )
 from server.restaurants import (
-    EARTH_RADIUS_KM, RESTAURANTS_COLLECT, _parse_radius_km,
+    EARTH_RADIUS_KM, RADIUS_PARAM, RESTAURANTS_COLLECT, _parse_radius_km,
 )
 from server.states import haversine_km
 
@@ -32,6 +33,13 @@ MIDPOINT_EP = '/groups/<string:group_id>/midpoint'
 SUGGESTIONS_EP = '/groups/<string:group_id>/suggestions'
 
 NO_LOCATIONS = 'No member has shared a location yet'
+NOT_MEMBER = GROUP_NOT_FOUND + ', or you are not a member'
+
+# Documents the request body in Swagger; _parse_location validates.
+LOCATION_BODY = ns.model('LocationBody', {
+    'lat': fields.Float(required=True, min=-90, max=90),
+    'lon': fields.Float(required=True, min=-180, max=180),
+})
 
 KM_PER_DEG_LAT = 110.574
 KM_PER_DEG_LON_AT_EQUATOR = 111.320
@@ -158,9 +166,16 @@ def _parse_location(data):
 
 
 @ns.route(LOCATION_EP)
+@ns.param('group_id', 'The group id')
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class GroupLocation(Resource):
     method_decorators = [login_required]
 
+    @ns.expect(LOCATION_BODY)
+    @ns.response(200, 'Saved, as {location: {lat, lon}}')
+    @ns.response(400, 'lat and lon are missing, not numbers or out of range')
+    @ns.response(404, NOT_MEMBER)
     def put(self, group_id):
         """Share (or replace) your location with a group you are in."""
         group = _member_group(group_id)
@@ -182,9 +197,15 @@ class GroupLocation(Resource):
 
 
 @ns.route(MIDPOINT_EP)
+@ns.param('group_id', 'The group id')
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class GroupMidpoint(Resource):
     method_decorators = [login_required]
 
+    @ns.response(200, 'The midpoint, as {midpoint: {lat, lon}, located, '
+                 'members, max_km}')
+    @ns.response(404, f'{NOT_MEMBER}; or {NO_LOCATIONS.lower()}')
     def get(self, group_id):
         """
         Return the fair meeting point for members who shared a location:
@@ -243,9 +264,18 @@ def _suggestion_order(suggestion):
 
 
 @ns.route(SUGGESTIONS_EP)
+@ns.param('group_id', 'The group id')
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
 class GroupSuggestions(Resource):
     method_decorators = [login_required]
 
+    @ns.param('radius_km', RADIUS_PARAM, type='number')
+    @ns.param('limit', LIMIT_PARAM, type='integer')
+    @ns.response(200, 'Suggestions, as {midpoint: {lat, lon}, radius_km, '
+                 'suggestions: [...]}')
+    @ns.response(400, 'radius_km or limit is invalid')
+    @ns.response(404, f'{NOT_MEMBER}; or {NO_LOCATIONS.lower()}')
     def get(self, group_id):
         """
         Suggest restaurants near the group's fair midpoint, best rated by
