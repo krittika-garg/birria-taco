@@ -1,8 +1,5 @@
-import os
-from uuid import uuid4
 
 import pytest
-import pymongo as pm
 
 import data.db_connect as dbc
 import places.load as load
@@ -165,49 +162,31 @@ def test_raw_data_loads():
     assert lng == pytest.approx(-73.95, abs=0.01)
 
 
-@pytest.fixture
-def test_db(monkeypatch):
-    if os.environ.get('CLOUD_MONGO', dbc.LOCAL) == dbc.CLOUD:
-        uri = os.environ['MONGO_URI']
-    else:
-        uri = 'mongodb://localhost:27017/'
-    client = pm.MongoClient(uri, serverSelectionTimeoutMS=3000)
-    try:
-        client.admin.command('ping')
-    except pm.errors.ServerSelectionTimeoutError:
-        client.close()
-        pytest.skip('MongoDB is not reachable')
-    monkeypatch.setattr(dbc, 'client', client)
-    database = f'places_test_{uuid4().hex}'
-    try:
-        yield client[database]
-    finally:
-        client.drop_database(database)
-        client.close()
+def test_save_places_upserts_each_place_and_builds_indexes(monkeypatch):
+    # The same path against a real MongoDB is in
+    # integration/tests/test_mongo_places.py.
+    indexes, upserts = [], []
+    monkeypatch.setattr(dbc, 'create_index',
+                        lambda coll, keys, db: indexes.append(keys))
+    monkeypatch.setattr(
+        dbc, 'upsert',
+        lambda coll, filt, fields, db: upserts.append((coll, filt, fields)))
+    places = [{'_id': 'us-ny', 'name': 'New York'}]
+
+    load.save_places(places, db='somedb')
+
+    assert [('location', '2dsphere')] in indexes
+    assert [('boundary', '2dsphere')] in indexes
+    assert upserts == [
+        (load.PLACES_COLLECT, {'_id': 'us-ny'}, {'name': 'New York'})]
 
 
-def test_save_places_is_idempotent(test_db):
-    places = load.build_places(STATE_ROWS, CITY_ROWS)
-    load.save_places(places, db=test_db.name)
-    load.save_places(places, db=test_db.name)
+def test_main_builds_and_saves_places(monkeypatch, capsys):
+    saved = []
+    monkeypatch.setattr(load.sys, 'argv', ['load.py'])
+    monkeypatch.setattr(load, 'save_places', saved.extend)
 
-    collection = test_db[load.PLACES_COLLECT]
-    assert collection.count_documents({}) == len(places)
-    in_ny = collection.find({'ancestors': 'us-ny'})
-    assert [place['_id'] for place in in_ny] == ['us-ny-new-york-city']
+    load.main()
 
-    near_nyc = collection.find_one({'type': load.CITY, 'location': {
-        '$near': {'$geometry': load.geo_point('40.73', '-73.99')}}})
-    assert near_nyc['_id'] == 'us-ny-new-york-city'
-
-
-def test_save_real_neighborhoods(test_db):
-    # Inserting every real boundary checks that MongoDB's 2dsphere index
-    # accepts all of them.
-    load.save_places(_real_places(), db=test_db.name)
-
-    collection = test_db[load.PLACES_COLLECT]
-    times_square = load.geo_point('40.7580', '-73.9855')
-    hood = collection.find_one({'type': load.NEIGHBORHOOD, 'boundary': {
-        '$geoIntersects': {'$geometry': times_square}}})
-    assert hood['name'] == 'Midtown-Times Square'
+    assert any(place['_id'] == NYC_ID for place in saved)
+    assert f'Imported {len(saved)} place records.' in capsys.readouterr().out

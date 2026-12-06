@@ -1,4 +1,6 @@
-# This is a workflow to test and deploy our app.
+# Checks every pull request and every push to main. Jobs run in parallel;
+# ci-ok is the single status check branch protection requires.
+# See docs/CI_CD.md for what each job does and how to run it locally.
 
 name: CI
 
@@ -6,68 +8,249 @@ on:
   push:
     branches: [ main ]
   pull_request:
-    branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or PR makes an older run pointless.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 env:
   PYTHONPATH: ${{ github.workspace }}
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  # Jobs that need only one Python use this one.
+  PYTHON_VERSION: '3.14'
 
 jobs:
-  build:
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
 
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: 'requirements*.txt'
+
+      - name: Install Python packages
+        run: make dev_env
+
+      - name: flake8 every package and its tests
+        run: make lint_all
+
+      # The image bundles shellcheck, so run: blocks get checked too.
+      - name: actionlint
+        run: >-
+          docker run --rm -v "$PWD:/repo" --workdir /repo
+          rhysd/actionlint:1.7.12 -color
+
+  unit:
+    name: Unit (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         # 3.14 matches the team's local virtualenvs.
         python-version: [ '3.13', '3.14' ]
-
-    name: Tests (Python ${{ matrix.python-version }})
-
+    # No MongoDB here on purpose: tests that need one live in
+    # integration/. A unit test that reaches for a database fails.
+    env:
+      PYTEST_ADDOPTS: --cov-report=json:coverage.json
+      MONGO_LOCAL_URI: mongodb://127.0.0.1:9/?serverSelectionTimeoutMS=1000
+    # One step per package, the same list as UNIT_PKGS in the makefile,
+    # which also holds each package's coverage floor (COV_MIN_<package>).
+    # Each step runs even if an earlier one failed, so one run reports
+    # every failing package; the last step fails the job if any did.
+    # A new package needs a test-<package> step here and in the
+    # coverage loop below.
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-          architecture: 'x64'
-          cache: 'pip'
+          cache: pip
           cache-dependency-path: 'requirements*.txt'
 
-      - name: Display Python version
-        run: python -c "import sys; print(sys.version)"
-
-      - name: Install MongoDB in a Docker container.
-        uses: supercharge/mongodb-github-action@1.8.0
-        with:
-          # Same major version as `make mongo`.
-          mongodb-version: '7.0'
-
-      - name: Install Python packages.
+      - name: Install Python packages
         run: make dev_env
 
       - name: Check installed packages are compatible
         run: pip check
 
-      # COV_MIN fails a step whose coverage drops below it. data has no
-      # minimum while the unused data/manus template code is still there.
-      - name: Test server
-        run: cd server && make tests COV_MIN=95
+      - name: Test server (lint, tests, coverage floor)
+        id: test-server
+        if: always()
+        run: |
+          make -C server lint
+          make unit_server
 
-      - name: Test data
-        run: cd data && make tests
+      - name: Test data (lint, tests, coverage floor)
+        id: test-data
+        if: always()
+        run: |
+          make -C data lint
+          make unit_data
 
-      - name: Test security
-        run: cd security && make tests COV_MIN=85
+      - name: Test security (lint, tests, coverage floor)
+        id: test-security
+        if: always()
+        run: |
+          make -C security lint
+          make unit_security
 
-      - name: Test states
-        run: cd states && make tests COV_MIN=90
+      - name: Test states (lint, tests, coverage floor)
+        id: test-states
+        if: always()
+        run: |
+          make -C states lint
+          make unit_states
 
-      - name: Test places
-        run: cd places && make tests COV_MIN=90
+      - name: Test places (lint, tests, coverage floor)
+        id: test-places
+        if: always()
+        run: |
+          make -C places lint
+          make unit_places
+
+      - name: Test scripts (lint, tests, coverage floor)
+        id: test-scripts
+        if: always()
+        run: |
+          make -C scripts lint
+          make unit_scripts
+
+      # One artifact per Python version, holding a
+      # coverage-<package>-py<version>/coverage.json folder per package:
+      # the layout scripts/coverage_summary.py reads.
+      - name: Collect coverage reports
+        if: ${{ !cancelled() }}
+        env:
+          PY: ${{ matrix.python-version }}
+        run: |
+          for pkg in server data security states places scripts; do
+            if [ -f "$pkg/coverage.json" ]; then
+              mkdir -p "coverage-out/coverage-$pkg-py$PY"
+              cp "$pkg/coverage.json" "coverage-out/coverage-$pkg-py$PY/"
+            else
+              echo "::warning::No coverage report for $pkg"
+            fi
+          done
+
+      - name: Upload coverage reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-py${{ matrix.python-version }}
+          path: coverage-out/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Fail if any package failed
+        if: always()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: |
+          failed=$(echo "$STEPS" | jq -r '
+            to_entries[]
+            | select(.key | startswith("test-"))
+            | select(.value.outcome != "success")
+            | .key | ltrimstr("test-")')
+          if [ -n "$failed" ]; then
+            echo "::error::Unit tests failed for: $(echo "$failed" | xargs)"
+            exit 1
+          fi
+          echo "All packages passed."
+
+  coverage:
+    name: Coverage summary
+    needs: unit
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-*
+          path: coverage-reports
+          merge-multiple: true
+
+      - name: Write the combined coverage table
+        run: >-
+          python scripts/coverage_summary.py coverage-reports
+          --out "$GITHUB_STEP_SUMMARY"
+
+  integration:
+    name: Integration (MongoDB)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mongodb:
+        # Same major version as `make mongo`.
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # A missing database fails these tests instead of skipping them.
+      REQUIRE_MONGO: '1'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: 'requirements*.txt'
+
+      - name: Install Python packages
+        run: make dev_env
 
       - name: End-to-end tests against MongoDB
+        run: make e2e_tests
+
+  # The one check branch protection requires. It fails unless every job
+  # above succeeded, so new jobs only need adding to `needs` here.
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [ lint, unit, coverage, integration ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check every job passed
         env:
-          REQUIRE_MONGO: '1'
-        run: cd integration && make tests
+          NEEDS: ${{ toJSON(needs) }}
+          # Jobs allowed to be skipped on purpose (they skip themselves
+          # when there is nothing for them to check).
+          SKIPPABLE: '[]'
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          failed=$(echo "$NEEDS" | jq -r --argjson skippable "$SKIPPABLE" '
+            to_entries[]
+            | select(.value.result != "success")
+            | select(.value.result != "skipped"
+                     or (.key | IN($skippable[]) | not))
+            | .key')
+          if [ -n "$failed" ]; then
+            echo "::error::These jobs did not pass: $(echo "$failed" | xargs)"
+            exit 1
+          fi
+          echo "All CI jobs passed."

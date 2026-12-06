@@ -9,7 +9,42 @@ PLACES_DIR = places
 E2E_DIR = integration
 REQ_DIR = .
 
+# Every package imports the others from the repo root.
+export PYTHONPATH := $(CURDIR)$(if $(PYTHONPATH),:$(PYTHONPATH))
+
 FORCE:
+
+# Packages with unit tests, and the coverage floor each must keep
+# (empty means no floor). CI reads these too, so change them only here.
+# data has no floor while the unused data/manus template code is there.
+UNIT_PKGS = server data security states places scripts
+COV_MIN_server = 95
+COV_MIN_data =
+COV_MIN_security = 85
+COV_MIN_states = 90
+COV_MIN_places = 90
+COV_MIN_scripts = 90
+
+# The same checks CI runs. ci-fast needs no database; ci also runs the
+# end-to-end tests, which need MongoDB (make mongo).
+ci-fast: lint_all unit
+ci: ci-fast
+	REQUIRE_MONGO=1 $(MAKE) --no-print-directory e2e_tests
+
+# flake8 over every package and its tests.
+lint_all: FORCE
+	@set -e; for d in $(UNIT_PKGS) $(E2E_DIR); do \
+		echo "== lint $$d"; $(MAKE) -C $$d --no-print-directory lint; done
+
+# Unit tests only, each package held to its coverage floor.
+unit: $(addprefix unit_,$(UNIT_PKGS))
+
+unit_%: FORCE
+	$(MAKE) -C $* --no-print-directory pytests COV_MIN=$(COV_MIN_$*)
+
+# Print a package's coverage floor (CI uses this).
+cov_min_%: FORCE
+	@echo "$(COV_MIN_$*)"
 
 all_tests: FORCE
 	cd $(API_DIR); make tests

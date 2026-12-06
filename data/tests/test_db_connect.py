@@ -1,42 +1,11 @@
-import os
 from unittest.mock import MagicMock, patch
-from uuid import uuid4
 
 import pytest
-import pymongo as pm
 from bson import ObjectId
 
 import data.db_connect as dbc
 
 CLOUD_URI = 'mongodb+srv://user:secret@example.mongodb.net/'
-
-
-def _test_uri():
-    # Use the cloud cluster when CLOUD_MONGO=1 (e.g. local dev in WSL),
-    # otherwise the local Mongo that CI runs in Docker.
-    if os.environ.get("CLOUD_MONGO", dbc.LOCAL) == dbc.CLOUD:
-        return os.environ.get("MONGO_URI", "")
-    return "mongodb://localhost:27017/"
-
-
-def _mongo_reachable():
-    uri = _test_uri()
-    if not uri:
-        return False
-    client = pm.MongoClient(uri, serverSelectionTimeoutMS=500)
-    try:
-        client.admin.command("ping")
-        return True
-    except pm.errors.PyMongoError:
-        return False
-    finally:
-        client.close()
-
-
-# The integration tests below need a real database. CI runs one in Docker;
-# on a laptop without one they skip instead of erroring after a timeout.
-requires_mongo = pytest.mark.skipif(not _mongo_reachable(),
-                                    reason="MongoDB is not reachable")
 
 
 @pytest.fixture
@@ -172,61 +141,6 @@ def test_delete_returns_count(fake_collection):
     fake_collection.delete_one.return_value.deleted_count = 1
     assert dbc.delete("restaurants", {"name": "x"}) == 1
     fake_collection.delete_one.assert_called_once_with({"name": "x"})
-
-
-@pytest.fixture
-def test_collection(monkeypatch):
-    client = pm.MongoClient(
-        _test_uri(),
-        serverSelectionTimeoutMS=5000,
-    )
-    monkeypatch.setattr(dbc, "client", client)
-
-    database = "birria_taco_test"
-    collection = f"test_{uuid4().hex}"
-
-    try:
-        client.admin.command("ping")
-        try:
-            yield database, collection
-        finally:
-            client[database].drop_collection(collection)
-    finally:
-        client.close()
-
-
-@requires_mongo
-def test_create_and_read_one(test_collection):
-    database, collection = test_collection
-    document = {"name": "test_player", "score": 10}
-
-    result = dbc.create(collection, document, db=database)
-    saved = dbc.read_one(
-        collection,
-        {"_id": result.inserted_id},
-        db=database,
-    )
-
-    assert saved is not None
-    assert saved["name"] == "test_player"
-    assert saved["score"] == 10
-    assert saved["_id"] == str(result.inserted_id)
-
-
-@requires_mongo
-def test_read_filters_by_owner(test_collection):
-    database, collection = test_collection
-    for username in ('bob', 'alice'):
-        dbc.create(collection, {'user': username, 'name': username},
-                   db=database)
-
-    saved = dbc.read(collection, db=database, no_id=False,
-                     filt={'user': 'bob'})
-    assert len(saved) == 1
-    assert saved[0]['user'] == 'bob'
-    assert isinstance(saved[0]['_id'], str)
-    assert len(dbc.read(collection, db=database)) == 2
-    assert dbc.read(collection, db=database, filt={'user': 'nobody'}) == []
 
 
 DECORATED_HELPERS = [
