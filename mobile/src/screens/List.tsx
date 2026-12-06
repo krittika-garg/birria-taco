@@ -1,0 +1,108 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { addRestaurant, getRankings, listRestaurants, type Restaurant, type Status } from '../api/endpoints';
+
+export function List() {
+  const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
+  const [scores, setScores] = useState<Map<string, number>>(new Map());
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [adding, setAdding] = useState(false);
+
+  const [reloads, setReloads] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([listRestaurants(), getRankings()])
+      .then(([list, rankings]) => {
+        if (!active) return;
+        setRestaurants(list);
+        setScores(new Map(rankings.map((r) => [r.restaurant_id, r.score])));
+        setError('');
+      })
+      .catch((err) => active && setError(err instanceof Error ? err.message : 'Could not load your list'))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [reloads]);
+
+  // Ranked places first, best score first; then the rest.
+  const sorted = [...restaurants].sort(
+    (a, b) => (scores.get(b._id) ?? -1) - (scores.get(a._id) ?? -1),
+  );
+
+  return (
+    <main className="screen">
+      <header className="screen-head">
+        <h1 className="display">My list</h1>
+        <button className="btn small" onClick={() => setAdding(!adding)}>
+          {adding ? 'Close' : 'Add a place'}
+        </button>
+      </header>
+      {adding && <AddForm onAdded={() => { setAdding(false); setReloads((n) => n + 1); }} />}
+      {loading && <p className="muted">Warming up the oven…</p>}
+      {error && <p role="alert" className="error">{error}</p>}
+      {!loading && !error && restaurants.length === 0 && (
+        <div className="empty">
+          <p className="display small">No crumbs yet</p>
+          <p className="muted">Add the last place you ate at, then rank it.</p>
+        </div>
+      )}
+      <ul className="cards">
+        {sorted.map((r) => {
+          const score = scores.get(r._id);
+          const wantToTry = r.status === 'want_to_try';
+          return (
+            <li key={r._id} className="card row">
+              <div className="stack tight">
+                <span className="card-title">{r.name}</span>
+                <span className="muted small">{[r.cuisine, r.city].filter(Boolean).join(' · ')}</span>
+              </div>
+              {score !== undefined ? (
+                <span className="score">{score.toFixed(1)}</span>
+              ) : wantToTry ? (
+                <span className="pill">Want to try</span>
+              ) : (
+                <Link className="btn small" to={`/rank?id=${r._id}`}>Rank it</Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </main>
+  );
+}
+
+function AddForm({ onAdded }: { onAdded: () => void }) {
+  const [name, setName] = useState('');
+  const [city, setCity] = useState('New York');
+  const [cuisine, setCuisine] = useState('');
+  const [status, setStatus] = useState<Status>('visited');
+  const [error, setError] = useState('');
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    try {
+      await addRestaurant({ name, city, cuisine, status });
+      onAdded();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save it');
+    }
+  }
+
+  return (
+    <form className="card stack" onSubmit={submit}>
+      <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
+      <label className="field">City<input value={city} onChange={(e) => setCity(e.target.value)} required /></label>
+      <label className="field">Cuisine<input value={cuisine} onChange={(e) => setCuisine(e.target.value)} /></label>
+      <fieldset className="segmented">
+        <legend className="sr-only">Have you been?</legend>
+        <label><input type="radio" checked={status === 'visited'} onChange={() => setStatus('visited')} /> Been there</label>
+        <label><input type="radio" checked={status === 'want_to_try'} onChange={() => setStatus('want_to_try')} /> Want to try</label>
+      </fieldset>
+      {error && <p role="alert" className="error">{error}</p>}
+      <button className="btn primary">Save</button>
+    </form>
+  );
+}

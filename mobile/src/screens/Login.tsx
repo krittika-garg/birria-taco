@@ -1,0 +1,57 @@
+import { useState, type FormEvent } from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../auth/useAuth';
+import { CookieDot } from '../components/Cookie';
+
+export function Login() {
+  const { session, logIn, signUp } = useAuth();
+  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  if (session) return <Navigate to="/list" replace />;
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await (mode === 'login' ? logIn : signUp)(username.trim(), password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="screen login">
+      <div className="logo">
+        <CookieDot size={56} />
+        <h1 className="display">Crumb</h1>
+      </div>
+      <p className="muted">Rank where you eat. Leave crumbs for your friends.</p>
+      <form onSubmit={submit} className="stack">
+        <label className="field">
+          Username
+          <input value={username} onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username" autoCapitalize="none" required />
+        </label>
+        <label className="field">
+          Password
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required />
+        </label>
+        {error && <p role="alert" className="error">{error}</p>}
+        <button className="btn primary" disabled={busy}>
+          {mode === 'login' ? 'Log in' : 'Sign up'}
+        </button>
+      </form>
+      <button type="button" className="btn link" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
+        {mode === 'login' ? 'New here? Sign up' : 'Have an account? Log in'}
+      </button>
+    </main>
+  );
+}
