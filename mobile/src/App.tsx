@@ -1,0 +1,49 @@
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './auth/AuthContext';
+import { useAuth } from './auth/useAuth';
+import { BottomNav } from './components/BottomNav';
+import { Groups } from './screens/Groups';
+import { List } from './screens/List';
+import { Login } from './screens/Login';
+import { Me } from './screens/Me';
+import { Nearby } from './screens/Nearby';
+import { Rank } from './screens/Rank';
+import { Wrapped } from './screens/Wrapped';
+
+function LoggedIn() {
+  const { session } = useAuth();
+  if (!session) return <Navigate to="/login" replace />;
+  return (
+    <div className="app">
+      <Outlet />
+      <BottomNav />
+    </div>
+  );
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route element={<LoggedIn />}>
+        <Route path="/list" element={<List />} />
+        <Route path="/rank" element={<Rank />} />
+        <Route path="/nearby" element={<Nearby />} />
+        <Route path="/groups" element={<Groups />} />
+        <Route path="/me" element={<Me />} />
+      </Route>
+      <Route path="/wrapped" element={<Wrapped />} />
+      <Route path="*" element={<Navigate to="/list" replace />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}

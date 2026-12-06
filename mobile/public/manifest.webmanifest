@@ -1,0 +1,9 @@
+{
+  "name": "Crumb",
+  "short_name": "Crumb",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF6EA",
+  "theme_color": "#FFF6EA",
+  "icons": [{ "src": "/cookie.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

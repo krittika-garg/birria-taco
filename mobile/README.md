@@ -1,0 +1,69 @@
+# Crumb (mobile web app)
+
+The frontend for birria-taco: a React + TypeScript app built with Vite. It runs in a
+phone's browser and can be added to the home screen.
+
+## Run it
+
+You need Node 22 or newer. Start the API first, from the repo root:
+
+~~~
+./local.sh
+~~~
+
+Then, in another terminal:
+
+~~~
+cd mobile
+npm install
+npm run dev
+~~~
+
+Open the URL Vite prints (http://localhost:5173). In dev, every request to `/api/...`
+is forwarded to the Flask server on port 8000, so you don't need any extra setup.
+To try it on your phone, open the "Network" URL Vite prints while your phone is on
+the same Wi-Fi.
+
+To point the app at a deployed API instead, set `VITE_API_URL`, for example in
+`mobile/.env.local`:
+
+~~~
+VITE_API_URL=https://youruser.pythonanywhere.com
+~~~
+
+## Checks
+
+These are the scripts the repo's mobile CI job runs:
+
+~~~
+npm run lint
+npm run typecheck
+npm test
+~~~
+
+`npm run build` makes the production bundle in `dist/`.
+
+## What's real and what's mock data
+
+| Screen | Data |
+|---|---|
+| Log in / Sign up | Real: `/login`, `/register` |
+| My list, Add a place | Real: `/restaurants`, `/rankings` |
+| Rank ("Which cookie crumbles?") | Real: `/rank-sessions` and its `/answer` endpoint |
+| Nearby (fortune-cookie notes) | Mock, in `src/mock.ts` |
+| Groups (vote on a spot) | Mock: the groups, meetup and votes endpoints exist but aren't wired up yet |
+| Me (cookie jar), Palate Wrapped | Mock |
+
+When a backend endpoint lands, replace the matching export in `src/mock.ts` with a
+call in `src/api/endpoints.ts`.
+
+## How it's laid out
+
+- `src/api/client.ts`: the only code that calls `fetch`. It adds the access token,
+  and when a request gets a `401` it refreshes the token once and retries. Requests
+  that fail at the same moment share one refresh, since a refresh token only works
+  once.
+- `src/api/endpoints.ts`: one typed function per endpoint.
+- `src/screens/`: one file per screen, with tests beside them.
+- `src/components/Cookie.tsx`: the tappable cookie used in ranking.
+- `src/styles.css`: colors and type from the design (takeout red, cookie brown, cream).
