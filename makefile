@@ -31,6 +31,11 @@ COV_MIN_scripts = 90
 ci-fast: lint_all unit api_spec
 ci: ci-fast
 	REQUIRE_MONGO=1 $(MAKE) --no-print-directory e2e_tests
+	$(MAKE) --no-print-directory smoke
+
+# Boot the app under gunicorn against local MongoDB and hit live routes.
+smoke: FORCE
+	scripts/run_smoke.sh
 
 # Export the OpenAPI spec and validate it (CI's api-contract job).
 API_SPEC = openapi.json

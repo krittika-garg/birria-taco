@@ -285,6 +285,50 @@ jobs:
               >> "$GITHUB_STEP_SUMMARY"
           fi
 
+  # Boots the real app under gunicorn, the way a server runs it, and
+  # calls live routes: catches startup and wiring errors unit tests miss.
+  smoke:
+    name: Smoke test (gunicorn)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: 'requirements*.txt'
+
+      - name: Install Python packages
+        run: make dev_env
+
+      - name: Seed states and neighborhoods
+        run: make seed
+
+      - name: Boot under gunicorn and smoke-test
+        env:
+          # /health must report the commit being tested.
+          APP_VERSION: ${{ github.sha }}
+          SMOKE_LOG: ${{ runner.temp }}/gunicorn.log
+        run: make smoke
+
+      - name: Server log
+        if: failure()
+        env:
+          SMOKE_LOG: ${{ runner.temp }}/gunicorn.log
+        run: cat "$SMOKE_LOG" || true
+
   security:
     name: Security scans
     runs-on: ubuntu-latest
@@ -327,7 +371,8 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [ lint, unit, coverage, integration, api-contract, security ]
+    needs: [ lint, unit, coverage, integration, api-contract, security,
+             smoke ]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

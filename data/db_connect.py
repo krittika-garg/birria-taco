@@ -44,6 +44,26 @@ def connect_db():
     return client
 
 
+PING_TIMEOUT_SECONDS = 2
+
+
+def ping(timeout=PING_TIMEOUT_SECONDS):
+    """
+    Return True if the database answers a ping within timeout seconds,
+    else False. Never raises, so health checks can report a down
+    database instead of failing themselves.
+    """
+    try:
+        connect_db()
+        # pymongo.timeout also bounds server selection, which otherwise
+        # waits 30 seconds for an unreachable database.
+        with pm.timeout(timeout):
+            client.admin.command('ping')
+        return True
+    except (pm.errors.PyMongoError, ValueError):
+        return False
+
+
 def needs_connection(fn):
     """Ensure a database client exists before a DB operation."""
     @wraps(fn)
