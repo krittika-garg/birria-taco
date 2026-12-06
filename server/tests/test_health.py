@@ -12,6 +12,7 @@ TEST_CLIENT = app.test_client()
 @pytest.fixture(autouse=True)
 def no_version(monkeypatch):
     monkeypatch.delenv(health.VERSION_ENV, raising=False)
+    monkeypatch.setattr(health, 'FILE_VERSION', None)
 
 
 @patch('data.db_connect.ping', return_value=True, autospec=True)
@@ -48,3 +49,26 @@ def test_app_version_default(monkeypatch):
     assert health.app_version() == 'dev'
     monkeypatch.setenv(health.VERSION_ENV, '')
     assert health.app_version() == 'dev'
+
+
+def test_app_version_from_file_when_env_unset(monkeypatch):
+    monkeypatch.setattr(health, 'FILE_VERSION', 'fromfile')
+    assert health.app_version() == 'fromfile'
+    monkeypatch.setenv(health.VERSION_ENV, 'fromenv')
+    assert health.app_version() == 'fromenv'
+
+
+def test_read_version_file(tmp_path):
+    path = tmp_path / 'APP_VERSION'
+    path.write_text('abc1234\nignored\n')
+    assert health.read_version_file(str(path)) == 'abc1234'
+    path.write_text('\n')
+    assert health.read_version_file(str(path)) is None
+    assert health.read_version_file(str(tmp_path / 'missing')) is None
+
+
+def test_version_file_is_in_project_root():
+    import os
+
+    root = os.path.dirname(os.path.dirname(health.__file__))
+    assert health.VERSION_FILE == os.path.join(root, 'APP_VERSION')
