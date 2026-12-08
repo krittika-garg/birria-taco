@@ -348,7 +348,7 @@ jobs:
         run: echo "present=${{ hashFiles('mobile/package.json') != '' }}" >> "$GITHUB_OUTPUT"
 
   # Crumb, the React Native app. No app-store builds, just its own
-  # lint, typecheck and test scripts (whichever it defines).
+  # lint, typecheck, test and build scripts (whichever it defines).
   mobile:
     name: Mobile app (Crumb)
     needs: detect-mobile
@@ -373,7 +373,7 @@ jobs:
       - name: Install dependencies (frozen lockfile)
         run: scripts/mobile_ci.sh install
 
-      - name: Lint, typecheck and test
+      - name: Lint, typecheck, test and build
         env:
           CI: 'true'
         run: scripts/mobile_ci.sh check
