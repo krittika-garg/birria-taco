@@ -5,14 +5,14 @@
 #   scripts/mobile_ci.sh detect   print manager=npm|pnpm|yarn and
 #                                 lockfile=... (for $GITHUB_OUTPUT)
 #   scripts/mobile_ci.sh install  install with that lockfile, frozen
-#   scripts/mobile_ci.sh check    run the lint, typecheck and test
+#   scripts/mobile_ci.sh check    run the lint, typecheck, test and build
 #                                 scripts that package.json defines
 #
 # MOBILE_DIR overrides the folder (default mobile).
 set -euo pipefail
 
 MOBILE_DIR=${MOBILE_DIR:-mobile}
-CHECKS=(lint typecheck test)
+CHECKS=(lint typecheck test build)
 
 notice() {
     if [ -n "${GITHUB_ACTIONS:-}" ]; then
