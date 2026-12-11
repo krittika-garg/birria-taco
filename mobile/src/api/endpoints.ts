@@ -45,6 +45,15 @@ export const register = (username: string, password: string) =>
 export const logout = (refreshToken: string) =>
   api<unknown>('/logout', { method: 'POST', body: { refresh_token: refreshToken }, auth: false });
 
+export const logoutAll = () =>
+  api<{ sessions_ended: number }>('/logout/all', { method: 'POST' });
+
+export const getFollowers = (username: string) =>
+  api<{ followers: string[] }>(`/users/${encodeURIComponent(username)}/followers`).then((r) => r.followers);
+
+export const getFollowing = (username: string) =>
+  api<{ following: string[] }>(`/users/${encodeURIComponent(username)}/following`).then((r) => r.following);
+
 export const listRestaurants = () =>
   api<{ restaurants: Restaurant[] }>('/restaurants').then((r) => r.restaurants);
 

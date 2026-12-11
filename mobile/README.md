@@ -52,7 +52,8 @@ npm test
 | Rank ("Which cookie crumbles?") | Real: `/rank-sessions` and its `/answer` endpoint |
 | Nearby (fortune-cookie notes) | Mock, in `src/mock.ts` |
 | Groups (vote on a spot) | Mock: the groups, meetup and votes endpoints exist but aren't wired up yet |
-| Me (cookie jar), Palate Wrapped | Mock |
+| Me: places, followers, following, log out everywhere | Real: `/restaurants`, `/users/<name>/followers` and `/following`, `/logout/all` |
+| Me: cookie jar badges, Palate Wrapped | Mock |
 
 When a backend endpoint lands, replace the matching export in `src/mock.ts` with a
 call in `src/api/endpoints.ts`.

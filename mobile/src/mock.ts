@@ -10,8 +10,6 @@ export const nearbyNote = {
   left: '3 weeks ago',
 };
 
-export const profileStats = { places: 23, groupMeals: 6, notesLeft: 4 };
-
 export const badges = [
   { label: 'First takeout', earned: true },
   { label: 'Ranked 10', earned: true },

@@ -1,11 +1,40 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getFollowers, getFollowing, listRestaurants } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
-import { badges, profileStats } from '../mock';
+import { badges } from '../mock';
 
 export function Me() {
-  const { session, logOut } = useAuth();
+  const { session, logOut, logOutEverywhere } = useAuth();
   const name = session?.username ?? 'you';
   const baked = badges.filter((b) => b.earned).length;
+  const [places, setPlaces] = useState<number | null>(null);
+  const [followers, setFollowers] = useState<string[] | null>(null);
+  const [following, setFollowing] = useState<string[] | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([listRestaurants(), getFollowers(name), getFollowing(name)])
+      .then(([list, theirs, mine]) => {
+        if (!active) return;
+        setPlaces(list.length);
+        setFollowers(theirs);
+        setFollowing(mine);
+      })
+      .catch((err) => active && setError(err instanceof Error ? err.message : 'Could not load your profile'));
+    return () => {
+      active = false;
+    };
+  }, [name]);
+
+  async function everywhere() {
+    try {
+      await logOutEverywhere();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not log out everywhere');
+    }
+  }
 
   return (
     <main className="screen">
@@ -18,10 +47,11 @@ export function Me() {
       </header>
 
       <div className="stats">
-        <div className="stat"><strong>{profileStats.places}</strong><span>places</span></div>
-        <div className="stat"><strong>{profileStats.groupMeals}</strong><span>group meals</span></div>
-        <div className="stat"><strong>{profileStats.notesLeft}</strong><span>notes left</span></div>
+        <Stat value={places} label="places" />
+        <Stat value={followers?.length} label="followers" />
+        <Stat value={following?.length} label="following" />
       </div>
+      {error && <p role="alert" className="error">{error}</p>}
 
       <section className="jar" aria-labelledby="jar-title">
         <div className="row">
@@ -41,6 +71,16 @@ export function Me() {
 
       <Link className="btn primary" to="/wrapped">See my Palate Wrapped</Link>
       <button className="btn link" onClick={logOut}>Log out</button>
+      <button className="btn link" onClick={everywhere}>Log out on every device</button>
     </main>
+  );
+}
+
+function Stat({ value, label }: { value: number | null | undefined; label: string }) {
+  return (
+    <div className="stat">
+      <strong>{value ?? '–'}</strong>
+      <span>{label}</span>
+    </div>
   );
 }

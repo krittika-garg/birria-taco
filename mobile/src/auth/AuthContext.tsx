@@ -7,6 +7,7 @@ export interface AuthValue {
   logIn: (username: string, password: string) => Promise<void>;
   signUp: (username: string, password: string) => Promise<void>;
   logOut: () => Promise<void>;
+  logOutEverywhere: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthValue | null>(null);
@@ -29,6 +30,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const current = getSession();
       setSession(null);
       if (current) await endpoints.logout(current.refreshToken).catch(() => undefined);
+    },
+    // Unlike logOut, a failure throws and keeps you logged in: other devices still are.
+    logOutEverywhere: async () => {
+      await endpoints.logoutAll();
+      setSession(null);
     },
   };
 
