@@ -59,6 +59,12 @@ export function List() {
           <p className="muted">Add the last place you ate at, then rank it.</p>
         </div>
       )}
+      {!loading && !error && restaurants.length > 0 && sorted.length === 0 && (
+        <div className="empty">
+          <p className="display small">No matching restaurants</p>
+          <p className="muted">Try a different search.</p>
+        </div>
+      )}
       <ul className="cards">
         {sorted.map((r) => {
           const score = scores.get(r._id);
