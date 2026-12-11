@@ -75,3 +75,6 @@ export interface Group {
   invite_token: string;
   expires_at: string;
 }
+
+export const listGroups = () =>
+  api<{ groups: Group[] }>('/groups').then((r) => r.groups);
