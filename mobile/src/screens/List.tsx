@@ -29,7 +29,9 @@ export function List() {
   }, [reloads]);
 
   // Ranked places first, best score first; then the rest.
-  const sorted = [...restaurants].sort(
+  const sorted = restaurants.filter((r) =>
+    r.name.toLowerCase().includes(search.trim().toLowerCase()),
+  ).sort(
     (a, b) => (scores.get(b._id) ?? -1) - (scores.get(a._id) ?? -1),
   );
 
