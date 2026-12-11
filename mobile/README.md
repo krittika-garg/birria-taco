@@ -53,6 +53,7 @@ npm test
 | Nearby (fortune-cookie notes) | Mock, in `src/mock.ts` |
 | Groups (vote on a spot) | Mock: the groups, meetup and votes endpoints exist but aren't wired up yet |
 | Me: places, followers, following, log out everywhere | Real: `/restaurants`, `/users/<name>/followers` and `/following`, `/logout/all` |
+| Me: follow and unfollow friends | Real: `/users/<name>/follow` |
 | Me: cookie jar badges, Palate Wrapped | Mock |
 
 When a backend endpoint lands, replace the matching export in `src/mock.ts` with a

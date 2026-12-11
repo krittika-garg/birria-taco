@@ -35,6 +35,35 @@ describe('Me', () => {
     expect(mocked.getFollowers).toHaveBeenCalledWith('anu');
   });
 
+  it('follows a username and lists it', async () => {
+    mocked.getFollowing.mockResolvedValue([]);
+    mocked.follow.mockResolvedValue({});
+    renderMe();
+    await userEvent.type(await screen.findByLabelText('Username to follow'), ' dan ');
+    await userEvent.click(screen.getByRole('button', { name: 'Follow' }));
+    expect(mocked.follow).toHaveBeenCalledWith('dan');
+    expect(await screen.findByText('@dan')).toBeInTheDocument();
+    expect(stat('following')).toBe('1');
+  });
+
+  it('shows the server error for an unknown username', async () => {
+    mocked.follow.mockRejectedValue(new Error('User not found'));
+    renderMe();
+    await userEvent.type(await screen.findByLabelText('Username to follow'), 'nobody');
+    await userEvent.click(screen.getByRole('button', { name: 'Follow' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('User not found');
+    expect(screen.queryByText('@nobody')).not.toBeInTheDocument();
+  });
+
+  it('unfollows a friend', async () => {
+    mocked.unfollow.mockResolvedValue({});
+    renderMe();
+    await userEvent.click(await screen.findByRole('button', { name: 'Unfollow matt' }));
+    expect(mocked.unfollow).toHaveBeenCalledWith('matt');
+    expect(screen.queryByText('@matt')).not.toBeInTheDocument();
+    expect(stat('following')).toBe('2');
+  });
+
   it('logs out on every device', async () => {
     mocked.logoutAll.mockResolvedValue({ sessions_ended: 2 });
     renderMe();

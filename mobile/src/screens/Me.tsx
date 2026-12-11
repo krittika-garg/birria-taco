@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { getFollowers, getFollowing, listRestaurants } from '../api/endpoints';
+import { follow, getFollowers, getFollowing, listRestaurants, unfollow } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import { badges } from '../mock';
 
@@ -53,6 +53,8 @@ export function Me() {
       </div>
       {error && <p role="alert" className="error">{error}</p>}
 
+      {following && <Friends following={following} onChange={setFollowing} />}
+
       <section className="jar" aria-labelledby="jar-title">
         <div className="row">
           <h2 id="jar-title" className="display small">Cookie jar</h2>
@@ -73,6 +75,64 @@ export function Me() {
       <button className="btn link" onClick={logOut}>Log out</button>
       <button className="btn link" onClick={everywhere}>Log out on every device</button>
     </main>
+  );
+}
+
+function Friends({ following, onChange }: { following: string[]; onChange: (names: string[]) => void }) {
+  const [name, setName] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function run(action: () => Promise<unknown>, next: string[]) {
+    setBusy(true);
+    setError('');
+    try {
+      await action();
+      onChange(next);
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong');
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function add(event: FormEvent) {
+    event.preventDefault();
+    const username = name.trim();
+    if (following.includes(username)) return setName('');
+    if (await run(() => follow(username), [...following, username].sort())) setName('');
+  }
+
+  return (
+    <section className="stack" aria-labelledby="friends-title">
+      <h2 id="friends-title" className="display small">Friends</h2>
+      <form className="row" onSubmit={add}>
+        <label className="field grow">
+          <span className="sr-only">Username to follow</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Follow a username"
+            autoCapitalize="none" autoComplete="off" required />
+        </label>
+        <button className="btn small" disabled={busy}>Follow</button>
+      </form>
+      {error && <p role="alert" className="error">{error}</p>}
+      {following.length === 0 ? (
+        <p className="muted small">You're not following anyone yet.</p>
+      ) : (
+        <ul className="cards">
+          {following.map((friend) => (
+            <li key={friend} className="card row">
+              <span className="card-title">@{friend}</span>
+              <button className="btn small" disabled={busy} aria-label={`Unfollow ${friend}`}
+                onClick={() => run(() => unfollow(friend), following.filter((f) => f !== friend))}>
+                Unfollow
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

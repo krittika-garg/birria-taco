@@ -54,6 +54,12 @@ export const getFollowers = (username: string) =>
 export const getFollowing = (username: string) =>
   api<{ following: string[] }>(`/users/${encodeURIComponent(username)}/following`).then((r) => r.following);
 
+export const follow = (username: string) =>
+  api<unknown>(`/users/${encodeURIComponent(username)}/follow`, { method: 'POST' });
+
+export const unfollow = (username: string) =>
+  api<unknown>(`/users/${encodeURIComponent(username)}/follow`, { method: 'DELETE' });
+
 export const listRestaurants = () =>
   api<{ restaurants: Restaurant[] }>('/restaurants').then((r) => r.restaurants);
 
