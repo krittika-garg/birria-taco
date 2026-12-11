@@ -67,3 +67,11 @@ export const answerRanking = (sessionId: string, answer: Answer) =>
     method: 'POST',
     body: { answer },
   });
+
+export interface Group {
+  _id: string;
+  host: string;
+  members: string[];
+  invite_token: string;
+  expires_at: string;
+}
