@@ -8,6 +8,7 @@ export function List() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [adding, setAdding] = useState(false);
+  const [search, setSearch] = useState('');
 
   const [reloads, setReloads] = useState(0);
 
@@ -40,6 +41,13 @@ export function List() {
           {adding ? 'Close' : 'Add a place'}
         </button>
       </header>
+      <input
+        type="search"
+        placeholder="Search restaurants..."
+        aria-label="Search restaurants"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
       {adding && <AddForm onAdded={() => { setAdding(false); setReloads((n) => n + 1); }} />}
       {loading && <p className="muted">Warming up the oven…</p>}
       {error && <p role="alert" className="error">{error}</p>}
