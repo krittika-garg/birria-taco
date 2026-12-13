@@ -1,5 +1,9 @@
 """
 The logged-in user's personal restaurant list.
+
+An entry may link to a venue in the shared catalog (server.venues) by
+venue_id. Saving with a venue_id copies the venue's name, location,
+neighborhood and cuisine; an update without one unlinks the entry.
 """
 from http import HTTPStatus
 from math import isfinite
@@ -13,6 +17,7 @@ import data.db_connect as dbc
 from security.jwt_auth import login_required
 from server.docs import AUTH_UNAVAILABLE, UNAUTHORIZED
 from places.load import geo_point
+from places.load_venues import VENUES_COLLECT
 from server.neighborhoods import (
     LAT_LON_BODY_NUMERIC_ERROR, find_neighborhood, lat_lon_error,
     parse_lat_lon)
@@ -35,6 +40,9 @@ RADIUS_ERROR = f'radius_km must be greater than 0 and at most {MAX_RADIUS_KM}'
 RADIUS_PARAM = (f'Search radius in km, greater than 0 and at most '
                 f'{MAX_RADIUS_KM} (default {DEFAULT_RADIUS_KM})')
 NOT_FOUND = 'Restaurant not found in your list'
+VENUE_ID_ERROR = 'venue_id must be the id of a venue'
+# A venue is in NYC, so a linked entry's city defaults to this.
+VENUE_CITY = 'New York'
 
 # Documents the request body in Swagger; _parse_restaurant validates.
 RESTAURANT_BODY = ns.model('RestaurantBody', {
@@ -48,6 +56,12 @@ RESTAURANT_BODY = ns.model('RestaurantBody', {
         description='0 to 10, or null; want_to_try entries have none'),
     'lat': fields.Float(description='Latitude; give lat and lon together'),
     'lon': fields.Float(description='Longitude; give lat and lon together'),
+    'venue_id': fields.String(
+        description='Optional id from GET /venues. Links the entry and '
+                    'copies the venue\'s name, location, neighborhood and '
+                    'cuisine (name may then be left out; city defaults '
+                    f'to {VENUE_CITY}). On update, leaving it out unlinks '
+                    'the entry.'),
 })
 
 
@@ -106,6 +120,55 @@ def _tag_neighborhood(restaurant):
         found = find_neighborhood(lat, lon)
     restaurant['neighborhood'] = None if found is None else {
         key: found.get(key) for key in ('name', 'borough', 'code')}
+
+
+def _venue_for(data):
+    """
+    Return (venue, None) for the body's venue_id, (None, None) when it
+    has none, or (None, VENUE_ID_ERROR).
+    """
+    venue_id = data.get('venue_id') if isinstance(data, dict) else None
+    if venue_id is None:
+        return None, None
+    if not isinstance(venue_id, str) or not venue_id.strip():
+        return None, VENUE_ID_ERROR
+    venue = dbc.read_one(VENUES_COLLECT, {'_id': venue_id.strip()})
+    if venue is None:
+        return None, VENUE_ID_ERROR
+    return venue, None
+
+
+def _restaurant_from_body(data):
+    """
+    Parse a POST or PUT body. With a venue_id, the venue's name wins
+    and city defaults to VENUE_CITY. Returns (restaurant, venue or None,
+    None), or (None, None, error_message).
+    """
+    venue, error = _venue_for(data)
+    if error:
+        return None, None, error
+    if venue is not None:
+        data = {'city': VENUE_CITY, **data, 'name': venue['name']}
+    restaurant, error = _parse_restaurant(data)
+    if error:
+        return None, None, error
+    return restaurant, venue, None
+
+
+def _place(restaurant, venue):
+    """
+    Copy venue's location, neighborhood and cuisine (if it has one) onto
+    restaurant and link it; without a venue, tag the neighborhood of the
+    restaurant's own location.
+    """
+    if venue is None:
+        _tag_neighborhood(restaurant)
+        return
+    restaurant['venue_id'] = venue['_id']
+    restaurant['location'] = venue['location']
+    restaurant['neighborhood'] = venue['neighborhood']
+    if venue.get('cuisine'):
+        restaurant['cuisine'] = venue['cuisine']
 
 
 def _borough_of(restaurant):
@@ -171,14 +234,19 @@ class Restaurants(Resource):
     @ns.response(201, 'Saved, as {restaurant: {...}}')
     @ns.response(400, 'The body is not a valid restaurant')
     def post(self):
-        """Save a restaurant to the logged-in user's personal list."""
+        """
+        Save a restaurant to the logged-in user's personal list. With a
+        venue_id, its name, location, neighborhood and cuisine come from
+        that venue in the shared catalog.
+        """
         username = g.current_user
-        restaurant, error = _parse_restaurant(request.get_json(silent=True))
+        restaurant, venue, error = _restaurant_from_body(
+            request.get_json(silent=True))
         if error:
             return {MESSAGE: error}, HTTPStatus.BAD_REQUEST
 
         restaurant['user'] = username
-        _tag_neighborhood(restaurant)
+        _place(restaurant, venue)
         result = dbc.create(RESTAURANTS_COLLECT, restaurant)
         restaurant['_id'] = str(result.inserted_id)
         return {'restaurant': restaurant}, HTTPStatus.CREATED
@@ -269,20 +337,26 @@ class Restaurant(Resource):
     @ns.response(400, 'The body is not a valid restaurant')
     @ns.response(404, NOT_FOUND)
     def put(self, resid):
-        """Update one of the logged-in user's restaurants."""
+        """
+        Update one of the logged-in user's restaurants. A venue_id links
+        it to that venue as on create; leaving venue_id out unlinks it.
+        """
         username = g.current_user
         try:
             obj_id = ObjectId(resid)
         except (InvalidId, TypeError):
             return {MESSAGE: 'Restaurant not found'}, HTTPStatus.NOT_FOUND
 
-        restaurant, error = _parse_restaurant(request.get_json(silent=True))
+        restaurant, venue, error = _restaurant_from_body(
+            request.get_json(silent=True))
         if error:
             return {MESSAGE: error}, HTTPStatus.BAD_REQUEST
 
-        # $set only touches given fields; clear any old location.
+        # $set only touches given fields; clear any old location and
+        # venue link.
         restaurant.setdefault('location', None)
-        _tag_neighborhood(restaurant)
+        restaurant['venue_id'] = None
+        _place(restaurant, venue)
         result = dbc.update(
             RESTAURANTS_COLLECT, {'_id': obj_id, 'user': username},
             restaurant)

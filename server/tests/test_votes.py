@@ -289,18 +289,90 @@ def test_tally_bad_group_id(db):
     assert client_for('bob').get(votes_url('not-an-id')).status_code == 404
 
 
-# --- vote_winner -----------------------------------------------------
+# --- tallying by place ---------------------------------------------
 
-@pytest.mark.parametrize('votes, expected', [
-    ({}, (None, vt.NO_VOTES)),
-    ({'a': 'r1'}, ('r1', None)),
-    ({'a': 'r1', 'b': 'r2', 'c': 'r2'}, ('r2', None)),
-    ({'a': 'r1', 'b': 'r2'}, (None, vt.TIED)),
-    ({'a': 'r1', 'b': 'r1', 'c': 'r2', 'd': 'r2', 'e': 'r3'},
-     (None, vt.TIED)),
-])
-def test_vote_winner(votes, expected):
-    assert vt.vote_winner(votes) == expected
+def entry(user, name, saved_at=0, code='MN17', **extra):
+    """A saved entry as dbc.read returns it, saved_at seconds in."""
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    oid = ObjectId.from_datetime(start + timedelta(seconds=saved_at))
+    # from_datetime zeroes the rest; make ids unique per call.
+    oid = ObjectId(str(oid)[:8] + str(ObjectId())[8:])
+    return {'_id': str(oid), 'user': user, 'name': name,
+            'neighborhood': {'code': code}, **extra}
+
+
+def test_place_tally_merges_entries_of_the_same_place():
+    linked = entry('amy', 'Joe\'s Pizza', venue_id='dohmh-1')
+    unlinked = entry('bob', "  joe's   PIZZA ")
+    other = entry('bob', 'Thai Basil')
+    elsewhere = entry('amy', "Joe's Pizza", code='BK09')
+    options = vt.place_tally(
+        {'amy': linked['_id'], 'bob': unlinked['_id'],
+         'cy': other['_id'], 'dee': elsewhere['_id'], 'eve': 'gone'},
+        [linked, unlinked, other, elsewhere], host='bob')
+    assert [(o['restaurant']['_id'], o['votes']) for o in options] == [
+        (linked['_id'], 2), (elsewhere['_id'], 1), (other['_id'], 1)]
+    assert options[0]['voted'] == {linked['_id'], unlinked['_id']}
+
+
+def test_same_place_is_not_a_tie():
+    linked = entry('amy', 'Pizza', venue_id='dohmh-1')
+    unlinked = entry('bob', 'pizza')
+    options = vt.place_tally({'amy': linked['_id'], 'bob': unlinked['_id']},
+                             [linked, unlinked], host='bob')
+    assert vt.vote_winner(options) == (linked, None)
+
+
+@pytest.mark.parametrize('pick', [0, 1, 2])
+def test_representative_prefers_linked_then_host_then_earliest(pick):
+    early = entry('amy', 'Pizza', saved_at=1)
+    hosts = entry('bob', 'Pizza', saved_at=5)
+    linked = entry('cy', 'Pizza', saved_at=9, venue_id='dohmh-1')
+    entries = [[early, hosts, linked], [early, hosts], [early]][pick]
+    expected = [linked, hosts, early][pick]
+    assert vt.representative(list(reversed(entries)), 'bob') == expected
+
+
+def test_representative_earliest_saved_when_host_has_none():
+    late = entry('amy', 'Pizza', saved_at=50)
+    early = entry('cy', 'Pizza', saved_at=10)
+    assert vt.representative([late, early], 'bob') == early
+
+
+def test_vote_winner():
+    a, b, c = (entry('bob', name) for name in 'ABC')
+    restaurants = [a, b, c]
+
+    def winner(votes):
+        return vt.vote_winner(vt.place_tally(votes, restaurants, 'bob'))
+
+    assert winner({}) == (None, vt.NO_VOTES)
+    assert winner({'x': a['_id']}) == (a, None)
+    assert winner({'x': a['_id'], 'y': b['_id'], 'z': b['_id']}) == (b, None)
+    assert winner({'x': a['_id'], 'y': b['_id']}) == (None, vt.TIED)
+    assert winner({'v': a['_id'], 'w': a['_id'], 'x': b['_id'],
+                   'y': b['_id'], 'z': c['_id']}) == (None, vt.TIED)
+
+
+def test_tally_merges_entries_of_one_place(db):
+    linked = add_restaurant(db, 'alice', "Joe's Pizza", venue_id='dohmh-1',
+                            neighborhood={'code': 'MN17'})
+    unlinked = add_restaurant(db, 'bob', "JOE'S PIZZA",
+                              neighborhood={'code': 'MN17'})
+    group_id = add_group(db, ['bob', 'alice'], votes=[
+        ('bob', unlinked), ('alice', linked)])
+    body = client_for('bob').get(votes_url(group_id)).get_json()
+    assert body['tally'] == [{'restaurant_id': linked,
+                              'name': "Joe's Pizza", 'votes': 2}]
+    # bob voted for his own entry; my_vote is the option's id.
+    assert body['my_vote'] == linked and body['voted'] == 2
+
+
+def test_tally_drops_entries_of_people_who_left(db):
+    gone = add_restaurant(db, 'carol', 'Alpha')
+    group_id = add_group(db, ['bob'], votes=[('bob', gone)])
+    body = client_for('bob').get(votes_url(group_id)).get_json()
+    assert body['tally'] == [] and body['my_vote'] is None
 
 
 # --- POST /groups/<id>/decide ----------------------------------------
@@ -406,12 +478,30 @@ def test_decide_rejects_restaurant_outside_group(db, owner):
     assert response.get_json() == {vt.MESSAGE: vt.RESTAURANT_NOT_IN_GROUP}
 
 
-def test_decide_when_the_leader_was_deleted(db):
+def test_decide_when_the_only_vote_was_deleted(db):
+    # A vote for a deleted entry doesn't count, so there is no leader.
     gone = str(ObjectId())
     group_id = add_group(db, ['bob'], votes=[('bob', gone)])
     response = client_for('bob').post(decide_url(group_id))
-    assert response.status_code == 404
-    assert response.get_json() == {vt.MESSAGE: vt.RESTAURANT_NOT_IN_GROUP}
+    assert response.status_code == 409
+    assert response.get_json() == {vt.MESSAGE: vt.NO_VOTES}
+
+
+def test_decide_merges_votes_and_keeps_the_representative(db):
+    hosts = add_restaurant(db, 'bob', 'pizza place',
+                           neighborhood={'code': 'MN17'})
+    linked = add_restaurant(db, 'alice', 'Pizza Place', venue_id='dohmh-7',
+                            neighborhood={'code': 'MN17'}, cuisine='Pizza')
+    other = add_restaurant(db, 'carol', 'Thai Basil')
+    # 2 votes for one place (two entries) against 1: not a tie.
+    group_id = add_group(db, ['bob', 'alice', 'carol'], votes=[
+        ('bob', hosts), ('alice', linked), ('carol', other)])
+    response = client_for('bob').post(decide_url(group_id))
+    assert response.status_code == 201
+    meal = response.get_json()['meal']
+    assert meal['restaurant_id'] == linked
+    assert db[vt.MEALS_COLLECT][0]['place_key'] == {'name': 'pizza place',
+                                                    'code': 'MN17'}
 
 
 def test_decide_once_then_votes_close(db):

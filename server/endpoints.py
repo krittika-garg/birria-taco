@@ -12,7 +12,7 @@ from flask_cors import CORS
 
 from server import (accounts, follows, groups, health, meetup,
                     neighborhoods, rankings, restaurants, similarity,
-                    states, taste, votes, wrapped)
+                    states, taste, venues, votes, wrapped)
 
 app = Flask(__name__)
 # Set SECRET_KEY in prod; the random fallback resets sessions on restart.
@@ -25,8 +25,8 @@ api = Api(app, security='Bearer', authorizations={
 })
 
 for feature in (accounts, follows, groups, health, meetup, neighborhoods,
-                rankings, restaurants, similarity, states, taste, votes,
-                wrapped):
+                rankings, restaurants, similarity, states, taste, venues,
+                votes, wrapped):
     api.add_namespace(feature.ns)
 
 ENDPOINT_EP = '/endpoints'

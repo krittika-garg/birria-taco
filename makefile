@@ -97,5 +97,8 @@ docs: FORCE
 mongo: FORCE
 	docker start birria-mongo 2>/dev/null || docker run -d --name birria-mongo -p 27017:27017 -v birria-mongo-data:/data/db mongo:7
 
+# Venues load places/raw_data/venues.csv, and are skipped (with a note)
+# until places/fetch_dohmh.py has created it. Never touches the network.
 seed: FORCE
 	PYTHONPATH=$$(pwd) python states/load.py states/raw_data/states.csv && PYTHONPATH=$$(pwd) python places/load.py
+	PYTHONPATH=$$(pwd) python places/load_venues.py
