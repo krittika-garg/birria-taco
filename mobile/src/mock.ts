@@ -22,20 +22,6 @@ export const badges = [
   { label: 'Taste twin', earned: false },
 ];
 
-export const group = {
-  name: 'Friday dinner',
-  endsIn: '1h 42m',
-  members: ['K', 'M', 'D', 'S'],
-  // Everyone else's votes; yours is added on the screen.
-  voted: 3,
-  pick: { cuisine: 'Mexican', why: "Everyone rates it 7+. Nobody's going to be sad.", midpoint: 'Union Square' },
-  options: [
-    { id: 'a', name: 'Birria Corner', meta: 'Group score 8.6 · 12 min avg trip', othersVotes: 1 },
-    { id: 'b', name: 'La Esquinita', meta: 'Group score 8.1 · 15 min avg trip', othersVotes: 1 },
-    { id: 'c', name: 'Taquería Luz', meta: 'Group score 7.9 · 9 min avg trip', othersVotes: 0 },
-  ],
-};
-
 export const wrapped = {
   year: 2026,
   places: 23,

@@ -1,0 +1,320 @@
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError, setSession } from '../api/client';
+import * as endpoints from '../api/endpoints';
+import { AuthProvider } from '../auth/AuthContext';
+import { GroupDetail } from './GroupDetail';
+
+vi.mock('../api/endpoints');
+const mocked = vi.mocked(endpoints);
+
+type Success = (p: { coords: { latitude: number; longitude: number } }) => void;
+type Failure = (e: { code: number; PERMISSION_DENIED: 1; POSITION_UNAVAILABLE: 2; TIMEOUT: 3 }) => void;
+let gps: { ok: Success; fail: Failure }[];
+const getCurrentPosition = vi.fn((ok: Success, fail: Failure) => {
+  gps.push({ ok, fail });
+});
+
+const HOUR = 3_600_000;
+const group = (over: Partial<endpoints.Group> = {}): endpoints.Group => ({
+  id: 'g1',
+  host: 'anu',
+  members: ['anu', 'dan', 'matt'],
+  inviteToken: 't',
+  expiresAt: new Date(Date.now() + HOUR).toISOString(),
+  ...over,
+});
+
+const suggestion = (restaurantId: string, name: string, groupScore: number, estTripMin: number): endpoints.Suggestion => ({
+  restaurantId, name, cuisine: 'Mexican', groupScore, estimated: 0, rating: null, savedBy: 1, distanceKm: 1, avgKm: 2, estTripMin,
+});
+
+const places: endpoints.Suggestions = {
+  midpoint: { lat: 40.73, lon: -73.99 },
+  radiusKm: 2,
+  pick: null,
+  suggestions: [suggestion('r1', 'Birria Corner', 8.64, 12.2), suggestion('r2', 'La Esquinita', 8.1, 15)],
+};
+
+const pick: endpoints.GroupPick = { cuisine: 'Mexican', why: 'Everyone rates it 7+.', score: 8.2, midpoint: 'Union Square' };
+
+const votes = (over: Partial<endpoints.Votes> = {}): endpoints.Votes => ({
+  tally: [
+    { restaurantId: 'r1', name: 'Birria Corner', votes: 2 },
+    { restaurantId: 'r9', name: 'Somewhere Else', votes: 1 },
+  ],
+  myVote: 'r1',
+  voted: 3,
+  members: 3,
+  decision: null,
+  ...over,
+});
+
+const meal = (restaurantId: string, name: string): endpoints.Meal => ({
+  mealId: 'm1', restaurantId, name, cuisine: 'Mexican', members: ['anu', 'dan', 'matt'], decidedBy: 'anu', decidedAt: '2026-12-13T19:00:00Z',
+});
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  gps = [];
+  getCurrentPosition.mockClear();
+  Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
+  Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition }, configurable: true });
+  Object.defineProperty(navigator, 'permissions', {
+    value: { query: vi.fn().mockResolvedValue({ state: 'prompt' }) },
+    configurable: true,
+  });
+  setSession({ username: 'anu', accessToken: 'a', refreshToken: 'r' });
+  mocked.getGroup.mockResolvedValue(group());
+  mocked.getSuggestions.mockResolvedValue(places);
+  mocked.getPick.mockResolvedValue(pick);
+  mocked.getVotes.mockResolvedValue(votes());
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  Object.defineProperty(navigator, 'geolocation', { value: undefined, configurable: true });
+  Object.defineProperty(navigator, 'permissions', { value: undefined, configurable: true });
+});
+
+const renderDetail = () =>
+  render(
+    <AuthProvider>
+      <MemoryRouter initialEntries={['/groups/g1']}>
+        <Routes>
+          <Route path="/groups/:id" element={<GroupDetail />} />
+        </Routes>
+      </MemoryRouter>
+    </AuthProvider>,
+  );
+
+const card = (name: string | RegExp) => screen.getByRole('button', { name: typeof name === 'string' ? new RegExp(`^${name}`) : name });
+const asGuest = () => setSession({ username: 'dan', accessToken: 'a', refreshToken: 'r' });
+
+describe('GroupDetail', () => {
+  it('shows members, the countdown, the pick and vote cards', async () => {
+    renderDetail();
+    expect(screen.getByText('Loading the group…')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Your group' })).toBeInTheDocument();
+    expect(screen.getByText('anu, dan, matt')).toBeInTheDocument();
+    expect(screen.getByText('3 members · 3 voted')).toBeInTheDocument();
+    expect(screen.getByText(/ends in (59m|1h 0m)/)).toBeInTheDocument();
+    expect(screen.getByText('Mexican', { selector: 'strong' })).toBeInTheDocument();
+    expect(screen.getByText('Everyone rates it 7+. Fair midpoint: Union Square.')).toBeInTheDocument();
+    expect(card('Birria Corner')).toHaveTextContent('Group score 8.6 · 12 min avg trip');
+    expect(within(card('Birria Corner')).getByLabelText('2 votes')).toBeInTheDocument();
+    expect(card('Birria Corner')).toHaveAttribute('aria-pressed', 'true');
+    expect(within(card('La Esquinita')).getByLabelText('0 votes')).toBeInTheDocument();
+    expect(card('La Esquinita')).toHaveAttribute('aria-pressed', 'false');
+    // A voted place that isn't a suggestion still shows, with its votes.
+    expect(within(card('Somewhere Else')).getByLabelText('1 vote')).toBeInTheDocument();
+    expect(mocked.getSuggestions).toHaveBeenCalledWith('g1');
+  });
+
+  it('leaves out the midpoint when there is none', async () => {
+    mocked.getPick.mockResolvedValue({ ...pick, midpoint: null });
+    renderDetail();
+    expect(await screen.findByText('Everyone rates it 7+.')).toBeInTheDocument();
+    expect(screen.queryByText(/Fair midpoint/)).toBeNull();
+  });
+
+  describe('empty states', () => {
+    it('no one has shared a location', async () => {
+      mocked.getSuggestions.mockResolvedValue(null);
+      mocked.getVotes.mockResolvedValue(votes({ tally: [], myVote: null, voted: 0 }));
+      renderDetail();
+      expect(await screen.findByText('No one has shared a location yet')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Lock it in/ })).toBeNull();
+    });
+
+    it('no pick', async () => {
+      mocked.getPick.mockResolvedValue(null);
+      renderDetail();
+      expect(await screen.findByText('Not enough taste info for a pick yet')).toBeInTheDocument();
+    });
+
+    it('no suggestions', async () => {
+      mocked.getSuggestions.mockResolvedValue({ ...places, suggestions: [] });
+      renderDetail();
+      expect(await screen.findByText('No saved places near the midpoint')).toBeInTheDocument();
+    });
+
+    it('expired: a 404', async () => {
+      mocked.getGroup.mockRejectedValue(new ApiError(404, 'Group not found'));
+      renderDetail();
+      expect(await screen.findByRole('heading', { name: 'This group has ended' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Back to groups' })).toHaveAttribute('href', '/groups');
+    });
+
+    it('expired: the countdown reaches 0, and polling stops', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      mocked.getGroup.mockResolvedValue(group({ expiresAt: new Date(Date.now() + 5_000).toISOString() }));
+      renderDetail();
+      expect(await screen.findByText(/ends in \ds/)).toBeInTheDocument();
+      // One tick per act: each tick schedules the next after React re-renders.
+      for (let s = 0; s < 6; s++) await act(() => vi.advanceTimersByTimeAsync(1_000));
+      expect(screen.getByRole('heading', { name: 'This group has ended' })).toBeInTheDocument();
+      const calls = mocked.getVotes.mock.calls.length;
+      await act(() => vi.advanceTimersByTimeAsync(20_000));
+      expect(mocked.getVotes).toHaveBeenCalledTimes(calls);
+    });
+
+    it('shows an error with a retry', async () => {
+      mocked.getVotes.mockRejectedValueOnce(new Error('Network down'));
+      renderDetail();
+      expect(await screen.findByRole('alert')).toHaveTextContent('Network down');
+      await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+      expect(await screen.findByRole('heading', { name: 'Your group' })).toBeInTheDocument();
+    });
+  });
+
+  it('votes and refreshes the tally', async () => {
+    mocked.vote.mockResolvedValue({ restaurantId: 'r2' });
+    renderDetail();
+    await screen.findByRole('heading', { name: 'Your group' });
+    mocked.getVotes.mockResolvedValue(votes({
+      tally: [{ restaurantId: 'r2', name: 'La Esquinita', votes: 2 }, { restaurantId: 'r1', name: 'Birria Corner', votes: 1 }],
+      myVote: 'r2',
+    }));
+    await userEvent.click(card('La Esquinita'));
+    expect(mocked.vote).toHaveBeenCalledWith('g1', 'r2');
+    expect(await screen.findByRole('button', { name: /La Esquinita/, pressed: true })).toBeInTheDocument();
+    expect(within(card('La Esquinita')).getByLabelText('2 votes')).toBeInTheDocument();
+  });
+
+  describe('polling', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+    });
+
+    it('refreshes the tally every 10 s, not before', async () => {
+      renderDetail();
+      await screen.findByRole('heading', { name: 'Your group' });
+      expect(mocked.getVotes).toHaveBeenCalledTimes(1);
+      await act(() => vi.advanceTimersByTimeAsync(9_000));
+      expect(mocked.getVotes).toHaveBeenCalledTimes(1);
+      mocked.getVotes.mockResolvedValue(votes({ tally: [{ restaurantId: 'r1', name: 'Birria Corner', votes: 3 }] }));
+      await act(() => vi.advanceTimersByTimeAsync(1_000));
+      expect(mocked.getVotes).toHaveBeenCalledTimes(2);
+      expect(within(card('Birria Corner')).getByLabelText('3 votes')).toBeInTheDocument();
+      expect(mocked.getSuggestions).toHaveBeenCalledTimes(1);
+      expect(mocked.getPick).toHaveBeenCalledTimes(1);
+    });
+
+    it('stops on unmount', async () => {
+      const { unmount } = renderDetail();
+      await screen.findByRole('heading', { name: 'Your group' });
+      unmount();
+      await act(() => vi.advanceTimersByTimeAsync(30_000));
+      expect(mocked.getVotes).toHaveBeenCalledTimes(1);
+    });
+
+    it('stops once decided', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      mocked.decide.mockResolvedValue(meal('r1', 'Birria Corner'));
+      renderDetail();
+      await user.click(await screen.findByRole('button', { name: 'Lock it in: Birria Corner' }));
+      expect(await screen.findByText('Decided: Birria Corner')).toBeInTheDocument();
+      const calls = mocked.getVotes.mock.calls.length;
+      await act(() => vi.advanceTimersByTimeAsync(30_000));
+      expect(mocked.getVotes).toHaveBeenCalledTimes(calls);
+    });
+  });
+
+  describe('deciding', () => {
+    it('the host locks in the leader', async () => {
+      mocked.decide.mockResolvedValue(meal('r1', 'Birria Corner'));
+      renderDetail();
+      await userEvent.click(await screen.findByRole('button', { name: 'Lock it in: Birria Corner' }));
+      expect(mocked.decide).toHaveBeenCalledWith('g1', undefined);
+      expect(await screen.findByText('Decided: Birria Corner')).toBeInTheDocument();
+      expect(card('La Esquinita')).toBeDisabled();
+      expect(screen.queryByRole('button', { name: /Lock it in/ })).toBeNull();
+    });
+
+    it('other members never see the lock controls', async () => {
+      asGuest();
+      renderDetail();
+      expect(await screen.findByRole('heading', { name: 'anu’s group' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /lock it in/i })).toBeNull();
+    });
+
+    it('a 409 lets the host tap a place instead', async () => {
+      mocked.decide
+        .mockRejectedValueOnce(new ApiError(409, 'Tie: pick a restaurant'))
+        .mockResolvedValueOnce(meal('r2', 'La Esquinita'));
+      renderDetail();
+      await userEvent.click(await screen.findByRole('button', { name: 'Lock it in: Birria Corner' }));
+      expect(await screen.findByText(/Tap a place to lock it in/)).toBeInTheDocument();
+      await userEvent.click(card('La Esquinita'));
+      expect(mocked.decide).toHaveBeenLastCalledWith('g1', 'r2');
+      expect(mocked.vote).not.toHaveBeenCalled();
+      expect(await screen.findByText('Decided: La Esquinita')).toBeInTheDocument();
+    });
+
+    it('with no votes the host taps a place to lock it in', async () => {
+      mocked.getVotes.mockResolvedValue(votes({ tally: [], myVote: null, voted: 0 }));
+      mocked.decide.mockResolvedValue(meal('r1', 'Birria Corner'));
+      renderDetail();
+      await userEvent.click(await screen.findByRole('button', { name: 'Tap a place to lock it in' }));
+      await userEvent.click(card('Birria Corner'));
+      expect(mocked.decide).toHaveBeenCalledWith('g1', 'r1');
+    });
+
+    it('shows a decision made by the host to everyone', async () => {
+      asGuest();
+      mocked.getVotes.mockResolvedValue(votes({ decision: meal('r1', 'Birria Corner') }));
+      renderDetail();
+      expect(await screen.findByText('Decided: Birria Corner')).toBeInTheDocument();
+      expect(card('Birria Corner')).toBeDisabled();
+      expect(card('La Esquinita')).toBeDisabled();
+      expect(screen.queryByRole('button', { name: 'Share my location' })).toBeNull();
+    });
+  });
+
+  describe('sharing a location', () => {
+    it('does not ask for GPS until tapped, then shares it and reloads the pick and places', async () => {
+      mocked.getSuggestions.mockResolvedValueOnce(null);
+      mocked.getPick.mockResolvedValueOnce(null);
+      mocked.shareLocation.mockResolvedValue({ lat: 40.7, lon: -74 });
+      renderDetail();
+      expect(await screen.findByText('No one has shared a location yet')).toBeInTheDocument();
+      expect(getCurrentPosition).not.toHaveBeenCalled();
+      await userEvent.click(screen.getByRole('button', { name: 'Share my location' }));
+      expect(getCurrentPosition).toHaveBeenCalledTimes(1);
+      act(() => gps[0].ok({ coords: { latitude: 40.7, longitude: -74 } }));
+      expect(await screen.findByText('Location shared')).toBeInTheDocument();
+      expect(mocked.shareLocation).toHaveBeenCalledWith('g1', { lat: 40.7, lon: -74 });
+      expect(mocked.shareLocation).toHaveBeenCalledTimes(1);
+      expect(screen.getByText(/Fair midpoint: Union Square/)).toBeInTheDocument();
+      expect(card('Birria Corner')).toBeInTheDocument();
+      expect(screen.queryByText('No one has shared a location yet')).toBeNull();
+    });
+
+    it('falls back to a neighborhood when GPS is denied', async () => {
+      const chelsea: endpoints.Neighborhood = {
+        code: 'MN13', name: 'Chelsea', borough: 'Manhattan', center: { lat: 40.7465, lon: -74.0014 }, residential: true,
+      };
+      mocked.listNeighborhoods.mockResolvedValue([chelsea]);
+      mocked.shareLocation.mockResolvedValue(chelsea.center);
+      renderDetail();
+      await userEvent.click(await screen.findByRole('button', { name: 'Share my location' }));
+      act(() => gps[0].fail({ code: 1, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }));
+      await userEvent.selectOptions(await screen.findByLabelText('Or choose your neighborhood'), 'MN13');
+      expect(await screen.findByText('Location shared: Chelsea')).toBeInTheDocument();
+      expect(mocked.shareLocation).toHaveBeenCalledWith('g1', chelsea.center);
+    });
+
+    it('offers the neighborhood picker straight away on plain http', async () => {
+      Object.defineProperty(window, 'isSecureContext', { value: false, configurable: true });
+      mocked.listNeighborhoods.mockResolvedValue([]);
+      renderDetail();
+      await userEvent.click(await screen.findByRole('button', { name: 'Share my location' }));
+      expect(getCurrentPosition).not.toHaveBeenCalled();
+      expect(screen.getByText(/HTTPS or on localhost/)).toBeInTheDocument();
+      expect(await screen.findByText('No neighborhoods to choose from.')).toBeInTheDocument();
+    });
+  });
+});

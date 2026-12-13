@@ -84,6 +84,7 @@ describe('Login', () => {
 
 describe('login guard', () => {
   it('sends a logged-out visitor to login and back to the page they wanted', async () => {
+    mocked.listGroups.mockResolvedValue([]);
     render(
       <AuthProvider>
         <MemoryRouter initialEntries={['/groups']}>
@@ -93,7 +94,7 @@ describe('login guard', () => {
     );
     expect(screen.getByRole('button', { name: 'Log in' })).toBeInTheDocument();
     await logIn();
-    expect(await screen.findByRole('heading', { name: 'Vote on a spot' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Groups' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Log in' })).toBeNull();
   });
 });

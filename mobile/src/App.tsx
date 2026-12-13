@@ -2,7 +2,9 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import { AuthProvider } from './auth/AuthContext';
 import { useAuth } from './auth/useAuth';
 import { BottomNav } from './components/BottomNav';
+import { GroupDetail } from './screens/GroupDetail';
 import { Groups } from './screens/Groups';
+import { JoinGroup } from './screens/JoinGroup';
 import { List } from './screens/List';
 import { Login } from './screens/Login';
 import { Me } from './screens/Me';
@@ -32,6 +34,8 @@ export function AppRoutes() {
         <Route path="/rank" element={<Rank />} />
         <Route path="/nearby" element={<Nearby />} />
         <Route path="/groups" element={<Groups />} />
+        <Route path="/groups/:id" element={<GroupDetail />} />
+        <Route path="/join/:token" element={<JoinGroup />} />
         <Route path="/me" element={<Me />} />
       </Route>
       <Route path="/wrapped" element={<Wrapped />} />
