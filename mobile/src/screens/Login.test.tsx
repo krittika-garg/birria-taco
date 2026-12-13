@@ -43,6 +43,13 @@ async function logIn() {
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
 }
 
+async function signUp() {
+  await userEvent.click(screen.getByRole('button', { name: 'New here? Sign up' }));
+  await userEvent.type(screen.getByLabelText('Username'), 'anu');
+  await userEvent.type(screen.getByLabelText('Password'), 'secret-pass');
+  await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
+}
+
 describe('Login', () => {
   it('goes to the list by default', async () => {
     renderLogin();
@@ -64,6 +71,36 @@ describe('Login', () => {
     await userEvent.type(screen.getByLabelText('Password'), 'secret-pass');
     await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
     expect(await screen.findByTestId('where')).toHaveTextContent('/join/abc123');
+  });
+
+  it('sends a brand-new account to the taste quiz', async () => {
+    renderLogin();
+    await signUp();
+    expect(await screen.findByTestId('where')).toHaveTextContent(/^\/onboarding$/);
+    expect(mocked.register).toHaveBeenCalledWith('anu', 'secret-pass');
+  });
+
+  it('lets a pending invite win over the taste quiz', async () => {
+    renderLogin({ from: '/groups?join=abc' });
+    await signUp();
+    expect(await screen.findByTestId('where')).toHaveTextContent(/^\/groups\?join=abc$/);
+  });
+
+  it('never sends an existing user logging in to the quiz', async () => {
+    renderLogin();
+    await logIn();
+    expect(await screen.findByTestId('where')).toHaveTextContent(/^\/list$/);
+  });
+
+  it('goes to the list when logging in after a failed sign-up', async () => {
+    mocked.register.mockRejectedValue(new Error('Username taken'));
+    renderLogin();
+    await signUp();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Username taken');
+    await userEvent.click(screen.getByRole('button', { name: 'Have an account? Log in' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+    expect(await screen.findByTestId('where')).toHaveTextContent(/^\/list$/);
+    expect(mocked.login).toHaveBeenCalledWith('anu', 'secret-pass');
   });
 
   it.each(['//evil.example/x', '/\\evil.example', '/%2F%2Fevil.example', 'javascript:alert(1)'])(

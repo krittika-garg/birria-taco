@@ -62,7 +62,8 @@ npm test
 | Screen | Data |
 |---|---|
 | Log in / Sign up | Real: `/login`, `/register` |
-| My list, Add a place | Real: `/restaurants`, `/rankings` |
+| My list, Add a place | Real: `/restaurants`, `/rankings`, `/venues` |
+| Onboarding quiz, Taste & diet | Real: `/taste-quiz`, `/taste-profile`, `/taste-profile/overrides` and `/restrictions` |
 | Rank ("Which cookie crumbles?") | Real: `/rank-sessions` and its `/answer` endpoint |
 | Nearby: notes from people you follow, leave a note | Real: `/notes/nearby`, `/notes`, `/restaurants` (needs GPS: see "Run it") |
 | Groups: create, invite, join, share location, vote, decide | Real: `/groups`, `/groups/join/<token>`, `/groups/<id>/location`, `/pick`, `/suggestions`, `/vote`, `/votes`, `/decide` |

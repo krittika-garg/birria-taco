@@ -70,6 +70,7 @@ export function Me() {
 
       <MeBadges username={name} />
 
+      <Link className="btn" to="/me/taste">Taste & diet</Link>
       <Link className="btn primary" to="/wrapped">See my Palate Wrapped</Link>
       <button className="btn link" onClick={logOut}>Log out</button>
       <button className="btn link" onClick={everywhere}>Log out on every device</button>

@@ -1,6 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { addRestaurant, getRankings, listRestaurants, type Restaurant, type Status } from '../api/endpoints';
+import {
+  addRestaurant,
+  getRankings,
+  listRestaurants,
+  type Restaurant,
+  type Status,
+  type Venue,
+} from '../api/endpoints';
+import { PickedVenue, VenuePicker } from '../components/VenuePicker';
 
 export function List() {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
@@ -96,29 +104,50 @@ function AddForm({ onAdded }: { onAdded: () => void }) {
   const [cuisine, setCuisine] = useState('');
   const [status, setStatus] = useState<Status>('visited');
   const [error, setError] = useState('');
+  // Search the catalog by default; manual entry is the fallback.
+  const [manual, setManual] = useState(false);
+  const [venue, setVenue] = useState<Venue | null>(null);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    // Enter in the search box isn't a save.
+    if (!venue && !manual) return;
     try {
-      await addRestaurant({ name, city, cuisine, status });
+      await addRestaurant(
+        venue ? { name: venue.name, city: 'New York', status, venueId: venue.id } : { name, city, cuisine, status },
+      );
       onAdded();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save it');
     }
   }
 
+  function addManually(typed: string) {
+    setName(typed);
+    setManual(true);
+  }
+
   return (
     <form className="card stack" onSubmit={submit}>
-      <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
-      <label className="field">City<input value={city} onChange={(e) => setCity(e.target.value)} required /></label>
-      <label className="field">Cuisine<input value={cuisine} onChange={(e) => setCuisine(e.target.value)} /></label>
-      <fieldset className="segmented">
+      {venue ? (
+        <PickedVenue venue={venue} onChange={() => setVenue(null)} />
+      ) : !manual ? (
+        <VenuePicker onPick={setVenue} onManual={addManually} />
+      ) : (
+        <>
+          <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
+          <label className="field">City<input value={city} onChange={(e) => setCity(e.target.value)} required /></label>
+          <label className="field">Cuisine<input value={cuisine} onChange={(e) => setCuisine(e.target.value)} /></label>
+          <button type="button" className="btn link" onClick={() => setManual(false)}>Search instead</button>
+        </>
+      )}
+      {(venue || manual) && <fieldset className="segmented">
         <legend className="sr-only">Have you been?</legend>
         <label><input type="radio" checked={status === 'visited'} onChange={() => setStatus('visited')} /> Been there</label>
         <label><input type="radio" checked={status === 'want_to_try'} onChange={() => setStatus('want_to_try')} /> Want to try</label>
-      </fieldset>
+      </fieldset>}
       {error && <p role="alert" className="error">{error}</p>}
-      <button className="btn primary">Save</button>
+      {(venue || manual) && <button className="btn primary">Save</button>}
     </form>
   );
 }

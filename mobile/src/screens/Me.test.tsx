@@ -98,4 +98,9 @@ describe('Me', () => {
     expect(stat('notes')).toBe('–');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
+
+  it('links to Taste & diet', () => {
+    renderMe();
+    expect(screen.getByRole('link', { name: 'Taste & diet' })).toHaveAttribute('href', '/me/taste');
+  });
 });

@@ -9,7 +9,9 @@ import { List } from './screens/List';
 import { Login } from './screens/Login';
 import { Me } from './screens/Me';
 import { Nearby } from './screens/Nearby';
+import { Onboarding } from './screens/Onboarding';
 import { Rank } from './screens/Rank';
+import { TasteDiet } from './screens/TasteDiet';
 import { Wrapped } from './screens/Wrapped';
 
 function LoggedIn() {
@@ -38,6 +40,8 @@ export function AppRoutes() {
         <Route path="/join/:token" element={<JoinGroup />} />
         <Route path="/me" element={<Me />} />
         <Route path="/wrapped" element={<Wrapped />} />
+        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/me/taste" element={<TasteDiet />} />
       </Route>
       <Route path="*" element={<Navigate to="/list" replace />} />
     </Routes>
