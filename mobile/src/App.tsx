@@ -37,8 +37,8 @@ export function AppRoutes() {
         <Route path="/groups/:id" element={<GroupDetail />} />
         <Route path="/join/:token" element={<JoinGroup />} />
         <Route path="/me" element={<Me />} />
+        <Route path="/wrapped" element={<Wrapped />} />
       </Route>
-      <Route path="/wrapped" element={<Wrapped />} />
       <Route path="*" element={<Navigate to="/list" replace />} />
     </Routes>
   );

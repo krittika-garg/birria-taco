@@ -18,6 +18,8 @@ beforeEach(() => {
   mocked.listRestaurants.mockResolvedValue([place, { ...place, _id: 'r2' }]);
   mocked.getFollowers.mockResolvedValue(['krisha']);
   mocked.getFollowing.mockResolvedValue(['dan', 'matt', 'sihan']);
+  mocked.getBadges.mockResolvedValue([]);
+  mocked.getNoteCount.mockResolvedValue(5);
 });
 
 const renderMe = () =>
@@ -78,5 +80,22 @@ describe('Me', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Log out on every device' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Network down');
     expect(getSession()).not.toBeNull();
+  });
+
+  it('shows the note count', async () => {
+    renderMe();
+    await screen.findByText('5');
+    expect(stat('notes')).toBe('5');
+    expect(mocked.getNoteCount).toHaveBeenCalledWith('anu');
+  });
+
+  it('still shows the other stats when the note count fails', async () => {
+    mocked.getNoteCount.mockRejectedValue(new Error('Network down'));
+    renderMe();
+    await screen.findByText('3');
+    expect(stat('places')).toBe('2');
+    expect(stat('followers')).toBe('1');
+    expect(stat('notes')).toBe('–');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
