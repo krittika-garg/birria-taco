@@ -1,16 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { follow, getFollowers, getFollowing, listRestaurants, unfollow } from '../api/endpoints';
+import { follow, getFollowers, getFollowing, getNoteCount, listRestaurants, unfollow } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
-import { badges } from '../mock';
+import { MeBadges } from '../components/MeBadges';
+import './Me.css';
 
 export function Me() {
   const { session, logOut, logOutEverywhere } = useAuth();
   const name = session?.username ?? 'you';
-  const baked = badges.filter((b) => b.earned).length;
   const [places, setPlaces] = useState<number | null>(null);
   const [followers, setFollowers] = useState<string[] | null>(null);
   const [following, setFollowing] = useState<string[] | null>(null);
+  const [notes, setNotes] = useState<number | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -23,6 +24,17 @@ export function Me() {
         setFollowing(mine);
       })
       .catch((err) => active && setError(err instanceof Error ? err.message : 'Could not load your profile'));
+    return () => {
+      active = false;
+    };
+  }, [name]);
+
+  // Separate so a failed note count never hides the other stats; it just stays "–".
+  useEffect(() => {
+    let active = true;
+    getNoteCount(name)
+      .then((count) => active && setNotes(count))
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -46,30 +58,17 @@ export function Me() {
         </span>
       </header>
 
-      <div className="stats">
+      <div className="stats four">
         <Stat value={places} label="places" />
         <Stat value={followers?.length} label="followers" />
         <Stat value={following?.length} label="following" />
+        <Stat value={notes} label="notes" />
       </div>
       {error && <p role="alert" className="error">{error}</p>}
 
       {following && <Friends following={following} onChange={setFollowing} />}
 
-      <section className="jar" aria-labelledby="jar-title">
-        <div className="row">
-          <h2 id="jar-title" className="display small">Cookie jar</h2>
-          <span className="small">{baked} of {badges.length} baked</span>
-        </div>
-        <ul className="badges">
-          {badges.map((b) => (
-            <li key={b.label} className={b.earned ? 'badge' : 'badge locked'}>
-              <span className="badge-cookie" />
-              <span>{b.label}</span>
-              {!b.earned && <span className="sr-only">(not earned yet)</span>}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <MeBadges username={name} />
 
       <Link className="btn primary" to="/wrapped">See my Palate Wrapped</Link>
       <button className="btn link" onClick={logOut}>Log out</button>

@@ -1,0 +1,2 @@
+/* Wrapped now sits inside the app shell, so leave room for the bottom nav. */
+.screen.wrapped { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }

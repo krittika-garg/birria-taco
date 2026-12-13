@@ -57,7 +57,7 @@ npm test
 
 `npm run build` makes the production bundle in `dist/`.
 
-## What's real and what's mock data
+## Where each screen's data comes from
 
 | Screen | Data |
 |---|---|
@@ -68,10 +68,11 @@ npm test
 | Groups: create, invite, join, share location, vote, decide | Real: `/groups`, `/groups/join/<token>`, `/groups/<id>/location`, `/pick`, `/suggestions`, `/vote`, `/votes`, `/decide` |
 | Me: places, followers, following, log out everywhere | Real: `/restaurants`, `/users/<name>/followers` and `/following`, `/logout/all` |
 | Me: follow and unfollow friends | Real: `/users/<name>/follow` |
-| Me: cookie jar badges, Palate Wrapped | Mock |
+| Me: badges, note count | Real: `/users/<name>/badges`, `/users/<name>/notes/count` |
+| Palate Wrapped | Real: `/users/<name>/wrapped` |
 
-When a backend endpoint lands, replace the matching export in `src/mock.ts` with a
-call in `src/api/endpoints.ts`.
+Every screen calls the real API through `src/api/endpoints.ts`; there's no mock data
+left.
 
 ## How it's laid out
 
