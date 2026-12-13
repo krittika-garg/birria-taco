@@ -178,8 +178,8 @@ def build_taste_data(ordered, restaurants, doc):
     """
     Combine a ranked list, the user's restaurant docs (with string _id)
     and their taste_profiles doc into {places: {place key: score},
-    cuisines: {cuisine: score}, mean}. A place saved twice keeps its
-    better score.
+    cuisines: {cuisine: score}, mean, restrictions: {diet, allergies}}.
+    A place saved twice keeps its better score.
     """
     scores = personal_scores(ordered)
     places = {}
@@ -195,6 +195,7 @@ def build_taste_data(ordered, restaurants, doc):
         'places': places,
         'cuisines': {p['cuisine']: p['score'] for p in profile['cuisines']},
         'mean': (sum(scores.values()) / len(scores)) if scores else None,
+        'restrictions': profile['restrictions'],
     }
 
 
