@@ -94,7 +94,7 @@ def test_empty_user(store):
     body = response.get_json()
     assert body['user'] == 'bob'
     assert [b['id'] for b in body['badges']] == [
-        'first_takeout', 'ranked_10', 'group_regular', 'note_dropper',
+        'first_ranking', 'ranked_10', 'group_regular', 'note_dropper',
         'spice_tier', 'late_night_5', 'all_5_boroughs', 'streetpass_10',
         'taste_twin']
     assert all(b['earned'] is False and b['earned_at'] is None
@@ -128,15 +128,15 @@ def test_earning_stores_with_event_time(store):
     store['notes'] = [{'author': 'bob', 'created_at': datetime(2026, 2, 3)},
                       {'author': 'bob'}]  # no created_at: ignored
     badges = by_id(badges_of('bob'))
-    assert badges['first_takeout'] == {
-        'id': 'first_takeout', 'label': 'First takeout', 'earned': True,
+    assert badges['first_ranking'] == {
+        'id': 'first_ranking', 'label': 'First ranking', 'earned': True,
         'progress': 1, 'target': 1, 'earned_at': '2025-12-31'}
     assert badges['note_dropper']['earned_at'] == '2026-02-02'
     assert store['writes'] == [
         ('user_badges', {'user': 'bob', 'badge_id': badge_id},
          {'$setOnInsert': {'earned_at': when}}, True)
         for badge_id, when in (
-            ('first_takeout', ranked.replace(tzinfo=timezone.utc)),
+            ('first_ranking', ranked.replace(tzinfo=timezone.utc)),
             ('note_dropper', datetime(2026, 2, 3, tzinfo=timezone.utc)))]
 
 

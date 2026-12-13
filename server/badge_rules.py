@@ -4,7 +4,7 @@ access. Each rule returns {earned, progress, target, earned_at}, where
 progress is capped at target and earned_at is the (UTC) time of the
 event that crossed the threshold, or None.
 
-- First takeout: your first ranked place.
+- First ranking: your first ranked place.
 - Ranked 10: 10 ranked places.
 - Group regular: 5 meals.
 - Note dropper: your first note left.
@@ -40,7 +40,7 @@ LATE_TARGET = 5
 FINDS_TARGET = 10
 TWIN_THRESHOLD = 0.6
 
-FIRST_TAKEOUT = 'first_takeout'
+FIRST_RANKING = 'first_ranking'
 RANKED_10 = 'ranked_10'
 GROUP_REGULAR = 'group_regular'
 NOTE_DROPPER = 'note_dropper'
@@ -52,7 +52,7 @@ TASTE_TWIN = 'taste_twin'
 
 # (id, label), in the order the response lists them.
 BADGES = (
-    (FIRST_TAKEOUT, 'First takeout'),
+    (FIRST_RANKING, 'First ranking'),
     (RANKED_10, 'Ranked 10'),
     (GROUP_REGULAR, 'Group regular'),
     (NOTE_DROPPER, 'Note dropper'),
@@ -175,7 +175,7 @@ def evaluate(data, now):
     ranked = ranked_places(data['ordered'], data['restaurants'])
     ranked_times = [t for _, t in ranked]
     return {
-        FIRST_TAKEOUT: count_rule(ranked_times, 1),
+        FIRST_RANKING: count_rule(ranked_times, 1),
         RANKED_10: count_rule(ranked_times, RANKED_TARGET),
         GROUP_REGULAR: count_rule(data['meal_times'], MEALS_TARGET),
         NOTE_DROPPER: count_rule(data['note_times'], 1),

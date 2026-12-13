@@ -1,5 +1,6 @@
 """Badges end to end against real MongoDB."""
 import re
+from datetime import datetime
 from math import pi
 
 TIMES_SQUARE = (40.7580, -73.9855)
@@ -41,25 +42,40 @@ def test_badges_earned_and_kept(login, db):
 
     resid = save(bob, 'Birria Corner', 'tacos')
     rank(bob, resid)
-    first = badges(bob, 'bob')['first_takeout']
+    first = badges(bob, 'bob')['first_ranking']
     assert first['earned'] is True and first['progress'] == 1
     assert re.fullmatch(r'\d{4}-\d{2}-\d{2}', first['earned_at'])
     assert db.user_badges.count_documents(
-        {'user': 'bob', 'badge_id': 'first_takeout'}) == 1
+        {'user': 'bob', 'badge_id': 'first_ranking'}) == 1
 
     # Seen again: the same row and date.
-    assert badges(bob, 'bob')['first_takeout'] == first
+    assert badges(bob, 'bob')['first_ranking'] == first
     assert db.user_badges.count_documents({'user': 'bob'}) == 1
 
     # Deleting the place drops progress but keeps the badge.
     assert bob.delete(f'/restaurants/{resid}').status_code == 200
-    kept = badges(bob, 'bob')['first_takeout']
+    kept = badges(bob, 'bob')['first_ranking']
     assert kept == {**first, 'progress': 0}
 
     # No notes left or found yet: the note badges show zero.
     found = badges(bob, 'bob')
     assert found['note_dropper']['progress'] == 0
     assert found['streetpass_10']['progress'] == 0
+
+
+def test_retired_badge_id_is_ignored(login, db):
+    # first_ranking was called first_takeout; a row stored under the old
+    # id is ignored and the badge is recorded under the new one.
+    bob = login('bob')
+    db.user_badges.insert_one({'user': 'bob', 'badge_id': 'first_takeout',
+                               'earned_at': datetime(2024, 1, 1)})
+    rank(bob, save(bob, 'Birria Corner', 'tacos'))
+    found = badges(bob, 'bob')
+    assert 'first_takeout' not in found
+    assert found['first_ranking']['earned'] is True
+    assert found['first_ranking']['earned_at'] != '2024-01-01'
+    assert db.user_badges.count_documents(
+        {'user': 'bob', 'badge_id': 'first_ranking'}) == 1
 
 
 def test_group_regular(login, db):
@@ -89,9 +105,9 @@ def test_only_yourself_and_followers(login):
         assert response.get_json() == {'Message': 'User not found'}
 
     assert amy.post('/users/bob/follow').status_code == 200
-    assert badges(amy, 'bob')['first_takeout']['earned'] is True
+    assert badges(amy, 'bob')['first_ranking']['earned'] is True
     # bob follows amy, so he can see hers.
-    assert badges(bob, 'amy')['first_takeout']['earned'] is False
+    assert badges(bob, 'amy')['first_ranking']['earned'] is False
 
 
 def north(meters):
