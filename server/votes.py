@@ -3,6 +3,11 @@ Group voting: each member backs one restaurant that someone in the group
 has saved, and everyone sees the tally. Votes live on the group doc, so
 they go away with the group when its 2 hours are up.
 
+Votes are tallied by place (server.meetup._place_key), not by saved
+entry: when two members saved the same restaurant, perhaps one linked to
+the venues catalog and one not, votes for either entry count for one
+option, shown as one representative entry (see representative).
+
 When the host decides, the outcome is kept as a meal: one permanent
 document in the meals collection per decided group, recording who was
 there, where they went and its cuisine. Meals outlive the group, so the
@@ -70,8 +75,6 @@ def _group_restaurant(group, resid):
     obj_id = _object_id(resid)
     if not obj_id:
         return None
-    # ponytail: restaurants are per-user docs, so two members saving
-    # the same place split its votes; fixed by the shared catalog.
     return dbc.read_one(RESTAURANTS_COLLECT, {
         '_id': obj_id, 'user': {'$in': group['members']}})
 
@@ -96,21 +99,50 @@ def decision(group_id):
     return meal and _meal_json(meal)
 
 
-def vote_winner(votes):
+def representative(entries, host):
     """
-    Return (restaurant_id, None) for the clear leader of {user:
-    restaurant_id}, or (None, NO_VOTES / TIED) when there is none.
+    The one entry that stands for a place: a venue-linked entry first,
+    then the host's own, then the earliest saved.
     """
-    counts = {}
+    return min(entries, key=lambda r: (r.get('venue_id') is None,
+                                       r.get('user') != host,
+                                       ObjectId(r['_id'])))
+
+
+def place_tally(votes, restaurants, host):
+    """
+    Tally {user: restaurant_id} by place. restaurants are the current
+    members' saved entries (string _id); votes for anything else are
+    dropped. Returns [{restaurant, votes, voted}]: one per place with
+    votes, its representative entry, its vote count and the ids voted
+    for, most votes first, then by name.
+    """
+    by_place = {}
+    for restaurant in restaurants:
+        by_place.setdefault(_place_key(restaurant), []).append(restaurant)
+    place_of = {r['_id']: key
+                for key, entries in by_place.items() for r in entries}
+    voted = {}
     for resid in votes.values():
-        counts[resid] = counts.get(resid, 0) + 1
-    if not counts:
+        if resid in place_of:
+            voted.setdefault(place_of[resid], []).append(resid)
+    options = [{'restaurant': representative(by_place[key], host),
+                'votes': len(ids), 'voted': set(ids)}
+               for key, ids in voted.items()]
+    options.sort(key=lambda o: (-o['votes'], o['restaurant']['name']))
+    return options
+
+
+def vote_winner(options):
+    """
+    Return (representative restaurant, None) for the clear leader of
+    place_tally's options, or (None, NO_VOTES / TIED) when there is none.
+    """
+    if not options:
         return None, NO_VOTES
-    top = max(counts.values())
-    leaders = [resid for resid, n in counts.items() if n == top]
-    if len(leaders) > 1:
+    if len(options) > 1 and options[1]['votes'] == options[0]['votes']:
         return None, TIED
-    return leaders[0], None
+    return options[0]['restaurant'], None
 
 
 def new_meal(group, restaurant, host, now):
@@ -140,6 +172,14 @@ def _current_votes(group):
     members = set(group['members'])
     return {v['user']: v['restaurant_id'] for v in group.get('votes', [])
             if v.get('user') in members}
+
+
+def _tally(group):
+    """(votes, place_tally options) for group's current members."""
+    votes = _current_votes(group)
+    restaurants = dbc.read(RESTAURANTS_COLLECT, no_id=False, filt={
+        'user': {'$in': list(group['members'])}})
+    return votes, place_tally(votes, restaurants, group['host'])
 
 
 @ns.route(VOTE_EP)
@@ -195,31 +235,26 @@ class GroupVotes(Resource):
     @ns.response(404, NOT_MEMBER)
     def get(self, group_id):
         """
-        Return the tally, most votes first, with your own vote and the
-        host's decision once there is one. Votes for restaurants deleted
-        since are dropped. Who voted for what stays private.
+        Return the tally by place, most votes first, with your own vote
+        and the host's decision once there is one. Votes for entries of
+        the same restaurant count as one option, shown as one
+        representative restaurant_id; my_vote is that id for your vote.
+        Votes for restaurants deleted since, or saved only by people who
+        left, are dropped. Who voted for what stays private.
         """
         group = _member_group(group_id)
         if not group:
             return {MESSAGE: GROUP_NOT_FOUND}, HTTPStatus.NOT_FOUND
-        votes = _current_votes(group)
-        counts = {}
-        for resid in votes.values():
-            counts[resid] = counts.get(resid, 0) + 1
-
-        ids = [_object_id(r) for r in counts]
-        names = {r['_id']: r['name'] for r in dbc.read(
-            RESTAURANTS_COLLECT, no_id=False,
-            filt={'_id': {'$in': [i for i in ids if i]}},
-            projection={'name': 1})}
-        tally = [{'restaurant_id': resid, 'name': names[resid],
-                  'votes': n} for resid, n in counts.items()
-                 if resid in names]
-        tally.sort(key=lambda t: (-t['votes'], t['name']))
-        my_vote = votes.get(g.current_user)
+        votes, options = _tally(group)
+        tally = [{'restaurant_id': o['restaurant']['_id'],
+                  'name': o['restaurant']['name'], 'votes': o['votes']}
+                 for o in options]
+        mine = votes.get(g.current_user)
+        my_vote = next((o['restaurant']['_id'] for o in options
+                        if mine in o['voted']), None)
         return {
             'tally': tally,
-            'my_vote': my_vote if my_vote in names else None,
+            'my_vote': my_vote,
             'voted': sum(t['votes'] for t in tally),
             'members': len(group['members']),
             'decision': decision(group['_id']),
@@ -244,8 +279,9 @@ class GroupDecide(Resource):
         """
         Host only: settle where the group is eating and keep it as a
         meal. Body {"restaurant_id": "..."} picks the place; an empty
-        body takes the vote leader. Each group decides once, and voting
-        closes.
+        body takes the place with the most votes (votes for entries of
+        the same restaurant count together) and keeps its representative
+        entry. Each group decides once, and voting closes.
         """
         group = _member_group(group_id)
         if not group:
@@ -256,14 +292,16 @@ class GroupDecide(Resource):
         data = request.get_json(silent=True)
         resid = data.get('restaurant_id') if isinstance(data, dict) else None
         if resid is None:
-            resid, error = vote_winner(_current_votes(group))
+            restaurant, error = vote_winner(_tally(group)[1])
             if error:
                 return {MESSAGE: error}, HTTPStatus.CONFLICT
         elif not isinstance(resid, str) or not resid:
             return {MESSAGE: RESTAURANT_ID_REQUIRED}, HTTPStatus.BAD_REQUEST
-        restaurant = _group_restaurant(group, resid)
-        if not restaurant:
-            return {MESSAGE: RESTAURANT_NOT_IN_GROUP}, HTTPStatus.NOT_FOUND
+        else:
+            restaurant = _group_restaurant(group, resid)
+            if not restaurant:
+                return {MESSAGE: RESTAURANT_NOT_IN_GROUP}, \
+                    HTTPStatus.NOT_FOUND
 
         meal = new_meal(group, restaurant, me, _now())
         try:

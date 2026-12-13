@@ -156,6 +156,20 @@ def upsert(collection, filters, update_dict, db=SE_DB):
 
 
 @needs_connection
+def upsert_many(collection, pairs, db=SE_DB):
+    """
+    Upsert many documents in one bulk write, for loaders. pairs is a
+    list of (filters, update_dict), each treated as in upsert(). Returns
+    the BulkWriteResult, or None when pairs is empty.
+    """
+    ops = [pm.UpdateOne(filters, {'$set': update_dict}, upsert=True)
+           for filters, update_dict in pairs]
+    if not ops:
+        return None
+    return client[db][collection].bulk_write(ops, ordered=False)
+
+
+@needs_connection
 def create_index(collection, keys, db=SE_DB, **kwargs):
     """
     Create an index if it doesn't already exist.
@@ -166,14 +180,17 @@ def create_index(collection, keys, db=SE_DB, **kwargs):
 
 @needs_connection
 def read(collection, db=SE_DB, no_id=True, filt=None,
-         projection=None) -> list:
+         projection=None, limit=0) -> list:
     """
     Returns a list from the db, optionally restricted by a filter.
     A projection (e.g. {'boundary': 0}) limits which fields come back.
+    A positive limit returns at most that many docs (0 means all).
     """
     coll = client[db][collection]
     cursor = (coll.find(filt or {}, projection) if projection
               else coll.find(filt or {}))
+    if limit:
+        cursor = cursor.limit(limit)
     ret = []
     for doc in cursor:
         if no_id:
@@ -223,3 +240,8 @@ def initialize_indexes():
     # Comparisons from "which was better?" answers, for Bradley-Terry.
     create_index('comparisons', [('user', 1)])
     create_index('comparisons', [('created_at', -1)])
+    # The shared restaurant catalog (places/load_venues.py).
+    create_index('venues', [('location', '2dsphere')])
+    create_index('venues', [('source.camis', 1)], unique=True)
+    create_index('venues', [('neighborhood.code', 1)])
+    create_index('venues', [('name_key', 1)])

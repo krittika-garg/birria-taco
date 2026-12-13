@@ -48,6 +48,24 @@ ALIASES = {
     'steak': 'Steakhouse', 'steakhouse': 'Steakhouse',
     'vegan': 'Vegetarian', 'plant-based': 'Vegetarian',
     'pho': 'Vietnamese', 'banh mi': 'Vietnamese', 'bánh mì': 'Vietnamese',
+    # NYC health inspection (DOHMH) cuisine_description values, for the
+    # venues catalog. Mixed ones such as "Chinese/Japanese" or
+    # "Asian/Asian Fusion" are left out on purpose: they stay None.
+    'bagels/pretzels': 'Bakery', 'bakery products/desserts': 'Bakery',
+    'donuts': 'Bakery',
+    'chicken': 'American', 'hotdogs': 'American',
+    'hotdogs/pretzels': 'American', 'pancakes/waffles': 'American',
+    'sandwiches/salads/mixed buffet': 'American', 'cajun': 'American',
+    'creole': 'American', 'creole/cajun': 'American',
+    'californian': 'American', 'southwestern': 'American',
+    'soul': 'American',  # "Soul Food", after the trailing "food" goes
+    'coffee/tea': 'Cafe',
+    'frozen desserts': 'Dessert', 'nuts/confectionary': 'Dessert',
+    'bangladeshi': 'Indian',
+    'chilean': 'Latin American',
+    'egyptian': 'Middle Eastern', 'iranian': 'Middle Eastern',
+    'basque': 'Spanish',
+    'vietnamese/cambodian/malaysia': 'Vietnamese',
 }
 
 _CANONICAL = {cuisine.casefold(): cuisine for cuisine in CUISINES}

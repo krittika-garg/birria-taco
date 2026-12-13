@@ -37,6 +37,39 @@ def test_normalize_cuisine(text, expected):
     assert normalize_cuisine(text) == expected
 
 
+@pytest.mark.parametrize('text, expected', [
+    # DOHMH cuisine_description values, as the venues loader sees them.
+    ('American', 'American'),
+    ('Coffee/Tea', 'Cafe'),
+    ('Bakery Products/Desserts', 'Bakery'),
+    ('Bagels/Pretzels', 'Bakery'),
+    ('Donuts', 'Bakery'),
+    ('Frozen Desserts', 'Dessert'),
+    ('Hamburgers', 'Burgers'),
+    ('Chicken', 'American'),
+    ('Hotdogs', 'American'),
+    ('Sandwiches/Salads/Mixed Buffet', 'American'),
+    ('Soul Food', 'American'),
+    ('Creole/Cajun', 'American'),
+    ('Tex-Mex', 'Mexican'),
+    ('Latin American', 'Latin American'),
+    ('Peruvian', 'Latin American'),
+    ('Bangladeshi', 'Indian'),
+    ('Iranian', 'Middle Eastern'),
+    ('Barbecue', 'BBQ'),
+    ('Vietnamese/Cambodian/Malaysia', 'Vietnamese'),
+    ('Vegan', 'Vegetarian'),
+    # Mixed or vague ones stay unrecognized.
+    ('Chinese/Japanese', None),
+    ('Asian/Asian Fusion', None),
+    ('Juice, Smoothies, Fruit Salads', None),
+    ('Not Listed/Not Applicable', None),
+    ('Other', None),
+])
+def test_normalize_dohmh_cuisines(text, expected):
+    assert normalize_cuisine(text) == expected
+
+
 def test_every_canonical_name_normalizes_to_itself():
     for cuisine in CUISINES:
         assert normalize_cuisine(cuisine.upper()) == cuisine

@@ -70,7 +70,7 @@ def test_edit_delete_success(delete, update, update_raw, connect):
     assert response.get_json()['restaurant'] == {
         '_id': A_RESID, 'user': 'bob', 'name': 'Tacos', 'city': 'NY',
         'cuisine': '', 'notes': '', 'rating': None, 'location': None,
-        'neighborhood': None, 'status': 'visited'}
+        'neighborhood': None, 'status': 'visited', 'venue_id': None}
 
     assert client.delete(url).status_code == 200
     # The deleted place also leaves the user's ranked list.
@@ -591,3 +591,109 @@ def test_borough_filter(read, borough, expected):
     assert names == expected
     read.assert_called_once_with(
         rest.RESTAURANTS_COLLECT, no_id=False, filt={'user': 'bob'})
+
+
+TIMES_SQUARE = {'name': 'Midtown-Times Square', 'borough': 'Manhattan',
+                'code': 'MN0502'}
+VENUE = {
+    '_id': 'dohmh-90000001', 'name': 'Birria Corner',
+    'name_key': 'birria corner',
+    'location': {'type': 'Point', 'coordinates': [-73.9855, 40.758]},
+    'neighborhood': TIMES_SQUARE, 'cuisine': 'Mexican',
+    'address': '1501 Broadway, Manhattan, NY 10036',
+    'source': {'dataset': '43nn-pn8j', 'camis': '90000001'},
+}
+
+
+@patch('data.db_connect.connect_db', autospec=True)
+@patch('data.db_connect.read_one', return_value=dict(VENUE), autospec=True)
+@patch('data.db_connect.create', autospec=True)
+def test_create_from_venue_copies_it(create, read_one, connect):
+    create.return_value.inserted_id = '123'
+    response = _authed_client().post(rest.RESTAURANTS_EP, json={
+        'venue_id': ' dohmh-90000001 ', 'name': 'my tacos',
+        'cuisine': 'tacos', 'lat': 40.6, 'lon': -73.9, 'rating': 8})
+    assert response.status_code == 201
+    restaurant = response.get_json()['restaurant']
+    assert restaurant == {
+        '_id': '123', 'user': 'bob', 'name': 'Birria Corner',
+        'city': 'New York', 'cuisine': 'Mexican', 'notes': '',
+        'rating': 8, 'status': 'visited', 'venue_id': 'dohmh-90000001',
+        'location': VENUE['location'], 'neighborhood': TIMES_SQUARE}
+    # One lookup, of the venue: no neighborhood query of its own.
+    read_one.assert_called_once_with('venues', {'_id': 'dohmh-90000001'})
+    stored = create.call_args.args[1]
+    assert stored['venue_id'] == 'dohmh-90000001'
+    assert stored['name'] == 'Birria Corner'
+
+
+@patch('data.db_connect.connect_db', autospec=True)
+@patch('data.db_connect.read_one', autospec=True)
+@patch('data.db_connect.create', autospec=True)
+def test_create_from_venue_keeps_own_cuisine_and_city(create, read_one,
+                                                      connect):
+    read_one.return_value = {**VENUE, 'cuisine': None, 'neighborhood': None}
+    create.return_value.inserted_id = '123'
+    response = _authed_client().post(rest.RESTAURANTS_EP, json={
+        'venue_id': 'dohmh-90000001', 'city': 'Brooklyn',
+        'cuisine': 'birria'})
+    assert response.status_code == 201
+    restaurant = response.get_json()['restaurant']
+    assert (restaurant['cuisine'], restaurant['city'],
+            restaurant['neighborhood']) == ('birria', 'Brooklyn', None)
+
+
+@pytest.mark.parametrize('payload, found', [
+    ({'venue_id': 'dohmh-0'}, None),
+    ({'venue_id': 42}, VENUE),
+    ({'venue_id': '  '}, VENUE),
+    ({'venue_id': 'dohmh-90000001', 'city': ' '}, VENUE),
+    ({'venue_id': 'dohmh-90000001', 'rating': 11}, VENUE),
+])
+@patch('data.db_connect.connect_db', autospec=True)
+@patch('data.db_connect.read_one', autospec=True)
+@patch('data.db_connect.create', autospec=True)
+def test_create_from_bad_venue(create, read_one, connect, payload, found):
+    read_one.return_value = found and dict(found)
+    response = _authed_client().post(rest.RESTAURANTS_EP, json=payload)
+    assert response.status_code == 400
+    create.assert_not_called()
+
+
+@patch('data.db_connect.connect_db', autospec=True)
+@patch('data.db_connect.read_one', return_value=None, autospec=True)
+@patch('data.db_connect.create', autospec=True)
+def test_unknown_venue_says_so(create, read_one, connect):
+    response = _authed_client().post(
+        rest.RESTAURANTS_EP, json={'venue_id': 'dohmh-0'})
+    assert response.get_json() == {rest.MESSAGE: rest.VENUE_ID_ERROR}
+
+
+@patch('data.db_connect.connect_db', autospec=True)
+@patch('data.db_connect.read_one', return_value=dict(VENUE), autospec=True)
+@patch('data.db_connect.update', autospec=True)
+def test_update_links_to_a_venue(update, read_one, connect):
+    update.return_value = MagicMock(matched_count=1)
+    response = _authed_client().put(
+        rest.RESTAURANTS_EP + f'/{A_RESID}',
+        json={'venue_id': 'dohmh-90000001', 'notes': 'go early'})
+    assert response.status_code == 200
+    stored = update.call_args.args[2]
+    assert (stored['venue_id'], stored['name'], stored['location'],
+            stored['neighborhood'], stored['cuisine'], stored['notes']) == (
+        'dohmh-90000001', 'Birria Corner', VENUE['location'],
+        TIMES_SQUARE, 'Mexican', 'go early')
+
+
+@patch('data.db_connect.connect_db', autospec=True)
+@patch('data.db_connect.read_one', autospec=True)
+@patch('data.db_connect.update', autospec=True)
+def test_update_without_venue_unlinks(update, read_one, connect):
+    update.return_value = MagicMock(matched_count=1)
+    response = _authed_client().put(
+        rest.RESTAURANTS_EP + f'/{A_RESID}',
+        json={'name': 'Birria Corner', 'city': 'New York'})
+    assert response.status_code == 200
+    stored = update.call_args.args[2]
+    assert stored['venue_id'] is None and stored['location'] is None
+    read_one.assert_not_called()
