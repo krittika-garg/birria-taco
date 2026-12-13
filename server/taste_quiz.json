@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "axes": [
+    {"id": "heat", "letters": ["S", "M"], "words": ["Spicy", "Mild"]},
+    {"id": "novelty", "letters": ["E", "C"], "words": ["Explorer", "Classic"]},
+    {"id": "setting", "letters": ["T", "D"], "words": ["Street", "Sit-down"]},
+    {"id": "texture", "letters": ["F", "H"], "words": ["Fresh", "Hearty"]}
+  ],
+  "questions": [
+    {
+      "id": "friday",
+      "text": "It's Friday, 11pm. You're...",
+      "options": [
+        {"id": "truck", "text": "At a taco truck, drowning it in salsa verde",
+         "axes": {"heat": 1, "setting": 1}, "cuisines": {"Mexican": 2}},
+        {"id": "usual", "text": "Ordering the usual from your go-to slice shop",
+         "axes": {"novelty": -1, "setting": 1}, "cuisines": {"Pizza": 2}},
+        {"id": "omakase", "text": "At the omakase counter a friend won't stop talking about",
+         "axes": {"novelty": 1, "setting": -1}, "cuisines": {"Japanese": 2}},
+        {"id": "hotpot", "text": "Splitting a hot pot with way too many people",
+         "axes": {"heat": 1, "setting": -1}, "cuisines": {"Chinese": 2, "Korean": 1}}
+      ]
+    },
+    {
+      "id": "hot_sauce",
+      "text": "Hot sauce is...",
+      "options": [
+        {"id": "food_group", "text": "A food group",
+         "axes": {"heat": 2}, "cuisines": {"Thai": 1, "Indian": 1, "Mexican": 1, "Korean": 1}},
+        {"id": "side", "text": "Fine, on the side",
+         "axes": {"heat": -1}, "cuisines": {}},
+        {"id": "help", "text": "A cry for help",
+         "axes": {"heat": -2}, "cuisines": {"Thai": -2, "Indian": -1, "Korean": -1, "Italian": 1, "American": 1}}
+      ]
+    },
+    {
+      "id": "menu",
+      "text": "The menu is twelve pages long. You...",
+      "options": [
+        {"id": "unpronounceable", "text": "Order the thing you can't pronounce",
+         "axes": {"novelty": 2}, "cuisines": {"Ethiopian": 1, "Middle Eastern": 1, "Vietnamese": 1}},
+        {"id": "popular", "text": "Ask what everyone gets",
+         "axes": {"novelty": 1}, "cuisines": {}},
+        {"id": "tenders", "text": "Find the chicken tenders",
+         "axes": {"novelty": -2}, "cuisines": {"American": 2, "Burgers": 1, "Ethiopian": -1}}
+      ]
+    },
+    {
+      "id": "rainy",
+      "text": "Rainy Sunday. Pick a bowl.",
+      "options": [
+        {"id": "pho", "text": "Pho, extra herbs",
+         "axes": {"texture": 1}, "cuisines": {"Vietnamese": 2}},
+        {"id": "ramen", "text": "Ramen, extra fatty pork",
+         "axes": {"texture": -1}, "cuisines": {"Japanese": 2}},
+        {"id": "mac", "text": "Mac and cheese, no notes",
+         "axes": {"texture": -2, "novelty": -1}, "cuisines": {"American": 1, "BBQ": 1}}
+      ]
+    },
+    {
+      "id": "date",
+      "text": "You're picking the first-date spot.",
+      "options": [
+        {"id": "candles", "text": "Candlelit pasta place",
+         "axes": {"setting": -2}, "cuisines": {"Italian": 2, "French": 1}},
+        {"id": "food_hall", "text": "A food hall, so you can both wander",
+         "axes": {"setting": 1, "novelty": 1}, "cuisines": {}},
+        {"id": "tapas", "text": "Tapas, so there's always something to talk about",
+         "axes": {"setting": -1}, "cuisines": {"Spanish": 2, "Mediterranean": 1}}
+      ]
+    },
+    {
+      "id": "side_dish",
+      "text": "Pick a side.",
+      "options": [
+        {"id": "kimchi", "text": "Kimchi",
+         "axes": {"heat": 1}, "cuisines": {"Korean": 2}},
+        {"id": "fries", "text": "Fries",
+         "axes": {"novelty": -1}, "cuisines": {"American": 1, "Burgers": 1}},
+        {"id": "hummus", "text": "Hummus and warm pita",
+         "axes": {"texture": 1}, "cuisines": {"Middle Eastern": 2, "Greek": 1, "Mediterranean": 1}},
+        {"id": "plantains", "text": "Sweet plantains",
+         "axes": {}, "cuisines": {"Caribbean": 2, "Latin American": 2}}
+      ]
+    },
+    {
+      "id": "lunch",
+      "text": "Lunch before a long afternoon.",
+      "options": [
+        {"id": "poke", "text": "Poke or a big salad",
+         "axes": {"texture": 2}, "cuisines": {"Seafood": 1, "Vegetarian": 1}},
+        {"id": "chopped_cheese", "text": "A chopped cheese from the bodega",
+         "axes": {"texture": -2, "setting": 1}, "cuisines": {"American": 1, "Vegetarian": -1}},
+        {"id": "curry", "text": "A curry that'll knock you out",
+         "axes": {"texture": -1, "heat": 1}, "cuisines": {"Indian": 2, "Thai": 1}}
+      ]
+    },
+    {
+      "id": "dessert",
+      "text": "Dessert?",
+      "options": [
+        {"id": "always", "text": "Always. Separate stomach.",
+         "axes": {}, "cuisines": {"Dessert": 2, "Bakery": 1}},
+        {"id": "new_thing", "text": "Only if it's something I've never had",
+         "axes": {"novelty": 1}, "cuisines": {"Dessert": 1, "Japanese": 1}},
+        {"id": "coffee", "text": "Coffee is dessert",
+         "axes": {}, "cuisines": {"Cafe": 2}}
+      ]
+    }
+  ]
+}
