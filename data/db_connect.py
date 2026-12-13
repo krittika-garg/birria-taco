@@ -217,3 +217,6 @@ def initialize_indexes():
     create_index(
         'follows', [('follower', 1), ('followee', 1)], unique=True)
     create_index('follows', [('followee', 1)])
+    # One meal per group; the unique index enforces a single decision.
+    create_index('meals', [('group_id', 1)], unique=True)
+    create_index('meals', [('members', 1), ('decided_at', -1)])
