@@ -65,7 +65,7 @@ npm test
 | My list, Add a place | Real: `/restaurants`, `/rankings` |
 | Rank ("Which cookie crumbles?") | Real: `/rank-sessions` and its `/answer` endpoint |
 | Nearby (fortune-cookie notes) | Mock, in `src/mock.ts` |
-| Groups (vote on a spot) | Mock: the groups, meetup and votes endpoints exist but aren't wired up yet |
+| Groups: create, invite, join, share location, vote, decide | Real: `/groups`, `/groups/join/<token>`, `/groups/<id>/location`, `/pick`, `/suggestions`, `/vote`, `/votes`, `/decide` |
 | Me: places, followers, following, log out everywhere | Real: `/restaurants`, `/users/<name>/followers` and `/following`, `/logout/all` |
 | Me: follow and unfollow friends | Real: `/users/<name>/follow` |
 | Me: cookie jar badges, Palate Wrapped | Mock |

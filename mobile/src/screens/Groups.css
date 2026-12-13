@@ -1,0 +1,7 @@
+/* Groups list, invite link, join, and a group's page. Builds on the shared classes in styles.css. */
+.invite { background: #fff; border: 2px solid var(--ink); border-radius: 18px; padding: 14px 16px; }
+.invite input { width: 100%; font-size: 14px; }
+.group-link { text-decoration: none; color: var(--ink); }
+.countdown { font-variant-numeric: tabular-nums; }
+.vote:disabled { opacity: 1; color: inherit; }
+.vote .pill { margin-top: 4px; }
