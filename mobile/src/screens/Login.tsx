@@ -4,6 +4,15 @@ import { returnTo } from '../auth/returnTo';
 import { useAuth } from '../auth/useAuth';
 import { CookieDot } from '../components/Cookie';
 
+/**
+ * Where a brand-new account goes: the taste quiz, unless they came from an
+ * invite link. The guard records any page as `from` (even "/" → "/list"), so
+ * only a pending invite may skip the quiz.
+ */
+function afterSignUp(from: string | null): string {
+  return from?.startsWith('/join/') ? from : '/onboarding';
+}
+
 export function Login() {
   const { session, logIn, signUp } = useAuth();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
@@ -15,7 +24,7 @@ export function Login() {
   const [signedUp, setSignedUp] = useState(false);
   const from = returnTo(useLocation().state);
 
-  if (session) return <Navigate to={from ?? (signedUp ? '/onboarding' : '/list')} replace />;
+  if (session) return <Navigate to={signedUp ? afterSignUp(from) : (from ?? '/list')} replace />;
 
   async function submit(event: FormEvent) {
     event.preventDefault();

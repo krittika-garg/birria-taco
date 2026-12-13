@@ -81,9 +81,21 @@ describe('Login', () => {
   });
 
   it('lets a pending invite win over the taste quiz', async () => {
-    renderLogin({ from: '/groups?join=abc' });
+    renderLogin({ from: '/join/abc' });
     await signUp();
-    expect(await screen.findByTestId('where')).toHaveTextContent(/^\/groups\?join=abc$/);
+    expect(await screen.findByTestId('where')).toHaveTextContent(/^\/join\/abc$/);
+  });
+
+  it.each(['/list', '/groups', '/me'])('sends a new account to the quiz even when from is %s', async (from) => {
+    renderLogin({ from });
+    await signUp();
+    expect(await screen.findByTestId('where')).toHaveTextContent(/^\/onboarding$/);
+  });
+
+  it('returns a logging-in user to where they were', async () => {
+    renderLogin({ from: '/groups' });
+    await logIn();
+    expect(await screen.findByTestId('where')).toHaveTextContent(/^\/groups$/);
   });
 
   it('never sends an existing user logging in to the quiz', async () => {
@@ -133,5 +145,23 @@ describe('login guard', () => {
     await logIn();
     expect(await screen.findByRole('heading', { name: 'Groups' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Log in' })).toBeNull();
+  });
+
+  it('sends a sign-up that started at "/" to the taste quiz', async () => {
+    // "/" redirects to /list, so the guard sends the visitor to login with from="/list".
+    mocked.getTasteQuiz.mockReturnValue(new Promise(() => {}));
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/']}>
+          <AppRoutes />
+          <Where />
+        </MemoryRouter>
+      </AuthProvider>,
+    );
+    expect(screen.getByRole('button', { name: 'Log in' })).toBeInTheDocument();
+    await signUp();
+    expect(await screen.findByText('Loading the quiz…')).toBeInTheDocument();
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/onboarding$/);
+    expect(mocked.listRestaurants).not.toHaveBeenCalled();
   });
 });
