@@ -109,6 +109,30 @@ def representative(entries, host):
                                        ObjectId(r['_id'])))
 
 
+def by_place(restaurants):
+    """{place key: [entries]}: restaurants grouped by _place_key."""
+    places = {}
+    for restaurant in restaurants:
+        places.setdefault(_place_key(restaurant), []).append(restaurant)
+    return places
+
+
+def place_representatives(restaurants, host):
+    """
+    {place key: representative entry} over restaurants: the entry the
+    tally shows for each place. Group suggestions use it too, so a
+    suggestion and its tally row carry the same restaurant_id.
+    """
+    return {key: representative(entries, host)
+            for key, entries in by_place(restaurants).items()}
+
+
+def member_restaurants(group):
+    """Every entry saved by group's current members (string _id)."""
+    return dbc.read(RESTAURANTS_COLLECT, no_id=False, filt={
+        'user': {'$in': list(group['members'])}})
+
+
 def place_tally(votes, restaurants, host):
     """
     Tally {user: restaurant_id} by place. restaurants are the current
@@ -117,16 +141,14 @@ def place_tally(votes, restaurants, host):
     votes, its representative entry, its vote count and the ids voted
     for, most votes first, then by name.
     """
-    by_place = {}
-    for restaurant in restaurants:
-        by_place.setdefault(_place_key(restaurant), []).append(restaurant)
+    places = by_place(restaurants)
     place_of = {r['_id']: key
-                for key, entries in by_place.items() for r in entries}
+                for key, entries in places.items() for r in entries}
     voted = {}
     for resid in votes.values():
         if resid in place_of:
             voted.setdefault(place_of[resid], []).append(resid)
-    options = [{'restaurant': representative(by_place[key], host),
+    options = [{'restaurant': representative(places[key], host),
                 'votes': len(ids), 'voted': set(ids)}
                for key, ids in voted.items()]
     options.sort(key=lambda o: (-o['votes'], o['restaurant']['name']))
@@ -177,9 +199,8 @@ def _current_votes(group):
 def _tally(group):
     """(votes, place_tally options) for group's current members."""
     votes = _current_votes(group)
-    restaurants = dbc.read(RESTAURANTS_COLLECT, no_id=False, filt={
-        'user': {'$in': list(group['members'])}})
-    return votes, place_tally(votes, restaurants, group['host'])
+    return votes, place_tally(votes, member_restaurants(group),
+                              group['host'])
 
 
 @ns.route(VOTE_EP)
