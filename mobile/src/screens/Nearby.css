@@ -1,0 +1,16 @@
+/* Nearby: notes from people you follow, and leaving one. */
+.nearby-panel { padding-top: 8px; border-top: 2px solid var(--line); }
+.nearby-note-text { margin: 0; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; }
+.nearby-hood { font-weight: 400; }
+.nearby-field select,
+.nearby-field textarea {
+  padding: 10px 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff;
+  font: inherit; font-weight: 400; color: var(--ink);
+}
+.nearby-field select { min-height: 48px; }
+.nearby-field textarea { resize: vertical; min-height: 96px; }
+.nearby-field select:focus,
+.nearby-field textarea:focus { border-color: var(--ink); outline: none; }
+.nearby-counter { align-self: flex-end; color: var(--muted); }
+.nearby-counter.over { color: var(--red-dark); font-weight: 600; }
+.nearby-done { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff; border: 2px solid var(--line); }

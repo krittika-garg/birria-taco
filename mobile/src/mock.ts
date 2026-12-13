@@ -4,12 +4,6 @@
  * export for a real API call once the endpoint lands.
  */
 
-export const nearbyNote = {
-  place: 'Birria Corner',
-  text: 'Get extra consomé and dip literally everything. Thank me later.',
-  left: '3 weeks ago',
-};
-
 export const badges = [
   { label: 'First takeout', earned: true },
   { label: 'Ranked 10', earned: true },
