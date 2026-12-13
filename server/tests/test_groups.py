@@ -221,3 +221,43 @@ def test_list_skips_expired_groups(db):
                            - timedelta(minutes=1))
     response = client_for('bob').get(gr.GROUPS_EP)
     assert response.get_json() == {'groups': []}
+
+
+PRIVATE = {
+    'locations': [{'user': 'bob', 'location': {
+        'type': 'Point', 'coordinates': [-73.9876, 40.7123]}}],
+    'votes': [{'user': 'bob', 'restaurant_id': 'r-secret'}],
+}
+
+
+def assert_public(group):
+    """Only the allowlisted fields; no locations or votes."""
+    assert set(group) == set(gr.GROUP_FIELDS)
+    assert 'locations' not in group and 'votes' not in group
+
+
+def test_group_responses_never_include_locations_or_votes(db):
+    created = start_group(db)
+    assert_public(created)
+    db[0].update(PRIVATE)  # bob shared a location and voted
+
+    alice = client_for('alice')
+    joined = alice.post(f"{gr.GROUPS_EP}/join/{created['invite_token']}")
+    assert joined.status_code == 200
+    got = alice.get(f"{gr.GROUPS_EP}/{created['_id']}")
+    listed = alice.get(gr.GROUPS_EP)
+    for response in (joined, got):
+        assert_public(response.get_json()['group'])
+    [only] = listed.get_json()['groups']
+    assert_public(only)
+    for response in (joined, got, listed):
+        text = response.get_data(as_text=True)
+        assert '40.7123' not in text and 'r-secret' not in text
+
+
+def test_group_json_keeps_only_group_fields():
+    doc = {'_id': 'g', 'host': 'bob', 'members': ['bob'],
+           'invite_token': 't', 'expires_at': 'x', **PRIVATE}
+    assert gr._group_json(doc) == {
+        '_id': 'g', 'host': 'bob', 'members': ['bob'],
+        'invite_token': 't', 'expires_at': 'x'}
