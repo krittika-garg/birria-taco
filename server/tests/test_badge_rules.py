@@ -195,7 +195,7 @@ def test_evaluate_everything():
         note_times=[at(3)], find_times=[at(i) for i in range(10)],
         twin_scores=[0.7]), now)
     assert all(r['earned'] for r in result.values())
-    assert result[br.FIRST_TAKEOUT]['earned_at'] == utc(at(0))
+    assert result[br.FIRST_RANKING]['earned_at'] == utc(at(0))
     assert result[br.RANKED_10]['earned_at'] == utc(at(9))
     assert result[br.SPICE_TIER]['earned_at'] == utc(at(4))
     assert result[br.ALL_5_BOROUGHS]['earned_at'] == utc(at(4))
@@ -215,21 +215,32 @@ def test_merge():
     assert [b['id'] for b in badges] == [i for i, _ in br.BADGES]
     assert [b['label'] for b in badges][3] == 'Note dropper'
     by_id = {b['id']: b for b in badges}
-    assert by_id[br.FIRST_TAKEOUT] == {
-        'id': 'first_takeout', 'label': 'First takeout', 'earned': True,
+    assert by_id[br.FIRST_RANKING] == {
+        'id': 'first_ranking', 'label': 'First ranking', 'earned': True,
         'progress': 1, 'target': 1, 'earned_at': '2025-12-31'}
     assert by_id[br.RANKED_10] == {
         'id': 'ranked_10', 'label': 'Ranked 10', 'earned': True,
         'progress': 1, 'target': 10, 'earned_at': '2025-03-02'}
     assert by_id[br.TASTE_TWIN]['earned'] is False
     assert by_id[br.TASTE_TWIN]['earned_at'] is None
-    assert new_rows == [(br.FIRST_TAKEOUT, utc(datetime(2026, 1, 1, 3)))]
+    assert new_rows == [(br.FIRST_RANKING, utc(datetime(2026, 1, 1, 3)))]
 
 
 def test_merge_does_not_rewrite_stored():
     now = datetime(2026, 6, 1, tzinfo=timezone.utc)
     computed = br.evaluate(data(ordered=[entry(place(), at(0))]), now)
-    stored = {br.FIRST_TAKEOUT: datetime(2024, 1, 1, 12)}
+    stored = {br.FIRST_RANKING: datetime(2024, 1, 1, 12)}
     badges, new_rows = br.merge(computed, stored)
     assert new_rows == []
     assert badges[0]['earned_at'] == '2024-01-01'
+
+
+def test_merge_ignores_ids_no_badge_has():
+    # A row stored under a retired id (first_takeout, renamed
+    # first_ranking) is never read: the badge is recorded afresh.
+    now = datetime(2026, 6, 1, tzinfo=timezone.utc)
+    computed = br.evaluate(data(ordered=[entry(place(), at(0))]), now)
+    stored = {'first_takeout': datetime(2024, 1, 1, 12)}
+    badges, new_rows = br.merge(computed, stored)
+    assert 'first_takeout' not in {b['id'] for b in badges}
+    assert new_rows == [(br.FIRST_RANKING, utc(at(0)))]
