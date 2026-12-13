@@ -58,6 +58,20 @@ describe('api', () => {
     expect(getSession()).toBeNull();
   });
 
+  it('reads the seconds to wait from Retry-After, else retry_after, else null', async () => {
+    const limited = (headers: Record<string, string>, body: unknown) =>
+      new Response(JSON.stringify(body), { status: 429, headers: { 'Content-Type': 'application/json', ...headers } });
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(limited({ 'Retry-After': '30' }, { retry_after: 99 })));
+    await expect(api('/notes/nearby')).rejects.toMatchObject({ status: 429, retryAfter: 30 });
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(limited({}, { retry_after: 12.2 })));
+    await expect(api('/notes/nearby')).rejects.toMatchObject({ retryAfter: 13 });
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(500, { Message: 'boom' })));
+    await expect(api('/notes/nearby')).rejects.toMatchObject({ status: 500, retryAfter: null });
+  });
+
   it('turns the server Message into the error message', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(409, { Message: 'username taken' })));
 
