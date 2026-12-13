@@ -251,3 +251,6 @@ def initialize_indexes():
     create_index('notes', [('author', 1), ('created_at', -1)])
     create_index('note_finds', [('reader', 1), ('note_id', 1)], unique=True)
     create_index('rate_limits', [('expires_at', 1)], expireAfterSeconds=0)
+    # One row per earned badge, so its earned_at stays stable.
+    create_index(
+        'user_badges', [('user', 1), ('badge_id', 1)], unique=True)

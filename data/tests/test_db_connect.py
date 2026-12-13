@@ -261,6 +261,7 @@ def test_initialize_indexes(monkeypatch):
         call('notes', [('author', 1), ('created_at', -1)]),
         call('note_finds', [('reader', 1), ('note_id', 1)], unique=True),
         call('rate_limits', [('expires_at', 1)], expireAfterSeconds=0),
+        call('user_badges', [('user', 1), ('badge_id', 1)], unique=True),
     ]
 
 
