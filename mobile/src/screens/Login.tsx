@@ -11,17 +11,21 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // Set before signing up: signUp sets the session before it returns.
+  const [signedUp, setSignedUp] = useState(false);
   const from = returnTo(useLocation().state);
 
-  if (session) return <Navigate to={from ?? '/list'} replace />;
+  if (session) return <Navigate to={from ?? (signedUp ? '/onboarding' : '/list')} replace />;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError('');
+    setSignedUp(mode === 'signup');
     try {
       await (mode === 'login' ? logIn : signUp)(username.trim(), password);
     } catch (err) {
+      setSignedUp(false);
       setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
       setBusy(false);
