@@ -196,3 +196,24 @@ def test_linked_and_unlinked_rank_as_one_place(login, anon, venues):
     assert {r['name']: r['comparisons'] for r in rows} == {
         'Birria Corner': 3, 'alpha diner': 4, 'beta bistro': 3}
     assert rows[0]['name'] == 'Birria Corner'
+
+
+def test_suggestion_and_tally_show_the_same_entry(login, venues):
+    # bob hosts and rated his unlinked entry 9; amy's is venue-linked
+    # and rated 5. Both screens show amy's linked entry for the place.
+    bob, amy = login('bob'), login('amy')
+    unlinked = save(bob, name='birria corner', rating=9, **TIMES_SQUARE)
+    linked = save(amy, venue_id=BIRRIA, rating=5)
+    group_id = group_of(bob, amy, where=TIMES_SQUARE)
+
+    response = bob.get(f'/groups/{group_id}/suggestions')
+    assert response.status_code == 200
+    [suggestion] = response.get_json()['suggestions']
+    assert suggestion['restaurant_id'] == linked['_id']
+
+    for client, entry in ((bob, unlinked), (amy, linked)):
+        assert client.put(f'/groups/{group_id}/vote', json={
+            'restaurant_id': entry['_id']}).status_code == 200
+    [row] = bob.get(f'/groups/{group_id}/votes').get_json()['tally']
+    assert row['restaurant_id'] == suggestion['restaurant_id']
+    assert row['votes'] == 2

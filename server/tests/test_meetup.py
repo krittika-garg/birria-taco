@@ -6,6 +6,7 @@ from bson import ObjectId
 
 import data.db_connect as dbc
 import server.meetup as mt
+import server.votes as vt
 from server.endpoints import ENDPOINT_EP, app
 from server.groups import GROUP_NOT_FOUND, GROUPS_COLLECT
 from server.restaurants import (
@@ -435,16 +436,24 @@ def restaurants(monkeypatch):
         assert collection == RESTAURANTS_COLLECT
         assert no_id is False
         docs.reads.append(filt)
-        return [{**d, '_id': str(d['_id'])} for d in docs]
+        # The geo read leaves out entries saved outside the radius.
+        nearby = 'location' in (filt or {})
+        return [{**d, '_id': str(d['_id'])} for d in docs
+                if not (nearby and d.get('outside'))]
 
     monkeypatch.setattr(dbc, 'read', read)
     return docs
 
 
 def add_rest(restaurants, user, name, rating=None, dlat=0.0, hood=None,
-             cuisine=''):
-    """Save a restaurant dlat degrees north of the group midpoint."""
+             cuisine='', venue_id=None, outside=False):
+    """
+    Save a restaurant dlat degrees north of the group midpoint; outside
+    puts it beyond the search radius.
+    """
     doc = {
+        'venue_id': venue_id,
+        'outside': outside,
         '_id': ObjectId(),
         'user': user,
         'name': name,
@@ -478,11 +487,13 @@ def km_from_mid(dlat):
 def test_suggestions_exact_read_filter(group, restaurants):
     response = suggest(group, query='?radius_km=3')
     assert response.status_code == 200
+    # Places near the midpoint, then every member's entries, to show
+    # the same entry per place as the vote tally.
     assert restaurants.reads == [{
         'user': {'$in': ['bob', 'amy', 'cy']},
         'location': {'$geoWithin': {'$centerSphere': [
             [MID_LON, MID_LAT], 3 / EARTH_RADIUS_KM]}},
-    }]
+    }, {'user': {'$in': ['bob', 'amy', 'cy']}}]
 
 
 def test_suggestions_defaults_and_shape(group, restaurants):
@@ -584,12 +595,58 @@ def test_a_zero_rating_sinks_a_place(group, restaurants):
     assert names(suggest(group)) == ['Unrated', 'Zero']
 
 
-def test_restaurant_id_is_from_highest_rated_entry(group, restaurants):
-    add_rest(restaurants, 'bob', 'Taco Spot', rating=5)
-    best = add_rest(restaurants, 'amy', 'Taco Spot', rating=9)
-    add_rest(restaurants, 'cy', 'Taco Spot')
+def only_id(group):
     [only] = suggest(group).get_json()['suggestions']
-    assert only['restaurant_id'] == best
+    return only['restaurant_id']
+
+
+def test_restaurant_id_prefers_a_venue_linked_entry(group, restaurants):
+    # Not the best-rated (amy's 9), nor the host's (bob's): linked wins.
+    add_rest(restaurants, 'bob', 'Taco Spot', rating=5)
+    add_rest(restaurants, 'amy', 'Taco Spot', rating=9)
+    linked = add_rest(restaurants, 'cy', 'Taco Spot', venue_id='dohmh-1')
+    assert only_id(group) == linked
+
+
+def test_restaurant_id_then_the_hosts_entry(group, restaurants):
+    add_rest(restaurants, 'amy', 'Taco Spot', rating=9)  # saved first
+    hosts = add_rest(restaurants, 'bob', 'Taco Spot', rating=5)
+    assert only_id(group) == hosts
+
+
+def test_restaurant_id_then_the_earliest_saved(group, restaurants):
+    earliest = add_rest(restaurants, 'cy', 'Taco Spot')
+    add_rest(restaurants, 'amy', 'Taco Spot', rating=9)
+    assert only_id(group) == earliest
+
+
+def test_restaurant_id_counts_entries_outside_the_radius(group,
+                                                         restaurants):
+    # The tally sees every member's entry, so suggestions do too.
+    add_rest(restaurants, 'bob', 'Taco Spot', rating=9)
+    linked = add_rest(restaurants, 'amy', 'Taco Spot', venue_id='dohmh-1',
+                      outside=True)
+    assert only_id(group) == linked
+
+
+def test_restaurant_id_matches_the_tally(group, restaurants):
+    add_rest(restaurants, 'amy', 'Taco Spot', rating=9)
+    add_rest(restaurants, 'bob', 'Taco Spot')
+    add_rest(restaurants, 'cy', 'Pho Place', rating=7, dlat=0.01)
+    by_name = {s['name']: s['restaurant_id']
+               for s in suggest(group).get_json()['suggestions']}
+    entries = [{**d, '_id': str(d['_id'])} for d in restaurants]
+    shown = vt.place_representatives(entries, 'bob')
+    assert sorted(by_name.values()) == sorted(
+        r['_id'] for r in shown.values())
+
+
+def test_restaurant_id_when_saved_between_reads(group, restaurants,
+                                                monkeypatch):
+    monkeypatch.setattr(vt, 'member_restaurants', lambda group: [])
+    hosts = add_rest(restaurants, 'bob', 'Taco Spot')
+    add_rest(restaurants, 'amy', 'Taco Spot', rating=9)
+    assert only_id(group) == hosts
 
 
 def test_restaurant_id_when_none_rated_is_one_of_the_entries(group,

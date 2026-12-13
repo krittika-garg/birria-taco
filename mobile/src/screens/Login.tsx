@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
+import { returnTo } from '../auth/returnTo';
 import { useAuth } from '../auth/useAuth';
 import { CookieDot } from '../components/Cookie';
 
@@ -10,8 +11,9 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const from = returnTo(useLocation().state);
 
-  if (session) return <Navigate to="/list" replace />;
+  if (session) return <Navigate to={from ?? '/list'} replace />;
 
   async function submit(event: FormEvent) {
     event.preventDefault();

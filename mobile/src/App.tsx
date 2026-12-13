@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { useAuth } from './auth/useAuth';
 import { BottomNav } from './components/BottomNav';
@@ -12,7 +12,9 @@ import { Wrapped } from './screens/Wrapped';
 
 function LoggedIn() {
   const { session } = useAuth();
-  if (!session) return <Navigate to="/login" replace />;
+  const { pathname, search } = useLocation();
+  // Remember the page so Login can come back to it (e.g. an invite link).
+  if (!session) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
   return (
     <div className="app">
       <Outlet />

@@ -22,8 +22,8 @@ export interface Restaurant {
   notes: string;
   rating: number | null;
   status?: Status;
-  lat?: number;
-  lon?: number;
+  /** Where it is, as stored: null or absent when it was saved without one. */
+  location?: ApiPoint | null;
 }
 
 export interface NewRestaurant {
@@ -117,7 +117,7 @@ export interface LatLon {
   lon: number;
 }
 
-interface ApiPoint {
+export interface ApiPoint {
   type: 'Point';
   coordinates: [number, number]; // GeoJSON order: [lon, lat]
 }

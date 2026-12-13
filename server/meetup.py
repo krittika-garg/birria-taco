@@ -299,10 +299,12 @@ def group_context(group, points):
     return pick, members
 
 
-def _suggestion(entries, lat, lon, points, members, pick_cuisine):
+def _suggestion(entries, shown, lat, lon, points, members, pick_cuisine):
     """
     Combine every member's entry for one place into one suggestion, or
-    None when a member's allergy rules out its cuisine.
+    None when a member's allergy rules out its cuisine. shown is the
+    entry whose restaurant_id the suggestion carries: the same one the
+    vote tally shows for the place (server.votes.representative).
     """
     from server.group_pick import place_score
 
@@ -323,14 +325,15 @@ def _suggestion(entries, lat, lon, points, members, pick_cuisine):
     distances = [
         haversine_km(lat, lon, *reversed(e['location']['coordinates']))
         for e in entries]
-    # Prefer the best-rated entry (any entry when none is rated).
+    # Trips are measured to the best-rated entry nearby (any entry when
+    # none is rated).
     best = max(entries, key=lambda e: -1 if e.get('rating') is None
                else e['rating'])
     place_lon, place_lat = best['location']['coordinates']
     avg_km = sum(haversine_km(p_lat, p_lon, place_lat, place_lon)
                  for p_lat, p_lon in points.values()) / len(points)
     return {
-        'restaurant_id': str(best['_id']),
+        'restaurant_id': str(shown['_id']),
         'name': min((collapse_whitespace(e['name']) for e in entries),
                     key=name_order),
         'cuisine': cuisine,
@@ -390,13 +393,15 @@ class GroupSuggestions(Resource):
     @ns.response(404, f'{NOT_MEMBER}; or {NO_LOCATIONS.lower()}')
     def get(self, group_id):
         """
-        Suggest restaurants members saved near the group's fair midpoint,
-        highest group score first: 0.7 x the members' average plus 0.3 x
-        the least happy member, each member scored by their ranking or
-        rating, or predicted from the others' tastes (estimated counts
-        those). Places in the picked cuisine get a small bonus; members'
-        diets a heavy penalty; places a member is allergic to are left
-        out. Optional radius_km (default 2) and limit (1-50, default 10).
+        Suggest restaurants members saved near the group's fair midpoint, one
+        per place, highest group score first. Each carries the same
+        restaurant_id as the place's row in the vote tally. The score is 0.7 x
+        the members' average plus 0.3 x the least happy member, each member
+        scored by their ranking or rating, or predicted from the others' tastes
+        (estimated counts those). Places in the picked cuisine get a small
+        bonus; members' diets a heavy penalty; places a member is allergic to
+        are left out. Optional radius_km (default 2) and limit (1-50, default
+        10).
         """
         group = _member_group(group_id)
         if not group:
@@ -422,10 +427,20 @@ class GroupSuggestions(Resource):
             places.setdefault(_place_key(restaurant), []).append(restaurant)
         pick, members = group_context(group, points)
         pick_cuisine = pick and pick['cuisine']
+        # Imported here: server.votes imports this module at load time.
+        from server.votes import (member_restaurants,
+                                  place_representatives, representative)
+        # Over all the members' entries, as the tally does, so an entry
+        # of the same place outside the radius still counts.
+        shown = place_representatives(member_restaurants(group),
+                                      group['host'])
         suggestions = sorted(
-            filter(None, (_suggestion(entries, lat, lon, points, members,
-                                      pick_cuisine)
-                          for entries in places.values())),
+            filter(None, (_suggestion(
+                entries,
+                # Saved between the two reads: pick among these.
+                shown.get(key) or representative(entries, group['host']),
+                lat, lon, points, members, pick_cuisine)
+                for key, entries in places.items())),
             key=_suggestion_order)
         return {
             'midpoint': {'lat': round(lat, 6), 'lon': round(lon, 6)},
