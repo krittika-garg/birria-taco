@@ -11,7 +11,7 @@ from flask_restx import Resource, Api
 from flask_cors import CORS
 
 from server import (accounts, follows, groups, health, meetup,
-                    neighborhoods, rankings, restaurants, similarity,
+                    neighborhoods, notes, rankings, restaurants, similarity,
                     states, taste, venues, votes, wrapped)
 
 app = Flask(__name__)
@@ -25,8 +25,8 @@ api = Api(app, security='Bearer', authorizations={
 })
 
 for feature in (accounts, follows, groups, health, meetup, neighborhoods,
-                rankings, restaurants, similarity, states, taste, venues,
-                votes, wrapped):
+                notes, rankings, restaurants, similarity, states, taste,
+                venues, votes, wrapped):
     api.add_namespace(feature.ns)
 
 ENDPOINT_EP = '/endpoints'

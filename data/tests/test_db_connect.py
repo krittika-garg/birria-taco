@@ -256,6 +256,11 @@ def test_initialize_indexes(monkeypatch):
         call('venues', [('source.camis', 1)], unique=True),
         call('venues', [('neighborhood.code', 1)]),
         call('venues', [('name_key', 1)]),
+        call('notes', [('location', '2dsphere')]),
+        call('notes', [('expires_at', 1)], expireAfterSeconds=0),
+        call('notes', [('author', 1), ('created_at', -1)]),
+        call('note_finds', [('reader', 1), ('note_id', 1)], unique=True),
+        call('rate_limits', [('expires_at', 1)], expireAfterSeconds=0),
     ]
 
 

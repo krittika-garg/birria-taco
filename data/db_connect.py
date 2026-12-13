@@ -245,3 +245,9 @@ def initialize_indexes():
     create_index('venues', [('source.camis', 1)], unique=True)
     create_index('venues', [('neighborhood.code', 1)])
     create_index('venues', [('name_key', 1)])
+    # Location notes: geo lookups, 90-day expiry, an author's notes.
+    create_index('notes', [('location', '2dsphere')])
+    create_index('notes', [('expires_at', 1)], expireAfterSeconds=0)
+    create_index('notes', [('author', 1), ('created_at', -1)])
+    create_index('note_finds', [('reader', 1), ('note_id', 1)], unique=True)
+    create_index('rate_limits', [('expires_at', 1)], expireAfterSeconds=0)
