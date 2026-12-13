@@ -1,6 +1,8 @@
 import copy
 from datetime import datetime, timedelta, timezone
+from unittest.mock import MagicMock
 
+import pymongo.errors as pme
 import pytest
 from bson import ObjectId
 
@@ -46,8 +48,9 @@ def matches(doc, filt):
 
 @pytest.fixture
 def db(monkeypatch):
-    """In-memory groups and restaurants collections."""
-    colls = {GROUPS_COLLECT: [], RESTAURANTS_COLLECT: []}
+    """In-memory groups, restaurants and meals collections."""
+    colls = {GROUPS_COLLECT: [], RESTAURANTS_COLLECT: [],
+             vt.MEALS_COLLECT: []}
 
     def with_str_id(doc):
         return {**copy.deepcopy(doc), '_id': str(doc['_id'])}
@@ -75,9 +78,19 @@ def db(monkeypatch):
                 doc.setdefault('votes', []).append(
                     update_doc['$push']['votes'])
 
+    def create(collection, doc):
+        assert collection == vt.MEALS_COLLECT
+        # Stands in for the unique index on meals.group_id.
+        if any(m['group_id'] == doc['group_id'] for m in colls[collection]):
+            raise pme.DuplicateKeyError('duplicate group_id')
+        doc['_id'] = ObjectId()
+        colls[collection].append(copy.deepcopy(doc))
+        return MagicMock(inserted_id=doc['_id'])
+
     monkeypatch.setattr(dbc, 'read_one', read_one)
     monkeypatch.setattr(dbc, 'read', read)
     monkeypatch.setattr(dbc, 'update_raw', update_raw)
+    monkeypatch.setattr(dbc, 'create', create)
     return colls
 
 
@@ -96,9 +109,9 @@ def add_group(db, members, votes=(), expired=False):
     return str(doc['_id'])
 
 
-def add_restaurant(db, user, name):
+def add_restaurant(db, user, name, **extra):
     """Insert a saved restaurant and return its id as a string."""
-    doc = {'_id': ObjectId(), 'user': user, 'name': name}
+    doc = {'_id': ObjectId(), 'user': user, 'name': name, **extra}
     db[RESTAURANTS_COLLECT].append(doc)
     return str(doc['_id'])
 
@@ -201,7 +214,7 @@ def test_tally_most_votes_first(db):
     assert response.get_json() == {
         'tally': [{'restaurant_id': b, 'name': 'Beta', 'votes': 2},
                   {'restaurant_id': a, 'name': 'Alpha', 'votes': 1}],
-        'my_vote': a, 'voted': 3, 'members': 3}
+        'my_vote': a, 'voted': 3, 'members': 3, 'decision': None}
 
 
 def test_tally_ties_sorted_by_name(db):
@@ -216,7 +229,8 @@ def test_tally_ties_sorted_by_name(db):
 def test_tally_empty(db):
     group_id = add_group(db, ['bob', 'alice'])
     assert client_for('alice').get(votes_url(group_id)).get_json() == {
-        'tally': [], 'my_vote': None, 'voted': 0, 'members': 2}
+        'tally': [], 'my_vote': None, 'voted': 0, 'members': 2,
+        'decision': None}
 
 
 def test_tally_ignores_people_who_left(db):
@@ -275,11 +289,168 @@ def test_tally_bad_group_id(db):
     assert client_for('bob').get(votes_url('not-an-id')).status_code == 404
 
 
+# --- vote_winner -----------------------------------------------------
+
+@pytest.mark.parametrize('votes, expected', [
+    ({}, (None, vt.NO_VOTES)),
+    ({'a': 'r1'}, ('r1', None)),
+    ({'a': 'r1', 'b': 'r2', 'c': 'r2'}, ('r2', None)),
+    ({'a': 'r1', 'b': 'r2'}, (None, vt.TIED)),
+    ({'a': 'r1', 'b': 'r1', 'c': 'r2', 'd': 'r2', 'e': 'r3'},
+     (None, vt.TIED)),
+])
+def test_vote_winner(votes, expected):
+    assert vt.vote_winner(votes) == expected
+
+
+# --- POST /groups/<id>/decide ----------------------------------------
+
+def decide_url(group_id):
+    return f'/groups/{group_id}/decide'
+
+
+def test_host_decides_on_the_vote_leader(db):
+    a = add_restaurant(db, 'alice', '  Birria   Corner ', cuisine='tacos',
+                       neighborhood={'code': 'BK73', 'name': 'x'})
+    b = add_restaurant(db, 'bob', 'Pho Place', cuisine='pho')
+    group_id = add_group(db, ['bob', 'alice', 'carol'], votes=[
+        ('bob', a), ('alice', a), ('carol', b)])
+    response = client_for('bob').post(decide_url(group_id))
+    assert response.status_code == 201
+    meal = response.get_json()['meal']
+    assert meal['restaurant_id'] == a
+    assert meal['name'] == '  Birria   Corner '
+    assert meal['cuisine'] == 'Mexican'
+    assert meal['members'] == ['bob', 'alice', 'carol']
+    assert meal['decided_by'] == 'bob'
+    assert datetime.fromisoformat(meal['decided_at']).tzinfo is not None
+
+    stored = db[vt.MEALS_COLLECT]
+    assert len(stored) == 1 and stored[0]['group_id'] == group_id
+    assert meal['meal_id'] == str(stored[0]['_id'])
+    assert stored[0]['place_key'] == {'name': 'birria corner',
+                                      'code': 'BK73'}
+    # A meal keeps no votes or locations.
+    assert set(stored[0]) == {
+        '_id', 'group_id', 'members', 'restaurant_id', 'name',
+        'place_key', 'cuisine', 'decided_by', 'decided_at'}
+
+
+def test_new_meal_keeps_millisecond_precision():
+    group = {'_id': 'g', 'members': ['bob']}
+    restaurant = {'_id': ObjectId(), 'name': 'A'}
+    now = datetime(2026, 12, 13, 19, 57, 30, 298821, tzinfo=timezone.utc)
+    meal = vt.new_meal(group, restaurant, 'bob', now)
+    assert meal['decided_at'] == now.replace(microsecond=298000)
+
+
+def test_host_can_pick_a_place_nobody_voted_for(db):
+    a = add_restaurant(db, 'bob', 'Alpha')
+    b = add_restaurant(db, 'alice', 'Beta', cuisine='martian')
+    group_id = add_group(db, ['bob', 'alice'], votes=[('alice', a)])
+    response = client_for('bob').post(decide_url(group_id),
+                                      json={'restaurant_id': b})
+    assert response.status_code == 201
+    meal = response.get_json()['meal']
+    assert meal['restaurant_id'] == b and meal['cuisine'] is None
+
+
+@pytest.mark.parametrize('votes, message', [
+    ((), vt.NO_VOTES),
+    ((('bob', 'A'), ('alice', 'B')), vt.TIED),
+])
+def test_decide_without_a_clear_leader(db, votes, message):
+    ids = {name: add_restaurant(db, 'bob', name) for name in 'AB'}
+    group_id = add_group(db, ['bob', 'alice'],
+                         votes=[(user, ids[name]) for user, name in votes])
+    response = client_for('bob').post(decide_url(group_id), json={})
+    assert response.status_code == 409
+    assert response.get_json() == {vt.MESSAGE: message}
+    assert db[vt.MEALS_COLLECT] == []
+
+
+def test_only_the_host_decides(db):
+    a = add_restaurant(db, 'bob', 'Alpha')
+    group_id = add_group(db, ['bob', 'alice'], votes=[('alice', a)])
+    response = client_for('alice').post(decide_url(group_id))
+    assert response.status_code == 403
+    assert response.get_json() == {vt.MESSAGE: vt.NOT_HOST}
+    assert db[vt.MEALS_COLLECT] == []
+
+
+@pytest.mark.parametrize('user, expired', [('carol', False), ('bob', True)])
+def test_decide_hidden_from_non_members_and_when_expired(db, user, expired):
+    a = add_restaurant(db, 'bob', 'Alpha')
+    group_id = add_group(db, ['bob'], votes=[('bob', a)], expired=expired)
+    response = client_for(user).post(decide_url(group_id))
+    assert response.status_code == 404
+    assert response.get_json() == {vt.MESSAGE: GROUP_NOT_FOUND}
+
+
+@pytest.mark.parametrize('body', [{'restaurant_id': ''},
+                                  {'restaurant_id': 5}])
+def test_decide_bad_body(db, body):
+    group_id = add_group(db, ['bob'])
+    response = client_for('bob').post(decide_url(group_id), json=body)
+    assert response.status_code == 400
+
+
+@pytest.mark.parametrize('owner', ['carol', None])
+def test_decide_rejects_restaurant_outside_group(db, owner):
+    resid = (add_restaurant(db, owner, 'Elsewhere') if owner
+             else 'not-an-id')
+    group_id = add_group(db, ['bob'])
+    response = client_for('bob').post(decide_url(group_id),
+                                      json={'restaurant_id': resid})
+    assert response.status_code == 404
+    assert response.get_json() == {vt.MESSAGE: vt.RESTAURANT_NOT_IN_GROUP}
+
+
+def test_decide_when_the_leader_was_deleted(db):
+    gone = str(ObjectId())
+    group_id = add_group(db, ['bob'], votes=[('bob', gone)])
+    response = client_for('bob').post(decide_url(group_id))
+    assert response.status_code == 404
+    assert response.get_json() == {vt.MESSAGE: vt.RESTAURANT_NOT_IN_GROUP}
+
+
+def test_decide_once_then_votes_close(db):
+    a = add_restaurant(db, 'bob', 'Alpha')
+    b = add_restaurant(db, 'bob', 'Beta')
+    group_id = add_group(db, ['bob', 'alice'], votes=[('bob', a)])
+    bob, alice = client_for('bob'), client_for('alice')
+    meal = bob.post(decide_url(group_id)).get_json()['meal']
+
+    again = bob.post(decide_url(group_id), json={'restaurant_id': b})
+    assert again.status_code == 409
+    assert again.get_json() == {vt.MESSAGE: vt.ALREADY_DECIDED}
+    assert len(db[vt.MEALS_COLLECT]) == 1
+
+    late = alice.put(vote_url(group_id), json={'restaurant_id': b})
+    assert late.status_code == 409
+    assert late.get_json() == {vt.MESSAGE: vt.ALREADY_DECIDED}
+
+    body = alice.get(votes_url(group_id)).get_json()
+    assert body['decision'] == meal
+    assert body['tally'] == [{'restaurant_id': a, 'name': 'Alpha',
+                              'votes': 1}]
+
+
+def test_late_vote_for_an_outside_restaurant_is_still_404(db):
+    a = add_restaurant(db, 'bob', 'Alpha')
+    group_id = add_group(db, ['bob'], votes=[('bob', a)])
+    client_for('bob').post(decide_url(group_id))
+    response = client_for('bob').put(vote_url(group_id),
+                                     json={'restaurant_id': str(ObjectId())})
+    assert response.status_code == 404
+
+
 # --- shared ----------------------------------------------------------
 
 @pytest.mark.parametrize('method, url', [
     ('put', vote_url(ObjectId())),
     ('get', votes_url(ObjectId())),
+    ('post', decide_url(ObjectId())),
 ])
 def test_login_required(method, url):
     assert getattr(app.test_client(), method)(url).status_code == 401
@@ -290,3 +461,4 @@ def test_routes_listed_in_endpoints():
         'Available endpoints']
     assert vt.VOTE_EP in listed
     assert vt.VOTES_EP in listed
+    assert vt.DECIDE_EP in listed
