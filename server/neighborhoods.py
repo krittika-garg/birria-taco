@@ -1,16 +1,24 @@
 """
 Neighborhood lookup and leaderboards, plus the lat/lon helpers other
 features share.
+
+Leaderboards rank by Bradley-Terry strength from everyone's "which was
+better?" comparisons (method=bt, the default), or by a Bayesian average
+of manual ratings (method=avg).
 """
 from collections import Counter
 from http import HTTPStatus
 from math import isfinite
+from time import monotonic
 
+from bson import ObjectId
+from bson.errors import InvalidId
 from flask import request
 from flask_restx import Namespace, Resource
 
 import data.db_connect as dbc
 from places.load import NEIGHBORHOOD, PLACES_COLLECT, geo_point
+from server import bradley_terry as bt
 
 ns = Namespace('neighborhoods', path='/')
 
@@ -27,6 +35,18 @@ LEADERBOARD_PRIOR = 3
 DEFAULT_LEADERBOARD_LIMIT = 10
 MAX_LEADERBOARD_LIMIT = 50
 LIMIT_ERROR = f'limit must be an integer from 1 to {MAX_LEADERBOARD_LIMIT}'
+
+BT, AVG = 'bt', 'avg'
+METHODS = (BT, AVG)
+DEFAULT_METHOD = BT
+METHOD_ERROR = 'method must be bt or avg'
+COMPARISONS_COLLECT = 'comparisons'
+# A place needs this many real comparisons to appear on a bt board.
+MIN_COMPARISONS = 3
+# The bt fit covers all of NYC (so the comparison graph stays connected)
+# and is reused while no comparison is added, for up to this long.
+BT_CACHE_SECONDS = 600
+_bt_cache = {}
 
 BOROUGHS = ('Bronx', 'Brooklyn', 'Manhattan', 'Queens', 'Staten Island')
 BOROUGH_ERROR = 'borough must be one of: ' + ', '.join(BOROUGHS)
@@ -137,9 +157,7 @@ def leaderboard(entries, prior=LEADERBOARD_PRIOR):
 
     board = []
     for group in groups.values():
-        spellings = Counter(spelling for spelling, _ in group)
-        name = min(spellings,
-                   key=lambda s: (-spellings[s], *name_order(s)))
+        name = _spelling(Counter(spelling for spelling, _ in group))
         total = sum(rating for _, rating in group)
         count = len(group)
         board.append({
@@ -151,6 +169,90 @@ def leaderboard(entries, prior=LEADERBOARD_PRIOR):
     board.sort(key=lambda r: (-r['score'], -r['ratings'],
                               *name_order(r['name'])))
     return board
+
+
+def _spelling(spellings):
+    """The most common spelling in a Counter, ties broken by name_order."""
+    return min(spellings, key=lambda s: (-spellings[s], *name_order(s)))
+
+
+def _object_ids(ids):
+    """ObjectIds for the valid ids among ids."""
+    found = []
+    for resid in ids:
+        try:
+            found.append(ObjectId(resid))
+        except (InvalidId, TypeError):
+            pass
+    return found
+
+
+def _fit_all():
+    """
+    Fit Bradley-Terry over every comparison in NYC. Returns {'strength':
+    {key: p}, 'counts': {key: real comparisons}, 'names': {key: Counter
+    of spellings}}, reusing the last fit while it is fresh and no
+    comparison was added since.
+    """
+    # Imported here: server.meetup and server.restaurants import this
+    # module at load time, so top-level imports would be circular.
+    from server.meetup import _place_key
+    from server.restaurants import RESTAURANTS_COLLECT
+
+    comparisons = dbc.read(COMPARISONS_COLLECT, projection={
+        'winner_id': 1, 'loser_id': 1, 'tie': 1, 'created_at': 1})
+    signature = (len(comparisons),
+                 max((c['created_at'] for c in comparisons), default=None))
+    if (_bt_cache.get('signature') == signature
+            and monotonic() - _bt_cache['at'] < BT_CACHE_SECONDS):
+        return _bt_cache['fit']
+
+    ids = {c[side] for c in comparisons
+           for side in ('winner_id', 'loser_id')}
+    restaurants = dbc.read(
+        RESTAURANTS_COLLECT, no_id=False,
+        filt={'_id': {'$in': _object_ids(ids)}},
+        projection={'name': 1, 'neighborhood': 1}) if ids else []
+    key_of, names = {}, {}
+    for restaurant in restaurants:
+        key = _place_key(restaurant)
+        key_of[restaurant['_id']] = key
+        names.setdefault(key, Counter())[
+            collapse_whitespace(restaurant['name'])] += 1
+    pairs, counts = bt.place_pairs(comparisons, key_of)
+    fitted = {'strength': bt.fit(pairs), 'counts': counts, 'names': names}
+    _bt_cache.update(signature=signature, at=monotonic(), fit=fitted)
+    return fitted
+
+
+def bt_leaderboard(code):
+    """
+    Rank the places in neighborhood code with at least MIN_COMPARISONS
+    comparisons by Bradley-Terry score. Returns a list of {'name',
+    'score', 'comparisons'}, sorted by score desc, then comparisons
+    desc, then name_order.
+    """
+    fitted = _fit_all()
+    board = [
+        {'name': _spelling(fitted['names'][key]),
+         'score': bt.score(fitted['strength'][key]),
+         'comparisons': count}
+        for key, count in fitted['counts'].items()
+        if key[1] == code and count >= MIN_COMPARISONS]
+    board.sort(key=lambda r: (-r['score'], -r['comparisons'],
+                              *name_order(r['name'])))
+    return board
+
+
+def parse_method():
+    """
+    Return (method, None), or (None, METHOD_ERROR). method is None when
+    the query string doesn't name one.
+    """
+    method = request.args.get('method')
+    if method is not None and method not in METHODS:
+        return None, METHOD_ERROR
+    return method, None
 
 
 def parse_limit():
@@ -226,14 +328,25 @@ class NeighborhoodAt(Resource):
 class NeighborhoodLeaderboard(Resource):
     @ns.param('code', 'Neighborhood code, e.g. MN17 (any case)')
     @ns.param('limit', LIMIT_PARAM, type='integer')
+    @ns.param('method', 'bt: Bradley-Terry over everyone\'s comparisons; '
+              'avg: Bayesian average of ratings. Without it, bt, falling '
+              'back to avg when no place has 3 comparisons yet',
+              type='string', enum=list(METHODS))
     @ns.response(200, 'The neighborhood and its ranked restaurants, as '
-                 '{neighborhood: {...}, restaurants: [...]}')
-    @ns.response(400, LIMIT_ERROR)
+                 '{neighborhood: {...}, method, restaurants: [...]}; method '
+                 'says which board this is. With bt each is {name, score, '
+                 'comparisons}; with avg, {name, score, average, ratings}')
+    @ns.response(400, f'{LIMIT_ERROR}; or {METHOD_ERROR}')
     @ns.response(404, NEIGHBORHOOD_NOT_FOUND)
     def get(self, code):
         """
-        Return the best-rated restaurants in one neighborhood, combining
-        every user's ratings. Optional limit (1-50, default 10).
+        Return the best restaurants in one neighborhood, combining every
+        user. method=bt scores each place 0-10 as its chance of beating
+        an average place, fit from everyone's "which was better?"
+        answers; places need 3 comparisons to appear. method=avg uses a
+        Bayesian average of ratings. With no method, bt unless its board
+        would be empty, then avg; the response's method says which.
+        Optional limit (1-50, default 10).
         """
         # Imported here, not at the top: server.restaurants imports this
         # module at load time, so a top-level import would be circular.
@@ -242,20 +355,31 @@ class NeighborhoodLeaderboard(Resource):
         limit, error = parse_limit()
         if error:
             return {MESSAGE: error}, HTTPStatus.BAD_REQUEST
+        method, error = parse_method()
+        if error:
+            return {MESSAGE: error}, HTTPStatus.BAD_REQUEST
         code = code.upper()
         neighborhood = dbc.read_one(
             PLACES_COLLECT, {'type': NEIGHBORHOOD, 'code': code})
         if neighborhood is None:
             return {MESSAGE: NEIGHBORHOOD_NOT_FOUND}, HTTPStatus.NOT_FOUND
-        entries = dbc.read(
-            RESTAURANTS_COLLECT,
-            filt={'neighborhood.code': code, 'rating': {'$ne': None}},
-            projection={'name': 1, 'rating': 1})
+        use_bt = (method or DEFAULT_METHOD) == BT
+        board = bt_leaderboard(code) if use_bt else []
+        # An empty bt board nobody asked for by name falls back to avg.
+        if use_bt and (board or method == BT):
+            method = BT
+        else:
+            method = AVG
+            board = leaderboard(dbc.read(
+                RESTAURANTS_COLLECT,
+                filt={'neighborhood.code': code, 'rating': {'$ne': None}},
+                projection={'name': 1, 'rating': 1}))
         return {
             'neighborhood': {
                 'name': neighborhood['name'],
                 'borough': neighborhood['borough'],
                 'code': neighborhood['code'],
             },
-            'restaurants': leaderboard(entries)[:limit],
+            'method': method,
+            'restaurants': board[:limit],
         }
