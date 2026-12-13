@@ -293,7 +293,8 @@ def test_build_taste_data_empty_uses_quiz():
     doc = {'quiz': {'type': 'S', 'words': ['w'], 'vector': {'Thai': 8.0},
                     'taken_at': datetime(2026, 1, 1)}}
     built = sm.build_taste_data([], [], doc)
-    assert built == {'places': {}, 'cuisines': {'Thai': 8.0}, 'mean': None}
+    assert built == {'places': {}, 'cuisines': {'Thai': 8.0}, 'mean': None,
+                     'restrictions': {'diet': [], 'allergies': []}}
 
 
 # --- endpoints ---

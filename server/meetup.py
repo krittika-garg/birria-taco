@@ -1,7 +1,13 @@
 """
 Group meetups: members share where they are, and the group gets a fair
 meeting point that keeps the longest trip as short as possible.
+
+On top of that, the group gets a cuisine pick (server.group_pick) and
+suggestions near the midpoint ranked by a group score: how much every
+member would like each place, using their rankings, their own ratings,
+or a prediction from the other members' tastes where they haven't been.
 """
+from datetime import timedelta
 from http import HTTPStatus
 from itertools import combinations
 from math import cos, radians
@@ -15,10 +21,11 @@ import data.db_connect as dbc
 from places.load import geo_point
 from security.jwt_auth import login_required
 from server.docs import AUTH_UNAVAILABLE, UNAUTHORIZED
-from server.groups import GROUP_NOT_FOUND, GROUPS_COLLECT, _live
+from server.cuisines import normalize_cuisine
+from server.groups import GROUP_NOT_FOUND, GROUPS_COLLECT, _live, _now
 from server.neighborhoods import (
     LAT_LON_BODY_NUMERIC_ERROR, LIMIT_PARAM, collapse_whitespace,
-    lat_lon_error, name_order, parse_limit,
+    find_neighborhood, lat_lon_error, name_order, parse_limit,
 )
 from server.restaurants import (
     EARTH_RADIUS_KM, RADIUS_PARAM, RESTAURANTS_COLLECT, _parse_radius_km,
@@ -31,6 +38,12 @@ MESSAGE = 'Message'
 LOCATION_EP = '/groups/<string:group_id>/location'
 MIDPOINT_EP = '/groups/<string:group_id>/midpoint'
 SUGGESTIONS_EP = '/groups/<string:group_id>/suggestions'
+PICK_EP = '/groups/<string:group_id>/pick'
+
+# A rough door-to-door city speed (walking plus transit), for trip times.
+TRIP_KMH = 15
+PICK_DOC = ('{cuisine, why, score, midpoint}, midpoint being the name of '
+            'the neighborhood at the fair midpoint, or null')
 
 NO_LOCATIONS = 'No member has shared a location yet'
 NOT_MEMBER = GROUP_NOT_FOUND + ', or you are not a member'
@@ -237,8 +250,74 @@ def _place_key(restaurant):
             neighborhood.get('code'))
 
 
-def _suggestion(entries, lat, lon):
-    """Combine every member's entry for one place into one suggestion."""
+def load_members(usernames):
+    """Return {user: taste data} for each of usernames."""
+    # Imported here, not at the top: server.similarity imports this
+    # module at load time, so a top-level import would be circular.
+    from server.similarity import taste_data
+
+    return {user: taste_data(user) for user in usernames}
+
+
+def recent_meals(usernames, now):
+    """Meals any of usernames had in the last group_pick.RECENT_DAYS."""
+    # Imported here: server.votes imports this module at load time.
+    from server.group_pick import RECENT_DAYS
+    from server.votes import MEALS_COLLECT
+
+    return dbc.read(MEALS_COLLECT, filt={
+        'members': {'$in': list(usernames)},
+        'decided_at': {'$gte': now - timedelta(days=RECENT_DAYS)},
+    }, projection={'group_id': 1, 'members': 1, 'cuisine': 1,
+                   'decided_at': 1})
+
+
+def midpoint_name(lat, lon):
+    """The name of the neighborhood at lat, lon, or None."""
+    found = find_neighborhood(lat, lon)
+    return found and found.get('name')
+
+
+def group_context(group, points):
+    """
+    Return (pick, members): the group's cuisine pick, with the name of
+    the neighborhood at its fair midpoint when anyone is located, and
+    every member's taste data.
+    """
+    from server.group_pick import group_pick, recent_days
+
+    members = load_members(group['members'])
+    now = _now()
+    recent = recent_days(recent_meals(group['members'], now),
+                         group['members'], now, group['_id'])
+    pick = group_pick(members, recent)
+    if pick is not None:
+        midpoint = None
+        if points:
+            midpoint = midpoint_name(*fair_midpoint(list(points.values())))
+        pick = {**pick, 'midpoint': midpoint}
+    return pick, members
+
+
+def _suggestion(entries, lat, lon, points, members, pick_cuisine):
+    """
+    Combine every member's entry for one place into one suggestion, or
+    None when a member's allergy rules out its cuisine.
+    """
+    from server.group_pick import place_score
+
+    cuisine = next(filter(None, (normalize_cuisine(e.get('cuisine'))
+                                 for e in entries)), None)
+    own = {}
+    for e in entries:
+        if e.get('rating') is not None:
+            own[e['user']] = max(e['rating'], own.get(e['user'], 0))
+    scored = place_score(members, _place_key(entries[0]), cuisine, own,
+                         pick_cuisine)
+    if scored is None:
+        return None
+    group_score, estimated = scored
+
     ratings = [e['rating'] for e in entries if e.get('rating') is not None]
     rating = round(sum(ratings) / len(ratings), 2) if ratings else None
     distances = [
@@ -247,20 +326,51 @@ def _suggestion(entries, lat, lon):
     # Prefer the best-rated entry (any entry when none is rated).
     best = max(entries, key=lambda e: -1 if e.get('rating') is None
                else e['rating'])
+    place_lon, place_lat = best['location']['coordinates']
+    avg_km = sum(haversine_km(p_lat, p_lon, place_lat, place_lon)
+                 for p_lat, p_lon in points.values()) / len(points)
     return {
         'restaurant_id': str(best['_id']),
         'name': min((collapse_whitespace(e['name']) for e in entries),
                     key=name_order),
+        'cuisine': cuisine,
+        'group_score': round(group_score, 1),
+        'estimated': estimated,
         'rating': rating,
         'saved_by': len({e['user'] for e in entries}),
         'distance_km': round(min(distances), 2),
+        'avg_km': round(avg_km, 2),
+        'est_trip_min': round(avg_km / TRIP_KMH * 60),
     }
 
 
 def _suggestion_order(suggestion):
-    rating = suggestion['rating']
-    return (rating is None, -(rating or 0), -suggestion['saved_by'],
+    return (-suggestion['group_score'], -suggestion['saved_by'],
             suggestion['distance_km'], name_order(suggestion['name']))
+
+
+@ns.route(PICK_EP)
+@ns.param('group_id', 'The group id')
+@ns.response(401, UNAUTHORIZED)
+@ns.response(503, AUTH_UNAVAILABLE)
+class GroupPick(Resource):
+    method_decorators = [login_required]
+
+    @ns.response(200, 'As {pick}: null when nobody has cuisine opinions, '
+                 'else ' + PICK_DOC)
+    @ns.response(404, NOT_MEMBER)
+    def get(self, group_id):
+        """
+        The cuisine the group should go for, with a one-line why: the
+        best fit for everyone's tastes, never one a member is allergic
+        to, steering away from members' diets and from what the group
+        ate in the last two weeks. Works before anyone shares a location.
+        """
+        group = _member_group(group_id)
+        if not group:
+            return {MESSAGE: GROUP_NOT_FOUND}, HTTPStatus.NOT_FOUND
+        pick, _ = group_context(group, member_points(group))
+        return {'pick': pick}
 
 
 @ns.route(SUGGESTIONS_EP)
@@ -273,14 +383,20 @@ class GroupSuggestions(Resource):
     @ns.param('radius_km', RADIUS_PARAM, type='number')
     @ns.param('limit', LIMIT_PARAM, type='integer')
     @ns.response(200, 'Suggestions, as {midpoint: {lat, lon}, radius_km, '
-                 'suggestions: [...]}')
+                 'pick, suggestions: [{restaurant_id, name, cuisine, '
+                 'group_score, estimated, rating, saved_by, distance_km, '
+                 'avg_km, est_trip_min}]}; pick is null or ' + PICK_DOC)
     @ns.response(400, 'radius_km or limit is invalid')
     @ns.response(404, f'{NOT_MEMBER}; or {NO_LOCATIONS.lower()}')
     def get(self, group_id):
         """
-        Suggest restaurants near the group's fair midpoint, best rated by
-        its members first. Optional radius_km (default 2) and limit
-        (1-50, default 10).
+        Suggest restaurants members saved near the group's fair midpoint,
+        highest group score first: 0.7 x the members' average plus 0.3 x
+        the least happy member, each member scored by their ranking or
+        rating, or predicted from the others' tastes (estimated counts
+        those). Places in the picked cuisine get a small bonus; members'
+        diets a heavy penalty; places a member is allergic to are left
+        out. Optional radius_km (default 2) and limit (1-50, default 10).
         """
         group = _member_group(group_id)
         if not group:
@@ -304,11 +420,16 @@ class GroupSuggestions(Resource):
         places = {}
         for restaurant in restaurants:
             places.setdefault(_place_key(restaurant), []).append(restaurant)
+        pick, members = group_context(group, points)
+        pick_cuisine = pick and pick['cuisine']
         suggestions = sorted(
-            (_suggestion(entries, lat, lon) for entries in places.values()),
+            filter(None, (_suggestion(entries, lat, lon, points, members,
+                                      pick_cuisine)
+                          for entries in places.values())),
             key=_suggestion_order)
         return {
             'midpoint': {'lat': round(lat, 6), 'lon': round(lon, 6)},
             'radius_km': radius_km,
+            'pick': pick,
             'suggestions': suggestions[:limit],
         }
