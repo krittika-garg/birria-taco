@@ -220,3 +220,6 @@ def initialize_indexes():
     # One meal per group; the unique index enforces a single decision.
     create_index('meals', [('group_id', 1)], unique=True)
     create_index('meals', [('members', 1), ('decided_at', -1)])
+    # Comparisons from "which was better?" answers, for Bradley-Terry.
+    create_index('comparisons', [('user', 1)])
+    create_index('comparisons', [('created_at', -1)])

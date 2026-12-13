@@ -134,10 +134,12 @@ def _save(username, resid, bucket, position, pairs, version):
             upsert=True)
     except pme.DuplicateKeyError:
         return None
-    for winner, loser in pairs:
+    # A pair is [winner, loser, tie]; sessions opened before ties were
+    # recorded hold [winner, loser].
+    for winner, loser, *tie in pairs:
         dbc.create(COMPARISONS_COLLECT, {
             'user': username, 'winner_id': winner, 'loser_id': loser,
-            'created_at': now})
+            'tie': bool(tie and tie[0]), 'created_at': now})
     return {'done': True, 'position': position}
 
 
@@ -273,9 +275,11 @@ class RankAnswer(Resource):
         resid = session['restaurant_id']
         compared = ordered[(lo + hi) // 2]['restaurant_id']
         if answer == BETTER:
-            pairs.append([resid, compared])
+            pairs.append([resid, compared, False])
         elif answer == WORSE:
-            pairs.append([compared, resid])
+            pairs.append([compared, resid, False])
+        else:  # same: a tie, so which id comes first doesn't matter
+            pairs.append([resid, compared, True])
 
         lo, hi = narrow(lo, hi, answer)
         if lo == hi:

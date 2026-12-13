@@ -268,7 +268,7 @@ def test_full_ranking_flow(client, db):
         answer_url, json={'answer': 'better'}).status_code == 404
 
 
-def test_same_answer_records_no_comparison(client, db):
+def test_same_answer_records_a_tie(client, db):
     a, b = add_restaurant(db, 'A'), add_restaurant(db, 'B')
     new = add_restaurant(db, 'New')
     set_ranking(db, [(a, 'liked'), (b, 'liked')])
@@ -277,7 +277,30 @@ def test_same_answer_records_no_comparison(client, db):
     body = client.post(rk.RANK_SESSIONS_EP + f'/{session_id}/answer',
                        json={'answer': 'same'}).get_json()
     assert body == {'done': True, 'position': 1}
-    assert rk.COMPARISONS_COLLECT not in db
+    assert [(c['winner_id'], c['loser_id'], c['tie'])
+            for c in db[rk.COMPARISONS_COLLECT]] == [(new, b, True)]
+
+
+def test_better_and_worse_are_not_ties(client, db):
+    a, b, c = (add_restaurant(db, name) for name in 'ABC')
+    new = add_restaurant(db, 'New')
+    set_ranking(db, [(a, 'liked'), (b, 'liked'), (c, 'liked')])
+    session_id = client.post(rk.RANK_SESSIONS_EP, json={
+        'restaurant_id': new, 'bucket': 'liked'}).get_json()['session_id']
+    url = rk.RANK_SESSIONS_EP + f'/{session_id}/answer'
+    client.post(url, json={'answer': 'worse'})
+    client.post(url, json={'answer': 'better'})
+    ties = [doc['tie'] for doc in db[rk.COMPARISONS_COLLECT]]
+    assert ties == [False, False]
+
+
+def test_old_two_item_pairs_still_save(db):
+    a, new = add_restaurant(db, 'A'), add_restaurant(db, 'New')
+    assert rk._save('bob', new, 'liked', 0, [[new, a]], 0) == {
+        'done': True, 'position': 0}
+    [doc] = db[rk.COMPARISONS_COLLECT]
+    assert (doc['winner_id'], doc['loser_id']) == (new, a)
+    assert doc['tie'] is False
 
 
 @pytest.mark.parametrize('payload', [None, {}, {'answer': 'meh'}])

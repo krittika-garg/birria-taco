@@ -218,6 +218,8 @@ def test_initialize_indexes(monkeypatch):
         call('follows', [('followee', 1)]),
         call('meals', [('group_id', 1)], unique=True),
         call('meals', [('members', 1), ('decided_at', -1)]),
+        call('comparisons', [('user', 1)]),
+        call('comparisons', [('created_at', -1)]),
     ]
 
 
