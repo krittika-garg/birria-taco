@@ -1,11 +1,21 @@
 import { useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
+import { returnTo } from '../auth/returnTo';
 import { useAuth } from '../auth/useAuth';
 import { CookieMark, Crumbs } from '../components/Cookie';
 import { ErrorNote } from '../components/Feedback';
 import { Sheet } from '../components/Sheet';
 import { spring } from '../motion';
+
+/**
+ * Where a brand-new account goes: the taste quiz, unless they came from an
+ * invite link. The guard records any page as `from` (even "/" → "/list"), so
+ * only a pending invite may skip the quiz.
+ */
+function afterSignUp(from: string | null): string {
+  return from?.startsWith('/join/') ? from : '/onboarding';
+}
 
 export function Login() {
   const { session, logIn, signUp } = useAuth();
@@ -17,16 +27,21 @@ export function Login() {
   const [shown, setShown] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // Set before signing up: signUp sets the session before it returns.
+  const [signedUp, setSignedUp] = useState(false);
+  const from = returnTo(useLocation().state);
 
-  if (session) return <Navigate to="/list" replace />;
+  if (session) return <Navigate to={signedUp ? afterSignUp(from) : (from ?? '/list')} replace />;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError('');
+    setSignedUp(mode === 'signup');
     try {
       await (mode === 'login' ? logIn : signUp)(username.trim(), password);
     } catch (err) {
+      setSignedUp(false);
       setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
       setBusy(false);

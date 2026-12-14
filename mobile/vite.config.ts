@@ -1,11 +1,14 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import basicSsl from '@vitejs/plugin-basic-ssl';
 
 // In dev, /api/* goes to the Flask server from ../local.sh, so the app and
 // API share an origin. Set VITE_API_URL to call a deployed API instead.
-export default defineConfig({
-  plugins: [react()],
+// `npm run dev:https` (mode "https") serves over HTTPS with a self-signed
+// certificate, so phones on the LAN allow geolocation.
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), ...(mode === 'https' ? [basicSsl()] : [])],
   server: {
     host: true,
     proxy: {
@@ -20,4 +23,4 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
   },
-});
+}));

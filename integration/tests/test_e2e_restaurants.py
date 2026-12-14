@@ -134,7 +134,7 @@ def test_leaderboard_combines_users(login, anon, neighborhoods):
     save(alice, 'Elsewhere', lat=40.6782, lon=-73.9442, rating=10)
 
     code = tacos['neighborhood']['code']
-    response = anon.get(f'/neighborhoods/{code}/leaderboard')
+    response = anon.get(f'/neighborhoods/{code}/leaderboard?method=avg')
     assert response.status_code == 200
     board = response.get_json()['restaurants']
     assert [(r['name'].lower(), r['ratings']) for r in board] == [

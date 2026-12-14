@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Link } from 'react-router-dom';
-import { addRestaurant, getRankings, listRestaurants, type Restaurant, type Status } from '../api/endpoints';
+import { addRestaurant, getRankings, listRestaurants, type Restaurant, type Status, type Venue } from '../api/endpoints';
 import { CookieMark } from '../components/Cookie';
 import { Empty, ErrorNote, LoadingRows } from '../components/Feedback';
 import { Icon } from '../components/Icon';
@@ -9,6 +9,7 @@ import { PlaceText, PlaceTile, tint } from '../components/PlaceText';
 import { Screen } from '../components/Screen';
 import { Segmented } from '../components/Segmented';
 import { Sheet } from '../components/Sheet';
+import { PickedVenue, VenuePicker } from '../components/VenuePicker';
 import { rise } from '../motion';
 
 export function List() {
@@ -149,13 +150,20 @@ function AddForm({ initialStatus, onAdded }: { initialStatus: Status; onAdded: (
   const [status, setStatus] = useState<Status>(initialStatus);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // Search the catalog by default; manual entry is the fallback.
+  const [manual, setManual] = useState(false);
+  const [venue, setVenue] = useState<Venue | null>(null);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    // Enter in the search box isn't a save.
+    if (!venue && !manual) return;
     setBusy(true);
     setError('');
     try {
-      await addRestaurant({ name, city, cuisine, status });
+      await addRestaurant(
+        venue ? { name: venue.name, city: 'New York', status, venueId: venue.id } : { name, city, cuisine, status },
+      );
       onAdded(status);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save it');
@@ -165,17 +173,28 @@ function AddForm({ initialStatus, onAdded }: { initialStatus: Status; onAdded: (
 
   return (
     <form className="stack loose" onSubmit={submit}>
-      <div className="fields">
-        <label><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" required /></label>
-        <label><span>City</span><input value={city} onChange={(e) => setCity(e.target.value)} required /></label>
-        <label><span>Cuisine</span><input value={cuisine} onChange={(e) => setCuisine(e.target.value)} placeholder="Optional" /></label>
-      </div>
-      <Segmented legend="Have you been?" value={status} onChange={setStatus} options={[
-        { value: 'visited', label: 'Been there' },
-        { value: 'want_to_try', label: 'Want to try' },
-      ]} />
+      {venue ? (
+        <PickedVenue venue={venue} onChange={() => setVenue(null)} />
+      ) : !manual ? (
+        <VenuePicker onPick={setVenue} onManual={(typed) => { setName(typed); setManual(true); }} />
+      ) : (
+        <>
+          <div className="fields">
+            <label><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" required /></label>
+            <label><span>City</span><input value={city} onChange={(e) => setCity(e.target.value)} required /></label>
+            <label><span>Cuisine</span><input value={cuisine} onChange={(e) => setCuisine(e.target.value)} placeholder="Optional" /></label>
+          </div>
+          <button type="button" className="text-btn" onClick={() => setManual(false)}>Search instead</button>
+        </>
+      )}
+      {(venue || manual) && (
+        <Segmented legend="Have you been?" value={status} onChange={setStatus} options={[
+          { value: 'visited', label: 'Been there' },
+          { value: 'want_to_try', label: 'Want to try' },
+        ]} />
+      )}
       {error && <ErrorNote message={error} />}
-      <button className="btn primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+      {(venue || manual) && <button className="btn primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>}
     </form>
   );
 }

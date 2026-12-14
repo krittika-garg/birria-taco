@@ -122,3 +122,35 @@ def test_midpoint_ignores_people_who_left(group):
     body = bob.get(f'/groups/{group_id}/midpoint').get_json()
     assert body['midpoint'] == {'lat': 40.70, 'lon': -74.00}
     assert body['located'] == 1
+
+
+def test_group_responses_hide_locations_and_votes(login, db):
+    # amy hosts, shares a location and votes; ben joins through the
+    # invite and reads the group every way the API offers.
+    amy, ben = login('amy'), login('ben')
+    created = amy.post('/groups').get_json()['group']
+    group_id = created['_id']
+    place = amy.post('/restaurants', json={
+        'name': 'Secret Spot', 'city': 'New York', 'lat': 40.7123,
+        'lon': -73.9876}).get_json()['restaurant']
+    assert amy.put(f'/groups/{group_id}/location', json={
+        'lat': 40.7123, 'lon': -73.9876}).status_code == 200
+    assert amy.put(f'/groups/{group_id}/vote', json={
+        'restaurant_id': place['_id']}).status_code == 200
+    stored = db['groups'].find_one({'_id': ObjectId(group_id)})
+    assert stored['locations'] and stored['votes']  # really stored
+
+    fields = {'_id', 'host', 'members', 'invite_token', 'expires_at'}
+    joined = ben.post(f"/groups/join/{created['invite_token']}")
+    got = ben.get(f'/groups/{group_id}')
+    listed = ben.get('/groups')
+    hosts_view = amy.get(f'/groups/{group_id}')
+    for response in (joined, got, listed, hosts_view):
+        assert response.status_code == 200
+        groups = response.get_json().get('groups') or [
+            response.get_json()['group']]
+        assert all(set(group) == fields for group in groups)
+        text = response.get_data(as_text=True)
+        for secret in ('40.7123', '-73.9876', 'coordinates', 'locations',
+                       'votes', place['_id']):
+            assert secret not in text, secret

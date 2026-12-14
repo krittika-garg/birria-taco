@@ -1,59 +1,138 @@
-import { useState } from 'react';
-import { motion } from 'motion/react';
-import { CookieMark } from '../components/Cookie';
-import { Icon } from '../components/Icon';
-import { RollingNumber } from '../components/RollingNumber';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { createGroup, listGroups, type Group } from '../api/endpoints';
+import { useAuth } from '../auth/useAuth';
+import { msLeft, timeLeft } from './groupTime';
+import { Empty, ErrorNote } from '../components/Feedback';
 import { Screen } from '../components/Screen';
-import { spring } from '../motion';
-import { group } from '../mock';
+import './Groups.css';
 
-/** Group decide: recommended cuisine plus a vote. Mock data until the endpoints are wired. */
+type Load =
+  | { state: 'loading' }
+  | { state: 'error'; message: string }
+  | { state: 'ready'; groups: Group[]; now: number };
+
+const messageOf = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
+
+/** Your active groups, and a way to start one and share its invite link. */
 export function Groups() {
-  const [myVote, setMyVote] = useState('a');
-  const options = group.options.map((o) => ({ ...o, votes: o.othersVotes + (o.id === myVote ? 1 : 0) }));
-  const total = Math.max(1, options.reduce((sum, o) => sum + o.votes, 0));
-  const leader = [...options].sort((a, b) => b.votes - a.votes)[0];
+  const { session } = useAuth();
+  const [load, setLoad] = useState<Load>({ state: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const [created, setCreated] = useState<Group | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState('');
+
+  useEffect(() => {
+    let live = true;
+    listGroups()
+      .then((groups) => live && setLoad({ state: 'ready', groups, now: Date.now() }))
+      .catch((err: unknown) => live && setLoad({ state: 'error', message: messageOf(err, 'Could not load your groups') }));
+    return () => {
+      live = false;
+    };
+  }, [attempt]);
+
+  function retry() {
+    setLoad({ state: 'loading' });
+    setAttempt((n) => n + 1);
+  }
+
+  async function start() {
+    setCreating(true);
+    setCreateError('');
+    try {
+      const group = await createGroup();
+      setCreated(group);
+      setLoad((l) => (l.state === 'ready' ? { ...l, groups: [group, ...l.groups.filter((g) => g.id !== group.id)] } : l));
+    } catch (err) {
+      setCreateError(messageOf(err, 'Could not start a group'));
+    } finally {
+      setCreating(false);
+    }
+  }
 
   return (
-    <Screen title={group.name}>
-      <div className="members">
-        <span className="avatars" aria-hidden="true">
-          {group.members.map((m, i) => <span key={m} className={`avatar c${i}`}>{m}</span>)}
-        </span>
-        <span className="footnote">{group.members.length} here · {group.voted} voted<br />Ends in {group.endsIn}</span>
-      </div>
+    <Screen title="Groups">
+      <p className="muted">Decide where to eat together. Groups close on their own after a while.</p>
 
-      <section className="pick">
-        <h2>Best for everyone: {group.pick.cuisine}</h2>
-        <p>{group.pick.why} Fair midpoint: {group.pick.midpoint}.</p>
-        <span className="pick-cookie"><CookieMark size={150} mood="liked" /></span>
-      </section>
+      {created ? (
+        <Invite group={created} />
+      ) : (
+        <button type="button" className="btn primary" onClick={start} disabled={creating}>
+          {creating ? 'Starting…' : 'Start a group'}
+        </button>
+      )}
+      {createError && <ErrorNote message={createError} />}
 
-      <section aria-labelledby="vote-title">
-        <h2 id="vote-title" className="title">Vote on a spot</h2>
-        <ul className="stack">
-          {options.map((o) => {
-            const mine = o.id === myVote;
-            return (
-              <li key={o.id}>
-                <button className="vote" aria-pressed={mine} onClick={() => setMyVote(o.id)}>
-                  <motion.span className="vote-fill" aria-hidden="true" initial={false}
-                    animate={{ x: `${(o.votes / total) * 100 - 100}%` }} transition={spring.gentle} />
-                  <span className="vote-mark">
-                    {mine && <motion.span initial={{ scale: 0.3 }} animate={{ scale: 1 }} transition={spring.bouncy}><Icon name="check" size={16} /></motion.span>}
-                  </span>
-                  <span className="place-text">
-                    <span className="headline">{o.name}</span>
-                    <span className="footnote">{o.meta}</span>
-                  </span>
-                  <span className="vote-count"><RollingNumber value={String(o.votes)} label={`${o.votes} ${o.votes === 1 ? 'vote' : 'votes'}`} /></span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-      <button className="btn primary">Lock it in: {leader.name}</button>
+      {load.state === 'loading' && <p className="muted">Loading your groups…</p>}
+
+      {load.state === 'error' && (
+        <div className="error">
+          <p role="alert">{load.message}</p>
+          <button type="button" className="btn small" onClick={retry}>Retry</button>
+        </div>
+      )}
+
+      {load.state === 'ready' &&
+        (load.groups.length === 0 ? (
+          <Empty title="No groups yet" text="No active groups. Start one and share the link." />
+        ) : (
+          <>
+            <h2 className="title">Active groups</h2>
+            <ul className="cards">
+              {load.groups.map((g) => (
+                <li key={g.id}>
+                  <Link className="card full group-link" to={`/groups/${g.id}`}>
+                    <span className="card-title">
+                      {g.host === session?.username ? 'Your group' : `Hosted by ${g.host}`}
+                    </span>
+                    <span className="muted small">
+                      {g.members.length} {g.members.length === 1 ? 'member' : 'members'} · ends in{' '}
+                      {timeLeft(msLeft(g.expiresAt, load.now))}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        ))}
     </Screen>
+  );
+}
+
+/** The new group's invite link, with a copy button that also works without the clipboard API. */
+function Invite({ group }: { group: Group }) {
+  const link = `${window.location.origin}/join/${group.inviteToken}`;
+  const input = useRef<HTMLInputElement>(null);
+  const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
+
+  async function copyLink() {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('No clipboard');
+      await navigator.clipboard.writeText(link);
+      setCopy('copied');
+    } catch {
+      // Plain http (LAN testing) has no clipboard API: select it for a manual copy.
+      input.current?.focus();
+      input.current?.select();
+      setCopy('manual');
+    }
+  }
+
+  return (
+    <section className="invite stack" aria-label="Invite">
+      <strong>Your group is open. Send this link to everyone coming:</strong>
+      <label className="field">
+        Invite link
+        <input ref={input} readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
+      </label>
+      <div className="row start">
+        <button type="button" className="btn small" onClick={copyLink}>Copy</button>
+        <Link className="btn small primary" to={`/groups/${group.id}`}>Open group</Link>
+      </div>
+      {copy === 'copied' && <p role="status" className="muted small">Copied</p>}
+      {copy === 'manual' && <p role="status" className="muted small">Press and hold to copy</p>}
+    </section>
   );
 }

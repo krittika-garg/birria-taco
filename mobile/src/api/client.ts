@@ -26,12 +26,22 @@ export interface TokenResponse {
 
 export class ApiError extends Error {
   readonly status: number;
+  /** Seconds to wait before retrying, from a 429's Retry-After; else null. */
+  readonly retryAfter: number | null;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, retryAfter: number | null = null) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.retryAfter = retryAfter;
   }
+}
+
+/** Whole seconds from a Retry-After header or retry_after field, else null. */
+function seconds(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? Math.ceil(n) : null;
 }
 
 type Listener = (session: Session | null) => void;
@@ -72,14 +82,16 @@ export function onSessionChange(listener: Listener): () => void {
 
 async function errorFrom(response: Response): Promise<ApiError> {
   let message = response.statusText || 'Something went wrong';
+  let retryAfter = seconds(response.headers.get('Retry-After'));
   try {
     const body = await response.json();
     if (body && typeof body.Message === 'string') message = body.Message;
     else if (body && typeof body.message === 'string') message = body.message;
+    if (retryAfter === null && body) retryAfter = seconds(body.retry_after);
   } catch {
     // Not JSON; keep the status text.
   }
-  return new ApiError(response.status, message);
+  return new ApiError(response.status, message, retryAfter);
 }
 
 async function refreshTokens(): Promise<boolean> {

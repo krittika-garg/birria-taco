@@ -1,0 +1,8 @@
+/* Nearby: notes from people you follow, and leaving one. */
+.nearby-panel { margin-top: 12px; }
+.nearby-note-text { margin: 0; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; }
+.nearby-hood { font-weight: 400; }
+.nearby-field textarea { resize: vertical; min-height: 96px; }
+.nearby-counter { align-self: flex-end; color: var(--muted); }
+.nearby-counter.over { color: var(--red-dark); font-weight: 600; }
+.nearby-done { margin: 0; padding: 14px 16px; border-radius: var(--radius); background: #EAF4DC; }

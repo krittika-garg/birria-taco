@@ -105,6 +105,22 @@ def test_read_passes_projection_and_drops_id(fake_collection):
         {"name": "x"}, {"boundary": 0})
 
 
+def test_read_limit_caps_the_cursor(fake_collection):
+    cursor = fake_collection.find.return_value
+    cursor.limit.return_value = [{dbc.MONGO_ID: ObjectId(), "name": "x"}]
+    assert dbc.read("venues", filt={"name": "x"}, limit=5) == [
+        {"name": "x"}]
+    fake_collection.find.assert_called_once_with({"name": "x"})
+    cursor.limit.assert_called_once_with(5)
+
+
+def test_read_without_limit_reads_everything(fake_collection):
+    cursor = fake_collection.find.return_value
+    cursor.__iter__.return_value = iter([])
+    assert dbc.read("venues") == []
+    cursor.limit.assert_not_called()
+
+
 def test_read_one_returns_none_when_missing(fake_collection):
     fake_collection.find.return_value = []
     assert dbc.read_one("restaurants", {"name": "nowhere"}) is None
@@ -122,6 +138,22 @@ def test_upsert_sets_fields_and_inserts_if_missing(fake_collection):
     dbc.upsert("states", {"Abbrev": "NY"}, {"State": "New York"})
     fake_collection.update_one.assert_called_once_with(
         {"Abbrev": "NY"}, {"$set": {"State": "New York"}}, upsert=True)
+
+
+def test_upsert_many_sends_one_unordered_bulk_write(fake_collection):
+    result = dbc.upsert_many("venues", [
+        ({"_id": "a"}, {"name": "A"}), ({"_id": "b"}, {"name": "B"})])
+    assert result is fake_collection.bulk_write.return_value
+    (ops,), kwargs = fake_collection.bulk_write.call_args
+    assert kwargs == {"ordered": False}
+    assert ops == [
+        pm.UpdateOne({"_id": "a"}, {"$set": {"name": "A"}}, upsert=True),
+        pm.UpdateOne({"_id": "b"}, {"$set": {"name": "B"}}, upsert=True)]
+
+
+def test_upsert_many_with_nothing_to_write(fake_collection):
+    assert dbc.upsert_many("venues", []) is None
+    fake_collection.bulk_write.assert_not_called()
 
 
 def test_update_raw_passes_operators_through(fake_collection):
@@ -149,7 +181,7 @@ def test_delete_returns_count(fake_collection):
 DECORATED_HELPERS = [
     'create', 'read', 'read_one', 'update', 'update_raw', 'upsert',
     'delete', 'delete_many', 'pop_one', 'create_index', 'read_dict',
-    'fetch_all_as_dict',
+    'fetch_all_as_dict', 'upsert_many',
 ]
 
 
@@ -216,6 +248,20 @@ def test_initialize_indexes(monkeypatch):
         call('restaurants', [('neighborhood.code', 1), ('rating', 1)]),
         call('follows', [('follower', 1), ('followee', 1)], unique=True),
         call('follows', [('followee', 1)]),
+        call('meals', [('group_id', 1)], unique=True),
+        call('meals', [('members', 1), ('decided_at', -1)]),
+        call('comparisons', [('user', 1)]),
+        call('comparisons', [('created_at', -1)]),
+        call('venues', [('location', '2dsphere')]),
+        call('venues', [('source.camis', 1)], unique=True),
+        call('venues', [('neighborhood.code', 1)]),
+        call('venues', [('name_key', 1)]),
+        call('notes', [('location', '2dsphere')]),
+        call('notes', [('expires_at', 1)], expireAfterSeconds=0),
+        call('notes', [('author', 1), ('created_at', -1)]),
+        call('note_finds', [('reader', 1), ('note_id', 1)], unique=True),
+        call('rate_limits', [('expires_at', 1)], expireAfterSeconds=0),
+        call('user_badges', [('user', 1), ('badge_id', 1)], unique=True),
     ]
 
 

@@ -1,97 +1,317 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { Crumbs } from '../components/Cookie';
-import { Icon } from '../components/Icon';
-import { dur, ease, spring, t } from '../motion';
-import { nearbyNote } from '../mock';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { ApiError } from '../api/client';
+import {
+  MAX_NOTE_LENGTH,
+  createNote,
+  listRestaurants,
+  nearbyNotes,
+  type FoundNote,
+  type LatLon,
+  type Restaurant,
+} from '../api/endpoints';
+import { placeLatLon } from '../location/places';
+import { enableHint, usePosition } from '../location/usePosition';
+import { Screen } from '../components/Screen';
+import './Nearby.css';
 
-/** Fortune-cookie notes: only open when you're at the place. Mock data for now. */
+/** Never poll faster than this. */
+const REFRESH_MS = 60_000;
+/** Seconds to wait after a 429 that didn't say how long. */
+const DEFAULT_WAIT_S = 60;
+const MAX_NOTES = 5;
+const MAX_PLACE_NAME = 80;
+const DAY_MS = 86_400_000;
+const HERE = 'here';
+
+function messageOf(err: unknown, fallback: string): string {
+  return err instanceof Error && err.message ? err.message : fallback;
+}
+
+/** The seconds to wait when err is a 429, else null. */
+function waitOf(err: unknown): number | null {
+  return err instanceof ApiError && err.status === 429 ? (err.retryAfter ?? DEFAULT_WAIT_S) : null;
+}
+
+function leftAgo(createdAt: string, now: number): string {
+  const days = Math.max(0, Math.floor((now - new Date(createdAt).getTime()) / DAY_MS));
+  if (days === 0) return 'left today';
+  if (days === 1) return 'left 1 day ago';
+  return `left ${days} days ago`;
+}
+
+/**
+ * Notes from people you follow, near where you are, and a form to leave one.
+ * Needs real GPS: there's no neighborhood fallback here, so notes can't be
+ * read or left "here" from a location you didn't actually visit.
+ */
 export function Nearby() {
-  const [open, setOpen] = useState(false);
+  const position = usePosition({ allowPicker: false });
+  const here = position.status === 'ready' ? position.where : null;
 
   return (
-    <main className="nearby">
-      <Map />
-      <span className="here">You're at {nearbyNote.place}</span>
+    <Screen title="Nearby">
+      <p className="muted">Notes from people you follow, left within 150 m of you.</p>
 
-      <motion.div className="nearby-card" layout transition={spring.gentle}>
-        <motion.h1 layout="position" className="display">Someone left you a fortune cookie</motion.h1>
+      <section className="stack" aria-labelledby="nearby-notes-title">
+        {here ? (
+          <NotesHere where={here} />
+        ) : position.status === 'unavailable' || position.status === 'needs-pick' ? (
+          <div className="stack">
+            <h2 id="nearby-notes-title" className="display small">Nearby needs your location</h2>
+            <p className="muted">{enableHint(position.problem)}</p>
+            <button className="btn" onClick={position.locate}>Try again</button>
+          </div>
+        ) : (
+          <>
+            <h2 id="nearby-notes-title" className="display small">Notes here</h2>
+            <p className="muted" role="status">Finding you…</p>
+          </>
+        )}
+      </section>
 
-        <AnimatePresence mode="popLayout" initial={false}>
-          {!open ? (
-            <motion.button key="closed" className="fortune" onClick={() => setOpen(true)} aria-label="Tap to crack the cookie open"
-              whileTap={{ scale: 0.92, rotate: -5 }} transition={spring.bouncy} exit={{ opacity: 0, transition: t.exit(0.1) }}>
-              <FortuneCookie width={190} />
-              <span className="btn primary">Tap to crack it open</span>
-            </motion.button>
-          ) : (
-            <motion.div key="open" className="stack loose">
-              <div className="halves" aria-hidden="true">
-                <motion.span initial={{ x: 0, rotate: 0 }} animate={{ x: -34, y: 6, rotate: -24 }} transition={spring.bouncy}><FortuneCookie width={84} half="left" /></motion.span>
-                <motion.span initial={{ x: 0, rotate: 0 }} animate={{ x: 34, y: 6, rotate: 24 }} transition={spring.bouncy}><FortuneCookie width={84} half="right" /></motion.span>
-                <Crumbs />
-              </div>
-              {/* The slip unrolls from its middle. */}
-              <motion.p className="slip" role="status" initial={{ clipPath: 'inset(0% 50% 0% 50%)' }} animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
-                transition={{ duration: dur.large, ease: ease.ios, delay: 0.15 }}>{nearbyNote.text}</motion.p>
-              <span className="footnote center">Left by someone who's been here · {nearbyNote.left}</span>
-              <div className="pair">
-                <button className="btn primary">Leave one back</button>
-                <button className="btn">Save to jar</button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <motion.p layout="position" className="footnote lock-note"><Icon name="lock" size={15} /> Notes only open when you're within 50 m.</motion.p>
-      </motion.div>
-    </main>
+      <LeaveNote here={here} />
+    </Screen>
   );
 }
 
-/** A drawn stand-in for the real map. */
-function Map() {
-  return (
-    <svg className="map" viewBox="0 0 390 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="390" height="420" fill="#F3F1EC" />
-      <path d="M-10 330C60 300 90 350 160 340S300 400 400 370V430H-10Z" fill="#BFE0F2" />
-      <rect x="22" y="196" width="104" height="86" rx="14" fill="#CBE5B4" />
-      <g fill="#E6E2DA">
-        <rect x="26" y="24" width="96" height="60" rx="8" /><rect x="160" y="24" width="110" height="60" rx="8" /><rect x="306" y="24" width="90" height="60" rx="8" />
-        <rect x="26" y="118" width="96" height="50" rx="8" /><rect x="160" y="222" width="50" height="62" rx="8" /><rect x="306" y="118" width="90" height="50" rx="8" /><rect x="306" y="208" width="90" height="90" rx="8" />
-      </g>
-      <g fill="none" stroke="#fff" strokeLinecap="round">
-        <path d="M-10 101H400M-10 186C120 180 250 200 400 184M141-10V330M288-10V360" strokeWidth="18" />
-        <path d="M74-10V101M215 101V330M-10 306C80 290 190 316 400 316" strokeWidth="9" />
-      </g>
-      <circle className="you-pulse" cx="215" cy="187" r="30" fill="#1E7CF2" opacity="0.18" />
-      <circle cx="215" cy="187" r="10" fill="#1E7CF2" stroke="#fff" strokeWidth="4" />
-      <g transform="translate(268 150)">
-        <path d="M0 46C-6 34-26 28-26 2a26 26 0 0 1 52 0C26 28 6 34 0 46Z" fill="var(--accent)" />
-        <g transform="translate(-17 -9) scale(0.285)"><FortunePaths line="#fff" /></g>
-      </g>
-    </svg>
-  );
-}
+function NotesHere({ where }: { where: LatLon }) {
+  const { lat, lon } = where;
+  const [notes, setNotes] = useState<FoundNote[] | null>(null);
+  // When the notes arrived: their ages are counted from then.
+  const [fetchedAt, setFetchedAt] = useState(0);
+  const [loading, setLoading] = useState(true);
+  // Bumped each time a fetch settles, to restart the auto-refresh timer.
+  const [settled, setSettled] = useState(0);
+  const [error, setError] = useState('');
+  // Seconds left before the server takes another request, after a 429.
+  const [wait, setWait] = useState(0);
+  // Only the latest request's answer counts, and none after unmounting.
+  const request = useRef(0);
+  const alive = useRef(true);
 
-const HALVES = { left: '0 0 60 72', right: '60 0 60 72' };
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
-/** The whole fortune cookie, or one half of it once it's cracked. */
-function FortuneCookie({ width, half }: { width: number; half?: keyof typeof HALVES }) {
-  return (
-    <svg width={width} viewBox={half ? HALVES[half] : '0 0 120 72'} aria-hidden="true">
-      <FortunePaths line="var(--crust)" />
-    </svg>
-  );
-}
+  const run = useCallback(() => {
+    const id = ++request.current;
+    const current = () => alive.current && id === request.current;
+    return nearbyNotes({ lat, lon })
+      .then((list) => {
+        if (!current()) return;
+        setNotes(list.slice(0, MAX_NOTES));
+        setFetchedAt(Date.now());
+      })
+      .catch((err: unknown) => {
+        if (!current()) return;
+        const seconds = waitOf(err);
+        if (seconds !== null) setWait(Math.max(1, Math.ceil(seconds)));
+        else setError(messageOf(err, 'Could not load notes'));
+      })
+      .finally(() => {
+        if (!current()) return;
+        setLoading(false);
+        setSettled((n) => n + 1);
+      });
+  }, [lat, lon]);
 
-function FortunePaths({ line }: { line: string }) {
+  const refresh = useCallback(() => {
+    setLoading(true);
+    setError('');
+    void run();
+  }, [run]);
+
+  // Fetch on open, and again if the position changes.
+  useEffect(() => {
+    void run();
+  }, [run]);
+
+  // Auto-refresh a minute after the last fetch settled; paused while waiting out a 429.
+  useEffect(() => {
+    if (loading || wait > 0) return;
+    const timer = setTimeout(refresh, REFRESH_MS);
+    return () => clearTimeout(timer);
+  }, [loading, wait, settled, refresh]);
+
+  // Count the 429 wait down each second.
+  const waiting = wait > 0;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => setWait((s) => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [waiting]);
+
   return (
     <>
-      <path d="M8 50C4 24 30 6 60 6s56 18 52 44c-2 15-19 20-30 10-8-7-13-16-22-16s-14 9-22 16C27 70 10 65 8 50z"
-        fill="var(--dough)" stroke={line} strokeWidth="4" strokeLinejoin="round" />
-      <path d="M60 7c-7 10-7 26 0 36" fill="none" stroke={line} strokeWidth="3" strokeLinecap="round" />
-      <path d="M20 35c6-9 14-14 24-17" fill="none" stroke="var(--dough-light)" strokeWidth="5" strokeLinecap="round" />
+      <div className="row">
+        <h2 id="nearby-notes-title" className="display small">Notes here</h2>
+        <button className="btn small" onClick={refresh} disabled={loading || wait > 0}>
+          Refresh
+        </button>
+      </div>
+
+      {wait > 0 && (
+        <p className="error" role="alert">Slow down, try again in {wait}s</p>
+      )}
+      {error && (
+        <div className="stack">
+          <p className="error" role="alert">{error}</p>
+          <button className="btn" onClick={refresh} disabled={loading}>Retry</button>
+        </div>
+      )}
+      {notes === null && loading && !error && wait === 0 && (
+        <p className="muted" role="status">Loading notes…</p>
+      )}
+      {notes !== null && notes.length === 0 && !error && (
+        <p className="muted">No notes here. Leave the first one.</p>
+      )}
+      {notes !== null && notes.length > 0 && (
+        <ul className="cards" aria-label="Notes near you">
+          {notes.map((note) => (
+            <li key={note.id} className="card nearby-note">
+              <span className="card-title">
+                {note.placeName}
+                {note.neighborhood && <span className="muted nearby-hood"> · {note.neighborhood.name}</span>}
+              </span>
+              <p className="nearby-note-text">{note.text}</p>
+              <span className="muted small">
+                by @{note.author} · {leftAgo(note.createdAt, fetchedAt)} · about {note.distanceM} m away
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
+  );
+}
+
+function LeaveNote({ here }: { here: LatLon | null }) {
+  // Saved places that have a location: the only ones a note can be left at.
+  const [places, setPlaces] = useState<Restaurant[] | null>(null);
+  const [placesError, setPlacesError] = useState('');
+  const [placesTry, setPlacesTry] = useState(0);
+  const [choice, setChoice] = useState('');
+  const [placeName, setPlaceName] = useState('');
+  const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    listRestaurants()
+      .then((list) => {
+        if (active) setPlaces(list.filter((r) => placeLatLon(r) !== null));
+      })
+      .catch((err: unknown) => {
+        if (active) setPlacesError(messageOf(err, 'Could not load your saved places'));
+      });
+    return () => {
+      active = false;
+    };
+  }, [placesTry]);
+
+  const options = [...(places ?? []).map((p) => p._id), ...(here ? [HERE] : [])];
+  // Default to the first saved place, else "here"; drop a choice that went away.
+  const selected = options.includes(choice) ? choice : (options[0] ?? '');
+  const atHere = selected === HERE;
+  const trimmed = text.trim();
+  const name = placeName.trim();
+  const over = text.length > MAX_NOTE_LENGTH;
+  const canSend =
+    !sending &&
+    selected !== '' &&
+    trimmed.length > 0 &&
+    !over &&
+    (!atHere || (name.length >= 1 && name.length <= MAX_PLACE_NAME));
+
+  function retryPlaces() {
+    setPlacesError('');
+    setPlacesTry((n) => n + 1);
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!canSend) return;
+    setSending(true);
+    setError('');
+    setDone('');
+    try {
+      const note =
+        atHere && here
+          ? await createNote({ text: trimmed, lat: here.lat, lon: here.lon, placeName: name })
+          : await createNote({ text: trimmed, restaurantId: selected });
+      setText('');
+      setPlaceName('');
+      setDone(`Note left at ${note.placeName}. Friends who follow you will see it nearby.`);
+    } catch (err) {
+      const seconds = waitOf(err);
+      setError(
+        seconds !== null ? `Slow down, try again in ${Math.ceil(seconds)}s` : messageOf(err, 'Could not leave the note'),
+      );
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <section className="stack nearby-panel" aria-labelledby="leave-note-title">
+      <h2 id="leave-note-title" className="display small">Leave a note</h2>
+
+      {placesError && (
+        <div className="stack">
+          <p className="error" role="alert">{placesError}</p>
+          <button className="btn" onClick={retryPlaces}>Retry loading places</button>
+        </div>
+      )}
+      {places === null && !placesError && <p className="muted" role="status">Loading your places…</p>}
+      {places !== null && options.length === 0 && (
+        <p className="muted">Save a place with a location, or turn on location, to leave a note.</p>
+      )}
+
+      {options.length > 0 && (
+        <form className="stack" onSubmit={submit}>
+          <label className="field nearby-field">
+            Where
+            <select value={selected} onChange={(e) => setChoice(e.target.value)}>
+              {(places ?? []).map((p) => (
+                <option key={p._id} value={p._id}>{p.name}</option>
+              ))}
+              {here && <option value={HERE}>Here (your current location)</option>}
+            </select>
+          </label>
+
+          {atHere && (
+            <label className="field nearby-field">
+              Place name
+              <input
+                value={placeName}
+                onChange={(e) => setPlaceName(e.target.value)}
+                maxLength={MAX_PLACE_NAME}
+                placeholder="What is this spot called?"
+              />
+            </label>
+          )}
+
+          <label className="field nearby-field">
+            Your note
+            <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} />
+          </label>
+          <span className={over ? 'small nearby-counter over' : 'small nearby-counter'} aria-live="polite">
+            {text.length} / {MAX_NOTE_LENGTH}
+          </span>
+
+          {error && <p className="error" role="alert">{error}</p>}
+          {done && <p className="nearby-done" role="status">{done}</p>}
+
+          <button className="btn primary" type="submit" disabled={!canSend}>
+            {sending ? 'Leaving…' : 'Leave note'}
+          </button>
+        </form>
+      )}
+    </section>
   );
 }

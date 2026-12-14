@@ -1,0 +1,2 @@
+.stats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.stats.four .stat { padding: 10px; }

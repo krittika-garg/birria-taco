@@ -14,6 +14,8 @@ const TABS: { to: string; label: string; icon: IconName }[] = [
 export function BottomNav() {
   const { pathname } = useLocation();
   const current = TABS.findIndex((tab) => tab.to === pathname);
+  // Palate Wrapped is full screen.
+  if (pathname === '/wrapped') return null;
 
   return (
     <nav className="bottom-nav" aria-label="Main">

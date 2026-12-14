@@ -6,6 +6,7 @@ from bson import ObjectId
 
 import data.db_connect as dbc
 import server.meetup as mt
+import server.votes as vt
 from server.endpoints import ENDPOINT_EP, app
 from server.groups import GROUP_NOT_FOUND, GROUPS_COLLECT
 from server.restaurants import (
@@ -23,6 +24,37 @@ ODD_USER = 'a.b$c'
 @pytest.fixture(autouse=True)
 def jwt_config(monkeypatch):
     monkeypatch.setitem(app.config, 'JWT_SECRET_KEY', TEST_JWT_SECRET)
+
+
+# The real loaders, before the tastes fixture stubs them.
+LOAD_MEMBERS, RECENT_MEALS, MIDPOINT_NAME = (
+    mt.load_members, mt.recent_meals, mt.midpoint_name)
+
+
+def taste(cuisines=None, mean=None, places=None, allergies=(), diet=()):
+    """One member's taste data, as similarity.taste_data builds it."""
+    return {'places': places or {}, 'cuisines': cuisines or {},
+            'mean': mean,
+            'restrictions': {'diet': list(diet), 'allergies': list(allergies)}}
+
+
+@pytest.fixture(autouse=True)
+def tastes(monkeypatch):
+    """
+    Stub members' taste data, recent meals and the midpoint's
+    neighborhood name: empty unless a test fills them in.
+    """
+    state = {'members': {}, 'meals': [], 'hood': None, 'meal_reads': []}
+
+    def recent_meals(usernames, now):
+        state['meal_reads'].append(list(usernames))
+        return state['meals']
+
+    monkeypatch.setattr(mt, 'load_members', lambda usernames: {
+        user: state['members'].get(user, taste()) for user in usernames})
+    monkeypatch.setattr(mt, 'recent_meals', recent_meals)
+    monkeypatch.setattr(mt, 'midpoint_name', lambda lat, lon: state['hood'])
+    return state
 
 
 def client_for(user):
@@ -404,18 +436,28 @@ def restaurants(monkeypatch):
         assert collection == RESTAURANTS_COLLECT
         assert no_id is False
         docs.reads.append(filt)
-        return [{**d, '_id': str(d['_id'])} for d in docs]
+        # The geo read leaves out entries saved outside the radius.
+        nearby = 'location' in (filt or {})
+        return [{**d, '_id': str(d['_id'])} for d in docs
+                if not (nearby and d.get('outside'))]
 
     monkeypatch.setattr(dbc, 'read', read)
     return docs
 
 
-def add_rest(restaurants, user, name, rating=None, dlat=0.0, hood=None):
-    """Save a restaurant dlat degrees north of the group midpoint."""
+def add_rest(restaurants, user, name, rating=None, dlat=0.0, hood=None,
+             cuisine='', venue_id=None, outside=False):
+    """
+    Save a restaurant dlat degrees north of the group midpoint; outside
+    puts it beyond the search radius.
+    """
     doc = {
+        'venue_id': venue_id,
+        'outside': outside,
         '_id': ObjectId(),
         'user': user,
         'name': name,
+        'cuisine': cuisine,
         'rating': rating,
         'location': {'type': 'Point',
                      'coordinates': [MID_LON, MID_LAT + dlat]},
@@ -445,11 +487,13 @@ def km_from_mid(dlat):
 def test_suggestions_exact_read_filter(group, restaurants):
     response = suggest(group, query='?radius_km=3')
     assert response.status_code == 200
+    # Places near the midpoint, then every member's entries, to show
+    # the same entry per place as the vote tally.
     assert restaurants.reads == [{
         'user': {'$in': ['bob', 'amy', 'cy']},
         'location': {'$geoWithin': {'$centerSphere': [
             [MID_LON, MID_LAT], 3 / EARTH_RADIUS_KM]}},
-    }]
+    }, {'user': {'$in': ['bob', 'amy', 'cy']}}]
 
 
 def test_suggestions_defaults_and_shape(group, restaurants):
@@ -460,11 +504,17 @@ def test_suggestions_defaults_and_shape(group, restaurants):
         'lat': round(MID_LAT, 6), 'lon': round(MID_LON, 6)}
     centre = restaurants.reads[0]['location']['$geoWithin']['$centerSphere']
     assert centre[1] == DEFAULT_RADIUS_KM / EARTH_RADIUS_KM
+    assert body['pick'] is None  # nobody has cuisine opinions
     [only] = body['suggestions']
-    assert set(only) == {'restaurant_id', 'name', 'rating', 'saved_by',
-                         'distance_km'}
+    assert set(only) == {'restaurant_id', 'name', 'cuisine', 'group_score',
+                         'estimated', 'rating', 'saved_by', 'distance_km',
+                         'avg_km', 'est_trip_min'}
     assert only['rating'] == 8 and only['saved_by'] == 1
     assert only['distance_km'] == km_from_mid(0.01)
+    # bob rated it 8; amy and cy have nothing to go on, so 5 each.
+    assert only['group_score'] == round(0.7 * 6 + 0.3 * 5, 1)
+    assert only['estimated'] == 2
+    assert only['cuisine'] is None
 
 
 def test_suggestions_empty_is_ok(group, restaurants):
@@ -520,6 +570,9 @@ def test_same_name_in_different_neighborhoods_stays_apart(group,
 
 def test_full_sort_order(group, restaurants):
     # Added in scrambled order; expected order is listed top to bottom.
+    # With no taste data, unrated members count as 5: R8-two (8, 8, 5)
+    # beats R9 (9, 5, 5) because two members like it. Then ties go to
+    # more members having saved it, then distance, then name.
     add_rest(restaurants, 'bob', 'U-far', dlat=0.03)
     add_rest(restaurants, 'bob', 'U-two')
     add_rest(restaurants, 'amy', 'U-two')
@@ -532,22 +585,68 @@ def test_full_sort_order(group, restaurants):
     add_rest(restaurants, 'amy', 'R8-two', rating=8, dlat=0.04)
     add_rest(restaurants, 'bob', 'R9', rating=9, dlat=0.04)
     assert names(suggest(group)) == [
-        'R9', 'R8-two', 'R8-near', 'Alpha', 'beta', 'R8-far',
+        'R8-two', 'R9', 'R8-near', 'Alpha', 'beta', 'R8-far',
         'U-two', 'U-near', 'U-far']
 
 
-def test_zero_rating_still_beats_unrated(group, restaurants):
+def test_a_zero_rating_sinks_a_place(group, restaurants):
     add_rest(restaurants, 'bob', 'Unrated')
     add_rest(restaurants, 'bob', 'Zero', rating=0, dlat=0.03)
-    assert names(suggest(group)) == ['Zero', 'Unrated']
+    assert names(suggest(group)) == ['Unrated', 'Zero']
 
 
-def test_restaurant_id_is_from_highest_rated_entry(group, restaurants):
-    add_rest(restaurants, 'bob', 'Taco Spot', rating=5)
-    best = add_rest(restaurants, 'amy', 'Taco Spot', rating=9)
-    add_rest(restaurants, 'cy', 'Taco Spot')
+def only_id(group):
     [only] = suggest(group).get_json()['suggestions']
-    assert only['restaurant_id'] == best
+    return only['restaurant_id']
+
+
+def test_restaurant_id_prefers_a_venue_linked_entry(group, restaurants):
+    # Not the best-rated (amy's 9), nor the host's (bob's): linked wins.
+    add_rest(restaurants, 'bob', 'Taco Spot', rating=5)
+    add_rest(restaurants, 'amy', 'Taco Spot', rating=9)
+    linked = add_rest(restaurants, 'cy', 'Taco Spot', venue_id='dohmh-1')
+    assert only_id(group) == linked
+
+
+def test_restaurant_id_then_the_hosts_entry(group, restaurants):
+    add_rest(restaurants, 'amy', 'Taco Spot', rating=9)  # saved first
+    hosts = add_rest(restaurants, 'bob', 'Taco Spot', rating=5)
+    assert only_id(group) == hosts
+
+
+def test_restaurant_id_then_the_earliest_saved(group, restaurants):
+    earliest = add_rest(restaurants, 'cy', 'Taco Spot')
+    add_rest(restaurants, 'amy', 'Taco Spot', rating=9)
+    assert only_id(group) == earliest
+
+
+def test_restaurant_id_counts_entries_outside_the_radius(group,
+                                                         restaurants):
+    # The tally sees every member's entry, so suggestions do too.
+    add_rest(restaurants, 'bob', 'Taco Spot', rating=9)
+    linked = add_rest(restaurants, 'amy', 'Taco Spot', venue_id='dohmh-1',
+                      outside=True)
+    assert only_id(group) == linked
+
+
+def test_restaurant_id_matches_the_tally(group, restaurants):
+    add_rest(restaurants, 'amy', 'Taco Spot', rating=9)
+    add_rest(restaurants, 'bob', 'Taco Spot')
+    add_rest(restaurants, 'cy', 'Pho Place', rating=7, dlat=0.01)
+    by_name = {s['name']: s['restaurant_id']
+               for s in suggest(group).get_json()['suggestions']}
+    entries = [{**d, '_id': str(d['_id'])} for d in restaurants]
+    shown = vt.place_representatives(entries, 'bob')
+    assert sorted(by_name.values()) == sorted(
+        r['_id'] for r in shown.values())
+
+
+def test_restaurant_id_when_saved_between_reads(group, restaurants,
+                                                monkeypatch):
+    monkeypatch.setattr(vt, 'member_restaurants', lambda group: [])
+    hosts = add_rest(restaurants, 'bob', 'Taco Spot')
+    add_rest(restaurants, 'amy', 'Taco Spot', rating=9)
+    assert only_id(group) == hosts
 
 
 def test_restaurant_id_when_none_rated_is_one_of_the_entries(group,
@@ -627,3 +726,153 @@ def test_suggestions_route_listed_in_endpoints():
     listed = app.test_client().get(ENDPOINT_EP).get_json()[
         'Available endpoints']
     assert '/groups/<string:group_id>/suggestions' in listed
+    assert mt.PICK_EP in listed
+
+
+# --- the group pick in suggestions -----------------------------------
+
+def test_suggestions_carry_the_pick(group, restaurants, tastes):
+    tastes['members'] = {'bob': taste({'Mexican': 8.0}),
+                         'amy': taste({'Mexican': 7.5})}
+    tastes['hood'] = 'Union Square'
+    pick = suggest(group).get_json()['pick']
+    assert pick['cuisine'] == 'Mexican'
+    assert pick['why'] == "2 of 3 rate it 7+ and nobody's against it."
+    assert pick['midpoint'] == 'Union Square'
+    assert tastes['meal_reads'] == [['bob', 'amy', 'cy']]
+
+
+def test_pick_bonus_and_diet_penalty_order_places(group, restaurants,
+                                                  tastes):
+    tastes['members'] = {'bob': taste({'Mexican': 8.0}, diet=['vegan']),
+                         'amy': taste({'Mexican': 7.5})}
+    add_rest(restaurants, 'bob', 'Steak Place', cuisine='steak')
+    add_rest(restaurants, 'amy', 'Plain Place')
+    add_rest(restaurants, 'cy', 'Taco Place', cuisine='tacos', dlat=0.02)
+    body = suggest(group).get_json()
+    by_name = {s['name']: s for s in body['suggestions']}
+    assert names(suggest(group)) == ['Taco Place', 'Plain Place',
+                                     'Steak Place']
+    # Cuisine scores 8, 7.5 and 5, plus the pick bonus.
+    assert by_name['Taco Place']['group_score'] == round(
+        0.7 * 20.5 / 3 + 0.3 * 5 + 0.5, 1)
+    assert by_name['Taco Place']['cuisine'] == 'Mexican'
+    assert by_name['Plain Place']['group_score'] == 5.0
+    # bob's vegan diet: 5 - 3.
+    assert by_name['Steak Place']['group_score'] == 2.0
+
+
+def test_allergy_leaves_a_place_out(group, restaurants, tastes):
+    tastes['members'] = {'amy': taste(allergies=['shellfish'])}
+    add_rest(restaurants, 'bob', 'Oyster Bar', rating=10,
+             cuisine='Seafood')
+    add_rest(restaurants, 'bob', 'Pizza Place', rating=4, cuisine='pizza')
+    assert names(suggest(group)) == ['Pizza Place']
+
+
+def test_ranked_scores_count_and_others_are_estimated(
+        group, restaurants, tastes):
+    tastes['members'] = {'bob': taste(places={('taco spot', None): 9.0})}
+    add_rest(restaurants, 'amy', 'Taco Spot')
+    [only] = suggest(group).get_json()['suggestions']
+    assert only['group_score'] == round(0.7 * 19 / 3 + 0.3 * 5, 1)
+    assert only['estimated'] == 2
+
+
+def test_trip_estimate(group, restaurants):
+    add_rest(restaurants, 'bob', 'Taco Spot')
+    [only] = suggest(group).get_json()['suggestions']
+    # The average trip from bob and amy, the members who are located.
+    avg_km = sum(haversine_km(lat, lon, MID_LAT, MID_LON)
+                 for _, lat, lon in (BOB_AT, AMY_AT)) / 2
+    assert only['avg_km'] == round(avg_km, 2)
+    assert only['est_trip_min'] == round(avg_km / mt.TRIP_KMH * 60)
+
+
+def test_recent_meals_steer_the_pick(group, restaurants, tastes):
+    tastes['members'] = {user: taste({'Mexican': 8.0, 'Thai': 7.0})
+                         for user in ('bob', 'amy', 'cy')}
+    assert suggest(group).get_json()['pick']['cuisine'] == 'Mexican'
+    tastes['meals'] = [{
+        'group_id': 'yesterday', 'cuisine': 'Mexican',
+        'members': ['bob', 'amy'],
+        'decided_at': datetime.now(timezone.utc) - timedelta(days=1)}]
+    assert suggest(group).get_json()['pick']['cuisine'] == 'Thai'
+
+
+# --- GET /groups/<id>/pick -------------------------------------------
+
+def pick_url(group_id):
+    return f'/groups/{group_id}/pick'
+
+
+def test_pick_endpoint_works_before_anyone_is_located(db, tastes):
+    group_id = add_group(db, ['bob', 'amy'])
+    tastes['members'] = {'bob': taste({'Thai': 9.0}),
+                         'amy': taste({'Thai': 8.0})}
+    tastes['hood'] = 'never used'
+    response = client_for('amy').get(pick_url(group_id))
+    assert response.status_code == 200
+    assert response.get_json() == {'pick': {
+        'cuisine': 'Thai',
+        'why': "Everyone rates it 8+. Nobody's going to be sad.",
+        'score': round(0.7 * 8.5 + 0.3 * 8, 2),
+        'midpoint': None}}
+
+
+def test_pick_endpoint_names_the_midpoint(group, tastes):
+    tastes['members'] = {'bob': taste({'Thai': 9.0})}
+    tastes['hood'] = 'Union Square'
+    pick = client_for('cy').get(pick_url(group)).get_json()['pick']
+    assert pick['midpoint'] == 'Union Square'
+
+
+def test_pick_endpoint_without_opinions_is_null(group):
+    assert client_for('bob').get(pick_url(group)).get_json() == {
+        'pick': None}
+
+
+@pytest.mark.parametrize('user, expired', [('zed', False), ('bob', True)])
+def test_pick_hidden_from_non_members_and_when_expired(db, user, expired):
+    group_id = add_group(db, ['bob'], expired=expired)
+    response = client_for(user).get(pick_url(group_id))
+    assert response.status_code == 404
+    assert response.get_json()['Message'] == GROUP_NOT_FOUND
+
+
+def test_pick_login_required():
+    assert app.test_client().get(pick_url(ObjectId())).status_code == 401
+
+
+# --- the loaders the endpoints use -----------------------------------
+
+def test_load_members(monkeypatch):
+    import server.similarity as sm
+
+    monkeypatch.setattr(sm, 'taste_data', lambda user: user.upper())
+    assert LOAD_MEMBERS(['bob', 'amy']) == {'bob': 'BOB', 'amy': 'AMY'}
+
+
+def test_recent_meals_reads_two_weeks_for_these_members(monkeypatch):
+    reads = []
+
+    def read(collection, **kwargs):
+        reads.append((collection, kwargs))
+        return ['meal']
+
+    monkeypatch.setattr(dbc, 'read', read)
+    now = datetime(2026, 12, 13, tzinfo=timezone.utc)
+    assert RECENT_MEALS(('bob', 'amy'), now) == ['meal']
+    assert reads == [('meals', {
+        'filt': {'members': {'$in': ['bob', 'amy']},
+                 'decided_at': {'$gte': now - timedelta(days=14)}},
+        'projection': {'group_id': 1, 'members': 1, 'cuisine': 1,
+                       'decided_at': 1}})]
+
+
+@pytest.mark.parametrize('found, expected', [
+    ({'name': 'Union Square', 'code': 'MN17'}, 'Union Square'),
+    (None, None)])
+def test_midpoint_name(monkeypatch, found, expected):
+    monkeypatch.setattr(mt, 'find_neighborhood', lambda lat, lon: found)
+    assert MIDPOINT_NAME(40.73, -73.99) == expected
