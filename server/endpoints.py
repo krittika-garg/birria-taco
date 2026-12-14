@@ -10,7 +10,7 @@ from flask import Flask
 from flask_restx import Resource, Api
 from flask_cors import CORS
 
-from server import (accounts, badges, follows, groups, health, meetup,
+from server import (accounts, badges, feed, follows, groups, health, meetup,
                     neighborhoods, notes, rankings, restaurants, similarity,
                     states, taste, venues, votes, wrapped)
 
@@ -24,7 +24,7 @@ api = Api(app, security='Bearer', authorizations={
     'Bearer': {'type': 'apiKey', 'in': 'header', 'name': 'Authorization'},
 })
 
-for feature in (accounts, badges, follows, groups, health, meetup,
+for feature in (accounts, badges, feed, follows, groups, health, meetup,
                 neighborhoods, notes, rankings, restaurants, similarity,
                 states, taste, venues, votes, wrapped):
     api.add_namespace(feature.ns)
