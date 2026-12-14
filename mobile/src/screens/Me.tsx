@@ -1,7 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { follow, getFollowers, getFollowing, listRestaurants, unfollow } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
+import { CookieMark } from '../components/Cookie';
+import { ErrorNote } from '../components/Feedback';
+import { Icon } from '../components/Icon';
+import { Screen } from '../components/Screen';
+import { spring, t } from '../motion';
 import { badges } from '../mock';
 
 export function Me() {
@@ -37,33 +43,36 @@ export function Me() {
   }
 
   return (
-    <main className="screen">
-      <header className="row start">
-        <span className="avatar big">{name[0]?.toUpperCase()}</span>
-        <span className="stack tight">
-          <h1 className="display">{name}</h1>
-          <span className="muted">@{name}</span>
-        </span>
+    <Screen title={name} hero={
+      <header className="profile">
+        <motion.span className="avatar big" aria-hidden="true" initial={{ scale: 0.7 }} animate={{ scale: 1 }} transition={spring.bouncy}>{name[0]?.toUpperCase()}</motion.span>
+        <h1 className="display">{name}</h1>
       </header>
+    }>
 
       <div className="stats">
         <Stat value={places} label="places" />
         <Stat value={followers?.length} label="followers" />
         <Stat value={following?.length} label="following" />
       </div>
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && <ErrorNote message={error} />}
+
+      <Link className="wrapped-link" to="/wrapped">
+        <span>See my Palate Wrapped</span>
+        <span className="wrapped-cookies" aria-hidden="true"><CookieMark size={92} bites={1} /><CookieMark size={124} mood="liked" /></span>
+      </Link>
 
       {following && <Friends following={following} onChange={setFollowing} />}
 
       <section className="jar" aria-labelledby="jar-title">
         <div className="row">
-          <h2 id="jar-title" className="display small">Cookie jar</h2>
-          <span className="small">{baked} of {badges.length} baked</span>
+          <h2 id="jar-title" className="title">Cookie jar</h2>
+          <span className="footnote">{baked} of {badges.length} baked</span>
         </div>
         <ul className="badges">
           {badges.map((b) => (
             <li key={b.label} className={b.earned ? 'badge' : 'badge locked'}>
-              <span className="badge-cookie" />
+              <span className="badge-art"><CookieMark size={72} />{!b.earned && <Icon name="lock" size={22} />}</span>
               <span>{b.label}</span>
               {!b.earned && <span className="sr-only">(not earned yet)</span>}
             </li>
@@ -71,10 +80,14 @@ export function Me() {
         </ul>
       </section>
 
-      <Link className="btn primary" to="/wrapped">See my Palate Wrapped</Link>
-      <button className="btn link" onClick={logOut}>Log out</button>
-      <button className="btn link" onClick={everywhere}>Log out on every device</button>
-    </main>
+      <section aria-labelledby="account-title">
+        <h2 id="account-title" className="title">Account</h2>
+        <div className="group-list">
+          <button onClick={logOut}>Log out</button>
+          <button onClick={everywhere}>Log out on every device</button>
+        </div>
+      </section>
+    </Screen>
   );
 }
 
@@ -106,30 +119,34 @@ function Friends({ following, onChange }: { following: string[]; onChange: (name
   }
 
   return (
-    <section className="stack" aria-labelledby="friends-title">
-      <h2 id="friends-title" className="display small">Friends</h2>
-      <form className="row" onSubmit={add}>
-        <label className="field grow">
+    <section aria-labelledby="friends-title">
+      <h2 id="friends-title" className="title">Friends</h2>
+      <form className="follow" onSubmit={add}>
+        <label>
           <span className="sr-only">Username to follow</span>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Follow a username"
             autoCapitalize="none" autoComplete="off" required />
         </label>
-        <button className="btn small" disabled={busy}>Follow</button>
+        <button className="btn small dark" disabled={busy}>Follow</button>
       </form>
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && <ErrorNote message={error} />}
       {following.length === 0 ? (
-        <p className="muted small">You're not following anyone yet.</p>
+        <p className="muted">You're not following anyone yet.</p>
       ) : (
-        <ul className="cards">
-          {following.map((friend) => (
-            <li key={friend} className="card row">
-              <span className="card-title">@{friend}</span>
-              <button className="btn small" disabled={busy} aria-label={`Unfollow ${friend}`}
-                onClick={() => run(() => unfollow(friend), following.filter((f) => f !== friend))}>
-                Unfollow
-              </button>
-            </li>
-          ))}
+        <ul className="rows">
+          <AnimatePresence initial={false}>
+            {following.map((friend) => (
+              <motion.li key={friend} layout className="place" transition={spring.snappy}
+                initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: t.exit() }}>
+                <span className="avatar" aria-hidden="true">{friend[0]?.toUpperCase()}</span>
+                <span className="headline grow">@{friend}</span>
+                <button className="btn small" disabled={busy} aria-label={`Unfollow ${friend}`}
+                  onClick={() => run(() => unfollow(friend), following.filter((f) => f !== friend))}>
+                  Unfollow
+                </button>
+              </motion.li>
+            ))}
+          </AnimatePresence>
         </ul>
       )}
     </section>

@@ -67,5 +67,9 @@ call in `src/api/endpoints.ts`.
   once.
 - `src/api/endpoints.ts`: one typed function per endpoint.
 - `src/screens/`: one file per screen, with tests beside them.
-- `src/components/Cookie.tsx`: the tappable cookie used in ranking.
-- `src/styles.css`: colors and type from the design (takeout red, cookie brown, cream).
+- `src/components/Cookie.tsx`: the tappable cookie used in ranking, and the drawn cookie (logo, faces, badges).
+- `src/components/Sheet.tsx`: the bottom sheet. Render it inside `<AnimatePresence>` so it can slide out.
+- `src/motion.ts`: the durations, easings and springs every animation uses.
+- `design/references.md`: the real apps each screen's layout was modeled on, and why.
+- `src/styles.css`: colors and type (Libre Caslon Display + Figtree, both in `src/fonts/`).
+- `src/motion.ts`: the shared animation timings, tuned to feel like iOS.

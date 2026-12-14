@@ -1,7 +1,10 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { motion, MotionConfig } from 'motion/react';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { useAuth } from './auth/useAuth';
 import { BottomNav } from './components/BottomNav';
+import { tabChange } from './motion';
 import { Groups } from './screens/Groups';
 import { List } from './screens/List';
 import { Login } from './screens/Login';
@@ -12,10 +15,17 @@ import { Wrapped } from './screens/Wrapped';
 
 function LoggedIn() {
   const { session } = useAuth();
+  const { pathname, key } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   if (!session) return <Navigate to="/login" replace />;
   return (
     <div className="app">
-      <Outlet />
+      {/* 'default' is the page the app opened on: no entrance there. */}
+      <div className="stage">
+        <motion.div key={pathname} className="page" {...tabChange} initial={key === 'default' ? false : tabChange.initial}>
+          <Outlet />
+        </motion.div>
+      </div>
       <BottomNav />
     </div>
   );
@@ -40,10 +50,12 @@ export function AppRoutes() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
-    </AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <AuthProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </AuthProvider>
+    </MotionConfig>
   );
 }

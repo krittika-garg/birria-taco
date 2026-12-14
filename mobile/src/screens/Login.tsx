@@ -1,13 +1,20 @@
 import { useState, type FormEvent } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
-import { CookieDot } from '../components/Cookie';
+import { CookieMark, Crumbs } from '../components/Cookie';
+import { ErrorNote } from '../components/Feedback';
+import { Sheet } from '../components/Sheet';
+import { spring } from '../motion';
 
 export function Login() {
   const { session, logIn, signUp } = useAuth();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [open, setOpen] = useState(false);
+  const [bites, setBites] = useState(0);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [shown, setShown] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -26,32 +33,64 @@ export function Login() {
     }
   }
 
+  function show(next: 'login' | 'signup') {
+    setMode(next);
+    setError('');
+    setOpen(true);
+  }
+
   return (
-    <main className="screen login">
-      <div className="logo">
-        <CookieDot size={56} />
-        <h1 className="display">Crumb</h1>
+    <main className="stage welcome">
+      <motion.div className="welcome-cookie" aria-hidden="true" initial={{ y: -260, rotate: -120 }} animate={{ y: 0, rotate: -8 }} transition={spring.gentle}>
+        {/* A toy: drag it about, or tap to eat it. The fourth tap bakes a new one. */}
+        <motion.div drag dragSnapToOrigin dragElastic={0.5} dragTransition={{ bounceStiffness: 320, bounceDamping: 14 }}
+          whileTap={{ scale: 0.95 }} onTap={() => setBites((bites + 1) % 4)}>
+          <CookieMark size="100%" bites={bites} />
+          {bites > 0 && <Crumbs key={bites} />}
+        </motion.div>
+      </motion.div>
+      <div className="welcome-text">
+        <h1 className="wordmark">Crumb</h1>
+        <p>Rank where you eat. Leave crumbs for your friends.</p>
       </div>
-      <p className="muted">Rank where you eat. Leave crumbs for your friends.</p>
-      <form onSubmit={submit} className="stack">
-        <label className="field">
-          Username
-          <input value={username} onChange={(e) => setUsername(e.target.value)}
-            autoComplete="username" autoCapitalize="none" required />
-        </label>
-        <label className="field">
-          Password
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-            autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required />
-        </label>
-        {error && <p role="alert" className="error">{error}</p>}
-        <button className="btn primary" disabled={busy}>
-          {mode === 'login' ? 'Log in' : 'Sign up'}
-        </button>
-      </form>
-      <button type="button" className="btn link" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
-        {mode === 'login' ? 'New here? Sign up' : 'Have an account? Log in'}
-      </button>
+      <div className="welcome-actions">
+        <button className="btn light" onClick={() => show('signup')}>Sign up</button>
+        <button className="btn clear" onClick={() => show('login')}>Log in</button>
+      </div>
+
+      <AnimatePresence>
+        {open && (
+          <Sheet key="auth" title={mode === 'login' ? 'Welcome back' : 'Join Crumb'} onClose={() => setOpen(false)}>
+            <form onSubmit={submit} className="stack loose">
+              <div className="fields">
+                <label>
+                  <span>Username</span>
+                  <input value={username} onChange={(e) => setUsername(e.target.value)}
+                    autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required
+                    aria-describedby={mode === 'signup' ? 'username-hint' : undefined} />
+                </label>
+                <div>
+                  <label htmlFor="password">Password</label>
+                  <input id="password" type={shown ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)}
+                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required />
+                  <button type="button" className="text-btn" aria-label={shown ? 'Hide password' : 'Show password'}
+                    onClick={() => setShown(!shown)}>{shown ? 'Hide' : 'Show'}</button>
+                </div>
+              </div>
+              {mode === 'signup' && (
+                <p id="username-hint" className="footnote hint">Usernames are 3-30 letters, digits, underscores or hyphens.</p>
+              )}
+              {error && <ErrorNote message={error} />}
+              <button className="btn primary" disabled={busy}>
+                {mode === 'login' ? (busy ? 'Logging in…' : 'Log in') : busy ? 'Signing up…' : 'Sign up'}
+              </button>
+              <button type="button" className="text-btn" onClick={() => show(mode === 'login' ? 'signup' : 'login')}>
+                {mode === 'login' ? 'New here? Sign up' : 'Have an account? Log in'}
+              </button>
+            </form>
+          </Sheet>
+        )}
+      </AnimatePresence>
     </main>
   );
 }

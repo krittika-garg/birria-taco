@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Crumbs } from '../components/Cookie';
 import { Icon } from '../components/Icon';
+import { dur, ease, spring, t } from '../motion';
 import { nearbyNote } from '../mock';
 
 /** Fortune-cookie notes: only open when you're at the place. Mock data for now. */
@@ -7,49 +10,88 @@ export function Nearby() {
   const [open, setOpen] = useState(false);
 
   return (
-    <main className="screen flush">
-      <div className="mini-map" aria-hidden="true">
-        <span className="road h" style={{ top: 90 }} />
-        <span className="road h" style={{ top: 210 }} />
-        <span className="road v" style={{ left: '31%' }} />
-        <span className="road v" style={{ left: '72%' }} />
-        <span className="park" />
-        <span className="you" />
-        <span className="note-pin">
-          <svg width="26" height="26" viewBox="0 0 36 36"><path d="M4 22c0-9 7-15 14-15s14 6 14 15c-5-4-9-5-14-5s-9 1-14 5z" fill="#D9A05B" stroke="#8A5A2B" strokeWidth="1.5" /></svg>
-        </span>
-        <span className="here">You're at {nearbyNote.place}</span>
-      </div>
+    <main className="nearby">
+      <Map />
+      <span className="here">You're at {nearbyNote.place}</span>
 
-      <div className="sheet">
-        <span className="eyebrow">A crumb was left here for you</span>
-        <h1 className="display">Someone left you a fortune cookie</h1>
+      <motion.div className="nearby-card" layout transition={spring.gentle}>
+        <motion.h1 layout="position" className="display">Someone left you a fortune cookie</motion.h1>
 
-        {!open ? (
-          <button className="fortune" onClick={() => setOpen(true)} aria-label="Tap to crack the cookie open">
-            <svg width="120" height="80" viewBox="0 0 120 80" aria-hidden="true">
-              <path d="M8 58C8 28 32 10 60 10s52 18 52 48C96 46 80 42 60 42S24 46 8 58z" fill="#D9A05B" stroke="#8A5A2B" strokeWidth="3" strokeLinejoin="round" />
-              <path d="M60 12c-6 10-6 22 0 30" fill="none" stroke="#8A5A2B" strokeWidth="3" strokeLinecap="round" />
-            </svg>
-            <strong>Tap to crack it open</strong>
-          </button>
-        ) : (
-          <div className="stack cracked">
-            <div className="halves" aria-hidden="true">
-              <svg width="70" height="56" viewBox="0 0 70 56"><path d="M6 44C6 22 22 8 40 8l-4 16 8 8-6 12C26 40 14 40 6 44z" fill="#D9A05B" stroke="#8A5A2B" strokeWidth="3" strokeLinejoin="round" /></svg>
-              <svg width="70" height="56" viewBox="0 0 70 56"><path d="M64 44C64 22 48 8 30 8l4 16-8 8 6 12c12-4 24-4 32 0z" fill="#D9A05B" stroke="#8A5A2B" strokeWidth="3" strokeLinejoin="round" /></svg>
-            </div>
-            <p className="slip">{nearbyNote.text}</p>
-            <span className="muted small center">Left by someone who's been here · {nearbyNote.left}</span>
-            <div className="row">
-              <button className="btn primary grow">Leave one back</button>
-              <button className="btn grow">Save to jar</button>
-            </div>
-          </div>
-        )}
+        <AnimatePresence mode="popLayout" initial={false}>
+          {!open ? (
+            <motion.button key="closed" className="fortune" onClick={() => setOpen(true)} aria-label="Tap to crack the cookie open"
+              whileTap={{ scale: 0.92, rotate: -5 }} transition={spring.bouncy} exit={{ opacity: 0, transition: t.exit(0.1) }}>
+              <FortuneCookie width={190} />
+              <span className="btn primary">Tap to crack it open</span>
+            </motion.button>
+          ) : (
+            <motion.div key="open" className="stack loose">
+              <div className="halves" aria-hidden="true">
+                <motion.span initial={{ x: 0, rotate: 0 }} animate={{ x: -34, y: 6, rotate: -24 }} transition={spring.bouncy}><FortuneCookie width={84} half="left" /></motion.span>
+                <motion.span initial={{ x: 0, rotate: 0 }} animate={{ x: 34, y: 6, rotate: 24 }} transition={spring.bouncy}><FortuneCookie width={84} half="right" /></motion.span>
+                <Crumbs />
+              </div>
+              {/* The slip unrolls from its middle. */}
+              <motion.p className="slip" role="status" initial={{ clipPath: 'inset(0% 50% 0% 50%)' }} animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+                transition={{ duration: dur.large, ease: ease.ios, delay: 0.15 }}>{nearbyNote.text}</motion.p>
+              <span className="footnote center">Left by someone who's been here · {nearbyNote.left}</span>
+              <div className="pair">
+                <button className="btn primary">Leave one back</button>
+                <button className="btn">Save to jar</button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        <p className="muted small row tight footnote"><Icon name="lock" size={16} /> Notes only open when you're within 50 m.</p>
-      </div>
+        <motion.p layout="position" className="footnote lock-note"><Icon name="lock" size={15} /> Notes only open when you're within 50 m.</motion.p>
+      </motion.div>
     </main>
+  );
+}
+
+/** A drawn stand-in for the real map. */
+function Map() {
+  return (
+    <svg className="map" viewBox="0 0 390 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="390" height="420" fill="#F3F1EC" />
+      <path d="M-10 330C60 300 90 350 160 340S300 400 400 370V430H-10Z" fill="#BFE0F2" />
+      <rect x="22" y="196" width="104" height="86" rx="14" fill="#CBE5B4" />
+      <g fill="#E6E2DA">
+        <rect x="26" y="24" width="96" height="60" rx="8" /><rect x="160" y="24" width="110" height="60" rx="8" /><rect x="306" y="24" width="90" height="60" rx="8" />
+        <rect x="26" y="118" width="96" height="50" rx="8" /><rect x="160" y="222" width="50" height="62" rx="8" /><rect x="306" y="118" width="90" height="50" rx="8" /><rect x="306" y="208" width="90" height="90" rx="8" />
+      </g>
+      <g fill="none" stroke="#fff" strokeLinecap="round">
+        <path d="M-10 101H400M-10 186C120 180 250 200 400 184M141-10V330M288-10V360" strokeWidth="18" />
+        <path d="M74-10V101M215 101V330M-10 306C80 290 190 316 400 316" strokeWidth="9" />
+      </g>
+      <circle className="you-pulse" cx="215" cy="187" r="30" fill="#1E7CF2" opacity="0.18" />
+      <circle cx="215" cy="187" r="10" fill="#1E7CF2" stroke="#fff" strokeWidth="4" />
+      <g transform="translate(268 150)">
+        <path d="M0 46C-6 34-26 28-26 2a26 26 0 0 1 52 0C26 28 6 34 0 46Z" fill="var(--accent)" />
+        <g transform="translate(-17 -9) scale(0.285)"><FortunePaths line="#fff" /></g>
+      </g>
+    </svg>
+  );
+}
+
+const HALVES = { left: '0 0 60 72', right: '60 0 60 72' };
+
+/** The whole fortune cookie, or one half of it once it's cracked. */
+function FortuneCookie({ width, half }: { width: number; half?: keyof typeof HALVES }) {
+  return (
+    <svg width={width} viewBox={half ? HALVES[half] : '0 0 120 72'} aria-hidden="true">
+      <FortunePaths line="var(--crust)" />
+    </svg>
+  );
+}
+
+function FortunePaths({ line }: { line: string }) {
+  return (
+    <>
+      <path d="M8 50C4 24 30 6 60 6s56 18 52 44c-2 15-19 20-30 10-8-7-13-16-22-16s-14 9-22 16C27 70 10 65 8 50z"
+        fill="var(--dough)" stroke={line} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M60 7c-7 10-7 26 0 36" fill="none" stroke={line} strokeWidth="3" strokeLinecap="round" />
+      <path d="M20 35c6-9 14-14 24-17" fill="none" stroke="var(--dough-light)" strokeWidth="5" strokeLinecap="round" />
+    </>
   );
 }

@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import {
   answerRanking, getRankings, listRestaurants, startRanking,
   type Answer, type Bucket, type RankStep, type Restaurant,
 } from '../api/endpoints';
-import { Cookie, CookieDot } from '../components/Cookie';
+import { Cookie, CookieDot, CookieMark, Crumbs } from '../components/Cookie';
+import { Empty, ErrorNote, LoadingRows } from '../components/Feedback';
+import { Icon } from '../components/Icon';
+import { PlaceText, PlaceTile } from '../components/PlaceText';
+import { RollingNumber } from '../components/RollingNumber';
+import { push, rise, spring, t } from '../motion';
 
 type Phase =
   | { kind: 'loading' }
@@ -20,7 +26,8 @@ const BUCKETS: { bucket: Bucket; label: string }[] = [
   { bucket: 'disliked', label: "Didn't like it" },
 ];
 
-const place = (r: Restaurant) => [r.cuisine, r.city].filter(Boolean).join(' · ');
+/** Long enough to see the bite before the next cookie slides in. */
+const biteShown = () => new Promise((resolve) => setTimeout(resolve, 520));
 
 export function Rank() {
   const [params, setParams] = useSearchParams();
@@ -28,6 +35,7 @@ export function Rank() {
   const [unranked, setUnranked] = useState<Restaurant[]>([]);
   const [error, setError] = useState('');
   const [reloads, setReloads] = useState(0);
+  const [direction, setDirection] = useState(1);
   const chosenId = params.get('id');
 
   useEffect(() => {
@@ -49,12 +57,14 @@ export function Rank() {
 
   function restart(message = '') {
     setError(message);
+    setDirection(-1);
     setParams({});
     setPhase({ kind: 'loading' });
     setReloads((n) => n + 1);
   }
 
   async function handle(step: RankStep, current: Restaurant, asked: number) {
+    setDirection(1);
     if (!step.done) {
       setPhase({ kind: 'compare', place: current, sessionId: step.session_id, other: step.compare, asked: asked + 1 });
       return;
@@ -78,102 +88,116 @@ export function Rank() {
     const bitten = answer === 'better' ? 'new' : answer === 'worse' ? 'old' : undefined;
     setPhase({ ...phase, bitten });
     try {
-      await handle(await answerRanking(phase.sessionId, answer), phase.place, phase.asked);
+      const [step] = await Promise.all([answerRanking(phase.sessionId, answer), bitten && biteShown()]);
+      await handle(step, phase.place, phase.asked);
     } catch (err) {
       const expired = err instanceof ApiError && (err.status === 404 || err.status === 409);
       restart(expired ? `${err instanceof Error ? err.message : ''}. Let's start that one again.` : 'Could not save that answer');
     }
   }
 
+  const back = (
+    <button className="round-btn" aria-label="Pick another place" onClick={() => restart()}><Icon name="back" size={20} /></button>
+  );
+  const step = { className: 'step', custom: direction, variants: push, initial: 'enter', animate: 'center', exit: 'exit', transition: t.slide };
+
   return (
-    <main className="screen">
-      {error && <p role="alert" className="error">{error}</p>}
+    <main className="steps">
+      {error && <div className="step-error"><ErrorNote message={error} onRetry={phase.kind === 'loading' ? () => restart() : undefined} /></div>}
 
-      {phase.kind === 'loading' && <p className="muted">Warming up the oven…</p>}
+      <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+        {(phase.kind === 'loading' || phase.kind === 'pick') && (
+          <motion.div key="pick" {...step}>
+            <h1 className="display">What did you eat?</h1>
+            {phase.kind === 'loading' ? !error && <LoadingRows /> : unranked.length === 0 ? (
+              <Empty title="All caught up" text="Everything you've been to is ranked.">
+                <Link className="btn primary" to="/list">Add a place</Link>
+              </Empty>
+            ) : (
+              <ul className="rows">
+                {unranked.map((r, i) => (
+                  <motion.li key={r._id} {...rise(i)}>
+                    <button className="place" onClick={() => { setDirection(1); setPhase({ kind: 'bucket', place: r }); }}>
+                      <PlaceTile place={r} />
+                      <PlaceText place={r} />
+                      <Icon name="next" size={18} />
+                    </button>
+                  </motion.li>
+                ))}
+              </ul>
+            )}
+          </motion.div>
+        )}
 
-      {phase.kind === 'pick' && (
-        <>
-          <h1 className="display">What did you eat?</h1>
-          {unranked.length === 0 ? (
-            <div className="empty">
-              <p className="muted">Everything you've been to is ranked.</p>
-              <Link className="btn primary" to="/list">Add a place</Link>
-            </div>
-          ) : (
-            <ul className="cards">
-              {unranked.map((r) => (
-                <li key={r._id}>
-                  <button className="card row full" onClick={() => setPhase({ kind: 'bucket', place: r })}>
-                    <span className="stack tight">
-                      <span className="card-title">{r.name}</span>
-                      <span className="muted small">{place(r)}</span>
-                    </span>
-                    <span className="pill">Rank</span>
-                  </button>
-                </li>
+        {phase.kind === 'bucket' && (
+          <motion.div key="bucket" {...step}>
+            <div className="step-bar">{back}</div>
+            <h1 className="display">How was {phase.place.name}?</h1>
+            <div className="moods">
+              {BUCKETS.map(({ bucket, label }) => (
+                <button key={bucket} className={`mood ${bucket}`} onClick={() => begin(phase.place, bucket)}>
+                  {label}<CookieMark size={132} mood={bucket} />
+                </button>
               ))}
-            </ul>
-          )}
-        </>
-      )}
+            </div>
+          </motion.div>
+        )}
 
-      {phase.kind === 'bucket' && (
-        <>
-          <span className="eyebrow">Ranking {phase.place.name}</span>
-          <h1 className="display">How was it?</h1>
-          <div className="stack">
-            {BUCKETS.map(({ bucket, label }) => (
-              <button key={bucket} className="btn big" onClick={() => begin(phase.place, bucket)}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
+        {phase.kind === 'compare' && (
+          <motion.div key={`compare-${phase.asked}`} {...step}>
+            <div className="step-bar">
+              {back}
+              <span className="dots">
+                <span className="sr-only">Round {phase.asked}</span>
+                {Array.from({ length: Math.max(3, phase.asked) }, (_, n) => <CookieDot key={n} filled={n < phase.asked} />)}
+              </span>
+            </div>
+            <div className="stack tight">
+              <h1 className="display">Which cookie crumbles?</h1>
+              <p className="muted">Take a bite of the one you'd go back to.</p>
+            </div>
+            <div className="duel">
+              <Cookie place={phase.place} tag="Just went"
+                label={`${phase.place.name} was better`} bitten={phase.bitten === 'new'}
+                disabled={phase.bitten !== undefined} onPick={() => answer('better')} />
+              <span className="or" aria-hidden="true">or</span>
+              <Cookie place={phase.other} tag="On your list"
+                label={`${phase.other.name} was better`} bitten={phase.bitten === 'old'}
+                disabled={phase.bitten !== undefined} onPick={() => answer('worse')} />
+            </div>
+            <button className="btn" onClick={() => answer('same')} disabled={phase.bitten !== undefined}>
+              Same crumb, honestly
+            </button>
+          </motion.div>
+        )}
 
-      {phase.kind === 'compare' && (
-        <>
-          <div className="row">
-            <span className="eyebrow">Ranking · round {phase.asked}</span>
-            <span className="row tight">
-              {[1, 2, 3].map((n) => <CookieDot key={n} filled={n <= phase.asked} />)}
-            </span>
-          </div>
-          <h1 className="display">Which cookie crumbles?</h1>
-          <p className="muted">Take a bite of the one you'd go back to.</p>
-          <div className="cookie-duel">
-            <Cookie name={phase.place.name} meta={place(phase.place)} tag="Just went"
-              label={`${phase.place.name} was better`} bitten={phase.bitten === 'new'}
-              disabled={phase.bitten !== undefined} onPick={() => answer('better')}
-              style={{ alignSelf: 'flex-start' }} />
-            <span className="or">or</span>
-            <Cookie name={phase.other.name} meta={place(phase.other)} tag="On your list"
-              label={`${phase.other.name} was better`} bitten={phase.bitten === 'old'}
-              disabled={phase.bitten !== undefined} onPick={() => answer('worse')}
-              style={{ alignSelf: 'flex-end' }} />
-          </div>
-          <button className="btn link" onClick={() => answer('same')} disabled={phase.bitten !== undefined}>
-            Same crumb, honestly
-          </button>
-        </>
-      )}
-
-      {phase.kind === 'done' && (
-        <>
-          <h1 className="display">Baked in.</h1>
-          <div className="banner">
-            <CookieDot size={34} />
-            <span className="stack tight">
-              <strong>{phase.place.name} lands at #{phase.position + 1}</strong>
-              {phase.score !== undefined && <span>Score {phase.score.toFixed(1)} · +1 crumb</span>}
-            </span>
-          </div>
-          <div className="stack">
-            <button className="btn primary" onClick={() => restart()}>Rank another</button>
-            <Link className="btn" to="/list">Back to my list</Link>
-          </div>
-        </>
-      )}
+        {phase.kind === 'done' && (
+          <motion.div key="done" {...step} className="step done">
+            <div className="done-cookie">
+              <motion.div initial={{ scale: 0.4, rotate: -160 }} animate={{ scale: 1, rotate: -6 }} transition={{ ...spring.bouncy, delay: 0.2 }}>
+                <CookieMark size={200} mood="liked" />
+              </motion.div>
+              <Crumbs />
+            </div>
+            <div className="stack tight">
+              <h1 className="display">Baked in.</h1>
+              <p className="result">{phase.place.name} lands at #{phase.position + 1}</p>
+            </div>
+            <div className="done-score">
+              {phase.score !== undefined && (
+                <motion.div className="stack tight" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={spring.gentle}>
+                  <span className="figure"><RollingNumber value={phase.score.toFixed(1)} label={`Score ${phase.score.toFixed(1)}`} /></span>
+                  <span className="footnote">+1 crumb</span>
+                </motion.div>
+              )}
+            </div>
+            <div className="stack">
+              <button className="btn primary" onClick={() => restart()}>Rank another</button>
+              <Link className="btn" to="/list">Back to my list</Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   );
 }
