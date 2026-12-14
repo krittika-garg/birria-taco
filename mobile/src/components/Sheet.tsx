@@ -49,7 +49,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
         }}>
         <header className="sheet-head" onPointerDown={(event) => drag.start(event)}>
           <h2 id={titleId} className="title">{title}</h2>
-          <button type="button" className="round-btn" aria-label="Close" onClick={onClose}><Icon name="close" size={18} /></button>
+          <button type="button" className="round-btn glass" aria-label="Close" onClick={onClose}><Icon name="close" size={18} /></button>
         </header>
         {children}
       </motion.div>

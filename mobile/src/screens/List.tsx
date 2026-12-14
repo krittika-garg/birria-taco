@@ -53,7 +53,7 @@ export function List() {
 
   return (
     <Screen title="My list" action={
-      <button className="round-btn accent" aria-label="Add a place" onClick={() => setAdding(true)}><Icon name="plus" size={22} /></button>
+      <button className="round-btn accent glass" aria-label="Add a place" onClick={() => setAdding(true)}><Icon name="plus" size={22} /></button>
     }>
       <div className="search">
         <Icon name="search" size={18} />
