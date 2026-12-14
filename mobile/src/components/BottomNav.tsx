@@ -13,13 +13,16 @@ const TABS: { to: string; label: string; icon: IconName }[] = [
 
 export function BottomNav() {
   const { pathname } = useLocation();
-  const current = TABS.findIndex((tab) => tab.to === pathname);
+  // A tab's inner pages (/groups/abc, /me/taste) count as that tab.
+  const current = TABS.findIndex((tab) => pathname === tab.to || pathname.startsWith(`${tab.to}/`));
   // Palate Wrapped is full screen.
   if (pathname === '/wrapped') return null;
 
   return (
     <nav className="bottom-nav" aria-label="Main">
-      <motion.span className="tab-on" initial={false} animate={{ x: `${current * 100}%` }} transition={spring.snappy} />
+      {current >= 0 && (
+        <motion.span className="tab-on" initial={false} animate={{ x: `${current * 100}%` }} transition={spring.snappy} />
+      )}
       {TABS.map((tab) => (
         <NavLink key={tab.to} to={tab.to} className="tab">
           <Icon name={tab.icon} size={24} />
