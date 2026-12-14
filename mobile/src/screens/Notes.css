@@ -1,0 +1,33 @@
+/* Notes: a map or a year of dots, with a floating view switch and a + button. */
+.notes-map { height: calc(100dvh - 300px); min-height: 320px; border-radius: 28px; overflow: hidden; background: var(--fill); isolation: isolate; }
+.notes-map .leaflet-control-attribution { font-size: 10px; background: rgb(255 255 255 / 0.7); border-radius: 8px 0 0 0; }
+.note-pin { border-radius: 50%; background: var(--accent); border: 3px solid #fff; box-shadow: 0 2px 8px rgb(29 20 18 / 0.3); }
+
+.year-pill { align-self: center; padding: 6px 16px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 6px 20px rgb(217 56 30 / 0.25); }
+.year-dots { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(14, 1fr); row-gap: 6px; }
+.year-dots li { display: grid; place-items: center; height: 22px; }
+.year-dots span { width: 4px; height: 4px; border-radius: 50%; background: var(--ink); }
+.year-dots .later span { opacity: 0.22; }
+.year-dots .today span { width: 8px; height: 8px; background: var(--accent); }
+.year-dots .has { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgb(217 56 30 / 0.16); transition: scale 0.2s; }
+.year-dots .has.on { scale: 1.3; box-shadow: 0 0 0 4px rgb(217 56 30 / 0.3); }
+.year-dots .has:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.notes-map .leaflet-tile-pane { filter: grayscale(0.85) contrast(0.9) brightness(1.05); }
+.notes-day li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 16px; color: var(--ink); text-align: left; }
+.notes-day li + li { border-top: 1px solid var(--line, rgb(29 20 18 / 0.08)); }
+/* The sheet already says "New note". */
+.sheet-panel .nearby-panel { margin-top: 0; }
+.sheet-panel .nearby-panel > h2 { display: none; }
+
+/* Sits just above the tab bar. */
+.notes-dock { position: fixed; z-index: 4; left: 0; right: 0; bottom: calc(92px + env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; }
+.notes-dock > * { pointer-events: auto; }
+.notes-switch { display: flex; gap: 4px; padding: 4px; border-radius: 20px; }
+.notes-switch.glass { background: rgb(255 255 255 / 0.6); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--glass-rim), 0 8px 24px rgb(29 20 18 / 0.14); }
+.notes-switch button { position: relative; width: 56px; height: 44px; display: grid; place-items: center; border-radius: 16px; color: var(--ink); }
+.notes-switch button[aria-checked='true'] { color: #fff; }
+.notes-switch button svg { position: relative; }
+.notes-switch-on { position: absolute; inset: 0; border-radius: 16px; background: var(--accent); }
+.notes-add { position: absolute; right: var(--gutter); bottom: 2px; width: 48px; height: 48px; }
+.page:has(.notes-dock) .screen { padding-bottom: 180px; }
+@media (prefers-reduced-transparency: reduce) { .notes-switch.glass { background: #fff; backdrop-filter: none; } }

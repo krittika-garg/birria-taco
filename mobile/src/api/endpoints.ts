@@ -455,6 +455,30 @@ export const createNote = (note: NewNote) =>
     }),
   );
 
+/** One of your notes, with where you left it (null when the server leaves it out). */
+export interface MyNote extends OwnNote {
+  lat: number | null;
+  lon: number | null;
+}
+
+/** Your own notes written in year, oldest first. Needs the backend's GET /notes (see the notes-view PR). */
+export const listMyNotes = (year: number) =>
+  api<{ notes: (ApiOwnNote & { lat?: number; lon?: number })[] }>(`/notes${query({ year })}`).then((r) =>
+    r.notes.map(
+      (n): MyNote => ({
+        id: n.id,
+        text: n.text,
+        restaurantId: n.restaurant_id,
+        placeName: n.place_name,
+        neighborhood: toNeighborhoodName(n.neighborhood),
+        createdAt: n.created_at,
+        expiresAt: n.expires_at,
+        lat: n.lat ?? null,
+        lon: n.lon ?? null,
+      }),
+    ),
+  );
+
 /** Your own notes only; anyone else's 404s. */
 export const deleteNote = (noteId: string) =>
   api<unknown>(`/notes/${enc(noteId)}`, { method: 'DELETE' }).then(() => undefined);

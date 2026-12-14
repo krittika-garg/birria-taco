@@ -11,7 +11,7 @@ import { JoinGroup } from './screens/JoinGroup';
 import { List } from './screens/List';
 import { Login } from './screens/Login';
 import { Me } from './screens/Me';
-import { Nearby } from './screens/Nearby';
+import { Notes } from './screens/Notes';
 import { Onboarding } from './screens/Onboarding';
 import { Rank } from './screens/Rank';
 import { TasteDiet } from './screens/TasteDiet';
@@ -43,7 +43,8 @@ export function AppRoutes() {
       <Route element={<LoggedIn />}>
         <Route path="/list" element={<List />} />
         <Route path="/rank" element={<Rank />} />
-        <Route path="/nearby" element={<Nearby />} />
+        <Route path="/notes" element={<Notes />} />
+        <Route path="/nearby" element={<Navigate to="/notes" replace />} />
         <Route path="/groups" element={<Groups />} />
         <Route path="/groups/:id" element={<GroupDetail />} />
         <Route path="/join/:token" element={<JoinGroup />} />

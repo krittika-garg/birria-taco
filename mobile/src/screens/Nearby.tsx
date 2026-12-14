@@ -7,6 +7,7 @@ import {
   nearbyNotes,
   type FoundNote,
   type LatLon,
+  type OwnNote,
   type Restaurant,
 } from '../api/endpoints';
 import { placeLatLon } from '../location/places';
@@ -188,7 +189,8 @@ function NotesHere({ where }: { where: LatLon }) {
   );
 }
 
-function LeaveNote({ here }: { here: LatLon | null }) {
+/** The note form. onLeft hears about each note it leaves. */
+export function LeaveNote({ here, onLeft }: { here: LatLon | null; onLeft?: (note: OwnNote) => void }) {
   // Saved places that have a location: the only ones a note can be left at.
   const [places, setPlaces] = useState<Restaurant[] | null>(null);
   const [placesError, setPlacesError] = useState('');
@@ -247,6 +249,7 @@ function LeaveNote({ here }: { here: LatLon | null }) {
       setText('');
       setPlaceName('');
       setDone(`Note left at ${note.placeName}. Friends who follow you will see it nearby.`);
+      onLeft?.(note);
     } catch (err) {
       const seconds = waitOf(err);
       setError(

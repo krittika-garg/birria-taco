@@ -10,6 +10,8 @@ const PATHS = {
   close: 'M6 6l12 12M18 6L6 18',
   back: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',
+  note: 'M5 4h14v11l-5 5H5z M14 20v-5h5 M9 9h6 M9 12.5h3',
+  calendar: 'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4',
   check: 'M5 12.5l4.5 4.5L19 7.5',
 } as const;
 
