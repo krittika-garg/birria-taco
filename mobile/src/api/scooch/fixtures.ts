@@ -10,8 +10,11 @@ export function seed(empty: boolean) {
     ['Tacombi', 'Mexican'], ['Birria-Landia', 'Mexican'], ['Ippudo', 'Ramen'],
     ['Joe’s Pizza', 'Pizza'], ['Jongro BBQ', 'Korean'], ['Thai Diner', 'Thai'],
     ['Ayat', 'Middle Eastern'], ['Hamburger America', 'Burgers'],
+    ['Taqueria Diana', 'Mexican'], ['Xing Fu Tang', 'Boba'], ["Vanessa's", 'Dumplings'],
+    ['Kati Roll Company', 'Indian'], ['7th Street Burger', 'Burgers'], ['Prince Street Pizza', 'Pizza'],
   ].map(([name, cuisine], i) => ({
-    venueId: 'v' + i, name, cuisine, photoUrl: null, walkMinutes: i === 0 ? null : 6 + i,
+    venueId: 'v' + i, name, cuisine, photoUrl: '/scooch/' + ['r-tacombi', 'r-birria-landia', 'ramen-lift', 'r-joes', 'r-jongro',
+      'r-thaidiner', 'r-ayat', 'r-hamburger', 'r-diana', 'r-xingfu', 'r-vanessas', 'r-kati', 'r-7thst', 'r-prince'][i] + '.webp', walkMinutes: i === 0 ? null : 6 + i,
     openNow: i === 0 ? null : i !== 5, price: i === 0 ? null : 1 + i % 3,
   }));
   const saved: Saved[] = empty ? [] : places.slice(0, 5).map((place, i) => ({
@@ -22,7 +25,7 @@ export function seed(empty: boolean) {
     { id: 'l1', title: 'Late night', note: '', audience: 'followers', venueIds: ['v1', 'v3'] },
   ];
   const posts: Post[] = empty ? [] : [maya, ren].map((author, i) => ({
-    id: 'post' + i, author, place: places[6 + i], caption: i ? 'Get the onions.' : 'Try the hummus.',
+    id: 'post' + i, author, place: places[i ? 6 : 1], caption: i ? 'Get the onions.' : 'Try the hummus.',
     rank: i + 1, rankedCount: 12, photoUrls: [], tagged: [], reactions: 3,
     reacted: false, replyCount: 0, publishedAt: '2026-12-10T1' + (8 - i) + ':00:00Z',
   }));
@@ -33,6 +36,19 @@ export function seed(empty: boolean) {
       place, why: 'Near everyone', myVote: null, out: false,
     })),
   }];
+  if (!empty) {
+    const options = (ids: number[]) => ids.map(i => ({
+      place: places[i], why: 'Near everyone', myVote: null, out: false,
+    }));
+    plans.push({
+      ...plans[0], id: 'sunday', title: 'Sunday dumplings', options: options([10, 11, 13]),
+      startsAt: '2026-12-13T18:00:00Z',
+    }, {
+      ...plans[0], id: 'host', host: me, attendees: [me, maya, ren], reply: 'going',
+      options: options([1, 8, 12]),
+    });
+    plans[2].options[0].myVote = 'approve';
+  }
   const inbox: Activity[] = empty ? [] : [{
     id: 'a1', label: 'Maya invited you to Friday birria', needsAction: true,
     read: false, target: { kind: 'plan', id: 'm1' },
