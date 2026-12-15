@@ -254,3 +254,17 @@ def initialize_indexes():
     # One row per earned badge, so its earned_at stays stable.
     create_index(
         'user_badges', [('user', 1), ('badge_id', 1)], unique=True)
+
+
+@needs_connection
+def ensure_collection(name, schema, db=SE_DB):
+    """Install a new validated collection without replacing existing data."""
+    database = client[db]
+    try:
+        database.create_collection(name, check_exists=False,
+                                   validator={'$jsonSchema': schema})
+    except pm.errors.OperationFailure as error:
+        if error.code != 48:  # NamespaceExists
+            raise
+    if database[name].options().get('validator') != {'$jsonSchema': schema}:
+        raise ValueError(f'Unexpected validator for {name}')
