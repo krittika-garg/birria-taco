@@ -67,6 +67,7 @@ export function Login() {
       <button type="button" className="btn link" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
         {mode === 'login' ? 'New here? Sign up' : 'Have an account? Log in'}
       </button>
+      {import.meta.env.DEV && <a className="btn link" href="/scooch">Explore Scooch with sample data</a>}
     </main>
   );
 }

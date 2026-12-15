@@ -3,6 +3,55 @@
 The frontend for birria-taco: a React + TypeScript app built with Vite. It runs in a
 phone's browser and can be added to the home screen.
 
+## Scooch UI preview
+
+Run `npm ci` and `npm run dev` in mobile. Open the printed URL with
+`/scooch` appended. The development login page also has an **Explore Scooch**
+link. No Flask, MongoDB or credentials are required for the preview. Normal
+Crumb routes retain their existing authentication and data.
+
+| Path under /scooch | What to try |
+|---|---|
+| /all | Filter all 373 screen states by name or section. Includes edge states caused by events outside the app. |
+| /Main | Feed → Lists → Picks → bookmark Hamburger America → Want to try |
+| /Lists | Search your lists → Mexican → clear the chip. Log a visit → verdict → choose a winner → Just save. |
+| /Meals | Plan a meal → Friday birria crew → time → vote on places → review → simulated send |
+| /MealInvite | I'm in → Seat saved → Your vote is open. Repeat with reduced motion enabled. |
+| /MealVote | Approve, veto, tap again to undo. A second veto requires clearing the first. |
+| /WebRSVP | Confirm age → Going → preferences → guest ballot. No phone prompt. |
+| /Welcome | Continue with a sample identity or switch to the existing username login |
+| /PhotoCredits | Attribution supplied with the design. Preview images were resized and converted to WebP. |
+
+### How to change it
+
+- Start in `src/scooch/Scooch.tsx` for routing and `screens.json` for the mapping
+  to feature modules. The screen names match the [design inventory](../docs/scooch-boards.csv).
+  Each exported entry in `views/` is JSX. The markup and theme were converted from the design.
+  Common pieces live in shared.tsx or at the top of the feature that reuses them.
+  Edit the TSX directly. There is no runtime HTML loader or external design account.
+- Use `data-go` and a matching href for a named destination. Prefer a typed handler for
+  new behavior. controls.ts and actions.ts handle local controls and label-based
+  fallbacks on the imported screens. motion.ts handles entrance and seat animations.
+- The [backend handoff](../docs/scooch-backend.md) identifies proposed API changes
+  and acceptance checks. `src/api/scooch` contains the typed contracts, sample
+  records and failure scenarios. Inject one client per session. Never use a production
+  account or real personal data in the preview.
+
+### Boundaries
+
+The main feed and lists are curated examples. Search, adding a pick, reactions,
+comparison results, RSVP and sample ballots exercise in-memory operations.
+Many links use the same example detail. Counts, filtered results and secondary
+states are illustrative. A new invite, upload, reply, post, report, account change
+or calendar action can display the corresponding design state without performing
+the operation. Changes reset on reload. The iOS, lock-screen and notification
+views are visual examples in a browser. No SMS, Apple account, device or delivery
+provider is connected. Use the normal app for real data.
+
+For review, run `npm test -- src/scooch src/api/scooch`. The inventory test renders
+every state and checks destinations, image paths and SMS exclusions. Flow tests
+exercise key paths. Use `make mobile` from the repo root for the full mobile gate.
+
 ## Run it
 
 You need Node 22 or newer. Start the API first, from the repo root:
