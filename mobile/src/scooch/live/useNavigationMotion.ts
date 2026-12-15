@@ -86,7 +86,7 @@ export function useNavigationMotion(primary: boolean, section: string) {
   const positions = useRef(new Map<string, number>());
   const previous = useRef(url);
   const paint = useRef<HTMLElement | null>(null);
-  const activityPost = useRef<HTMLElement | null>(null);
+  const activityDetail = useRef<HTMLElement | null>(null);
   const leaving = useRef<Picture>(undefined);
 
   function remember(e: MouseEvent) {
@@ -127,22 +127,22 @@ export function useNavigationMotion(primary: boolean, section: string) {
     const changed = previous.current !== url;
     previous.current = url;
     const page = layer.querySelector<HTMLElement>('main');
-    const postFromActivity = section === 'feed' && from?.path.endsWith('/activity');
-    // Keep the outgoing post painted until the Activity rows return. Sliding
+    const detailFromActivity = (section === 'feed' || (section === 'friends' && url.includes('?user='))) && from?.path.endsWith('/activity');
+    // Keep the outgoing profile or post painted until the Activity rows return. Sliding
     // two opaque pages avoids ghost text and a blank frame on dismissal.
     const returning = section === 'activity' && pop && back?.path === url;
-    const previousPost = returning ? activityPost.current : null;
-    activityPost.current = postFromActivity ? page : null;
+    const previousPost = returning ? activityDetail.current : null;
+    activityDetail.current = detailFromActivity ? page : null;
     const sheet = section === 'post' || (section === 'groups' && primary && from && new URL(from.href).searchParams.has('plan'));
     const motion = !reduced();
     const backdrop = changed && from && page && (motion || sheet) && typeof page.animate === 'function' ? paint.current : null;
     paint.current = null;
     const exit = motion && previousPost && page?.animate ? previousPost.cloneNode(true) as HTMLElement : null;
-    const slide = { duration: postFromActivity || returning ? 280 : 340, easing: 'cubic-bezier(.32,.72,0,1)' };
+    const slide = { duration: detailFromActivity || returning ? 280 : 340, easing: 'cubic-bezier(.32,.72,0,1)' };
     const push = backdrop && !primary && !sheet &&
       (['tonight', 'activity', 'friends', 'settings', 'privacy', 'nearby', 'search', 'album'].includes(section) ||
         (section === 'groups' && (!from?.photo || page?.matches('.group-discover'))) ||
-        (section === 'feed' && (postFromActivity || !new URL(from!.href).searchParams.has('item'))));
+        (section === 'feed' && (detailFromActivity || !new URL(from!.href).searchParams.has('item'))));
     if (backdrop) {
       backdrop.inert = true;
       backdrop.classList.remove('nav-incoming');

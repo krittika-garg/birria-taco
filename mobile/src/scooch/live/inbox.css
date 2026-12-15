@@ -63,3 +63,25 @@
 .account-ui .sc .inbox .inbox-row:is(:active, [data-pressed]) {
   opacity: 1; background: color-mix(in srgb, var(--plate-blue) 11%, transparent); transition: none;
 }
+
+.inbox-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.inbox-row[data-incoming] { align-items: center; font: 400 15px/20px var(--font-sans); color: var(--label); }
+.inbox-row[data-incoming] strong { display: inline; }
+.inbox-row[data-incoming] b { font-weight: 450; }
+.inbox-row[data-incoming] .event-copy { text-wrap: balance; }
+.inbox-row[data-unread] { background: #e6f0fd; }
+.inbox-row[data-unread] time { color: var(--plate-blue); font-weight: 620; }
+.event-photo .ph-user-plus { background: #7960a5; }
+.inbox-row[data-incoming] .event-photo i { bottom: -4px; right: -4px; }
+@media (hover: hover) and (pointer: fine) {
+  .inbox-row[data-unread]:hover { background: #d9e9fc; }
+}
+.account-ui .sc .inbox .inbox-row[data-unread]:is(:active, [data-pressed]) { background: #cbdff9; }
+
+/* Keep the post column fixed even during the first catalog lookup. */
+.inbox-row:is([data-incoming=rank],[data-incoming=like]):not(:has(> img))::after {
+  content: ""; flex: none; width: 48px; height: 48px;
+}
+.inbox .sparse .inbox-row:is([data-incoming=rank],[data-incoming=like]):not(:has(> img))::after {
+  width: 54px; height: 54px;
+}

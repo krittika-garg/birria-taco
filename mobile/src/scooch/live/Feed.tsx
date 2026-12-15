@@ -1,3 +1,4 @@
+import { activityPortraits } from './activityPortraits';
 import { BookmarkFolder } from './BookmarkFolder';
 import { feedArchive } from './routes';
 import { useAuth } from '../../auth/useAuth';
@@ -40,7 +41,7 @@ function Ranking({ compare, records, event, record, update, archive, options, re
 }) {
   const { restaurantId, user, bucket, rankedAt } = event;
   const session = useAuth().session!;
-  const { search } = useLocation();
+  const { search, state } = useLocation();
   const inSaved = feedArchive(new URLSearchParams(search)) === 'Saved posts';
   const key = eventKey(event);
   const [error, setError] = useState(false);
@@ -91,14 +92,18 @@ function Ranking({ compare, records, event, record, update, archive, options, re
           if (active) pulse(button, field === 'liked');
         } catch { setError(true); }
       }
-      const taste = <div className="activity-detail cr-t-sub">
+      const self = user === session.username;
+      const planState = { returnBack: true, dish, companions: self ? [] : [user] };
+      const planLabel = self ? 'Plan here' : 'Plan with @' + user;
+      const taste = self ? null : <div className="activity-detail cr-t-sub">
         {score !== null && <b>{method === 'ranked' ? 'Your score' : 'Predicted score'} {score.toFixed(1)}/10</b>}
         <Load read={() => compare(user)} failure="Couldn’t compare tastes.">{match =>
           match?.method && match.method !== 'none' && match.overlap > 0 &&
             <span>{match.overlap} shared {match.overlap === 1 ? 'place' : 'places'}</span>}
         </Load>
       </div>;
-      return <ActivityPost origin={inSaved ? 'me' : 'feed'} food={!archive && <FoodTitle taste={taste} onDish={selectDish} id={restaurantId} author={user} name={name} venue={branch} from={'/feed' + search} />} options={options} from={'/feed' + search} author={'@' + user} authorTo={'/friends?user=' + encodeURIComponent(user)}
+      const avatar = state?.from === '/activity' && state.rankingOwner === session.username ? activityPortraits.get(session)?.[user] : undefined;
+      return <ActivityPost avatar={avatar} origin={inSaved ? 'me' : 'feed'} food={!archive && <FoodTitle taste={taste} onDish={selectDish} id={restaurantId} author={user} name={name} venue={branch} from={'/feed' + search} />} options={options} from={'/feed' + search} author={'@' + user} authorTo={self ? '/me' : '/friends?user=' + encodeURIComponent(user)}
         place={name} to={path} dish={dish} date={rankedAt} detail={reactions[bucket]}
         media={<Photo id={photo} food dish={dish} link={false} />}>
         {archive && (dish || chosen?.address) && <Link className="archive-dish" to={path}
@@ -107,7 +112,7 @@ function Ranking({ compare, records, event, record, update, archive, options, re
         </Link>}
         <div className="post-tools post-responses">
           <LiveComments thread={'ranking:' + key} owner={session.username} subject={name} initial={record?.comments} draft={record?.draft}
-            plan={<Link to={placeActions(name, venueId).plan} state={{ returnBack: true, dish, companions: [user] }}>Plan with @{user}</Link>}
+            plan={<Link to={placeActions(name, venueId).plan} state={planState}>{planLabel}</Link>}
             write={draft => updateReaction(session.username, event, name, { draft,
               ...(draft ? { discussion: { dish, venue: venueId, address: branch?.address ?? chosen?.address } } : {}) })}
             save={async change => changeRankingComment(session.username, event, name, change)} onDismiss={refresh}>
@@ -137,8 +142,8 @@ function Ranking({ compare, records, event, record, update, archive, options, re
           </Link></div>)}
         {archive && <div className="post-tools">
           {taste}
-          <Link className="plan-from-post" to={placeActions(name, venueId).plan} state={{ returnBack: true, dish, companions: [user] }} aria-label={'Plan a meal at ' + name}>
-            <i aria-hidden="true" className="ph ph-calendar-plus" /><span>Plan with @{user}</span>
+          <Link className="plan-from-post" to={placeActions(name, venueId).plan} state={planState} aria-label={'Plan a meal at ' + name}>
+            <i aria-hidden="true" className="ph ph-calendar-plus" /><span>{planLabel}</span>
           </Link>
         </div>}
       </ActivityPost>;

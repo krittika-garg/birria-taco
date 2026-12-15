@@ -1,6 +1,7 @@
+import { activityPortraits } from './activityPortraits';
 import { selectCopy } from './CopyText';
 import { ProfileVisibility } from './Privacy';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useHref, useLocation, useSearchParams } from 'react-router-dom';
 import { ApiError, type Session } from '../../api/client';
 import { follow, getFeed, getFollowers, getFollowing, getPrediction, getSimilarity, unfollow } from '../../api/endpoints';
@@ -139,8 +140,22 @@ export function People() {
 
 type DirectoryProps = { owner: string; tab: string; user: string | null };
 
+function PersonHeader({ name, children }: { name: string; children?: ReactNode }) {
+  const session = useAuth().session!;
+  const { state } = useLocation();
+  const avatar = state?.from === '/activity' ? activityPortraits.get(session)?.[name] : undefined;
+  return <header>
+    <span className="avatar" aria-hidden="true">{avatar ? <img src={avatar} alt="" style={{ width: '100%', borderRadius: '50%' }} /> : name[0].toUpperCase()}</span>
+    <div><h2>@{name}</h2>{children}</div>
+  </header>;
+}
+
 export function Connections(props: DirectoryProps) {
-  return <Load key={props.owner} pending="Checking connections…" failure="Couldn’t load connections." read={async () => {
+  const { state } = useLocation();
+  const pending = state?.from === '/activity' && props.user
+    ? <section className="friend-profile" aria-busy="true"><PersonHeader name={props.user}><small>&nbsp;</small></PersonHeader></section>
+    : 'Checking connections…';
+  return <Load key={props.owner} pending={pending} failure="Couldn’t load connections." read={async () => {
     const [following, followers] = await Promise.all([getFollowing(props.owner), getFollowers(props.owner)]);
     return { following, followers };
   }}>{data => <Directory {...data} {...props} />}</Load>;
@@ -262,13 +277,10 @@ function Directory({ owner, following: initial, followers, user, tab }: Network 
     {notices}
     {exact && (known || status === 'found') ? <>
       <section className="friend-profile" data-following={following.includes(q)}>
-        <header>
-          <span className="avatar" aria-hidden="true">{q[0].toUpperCase()}</span>
-          <div><h2>@{q}</h2>
-            {followers.includes(q) && <small>{following.includes(q) ? 'You follow each other' : 'Follows you'}</small>}
-            {!followers.includes(q) && friends?.linked.has(q) && <small>Followed by @{friends.linked.get(q)}</small>}
-          </div>
-        </header>
+        <PersonHeader name={q}>
+          {followers.includes(q) && <small>{following.includes(q) ? 'You follow each other' : 'Follows you'}</small>}
+          {!followers.includes(q) && friends?.linked.has(q) && <small>Followed by @{friends.linked.get(q)}</small>}
+        </PersonHeader>
         {following.includes(q) && <Load key={q} read={() => getSimilarity(q)} failure="Couldn’t compare tastes.">{m =>
           <p className="friend-match">{taste(m)}</p>}
         </Load>}

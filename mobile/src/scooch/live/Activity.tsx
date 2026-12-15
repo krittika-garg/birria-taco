@@ -1,7 +1,10 @@
-import { useEffect, useState, type PointerEvent } from 'react';
+import { activityPortraits } from './activityPortraits';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { api, type Session } from '../../api/client';
+import { useHiddenRankings } from './hiddenRankings';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
-import { feedItem, readReactions, useReactionReset, type Reaction } from './feedStore';
+import { feedItem, readReactions, useReactionReset, type Reaction, type RankingEvent } from './feedStore';
 import { messages, visitDraft, type SavedMessage } from './discussion';
 import { watchVisits, getPosts } from './postStore';
 import { Load } from './Load';
@@ -49,10 +52,49 @@ function reactionDetail({ saved, liked, comments, user }: Reaction) {
   return <>{label && 'You ' + label + ' '}<span className="event-handle">@{user}’s</span> post</>;
 }
 
+type Notice = {
+  id: string; user: string; time: number; read: boolean;
+} & ({ kind: 'follow'; ranking?: never } | { kind: 'rank' | 'like'; ranking: RankingEvent & { name: string } });
+type Demo = { incoming: Notice[]; next?: Notice; portraits: Record<string, string> };
+
+// Only seeded development accounts can supply notifications. Keep identities, photos
+// and ranking payloads out of persistent storage. Opening a row never updates a server.
+async function sample(session: Session) {
+  if (!import.meta.env.DEV || import.meta.env.TEST) return;
+  const demo = await api<Demo>('/dev/activity').catch(() => null);
+  if (!demo?.incoming?.length) return;
+  activityPortraits.set(session, demo.portraits);
+  const key = 'scooch.dev.activity.' + session.username;
+  const read = () => {
+    try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; }
+  };
+  const receipt = read();
+  const opens = new Set<string>(Array.isArray(receipt?.opened) ? receipt.opened : []);
+  const arrival: number = Number.isFinite(receipt?.arrival) ? receipt.arrival : Date.now() + 30000;
+  function save() {
+    try { localStorage.setItem(key, JSON.stringify({ arrival, opened: [...opens] })); } catch { /* Ephemeral preview */ }
+  }
+  if (arrival !== receipt?.arrival) save();
+  const incoming = demo.next ? [{ ...demo.next, time: arrival }, ...demo.incoming] : demo.incoming;
+  return { incoming, next: demo.next, portraits: demo.portraits, arrival, opens, mark(id: string) { opens.add(id); save(); } };
+}
+
+function noticeRow(n: Notice, owner: string) {
+  const ranking = n.ranking;
+  return {
+    notice: n, author: n.user, time: n.time, icon: n.kind === 'like' ? 'heart' : n.kind === 'follow' ? 'user-plus' : '',
+    to: ranking ? feedItem(ranking) : '/friends?user=' + encodeURIComponent(n.user),
+    name: n.user, photo: ranking?.restaurantId, food: true, choice: undefined, upload: undefined,
+    detail: ranking ? <>{n.kind === 'like' ? ' liked your post about ' : ' ranked '}<b>{ranking.name.replaceAll('-', '‑')}</b></> : ' started following you',
+    thread: { draft: false, label: '', state: ranking ? { ...origin, ranking, rankingOwner: owner } : origin },
+  };
+}
+
 // A visit date can be backdated. Only the creation ID identifies when the
 // entry was added to this device. Never project captions, guests or replies.
-async function historyFor(user: string) {
-  const posts = await getPosts(user).catch(() => null);
+async function historyFor(session: Session) {
+  const user = session.username;
+  const [posts, demo] = await Promise.all([getPosts(user).catch(() => null), sample(session)]);
   const visits = (posts ?? []).filter(p => !p.private && Number.isFinite(new Date(+p.id).getTime())).map(p => ({
     author: user, upload: p.photos[0], name: p.name, choice: undefined, photo: p.venue ?? p.saved, food: false, time: +p.id,
     icon: p.comments?.length ? 'chat-circle' : 'fork-knife',
@@ -68,9 +110,9 @@ async function historyFor(user: string) {
     to: feedItem(row),
   }));
   const rows = [...visits, ...actions]
-    .map(row => ({ ...row, time: Math.max(row.time, row.thread.time ?? 0) }))
+    .map(row => ({ ...row, notice: undefined, time: Math.max(row.time, row.thread.time ?? 0) }))
     .sort((a, b) => b.time - a.time);
-  return { rows, portrait: readDetails(user).photo, failed: !posts };
+  return { rows, demo, portrait: readDetails(user).photo, failed: !posts };
 }
 
 // Mobile browsers can delay :active until touchend. Let scrolling cancel the tint.
@@ -78,39 +120,79 @@ function rowPress(event: PointerEvent<HTMLAnchorElement>) {
   if (event.pointerType === 'touch') event.currentTarget.toggleAttribute('data-pressed', event.type === 'pointerdown');
 }
 
-export function Activity() {
+function Timeline({ rows: history, failed, portrait, demo }: Awaited<ReturnType<typeof historyFor>>) {
   const session = useAuth().session!;
   const user = session.username;
+  const { names } = useHiddenRankings();
   const [now, setNow] = useState(() => new Date());
+  const list = useRef<HTMLOListElement>(null);
+  const before = useRef<{ anchor: Element; y: number } | null>(null);
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 60000);
-    return () => clearInterval(timer);
-  }, []);
-  const [revision, refresh] = useState(0);
-  useEffect(() => watchVisits(user, () => refresh(r => r + 1)), [user]);
-  useReactionReset(user, () => refresh(r => r + 1));
-  return <main className="screen inbox">
-    <Heading title="Activity" />
-    <Load key={revision} pending="Checking this device…" read={() => historyFor(user)}>{({ rows, failed, portrait }) => <>
+    const tick = () => setNow(new Date());
+    const timer = setInterval(tick, 60000);
+    const arrival = demo?.next && demo.arrival > Date.now() ? setTimeout(() => {
+      const anchor = list.current?.querySelector('.inbox-row');
+      if (anchor) before.current = { anchor, y: anchor.getBoundingClientRect().top };
+      tick();
+    }, demo.arrival - Date.now()) : undefined;
+    return () => { clearInterval(timer); clearTimeout(arrival); };
+  }, [demo]);
+  useLayoutEffect(() => {
+    const prior = before.current;
+    before.current = null;
+    const row = list.current?.querySelector<HTMLElement>('.inbox-row');
+    if (!prior || !row || prior.anchor === row) return;
+    // Keep the old content under the reader’s finger, including in WebKit.
+    const page = list.current?.closest('main');
+    if (page?.scrollTop) {
+      page.scrollTop += prior.anchor.getBoundingClientRect().top - prior.y;
+    } else if (!row.closest('[data-display~=motion]') && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      row.animate?.([
+        { marginBottom: -row.offsetHeight + 'px', clipPath: 'inset(0 0 100%)', opacity: 0 },
+        { marginBottom: '0px', clipPath: 'inset(0)', opacity: 1 },
+      ], { duration: 280, easing: 'cubic-bezier(.32,.72,0,1)' });
+    }
+  }, [now]);
+  const notices = demo?.incoming.filter(n => n.time <= +now && (!n.ranking || (names && !names.includes(n.user)))) ?? [];
+  const rows = [...history, ...notices.map(n => noticeRow(n, user))].sort((a, b) => b.time - a.time);
+  const unread = (n?: Notice) => n && !n.read && !demo?.opens.has(n.id);
+  // Keep recent arrivals together through Back, without displacing newer local actions.
+  const boundary = rows.map(row => !!unread(row.notice)).lastIndexOf(true);
+  const fresh = boundary >= 0 && rows.slice(0, boundary + 1).every(row => row.notice?.read === false);
+  const groups = rows.map((row, index) => {
+    const day = dayGroup(row.time, now);
+    if (!fresh) return day;
+    return index <= boundary ? 'New' : 'Earlier';
+  });
+  const upcoming = demo && demo.arrival > +now && demo.next?.ranking;
+  return <>
+      {upcoming && <span hidden><Photo id={upcoming.restaurantId} food link={false} priority
+        dish={getSelectedDish(session, upcoming.restaurantId)} /></span>}
       {failed && <p role="alert" className="muted">Couldn’t read visits on this device.</p>}
-      {rows.length ? <ol className={rows.length <= 2 ? 'sparse' : undefined}>
+      {rows.length ? <ol ref={list} className={rows.length <= 2 ? 'sparse' : undefined}>
         {rows.map((row, index) => {
           const date = new Date(row.time);
-          const group = dayGroup(row.time, now);
+          const group = groups[index];
+          const day = dayGroup(row.time, now);
+          const notice = row.notice;
+          const highlighted = unread(notice);
           const tone = Array.from(row.author).reduce((n, c) => (n * 37 + c.charCodeAt(0)) % 5, 0);
-          return <li key={row.to}>
-            {(!index || group !== dayGroup(rows[index - 1].time, now)) && <h2>{group}</h2>}
+          return <li key={notice?.id ?? row.to}>
+            {(group !== groups[index - 1]) && <h2>{group}</h2>}
             <Link className="inbox-row inbox-event" data-draft={row.thread.draft || undefined}
-              to={row.to} state={row.thread.state}
+              to={row.to} state={row.thread.state} data-incoming={notice?.kind}
+              data-unread={highlighted || undefined}
+              onClick={() => { if (notice && highlighted) demo?.mark(notice.id); }}
               onPointerDown={rowPress} onPointerUp={rowPress} onPointerCancel={rowPress} onPointerLeave={rowPress}>
               <span className="event-photo" data-tone={tone} aria-hidden="true">
-                <Portrait name={row.author} photo={user === row.author ? portrait : ''} />
-                <i className={'ph ph-' + (row.thread.draft ? 'pencil-simple' : row.icon)} />
+                <Portrait name={row.author} photo={(user === row.author && portrait) || demo?.portraits[row.author] || ''} />
+                {row.icon && <i className={'ph ph-' + (row.thread.draft ? 'pencil-simple' : row.icon)} />}
               </span>
               <span className="event-copy">
+                {highlighted && <span className="inbox-sr">Unread </span>}
                 <strong>{row.name}</strong>
                 {row.detail}{' '}
-                <time dateTime={date.toISOString()} aria-label={date.toLocaleString('en-US')}>{stamp(date, group, now)}</time>
+                <time dateTime={date.toISOString()} aria-label={date.toLocaleString('en-US')}>{stamp(date, group === 'Earlier' && day !== 'Today' ? group : day, now)}</time>
                 {row.thread.label && (!row.food || row.thread.draft) && <span className="thread-action">{row.thread.label}</span>}
               </span>
               {row.upload ? <PostPhoto photo={row.upload} alt="" /> :
@@ -125,6 +207,17 @@ export function Activity() {
         <p className="muted">Your saves, likes, comments and visits will appear here.</p>
         <Link to="/friends" state={origin} className="cr-btn cr-btn--primary cr-press">Find friends</Link>
       </section>}
-    </>}</Load>
+  </>;
+}
+
+export function Activity() {
+  const session = useAuth().session!;
+  const user = session.username;
+  const [revision, refresh] = useState(0);
+  useEffect(() => watchVisits(user, () => refresh(r => r + 1)), [user]);
+  useReactionReset(user, () => refresh(r => r + 1));
+  return <main className="screen inbox">
+    <Heading title="Activity" />
+    <Load key={revision} pending="Checking this device…" read={() => historyFor(session)}>{value => <Timeline {...value} />}</Load>
   </main>;
 }

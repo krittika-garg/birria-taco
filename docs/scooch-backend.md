@@ -107,6 +107,22 @@ The Vite development client reads the map once per page load. The production
 build strips the request and never imports the catalog. The standalone design
 preview and For you examples keep their original art.
 
+### Simulated Activity
+
+In a fresh sandbox, open Activity in the Vite development client as `dani`.
+Two recent events sit above five older ones. After 30 seconds a simulated
+like arrives in this browser. Open a row to see its post or follower, then
+return. Use a fresh browser context to replay without disturbing existing data.
+
+Only this sandbox registers authenticated `GET /dev/activity`. Other accounts
+get an empty response. [Portraits and credits](../dev/portraits/README.md)
+belong to fictional diners. [Delivery times and likes](../dev/activity.py)
+are simulated. The posts, ranking IDs, venues and follow links come from the
+disposable seed. Activity reads a snapshot, so later edits to rankings and
+follows do not refresh it. Opened IDs and the arrival schedule stay in the
+browser. Production still needs permission-checked events, profile media,
+read state and delivery. There are no notification writes or outbound alerts.
+
 ## Next integration and review
 
 See the [planning screen index](scooch-design/planning.md) and [feed and journal index](scooch-design/social.md) for UI behavior and verification.

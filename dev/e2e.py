@@ -11,6 +11,39 @@ from dev.seed import check_local, sandbox
 from mobile.e2e_scooch import serve_app
 
 
+def check_activity(app, client, password, saved, scripts):
+    response = client.get('/dev/activity')
+    assert response.cache_control.no_store
+    demo = response.json
+    assert demo == client.get('/dev/activity').json
+    people = demo['portraits']
+    assert set(people) == {'dani', 'sihan', 'maya', 'ren', 'jonah'}
+    assert len(set(people.values())) == len(people)
+    for photo in people.values():
+        assert photo.startswith('data:image/jpeg;base64,/9j/')
+        assert len(photo) < 16384 and photo not in scripts
+    other = app.test_client()
+    token = other.post('/login', json={
+        'username': 'maya', 'password': password}).json['access_token']
+    other.environ_base['HTTP_AUTHORIZATION'] = 'Bearer ' + token
+    assert other.get('/dev/activity').json == {'incoming': [], 'portraits': {}}
+    feed = client.get('/feed').json['feed'] + other.get('/feed').json['feed']
+    events = [demo['next'], *demo['incoming']]
+    assert len({e['id'] for e in events}) == len(events) == 8
+    assert all(a['time'] > b['time'] for a, b in zip(events, events[1:]))
+    assert [e['read'] for e in events] == [False] * 3 + [True] * 5
+    for e in events:
+        assert e['user'] in people and e['user'] != 'dani'
+        if e['kind'] == 'follow':
+            assert 'ranking' not in e
+            continue
+        rank = e['ranking']
+        assert rank['user'] == ('dani' if e['kind'] == 'like' else e['user'])
+        assert rank['restaurantId'] in saved
+        assert dict(user=rank['user'], restaurant_id=rank['restaurantId'],
+                    bucket=rank['bucket'], ranked_at=rank['rankedAt']) in feed
+
+
 def journey(page, base, password):
     def tap(label):
         page.get_by_text(label, exact=True).first.click()
@@ -169,6 +202,7 @@ if __name__ == '__main__':
     bundle = Path('mobile/dist/assets')
     scripts = ''.join(p.read_text() for p in bundle.glob('*.js'))
     assert scripts and '/dev/photos' not in scripts
+    assert '/dev/activity' not in scripts and 'scooch.dev.activity' not in scripts
     for menu in photos.values():
         for url, source in menu.values():
             assert url.startswith('https://') and source.startswith('https://')
@@ -177,10 +211,12 @@ if __name__ == '__main__':
             sync_playwright() as pw:
         client = app.test_client()
         assert client.get('/dev/photos').status_code == 401
+        assert client.get('/dev/activity').status_code == 401
         token = client.post('/login', json={
             'username': 'dani', 'password': password}).json['access_token']
         client.environ_base['HTTP_AUTHORIZATION'] = 'Bearer ' + token
         data = client.get('/dev/photos').json
+        check_activity(app, client, password, data['saved'], scripts)
         for key, venue in data['venues'].items():
             assert venue['images'] == photos[key.removeprefix('dohmh-')]
         for event in client.get('/feed').json['feed']:

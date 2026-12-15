@@ -1,8 +1,9 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../../App';
+import * as client from '../../api/client';
 import { setSession } from '../../api/client';
 import * as api from '../../api/endpoints';
 import { AuthProvider } from '../../auth/AuthContext';
@@ -191,4 +192,62 @@ it('distinguishes followers from suggested diners and allows restoring a dismiss
   await user.click(screen.getByRole('button', { name: 'Follow back' }));
   expect(api.follow).toHaveBeenCalledWith('lee');
   expect(await screen.findByText('Following @lee')).toBeVisible();
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+it('opens the right simulated post, clears only that tint on Back and preserves the next arrival', async () => {
+  vi.stubEnv('TEST', undefined);
+  const portrait = 'data:image/jpeg;base64,QQ==';
+  const time = Date.now() - 60000;
+  const like = { id: 'like', user: 'alex', kind: 'like', time, read: false, ranking: { ...event, user: 'sam', name: 'Maki' } };
+  const follow = { id: 'follow', user: 'jin', kind: 'follow', time: time - 10000, read: false };
+  vi.spyOn(client, 'api').mockImplementation(async path => path === '/dev/activity'
+    ? { incoming: [like, follow], portraits: { alex: portrait } } : null);
+  const user = open();
+  const row = await screen.findByRole('link', { name: /alex liked your post about Maki/ });
+  expect(row.querySelector('.avatar img')).toHaveAttribute('src', portrait);
+  expect(row).toHaveAttribute('href', feedItem(like.ranking));
+  expect(row).toHaveAttribute('data-unread');
+  const key = 'scooch.dev.activity.sam';
+  const { arrival } = JSON.parse(localStorage.getItem(key)!);
+  await user.click(row);
+  expect(await screen.findByText('Plan here')).toBeVisible();
+  expect(api.getSimilarity).not.toHaveBeenCalled();
+  expect(screen.queryByText('Plan with @sam')).toBeNull();
+  await user.click(await screen.findByRole('link', { name: 'Back to activity' }));
+  const returned = await screen.findByRole('link', { name: /alex liked/ });
+  expect(returned).not.toHaveAttribute('data-unread');
+  const pending = screen.getByRole('link', { name: /jin started/ });
+  expect(pending).toHaveAttribute('data-unread');
+  expect(pending).toHaveAttribute('href', '/friends?user=jin');
+  expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ arrival, opened: ['like'] });
+});
+
+it('never requests simulated incoming activity outside development', async () => {
+  vi.stubEnv('DEV', false);
+  vi.stubEnv('TEST', undefined);
+  const call = vi.spyOn(client, 'api');
+  open();
+  await screen.findByText('No activity on this device');
+  expect(call).not.toHaveBeenCalledWith('/dev/activity');
+  expect(localStorage.getItem('scooch.dev.activity.sam')).toBeNull();
+});
+
+it('reveals the scheduled incoming post while Activity stays open', async () => {
+  vi.stubEnv('TEST', undefined);
+  const time = Date.now();
+  localStorage.setItem('scooch.dev.activity.sam', JSON.stringify({ arrival: time + 500, opened: [] }));
+  const incoming = [{ id: 'first', user: 'jin', kind: 'follow', time, read: true }];
+  const next = { id: 'new', user: 'alex', kind: 'like', read: false, ranking: { ...event, user: 'sam', name: 'Maki' } };
+  vi.spyOn(client, 'api').mockImplementation(async path =>
+    path === '/dev/activity' ? { incoming, portraits: {}, next } : null);
+  open();
+  await screen.findByText('jin');
+  expect(screen.queryByText('Maki')).toBeNull();
+  await screen.findByText('Maki', {}, { timeout: 1700 });
+  expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('alex liked your post');
 });
