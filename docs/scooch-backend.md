@@ -40,9 +40,24 @@ catering or delivery. Confirm directly before ordering.
 
 Accounts, rankings, notes, follows and votes are fictional and created through
 the existing Flask routes. The standard loaders handle geography and venues.
-Only menu snapshots are inserted directly by the demo. Backend work remaining
+The demo writes menu snapshots and photo references directly. Backend work remaining
 includes sourcing, validating and refreshing menus, dish matching and
 personalized discovery. The For you board still uses design examples.
+
+### Development photos
+
+[Photo references](../dev/photos.json) use the inspection ID and exact dish
+name. Each pair holds the remote image URL and its source page. The seed
+rejects missing or extra venues and dish names. Tap a dish photo for its
+source. Restaurant menu photos can be shared across a chain's locations.
+Remote images require internet access and may change or disappear.
+
+Only the sandbox registers authenticated `GET /dev/photos`. Its saved ID map
+covers the fictional accounts created at startup. Following uses one menu
+photo from the ranked venue as an illustration. It is not an uploaded post.
+The Vite development client reads the map once per page load. The production
+build strips the request and never imports the catalog. The standalone design
+preview and For you examples keep their original art.
 
 ## Review the data boundaries
 

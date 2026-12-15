@@ -1,0 +1,41 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { api } from '../../api/client';
+
+type Props = {
+  id?: string | null;
+  dish?: string;
+  food?: boolean;
+  size?: number;
+  children?: ReactNode;
+};
+
+type Catalog = {
+  venues: Record<string, { images: Record<string, [string, string]> }>;
+  saved: Record<string, string>;
+};
+
+let request: Promise<Catalog | null> | undefined;
+
+function DemoPhoto({ id, dish, food, size, children }: Props) {
+  const [catalog, set] = useState<Catalog | null>();
+  const [failed, fail] = useState('');
+  useEffect(() => {
+    if (!id) return;
+    request ??= api<Catalog>('/dev/photos').catch(() => null);
+    request.then(set);
+  }, [id]);
+  if (!id || catalog === null) return children;
+  if (!catalog) return null;
+  const images = catalog.venues[catalog.saved[id] ?? id]?.images;
+  if (!images) return null;
+  const key = dish ?? (food ? Object.keys(images).sort().find(k => k !== 'cover') : 'cover');
+  const photo = key && images[key];
+  if (!photo || photo[0] === failed) return null;
+  const image = <img src={photo[0]} referrerPolicy="no-referrer" onError={() => fail(photo[0])}
+    alt={key === 'cover' ? 'Restaurant' : key} loading="lazy" title={new URL(photo[1]).hostname}
+    style={size ? { width: size, height: size, objectFit: 'cover', borderRadius: dish ? 12 : '50%' } : undefined} />;
+  return dish ? <a href={photo[1]} target="_blank" rel="noreferrer" style={{ display: 'flex' }}>{image}</a> : image;
+}
+
+export const Photo = import.meta.env.DEV && !import.meta.env.TEST
+  ? DemoPhoto : ({ children }: Props) => children;

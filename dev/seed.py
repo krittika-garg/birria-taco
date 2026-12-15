@@ -1,6 +1,7 @@
 """Run a fresh, disposable Scooch demo via python -m dev.seed --local."""
 import argparse
 from contextlib import contextmanager
+import json
 import os
 from pathlib import Path
 import secrets
@@ -56,6 +57,7 @@ def sandbox():
 def _populate(app, password):
     from data import db_connect as db, menus
     from places import load, load_venues as catalog
+    from security.jwt_auth import login_required
 
     areas = load.read_neighborhoods()
     load.save_places(load.build_places(load.read_csv(load.STATES_CSV),
@@ -65,7 +67,23 @@ def _populate(app, password):
     venues = catalog.build_venues(rows, areas[catalog.NYC_ID])
     catalog.save_venues(venues)
     by_id = {v['source']['camis']: v for v in venues}
+
+    photos = json.loads(Path(__file__).with_name('photos.json').read_text())
+    if photos.keys() != MENUS.keys() or by_id.keys() != MENUS.keys():
+        raise ValueError('Catalog, photo and menu IDs must match')
+    saved = {}
+
+    @app.get('/dev/photos')
+    @login_required
+    def demo_photos():
+        venues = db.read_dict('demo_photos', '_id', no_id=False)
+        return {'venues': venues, 'saved': saved}
+
     for camis, (url, items) in MENUS.items():
+        if photos[camis].keys() != {'cover', *(item[1] for item in items)}:
+            raise ValueError(f'Photo mismatch for {camis}')
+        db.create('demo_photos', {'_id': by_id[camis]['_id'],
+                                  'images': photos[camis]})
         db.create(menus.COLLECTION, {
             '_id': by_id[camis]['_id'], 'source_url': url,
             'checked_on': CHECKED_ON,
@@ -102,6 +120,7 @@ def _populate(app, password):
                        city='New York',
                        venue_id=venue['_id'], status='visited' if i < 6
                        else 'want_to_try')['restaurant']['_id']
+            saved[rid] = venue['_id']
             if i >= 6:
                 continue
             step = call(client, '/rank-sessions', restaurant_id=rid,

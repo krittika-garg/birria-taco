@@ -10,7 +10,7 @@ MENUS = {
         ('Breakfast', 'Thai Tea Elephant Ear French Toast', 1700)]),
     '50073970': ('https://trinciti.nyc/', [
         ('Trini favorites', 'Doubles'), ('Roti', 'Dhalpuri Roti'),
-        ('Curries', 'Curry Duck')]),
+        ('Trini favorites', 'Bake n Shark')]),
     '50070905': ('https://www.sofrehnyc.com/menu', [
         ('Starters', 'Eggplant and Whey Dip', 1800),
         ('Mains', 'Lamb Shank', 4800)]),
@@ -24,16 +24,17 @@ MENUS = {
         ('Pizza', 'Margherita'), ('Pizza', 'La Riccardo')]),
     '40366132': ('https://order.online/en-US/store/'
                  'deninos-pizzeria-29937772', [
-                     ('Pizza', 'Clam Pie'), ('Pizza', 'Garbage Pie')]),
+                     ('Pizza', 'Clam Pie'), ('Pizza', 'Cheese Pie')]),
     '50155808': ('https://hometownbbq.com/menu-rh', [
-        ('Half pound', 'Brisket', 2000), ('Half pound', 'Pulled Pork', 1700)]),
+        ('Half pound', 'Brisket', 2000),
+        ('Sandwiches', 'Pulled Pork Sandwich', 1700)]),
     '40383464': ('https://www.le-bernardin.com/menu', [
         ('Dinner prix fixe', 'Yellowfin Tuna'),
         ('Dinner prix fixe', 'Oyster-Uni')]),
     '50132758': ('https://www.superiorityburger.com/s/'
                  'CATERING-MENU-bm5l.pdf', [
                      ('Catering', 'Superiority Burger'),
-                     ('Catering', 'Sloppy Dave')]),
+                     ('Catering', 'Yuba Verde Salad')]),
     '50109190': ('https://7thstreetburger.com/menu', [
         ('Burgers', 'Cheeseburger'),
         ('Burgers', 'Single Impossible Cheeseburger')]),

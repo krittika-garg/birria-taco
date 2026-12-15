@@ -1,4 +1,6 @@
 """After npm run build in mobile, run python -m dev.e2e from the root."""
+import json
+from pathlib import Path
 from threading import Thread
 from unittest.mock import patch
 
@@ -47,8 +49,26 @@ if __name__ == '__main__':
             except SystemExit:
                 continue
             raise AssertionError(key)
+    photos = json.loads(Path(__file__).with_name('photos.json').read_text())
+    bundle = Path('mobile/dist/assets')
+    scripts = ''.join(p.read_text() for p in bundle.glob('*.js'))
+    assert scripts and '/dev/photos' not in scripts
+    for menu in photos.values():
+        for url, source in menu.values():
+            assert url.startswith('https://') and source.startswith('https://')
+            assert url not in scripts
     with sandbox() as (app, password), serve_app(app) as server, \
             sync_playwright() as pw:
+        client = app.test_client()
+        assert client.get('/dev/photos').status_code == 401
+        token = client.post('/login', json={
+            'username': 'dani', 'password': password}).json['access_token']
+        client.environ_base['HTTP_AUTHORIZATION'] = 'Bearer ' + token
+        data = client.get('/dev/photos').json
+        for key, venue in data['venues'].items():
+            assert venue['images'] == photos[key.removeprefix('dohmh-')]
+        for event in client.get('/feed').json['feed']:
+            assert data['saved'][event['restaurant_id']] in data['venues']
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(channel='chrome')
         page = browser.new_page(viewport={'width': 390, 'height': 844},

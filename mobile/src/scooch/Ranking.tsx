@@ -1,3 +1,4 @@
+import { Photo } from './live/Photo';
 import { createContext, useContext } from "react";
 import { useSession } from './session';
 const RankPosition = createContext<number | null>(null);
@@ -41,9 +42,9 @@ export function NumberBadge({ initial }: { initial: number }) {
   </span>;
 }
 
-export function RankPhoto({ name, children }: { name: string; children: React.ReactNode }) {
+export function RankPhoto({ name, venue, children }: { name: string; venue?: string | null; children: React.ReactNode }) {
   return <div className="cr-celebrate" style={{position: "relative",width: "256px",alignSelf: "center",marginTop: "-8px"}}>
-    <div className="cr-photo " style={{aspectRatio: "4/5",borderRadius: "26px",boxShadow: "var(--shadow-lift)"}}><img src="/scooch/r-birria-landia.jpg" alt="Illustrative photo" /></div>
+    <div className="cr-photo " style={{aspectRatio: "4/5",borderRadius: "26px",boxShadow: "var(--shadow-lift)"}}><Photo id={venue}><img src="/scooch/r-birria-landia.jpg" alt="Illustrative photo" /></Photo></div>
     <div className="cr-scrim" style={{borderRadius: "26px"}} />
     <div className="hero-over" style={{gap: "6px"}}>
       <b className="cr-wordmark" style={{fontSize: "24px",textShadow: "none"}}>{name}</b>
