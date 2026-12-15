@@ -3,6 +3,22 @@
 The frontend for birria-taco: a React + TypeScript app built with Vite. It runs in a
 phone's browser and can be added to the home screen.
 
+## Scooch with your account
+
+Run the API and Vite as described below. Open `/scooch/live` or use **Open Scooch** on the login or Me page. This is the Claude design connected to the same account and data as Crumb. Actions write to the configured API. The [handoff](../docs/scooch-backend.md) identifies the live subset and differences from the design preview.
+
+### Browser journey
+
+With Docker, Google Chrome and the Python dependencies from requirements.txt available, install Playwright in a development environment. From the repo root, run the following with the default relative API URL.
+
+~~~sh
+python -m pip install playwright
+(cd mobile && npm ci && VITE_API_URL=/api npm run build)
+PYTHONPATH=. python mobile/e2e_scooch.py
+~~~
+
+The optional test starts a disposable MongoDB 7 container, seeds two venues, serves the production build and Flask on loopback, and drives mobile Chrome with two new accounts. It tests signup, quiz, saving, comparisons, reloads, note undo, voting, invites, following, a simulated 503 and retry, preferences, Wrapped, logout, sign-in and removal. It uses simulated coordinates and removes its container on exit. The normal mobile CI job runs Vitest without Docker.
+
 ## Scooch UI preview
 
 Run `npm ci` and `npm run dev` in mobile. Open the printed URL with
@@ -121,8 +137,7 @@ npm test
 | Me: badges, note count | Real: `/users/<name>/badges`, `/users/<name>/notes/count` |
 | Palate Wrapped | Real: `/users/<name>/wrapped` |
 
-Every screen calls the real API through `src/api/endpoints.ts`; there's no mock data
-left.
+The signed-in screens use `src/api/endpoints.ts`. The separate design preview uses fixtures.
 
 ## How it's laid out
 

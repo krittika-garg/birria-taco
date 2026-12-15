@@ -1,14 +1,30 @@
 # Scooch UI and backend handoff
 
-Audited against birria-taco at `9244da0` and the 396-board Scooch prototype. This is a proposed engineering backlog. The app still uses its current API. No Flask routes, data migrations, providers or live user actions were added.
+## Which UI writes real data?
 
-**Start with Lists.** The smallest real integration reads the two existing endpoints in parallel, joins personal restaurant IDs to ranking entries and assigns overall positions before filtering. No new service is required for that read. A durable visit history, social feed cards and a meal invitation are separate changes.
+**/scooch/live** uses the existing Flask API and Crumb session. Start here for integration review. The live screens use the Claude theme, assets, frame and transitions. [AppRoutes](../mobile/src/App.tsx) mounts them under a router basename. Standard Crumb URLs remain available. The app shares one token store and refresh mechanism across both experiences. Signing out affects both.
+
+**/scooch** and **/scooch/all** are the full design preview from #76. Their data and actions are illustrative, even when a Crumb session exists. Never supply a real write client to the generated views. They contain example IDs and names. The live implementation in [scooch/live](../mobile/src/scooch/live) calls [typed endpoints](../mobile/src/api/endpoints.ts) directly. An API failure never substitutes sample data. No server, schema or SMS changes.
+
+| Live path under /scooch/live | Supported today | Next boundary |
+|---|---|---|
+| /login, /onboarding | Welcome, username/password registration and login, quiz, authenticated invite return | IDENT. No Apple, phone or guest auth. |
+| /search, /venue/:venue | Prefix or neighborhood, distance with existing permission, venue details, linked save, manual entry | SEARCH, LIB. The client detects a matching venue ID in the current list. Concurrent saves can still duplicate. |
+| /list, /saved/:saved, /rank | Ranked, Want to try and To rank, local filter and sort, private notes, mark visited, rank, compare, tie, confirmed removal | VISIT, COLL, RANK. Visited is a status, not an event log. Delete removes the entire row and rank. |
+| /feed, /friends | Latest 20 followed rankings, on-demand place name and prediction, similarity, follow by username and unfollow | FEED, PEOPLE, POST, STORY, PICKS. No public post projection or For you ranking. |
+| /groups, /join/:token, /groups/:id | Create, copy link, join, leave as guest, location or neighborhood, pick, suggestions, one changeable vote, host decision | PLAN, INV, RSVP, SLATE, BALLOT. Groups expire in two hours. No durable schedule, waitlist, veto or multi-approval. |
+| /nearby | Location notes from followed people, create at current or saved place, undo most recent creation while open | A personal notes history needs a read endpoint. Location permission is required to discover nearby notes. |
+| /me, /settings, /me/taste, /wrapped | Counts, ranks, friends, badges, cuisine overrides, diet and allergies, annual Wrapped, both logout options | PEOPLE, PRIV, TASTE, RECAP. No editable public profile, global privacy preferences or meal recaps. |
+
+**Design differences.** Welcome shares the exported artwork with new password actions. The illustrated search, list and comparison boards include photos, friend faces and place metadata the API does not supply. Live rows use initials or plate icons and comparison cards use color. The feed shows actual ranking events with expandable details. Meals use a generic cover and the current voting rules. The taste quiz, location notes, badges, account forms and year summary adapt existing components to the Scooch shell. They are not pixel-identical copies of the prototype. Missing actions remain in the preview only.
+
+**Start the next backend slice with the feed projection.** Return stable event IDs, public venue name and allowed media in one response. Keep private notes out. Then replace the compact event in Feed.tsx with the photo card and add a two-user visibility test. Continue with idempotent saves, visits and plans. The remaining rows below are proposals, not a list of endpoints to implement from scratch.
 
 Use [the board index](scooch-boards.csv) to look up the primary work item and design intent. Stage means first UI milestone. A board can depend on later work, such as a meal reminder on Lists. Hide missing actions in production. All paths below are suggestions unless described as existing. Paths omit Vite's local /api prefix.
 
 ## Preview without a server
 
-The types live in [contracts.ts](../mobile/src/api/scooch/contracts.ts). Pass only the operations a component needs. Create a preview instance once per demo or test and discard it when the account changes. Do not enable it in the production entry point, catch live failures with sample data, or mix real and simulated writes in one journey.
+The types live in [contracts.ts](../mobile/src/api/scooch/contracts.ts). Pass only the operations a component needs. Create a preview instance once per demo or test and discard it when the account changes. Do not enable it on authenticated routes, catch live failures with sample data, or mix real and simulated writes in one journey.
 
 ~~~ts
 import type { LibraryApi } from './api/scooch/contracts';
@@ -35,17 +51,17 @@ The preview starts with Dani, Maya and Ren. Try r3 for an unranked visit, r4 for
 
 Eight typed operations reject with `ScoochError('unimplemented')` until supplied by a separate adapter or an explicit screen fixture. They are createPlan, publish, reply, upload, report, guestInvite, registerDevice and recap. Never show a sent, published or verified state on that error. Other features below are design requirements only. Add their narrow interfaces when a screen needs them.
 
-## Scope for this PR
+## Design inventory
 
 The preview covers 373 design states. The 23 rows marked Deferred in the index depend on phone enrollment, SMS challenges, phone change, SMS deletion verification or message delivery. No Twilio, OTP, SMS recovery or phone collection. The diagrams and descriptions in the index describe the original design. The current preview uses sample identities and link-only web flows. Keep password login for real users. Require a real verification method before exposing account deletion or guest claims to live traffic. IDENT, DEL, MSG and WEB below describe future work. Native widgets, notification surfaces, Apple sign-in and system handoffs are illustrative only.
 
 ## Existing code to reuse
 
 - **HTTP and auth.** Keep mobile/src/api/client.ts for tokens, refresh and failure handling. Keep wire conversions in the API layer, following endpoints.ts. Existing password login, registration, logout and logout-all remain available.
-- **Places.** server/venues.py supports prefix, neighborhood and proximity search. server/restaurants.py supports owner CRUD, filters and nearby. The current mobile wrapper covers list and create. Expose venue_id as venueId on linked personal rows. A PUT without venue_id unlinks a row. DELETE also drops its ranking.
-- **Personalization.** server/taste.py supports quiz, profile, overrides and restrictions. GET /users/{username}/similarity requires a followed user. GET /predicted-score?restaurant_id=… only scores a visible personal restaurant. Neither has a typed mobile wrapper. Existing badges, nearby notes and annual Wrapped stay usable. Notes are separate from post replies and Tonight.
+- **Places.** server/venues.py supports prefix, neighborhood and proximity search. server/restaurants.py supports owner CRUD, filters and nearby. The mobile wrappers cover list, create, detail, update and remove. Existing personal rows use the raw venue_id field. NewRestaurant takes venueId. PUT preserves venue_id, coordinates, notes, cuisine, city, name and rating explicitly. A stale full-row update can overwrite concurrent edits. A PUT without venue_id unlinks a row. DELETE also drops its ranking.
+- **Personalization.** server/taste.py supports quiz, profile, overrides and restrictions. GET /users/{username}/similarity requires a followed user. GET /predicted-score?restaurant_id=… only scores a visible personal restaurant. getSimilarity and getPrediction display the signed similarity and 0–10 score separately. Existing badges, nearby notes and annual Wrapped stay usable. Notes are separate from post replies and Tonight.
 - **Groups.** server/groups.py expires groups after two hours. meetup.py offers location, midpoint, recommendations and a cuisine pick. votes.py replaces one restaurant vote per person and stores a meal when the host decides. Preserve current links and historical decisions. Do not reinterpret a historical decision as a pending invitation.
-- **Social.** follows.py covers follow, unfollow and lists of usernames. GET /feed in server/feed.py returns at most 20 followed ranking events with user and timestamp. It has no mobile wrapper, public place projection, post content or pagination. Fetching another user's personal restaurant by ID is owner-restricted.
+- **Social.** follows.py covers follow, unfollow and lists of usernames. GET /feed in server/feed.py returns at most 20 followed ranking events with user and timestamp. getFeed reads these events. No public place projection, post content or pagination. Fetching another user's personal restaurant by ID is owner-restricted.
 
 ## Proposed work by feature
 
@@ -55,7 +71,7 @@ Each row describes an independently reviewable outcome and a check for the engin
 
 | ID | Change and suggested API | Acceptance check |
 |---|---|---|
-| LIB | Adapt GET /restaurants and /rankings. Add an idempotent save by user and venue plus a status-only update. Preserve unlinked manual entries and notes. Audit duplicates before any unique index. | Two retries create one save. Converting to visited keeps the same restaurant ID. A filtered list can display ranks 1, 2 and 9. |
+| LIB | Keep the existing /restaurants and /rankings join. Add an idempotent save by user and venue plus a status-only update. Preserve unlinked manual entries and notes. Audit duplicates before any unique index. | Two retries create one save. Converting to visited keeps the same restaurant ID. A filtered list can display ranks 1, 2 and 9. |
 | VISIT | Add POST /visits and GET /me/visits. Link owner, personal row, optional venue and plan, timestamp with zone, dishes, companions, audience and media. A private log is independent of publishing. | Repeated visits share a rank. Retrying one request cannot double-log it. Discarded drafts do not publish. |
 | RANK | Reuse /rank-sessions and /rank-sessions/{id}/answer. Require visited status server-side. Add rerank mode and DELETE /rankings/{restaurantId}. Preserve old rank until commit. Define how old comparisons are superseded. | Existing start rejects duplicates. A new rerank atomically replaces the entry. Stale versions fail, ties and expired sessions recover, unranking retains visits. |
 | SEARCH | Extend /venues and /venues/{id} with price band, time-zone-aware hours, photo attribution, tags and location. Add bounded map search, permission-filtered friend ranks and GET /search for people and lists. Add a reviewed venue submission path for missing places. | Denied GPS permits neighborhood search. Unknown hours stay unknown. Distinguish estimates from walk directions. Hide inaccessible results and their counts. |
@@ -69,7 +85,7 @@ Each row describes an independently reviewable outcome and a check for the engin
 |---|---|---|
 | PEOPLE | Add GET /profiles/{id}, PATCH /me/profile, handle availability, avatar, bio, counts, visible ranks, shared meals, crews and lookup. Map current usernames to stable IDs before renames. Contact matching needs explicit opt-in and revocation. | Rename keeps follow and invite edges. Strangers receive only visible fields. Denying contacts still permits manual search. |
 | PRIV | Add GET and PATCH /me/privacy for post and list defaults, invitation permissions, replies, recap consent and independent inbound and outbound recommendation switches. Centralize visibility checks. | Changing consent invalidates cached feeds, direct reads, search, group reasons and recaps. |
-| FEED | Adapt /feed for an initial following read. Add GET /v2/feed?tab=following or forYou with opaque cursor, stable event IDs, public author, venue, rank at event, denominator, tags, caption, media, reaction and reply state. Following is chronological. For you ranks eligible friends and second-degree posts within audience limits. | No personal notes, hidden posts or duplicate events across pages. Empty following has a real empty state. A deleted post disappears on refresh. |
+| FEED | Keep the existing /feed following read. Add GET /v2/feed?tab=following or forYou with opaque cursor, stable event IDs, public author, venue, rank at event, denominator, tags, caption, media, reaction and reply state. Following is chronological. For you ranks eligible friends and second-degree posts within audience limits. | No personal notes, hidden posts or duplicate events across pages. Empty following has a real empty state. A deleted post disappears on refresh. |
 | INBOX | Add GET /activity, read markers and server-derived pending actions with typed targets. Group low-priority events and derive the next meal from actionable deadlines. | Reading an invite does not RSVP. Acting clears the task on both devices. Muting pushes leaves pending tasks visible. |
 | SAFE | Add blocks, mutes, follower removal, default hidden-word filtering, confidential reports by target, moderator decisions, takedowns, suspensions and status notices. Enforce role checks and audit access. | Reporters stay anonymous to the subject. Blocked users cannot interact through stale links. Resolve host blocking and guest removal together. |
 | POST | Add /posts, desired-state reactions, reply threads, caption edits, audience changes, tag removal and deletion. Link visit or recap and emit inbox events after commit. | Repeated reaction does not double count. Removing a tag updates the post and related visibility. Only authorized users may edit or delete. |
@@ -102,10 +118,10 @@ Each row describes an independently reviewable outcome and a check for the engin
 
 ## Small changes and release checks
 
-1. Pick one operation. Agree on an example success and failure before coding. Start with library(), then save(), then visits and comparisons. Resolve stable identity and visibility before feed writes. Build plans before guests and votes. Add delivery only after committed events exist.
+1. Pick one operation. Agree on an example success and failure before coding. Use the existing live flows as regression cases. Resolve stable identity and visibility before feed writes. Build plans before guests and votes. Add delivery only after committed events exist.
 2. Add a focused failing behavior test. Replace one feature dependency at a time. The narrow TypeScript interfaces stay separate from Flask JSON. Keep user-provided text as text. Never render API responses as HTML.
 3. Add server code in a feature namespace registered by server/endpoints.py. Derive the acting user from auth. Validate ownership and audience on reads and writes. Document models and errors in Flask-RESTX. Use opaque IDs, UTC timestamps, consistent cursor ordering and a version on mutable plans. Scope idempotency keys to actor and operation. Replay the original result and reject changed bodies with the same key.
 4. Keep migration additive. Backfill with a resumable job, compare counts and validate unique constraints before enforcing them. Retain old routes during rollout. Use 401 for authentication, 403 or concealed 404 for access, 409 for version or capacity, 410 for an expired link and 429 with retry delay. Refetch after conflicts. Restore optimistic UI on failure.
-5. Run the mobile CI checks and make ci-fast. For a server implementation, add API tests with a second user, validate OpenAPI and run make ci against isolated MongoDB. Record latency, failures, retries and conflicts by operation without tokens, numbers, invite URLs, exact location or dietary details. Revert the adapter independently if errors rise.
+5. Run the mobile CI checks, make ci-fast and the [browser journey](../mobile/README.md#browser-journey). For a server implementation, add API tests with a second user, validate OpenAPI and run make ci against isolated MongoDB. Record latency, failures, retries and conflicts by operation without tokens, numbers, invite URLs, exact location or dietary details. Revert the adapter independently if errors rise.
 
 Course references include [modularity and interfaces](https://www.thedevopscourse.com/devops/basics), [incremental development](https://www.thedevopscourse.com/devops/incr), [automated testing](https://www.thedevopscourse.com/devops/test) and [CI/CD](https://www.thedevopscourse.com/devops/cicd).
