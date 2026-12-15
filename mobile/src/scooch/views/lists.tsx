@@ -1,17 +1,17 @@
+import { TabBar } from '../TabBar';
 import { LibrarySlot, Slot } from '../Slot';
 import { NumberBadge, RankedRows } from '../Ranking';
 import type { CSSProperties } from 'react';
 import { SavedRows, SearchInput } from '../Library';
 import * as shared from './shared';
 
-const PartCrTabbarWrapFeedMealsListsYouSearch3 = (<div className="cr-tabbar-wrap"><nav className="cr-tabbar cr-glass pl-tabbar" style={{"--n":"5","--sel":"4"} as CSSProperties} aria-label="Tabs">
-    <span className="cr-tabbar__lens" />
+const PartCrTabbarWrapFeedMealsListsYouSearch3 = (<div className="cr-tabbar-wrap"><TabBar selected={4}>
     <a className="cr-tab" href="/scooch/Main" data-go="Main" aria-selected="false"><i className="ph ph-house cr-ico" aria-hidden="true" /><span>Feed</span></a>
     <a className="cr-tab" href="/scooch/Meals" data-go="Meals" aria-selected="false"><i className="ph ph-fork-knife cr-ico" aria-hidden="true" /><span>Meals</span></a>
     <a className="cr-tab" href="/scooch/Lists" data-go="Lists" aria-selected="false"><i className="ph ph-list-numbers cr-ico" aria-hidden="true" /><span>Lists</span></a>
     <a className="cr-tab" href="/scooch/Profile" data-go="Profile" aria-selected="false"><i className="ph ph-user-circle cr-ico" aria-hidden="true" /><span>You</span></a>
     <a className="cr-tab cr-tab--search" href="/scooch/Search" data-go="Search" aria-selected="true" aria-current="page"><i className="ph-bold ph-magnifying-glass cr-ico" aria-hidden="true" /><span>Search</span></a>
-  </nav></div>);
+  </TabBar></div>);
 const PartPaSegPaLists = (<div className="pa-seg pa-seg--tabs" role="tablist" aria-label="Lists">
   <a role="tab" href="/scooch/Lists" data-go="Lists" aria-selected="true" aria-label="Ranked, 42 places"><span>Ranked</span><span className="pa-seg__n" aria-hidden="true">42</span></a>
   <a role="tab" href="/scooch/ListsWant" data-go="ListsWant" aria-selected="false" aria-label="Want to try, 12 places"><span>Want to try</span><span className="pa-seg__n" aria-hidden="true">12</span></a>

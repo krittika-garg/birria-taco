@@ -1,3 +1,4 @@
+import { TabBar } from '../TabBar';
 import { Slot } from '../Slot';
 import type { CSSProperties } from 'react';
 import * as shared from './shared';
@@ -986,14 +987,13 @@ export default {
       </a>
     </div>
     <div className="sc__fade" />
-    <div className="sc__bottom"><div className="cr-tabbar-wrap"><nav className="cr-tabbar cr-glass pl-tabbar" style={{"--n":"5","--sel":"0"} as CSSProperties} aria-label="Tabs">
-          <span className="cr-tabbar__lens" />
+    <div className="sc__bottom"><div className="cr-tabbar-wrap"><TabBar selected={0}>
           <a className="cr-tab" href="/scooch/Main" data-go="Main" aria-selected="true" aria-current="page"><i className="ph-fill ph-house cr-ico" aria-hidden="true" /><span>Feed</span></a>
           <a className="cr-tab" href="/scooch/Meals" data-go="Meals" aria-selected="false"><i className="ph ph-fork-knife cr-ico" aria-hidden="true" /><span>Meals</span></a>
           <a className="cr-tab" href="/scooch/ListsEmpty" data-go="ListsEmpty" aria-selected="false"><i className="ph ph-list-numbers cr-ico" aria-hidden="true" /><span>Lists</span></a>
           <a className="cr-tab" href="/scooch/Profile" data-go="Profile" aria-selected="false"><i className="ph ph-user-circle cr-ico" aria-hidden="true" /><span>You</span></a>
           <a className="cr-tab cr-tab--search" href="/scooch/Search" data-go="Search" aria-selected="false"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /><span>Search</span></a>
-        </nav></div></div>
+        </TabBar></div></div>
   </div>),
 
   FeedError: (<div className="sc" data-theme="light">
