@@ -1,13 +1,23 @@
 import { useRef, useState } from 'react';
 import { dismissPanel } from './useNavigationMotion';
 
-type Details = { name: string; bio: string; photo: string };
-const empty: Details = { name: '', bio: '', photo: '' };
+type Details = { website: string; name: string; bio: string; photo: string };
+function website(input: unknown) {
+  if (typeof input !== 'string' || !input.trim() || input.length > 240) return '';
+  try {
+    const url = new URL(input.trim().includes(':') ? input.trim() : 'https://' + input.trim());
+    if (url.protocol === 'https:' && url.hostname.includes('.') && !url.username && !url.password) return url.href;
+  } catch { /* Invalid or incomplete link. */ }
+  return '';
+}
+
+const empty: Details = { website: '', name: '', bio: '', photo: '' };
 
 export function readDetails(username: string): Details {
   try {
-    const { name, bio, photo } = JSON.parse(localStorage.getItem('scooch.profile.' + username) ?? '{}');
+    const { name, bio, photo, website: url } = JSON.parse(localStorage.getItem('scooch.profile.' + username) ?? '{}');
     return {
+      website: website(url),
       name: typeof name === 'string' ? name.slice(0, 40) : '',
       bio: typeof bio === 'string' ? bio.slice(0, 100) : '',
       photo: typeof photo === 'string' && photo.startsWith('data:image/jpeg;base64,') ? photo : '',
@@ -35,8 +45,8 @@ async function thumbnail(file: File) {
   } finally { URL.revokeObjectURL(image.src); }
 }
 
-export function EditProfile({ username, details, onSave }: {
-  username: string; details: Details; onSave: (details: Details) => void;
+export function EditProfile({ username, details, onSave, setup }: {
+  setup?: boolean; username: string; details: Details; onSave: (details: Details) => void;
 }) {
   const panel = useRef<HTMLDialogElement>(null);
   const confirm = useRef<HTMLDialogElement>(null);
@@ -45,9 +55,9 @@ export function EditProfile({ username, details, onSave }: {
   const [error, fail] = useState('');
   const [busy, pending] = useState(false);
   const close = () => dismissPanel(panel.current);
-  const dirty = draft.name.trim() !== details.name || draft.bio.trim() !== details.bio || draft.photo !== details.photo;
+  const dirty = draft.website.trim() !== details.website || draft.name.trim() !== details.name || draft.bio.trim() !== details.bio || draft.photo !== details.photo;
   const cancel = () => dirty ? confirm.current?.showModal() : close();
-  const changed = (current: Details) => current.name !== details.name || current.bio !== details.bio || current.photo !== details.photo;
+  const changed = (current: Details) => current.website !== details.website || current.name !== details.name || current.bio !== details.bio || current.photo !== details.photo;
   const open = () => {
     const latest = readDetails(username);
     if (changed(latest)) onSave(latest);
@@ -65,21 +75,26 @@ export function EditProfile({ username, details, onSave }: {
     finally { pending(false); }
   }
   function save() {
-    const next = { ...draft, name: draft.name.trim(), bio: draft.bio.trim() };
+    const url = website(draft.website);
+    if (draft.website.trim() && !url) { fail('Enter a valid HTTPS website.'); return; }
+    const next = { ...draft, website: url, name: draft.name.trim(), bio: draft.bio.trim() };
     try {
       if (changed(readDetails(username))) {
         fail('This profile changed in another tab. Close and reopen to review it.');
         return;
       }
       const key = 'scooch.profile.' + username;
-      if (next.name || next.bio || next.photo) localStorage.setItem(key, JSON.stringify(next));
+      if (next.website || next.name || next.bio || next.photo) localStorage.setItem(key, JSON.stringify(next));
       else localStorage.removeItem(key);
       onSave(next);
       close();
     } catch { fail('Couldn’t save on this device. Check your browser storage and try again.'); }
   }
   return <>
-    <button className="btn edit-profile" aria-haspopup="dialog" onClick={open}>Edit profile</button>
+    <button className="btn edit-profile" aria-haspopup="dialog" onClick={open}>
+      {setup && <Portrait name={details.name || username} photo={details.photo} />}
+      {setup ? details.name || 'Set up profile' : 'Edit profile'}
+    </button>
     <dialog className="venue-panel profile-editor" ref={panel} aria-labelledby="edit-title" closedby="any"
       onClick={e => {
         if (!busy && e.target === e.currentTarget && e.clientY < e.currentTarget.getBoundingClientRect().top) cancel();
@@ -92,7 +107,11 @@ export function EditProfile({ username, details, onSave }: {
           <button disabled={busy || !dirty}>Save</button>
           {error && <p role="alert" className="error">{error}</p>}
         </header>
-        <Portrait name={draft.name || username} photo={draft.photo} />
+        <button type="button" className="portrait-picker" aria-label="Choose profile picture"
+          disabled={busy} onClick={() => picker.current?.click()}>
+          <Portrait name={draft.name || username} photo={draft.photo} />
+          <i className="ph ph-camera" aria-hidden="true" />
+        </button>
         <input hidden type="file" ref={picker} accept="image/jpeg,image/png,image/webp" onChange={e => {
           const file = e.target.files?.[0];
           if (file) void choose(file);
@@ -108,9 +127,13 @@ export function EditProfile({ username, details, onSave }: {
           <input autoComplete="nickname" maxLength={40} placeholder={username} value={draft.name} onChange={e => set({ ...draft, name: e.target.value })} />
         </label>
         <label className="field">Bio
-          <textarea rows={2} maxLength={100} value={draft.bio} onChange={e => set({ ...draft, bio: e.target.value })} />
+          <textarea aria-label="Bio" rows={2} maxLength={100} value={draft.bio} onChange={e => set({ ...draft, bio: e.target.value })} />
         </label>
-        <p className="muted">Saved on this device only. Friends see @{username}.</p>
+        <label className="field">Website
+          <input inputMode="url" autoCapitalize="none" autoCorrect="off" maxLength={240} placeholder="https://"
+            value={draft.website} onChange={e => { fail(''); set({ ...draft, website: e.target.value }); }} />
+        </label>
+        <p className="muted">Local profile. Friends see @{username}. Usernames are fixed.</p>
       </form>
     </dialog>
     <dialog ref={confirm} className="venue-panel" aria-labelledby="discard-profile"

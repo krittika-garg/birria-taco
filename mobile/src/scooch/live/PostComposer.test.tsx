@@ -6,7 +6,7 @@ import { setSession } from '../../api/client';
 import * as api from '../../api/endpoints';
 import { AuthProvider } from '../../auth/AuthContext';
 import { PostComposer } from './PostComposer';
-import { savePost } from './postStore';
+import { getPost, savePost, VisitConflict } from './postStore';
 
 vi.mock('../../api/endpoints');
 vi.mock('./postStore');
@@ -69,18 +69,18 @@ it('blocks future visits and preserves a private draft after a storage failure',
   expect(savePost).toHaveBeenCalledWith('sam', expect.objectContaining({ private: true, dishes: ['Corn'] }));
 });
 
-it('posts directly from the editor with the selected dish kept after collapsing the menu', async () => {
+it('posts directly from the editor with the selected dish kept after choosing from the menu', async () => {
   vi.mocked(api.getVenueMenu).mockResolvedValue({ checked_on: '', source_url: '', items:
     ['Tamales', 'Flan', 'Elote'].map(name => ({ name, section: 'Menu', price_cents: 500 })) });
   const user = open('?name=Cafe&venue=v1');
   expect(screen.getByText('Add a dish, photo or caption')).toBeDisabled();
-  await user.click(await screen.findByLabelText('See all dishes'));
-  await user.click(screen.getByLabelText('Elote'));
-  await user.click(screen.getByText('Show less'));
+  await user.click(await screen.findByLabelText('Choose dishes'));
+  await user.click(screen.getByRole('button', { name: 'Elote' }));
+  await user.click(screen.getByRole('button', { name: 'Done' }));
   expect(screen.getByLabelText('Elote')).toBeChecked();
-  expect(screen.getByRole('switch')).toHaveAccessibleDescription(/Only on this device.*Nobody gets notified.*feed and Activity/);
+  expect(screen.getByRole('switch')).toHaveAccessibleDescription(/Your feed and Activity on this device/);
   await user.click(screen.getByRole('switch'));
-  expect(screen.getByText('Save privately')).toHaveAccessibleDescription(/Private visits, hidden from Activity/);
+  expect(screen.getByText('Save privately')).toHaveAccessibleDescription(/Private visits only on this device/);
   await user.click(screen.getByRole('switch'));
   await user.click(screen.getByText('Save visit'));
   expect(await screen.findByText('Feed')).toBeVisible();
@@ -131,4 +131,61 @@ it('puts a new unranked visit within reach and expands older saved visits', asyn
   expect(screen.queryByText('Cafe 6')).toBeNull();
   await user.click(screen.getByText('See all visits'));
   expect(screen.getByText('Cafe 6')).toBeVisible();
+});
+
+it('keeps the personal note off the preview while carrying labels through review', async () => {
+  const user = open('?name=Cafe');
+  await user.type(screen.getByLabelText('Caption'), 'Crisp edges');
+  await user.type(screen.getByLabelText('Labels'), 'Lunch');
+  await user.click(screen.getByLabelText('Add private note'));
+  await user.type(screen.getByLabelText('Private note'), 'Take the window seat');
+  await user.click(screen.getByText('Done'));
+  await user.click(screen.getByText('Preview'));
+  expect(screen.getByText('Lunch')).toBeVisible();
+  expect(screen.queryByText('Take the window seat')).toBeNull();
+  await user.click(screen.getByText('Save visit'));
+  expect(savePost).toHaveBeenCalledWith('sam', expect.objectContaining({
+    privateNote: 'Take the window seat', labels: 'Lunch', caption: 'Crisp edges',
+  }));
+});
+
+it('accepts explicit companion toggles from Following without replacing a typed name', async () => {
+  vi.mocked(api.getFollowing).mockResolvedValue(['mae', 'jonah']);
+  const user = open('?name=Cafe');
+  await user.type(screen.getByLabelText('With whom'), 'Sue');
+  await user.click(await screen.findByLabelText('Choose companions'));
+  await user.click(screen.getByText('@mae'));
+  await user.click(screen.getByText('@jonah'));
+  await user.click(screen.getByText('@mae'));
+  await user.click(screen.getByRole('button', { name: 'Done' }));
+  expect(screen.getByLabelText('With whom')).toHaveValue('Sue, @jonah');
+});
+
+it('starts a new ranked visit on the selected dish without copying private text', async () => {
+  const user = open('?name=Cafe&venue=v1&rank=2', { dish: 'Tacos', privateNote: 'irrelevant' });
+  expect(await screen.findByLabelText('Tacos')).toBeChecked();
+  await user.click(screen.getByLabelText('Add private note'));
+  expect(screen.getByLabelText('Private note')).toHaveValue('');
+  await user.type(screen.getByLabelText('Private note'), 'Cancel me');
+  await user.click(screen.getByLabelText('Cancel note'));
+  await user.click(screen.getByText('Save visit'));
+  expect(vi.mocked(savePost).mock.calls[0][1].privateNote).toBeUndefined();
+});
+
+it('keeps stale edits until the diner chooses to reload the latest private visit', async () => {
+  const original = { id: 'v', name: 'Cafe', date: '2025-01-01', caption: 'First',
+    dishes: [], photos: [], companions: '', private: false, comments: [] };
+  vi.mocked(getPost).mockResolvedValueOnce(original)
+    .mockResolvedValue({ ...original, private: true, caption: 'Latest', revision: 1 });
+  vi.mocked(savePost).mockRejectedValueOnce(new VisitConflict());
+  const user = open('?edit=v');
+  const caption = await screen.findByLabelText('Caption');
+  await user.type(caption, ' draft');
+  await user.click(screen.getByText('Save changes'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('another tab');
+  expect(caption).toHaveValue('First draft');
+  await user.click(screen.getByText('Discard edits and reload'));
+  expect(await screen.findByLabelText('Caption')).toHaveValue('Latest');
+  expect(screen.getByRole('switch', { name: 'Keep private' })).toBeChecked();
+  expect(savePost).toHaveBeenCalledTimes(1);
 });

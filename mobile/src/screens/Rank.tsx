@@ -21,7 +21,7 @@ const BUCKETS: { bucket: Bucket; label: string }[] = [
   { bucket: 'disliked', label: "Didn't like it" },
 ];
 
-const place = (r: Restaurant) => [r.cuisine, r.city].filter(Boolean).join(' · ');
+const place = (r: Restaurant) => [r.cuisine, r.city].filter(Boolean).join(' in ');
 
 export function Rank({ live }: { live?: boolean }) {
   const [busy, setBusy] = useState(false);
@@ -151,7 +151,7 @@ export function Rank({ live }: { live?: boolean }) {
       {phase.kind === 'compare' && (
         <>
           <div className="row">
-            <span className="eyebrow">Ranking · round {phase.asked}</span>
+            <span className="eyebrow">Ranking round {phase.asked}</span>
             <span className="row tight">
               {[1, 2, 3].map((n) => <CookieDot key={n} filled={n <= phase.asked} />)}
             </span>
@@ -182,7 +182,7 @@ export function Rank({ live }: { live?: boolean }) {
             <CookieDot size={34} />
             <span className="stack tight">
               <strong>{phase.place.name} lands at #{phase.position + 1}</strong>
-              {phase.score !== undefined && <span>Score {phase.score.toFixed(1)} · +1 crumb</span>}
+              {phase.score !== undefined && <><span>Score {phase.score.toFixed(1)}</span><span>+1 crumb</span></>}
             </span>
           </div>
           <div className="stack">

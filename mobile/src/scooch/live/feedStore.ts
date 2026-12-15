@@ -6,7 +6,7 @@ export type RankingEvent = Awaited<ReturnType<typeof getFeed>>[number];
 // Preserve the choice at the time of each action, independent of later carousel positions.
 export type Choice = { dish?: string; venue?: string; address?: string };
 export type Reaction = RankingEvent & {
-  bookmark?: Choice; favorite?: Choice;
+  folder?: string; bookmark?: Choice; favorite?: Choice; discussion?: Choice;
   name: string; saved: boolean; liked: boolean; comments: SavedMessage[]; draft?: Draft; updatedAt: number;
 };
 
@@ -26,7 +26,7 @@ export function readReactions(owner: string): Reaction[] {
   try {
     const rows = JSON.parse(localStorage.getItem(store(owner)) ?? '[]');
     return Array.isArray(rows) ? rows.filter(r => typeof r?.name === 'string' && typeof r?.user === 'string' &&
-      validChoice(r.bookmark) && validChoice(r.favorite) &&
+      (r.folder === undefined || typeof r.folder === 'string') && validChoice(r.discussion) && validChoice(r.bookmark) && validChoice(r.favorite) &&
       Array.isArray(r.comments) && r.comments.every((m: SavedMessage) =>
         typeof m === 'string' || (typeof m?.text === 'string' && typeof m.id === 'string')) &&
       (!r.draft || validDraft(r.draft))) : [];
@@ -34,12 +34,13 @@ export function readReactions(owner: string): Reaction[] {
 }
 
 export function updateReaction(owner: string, event: RankingEvent, name: string,
-  change: Partial<Pick<Reaction, 'saved' | 'liked' | 'comments' | 'draft' | 'bookmark' | 'favorite'>>) {
+  change: Partial<Pick<Reaction, 'saved' | 'liked' | 'comments' | 'draft' | 'bookmark' | 'favorite' | 'discussion' | 'folder'>>) {
   const records = readReactions(owner);
   const key = eventKey(event);
   const existing = records.find(row => eventKey(row) === key);
   const { user, restaurantId, rankedAt, bucket } = event;
   const next = { saved: false, liked: false, comments: [], ...existing, user, restaurantId, rankedAt, bucket, name, ...change, updatedAt: Date.now() };
+  if (!next.saved) delete next.folder;
   const kept = records.filter(row => eventKey(row) !== key);
   if (next.saved || next.liked || next.comments.length || next.draft) kept.unshift(next);
   localStorage.setItem(store(owner), JSON.stringify(kept));

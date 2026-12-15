@@ -1,8 +1,9 @@
 .taste-rows { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
 .taste-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--line); }
 .taste-row:last-child { border-bottom: none; }
-.taste-row select { font: inherit; min-height: 36px; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); }
-.taste-subhead { margin: 4px 0 0; font-weight: 700; }
-.taste-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.taste-chip { font: inherit; font-size: 14px; min-height: 40px; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); text-transform: capitalize; cursor: pointer; }
-.taste-chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.taste-row button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 50px; text-align: left; font: inherit; }
+.taste-row button span { text-align: right; color: var(--label-2); }
+.taste-row button:not([value=""]) span { color: var(--plate-blue); font-weight: 600; }
+.taste-choice button { display: flex; justify-content: space-between; width: 100%; align-items: center; min-height: 50px; font-size: 17px; }
+.taste-choice button[aria-pressed=true] { font-weight: 600; color: var(--plate-blue); }
+.taste-choice button:last-child { justify-content: center; border-top: 1px solid var(--separator); }

@@ -1,3 +1,4 @@
+import { usePreferences } from './preferences';
 import { feedArchive } from './routes';
 import { TasteDraft } from '../../components/TasteEditor';
 import { TabBar } from '../TabBar';
@@ -49,11 +50,12 @@ export function Tabs() {
   if (picks) pages.search = params.has('manage') ? 'Manage Picks' : 'Picks';
   const title = discover ? 'Browse places' : thread ? 'Post' : detail ? 'Meal' : pages[section] ?? tabs[index][1];
   useLayoutEffect(() => {
-    document.title = 'Scooch · ' + title;
+    document.title = title + ' | Scooch';
   }, [title]);
   const modal = section === 'post' || section === 'rank' || section === 'onboarding' || section === 'wrapped';
   const theme = section === 'groups' ? 'mx pb' : section === 'rank' ? 'pa sc--stacked' : 'pa';
-  return <div className="scooch account-ui">
+  const display = usePreferences();
+  return <div className="scooch account-ui" data-display={display}>
     <div ref={root} className="layer" onClickCapture={remember} onPointerDown={modal ? pullSheet : undefined}>
       <div className={'sc ' + theme} data-theme="light">
         <TasteDraft><Outlet key={pathname} context={archiveSearch} /></TasteDraft>

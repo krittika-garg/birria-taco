@@ -74,7 +74,7 @@ export default function Scooch({ client, live, signOut }: { client?: ScoochApi; 
     return () => clearTimeout(handle);
   }, [message]);
   useEffect(() => {
-    document.title = 'Scooch · ' + current;
+    document.title = current + ' | Scooch';
     return () => clearTimeout(timer.current);
   }, [current]);
   function add(row: Saved) {
@@ -241,7 +241,7 @@ export default function Scooch({ client, live, signOut }: { client?: ScoochApi; 
         {menu.map(item => <button key={item} onClick={() => {
           if (item === 'Delete my info') go('WebDeleteInfo');
           else if (item === 'Change my answer') go('WebRSVP');
-          else if (item !== 'Cancel') notify(item + ' · Preview');
+          else if (item !== 'Cancel') notify('Preview of ' + item);
         }}>{item}</button>)}
       </section>
     </div>}

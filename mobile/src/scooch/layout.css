@@ -18,13 +18,13 @@ body { background: #eee7dc; }
 .layer .cr-chips--scroll, .layer .tonight { overflow-x: auto !important; scrollbar-width: none; }
 .sc__sheet .cr-sheet > :first-child, .cr-grabber { touch-action: pan-x; }
 .sc :is(button,a,[role=checkbox],[role=switch]) { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.layer :is(button,.cr-btn,.cr-chip,.cr-icon-btn,a.cr-card,.ct-plan,[role=radio]){transition:transform .45s var(--spring-snappy),opacity .2s}
+.layer :is(button,.cr-btn,.cr-chip,.cr-icon-btn,a.cr-card,.ct-plan,[role=radio]){transition:transform .15s ease-out,opacity .13s}
 .layer :is(button,.cr-btn,.cr-chip,a.cr-card,[role=radio]):active{transform:scale(.97);transition-duration:.06s}
 .layer .cr-icon-btn:active{transform:scale(.92);transition-duration:.06s}
 .layer a.cr-card:active,.layer .ct-plan:active{transform:scale(.98)}
 .layer .cr-row-item{transition:background-color .25s ease-out}
 .layer .cr-row-item:active{background-color:rgba(127,120,110,.14);transition-duration:0s}
-.layer [role=switch] *{transition:transform .5s var(--spring-snappy),background-color .2s}
+.layer [role=switch] *{transition:transform .2s var(--spring-snappy),background-color .16s}
 :root{--spring-snappy:linear(0,0.047,0.155,0.288,0.424,0.55,0.659,0.75,0.823,0.879,0.921,0.952,0.973,0.987,0.996,1.002,1.005,1.006,1.006,1.006,1.005,1.004,1.003,1.003,1.002,1.001,1.001,1.001,1)}
 .sc [aria-pressed=true][data-place] i, .sc [aria-pressed=true][aria-label*="Want to try"] i { color: #3552a0; font-family: Phosphor-Fill !important; }
 .sc [role=checkbox][aria-checked=true] { background: #3552a0; color: white; display: grid; place-items: center; }
@@ -50,7 +50,7 @@ body { background: #eee7dc; }
 .sc .cr-vote__btn--veto.is-on { color: var(--bg) !important; }
 .sc .web-body > * { flex-shrink: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .sc .cr-toast { animation: toast-in .5s .16s var(--spring-snappy) backwards, toast-out .22s 2.4s ease-out forwards; }
+  .sc .cr-toast { animation: toast-in .26s .04s var(--spring-snappy) backwards, toast-out .22s 2.4s ease-out forwards; }
   .sc .cr-toast:has(a,button) { animation-delay: .16s, 4.5s; }
 }
 @keyframes toast-in { from { translate: 0 16px; opacity: 0; } }
@@ -153,7 +153,7 @@ body { background: #eee7dc; }
   border-radius: 5px; background: var(--fill);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .account-ui :is(.post-confirm,.venue-panel)[open] { animation: panel-enter .36s var(--spring-glass); }
+  .account-ui :is(.post-confirm,.venue-panel)[open] { animation: panel-enter .30s var(--spring-glass); }
   .account-ui :is(.post-confirm,.venue-panel)[open]::backdrop { animation: panel-shade .2s ease; }
   .account-ui :is(.post-confirm,.venue-panel)[open][inert]::backdrop { animation: panel-exit .18s ease-in forwards; }
 }
@@ -167,9 +167,9 @@ body { background: #eee7dc; }
   background: var(--bg); color: var(--label); text-align: center;
 }
 .account-ui [data-theme=dark] dialog:is(.venue-panel,.post-confirm) { --destructive: #ffa198; }
-.account-ui dialog:is(.venue-panel,.post-confirm)::backdrop { background: #0006; }
+.account-ui dialog:is(.venue-panel,.post-confirm)::backdrop { background: rgb(22 13 5 / .42); }
 .account-ui dialog:is(.venue-panel,.post-confirm) > h2 {
-  margin: 2px 0 8px; font: 600 17px/22px var(--font-sans); letter-spacing: -.4px; text-wrap: balance;
+  margin: 4px 0 12px; font: 620 22px/1.13 var(--font-serif); letter-spacing: -.4px; text-wrap: balance;
 }
 .account-ui .venue-panel .cr-col { flex-direction: column-reverse; gap: 0; }
 .account-ui .venue-panel .field { text-align: left; }
@@ -226,7 +226,7 @@ body { background: #eee7dc; }
 .account-ui .sc .parent-heading h1 { margin-inline: auto; text-align: center; text-wrap: balance; }
 .account-ui .sc .parent-heading a:active { opacity: .5; }
 
-.account-ui .sc main :where(a:not(.cr-btn,.cr-row-item,.cr-card),summary):active { opacity: .62; }
+.account-ui .sc main :where(a:not(.cr-btn,.cr-row-item,.cr-card)):active { opacity: .62; }
 @media (prefers-reduced-motion: reduce) {
   .account-ui .sc :is(button,.cr-btn,.cr-chip,.cr-icon-btn,.cr-press,[role=radio]):active {
     transition: none; transform: none; opacity: .7;
@@ -238,3 +238,14 @@ body { background: #eee7dc; }
 .layer .sc > .meal-room.nav-incoming:has(.meal-result) {
   transition: none; background-color: var(--meal-wash, #ecd6b6);
 }
+
+.account-ui dialog:is(.venue-panel,.post-confirm) {
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overscroll-behavior: contain; box-shadow:var(--shadow-lift);
+}
+.account-ui dialog:is(.venue-panel,.post-confirm) :is(button,a):active { opacity:.72; }
+@media (prefers-reduced-motion:no-preference) {
+  .account-ui dialog:is(.venue-panel,.post-confirm) :is(button,a) { transition: scale .13s ease-out, opacity .13s; }
+  .account-ui dialog:is(.venue-panel,.post-confirm) :is(button,a):active { scale:.975; transition:none; }
+}
+.account-ui .sc [data-from-tap]:focus { outline: none; }

@@ -80,9 +80,9 @@ export function VenuePicker({
                 {live && <span className="live-plate"><i className="ph ph-fork-knife" /></span>}
                 <span className="cr-col"><span className="card-title">{v.name}</span>
                 <span className="muted small">
-                  {[v.neighborhood?.name ?? (live ? v.cuisine : null), v.distanceKm !== null ? `${v.distanceKm.toFixed(1)} km` : null]
+                  {[v.neighborhood?.name ?? (live ? v.cuisine : null), v.distanceKm !== null ? `${v.distanceKm.toFixed(1)} km away` : null]
                     .filter(Boolean)
-                    .join(' · ')}
+                    .join(', ')}
                 </span></span>
               </button>
             </li>
@@ -106,7 +106,7 @@ export function PickedVenue({ venue, onChange }: { venue: Venue; onChange: () =>
       </div>
       <span className="muted small">{venue.address}</span>
       <span className="small">
-        {[venue.cuisine ?? 'Cuisine unknown', venue.neighborhood?.name].filter(Boolean).join(' · ')}
+        {[venue.cuisine, venue.neighborhood?.name].filter(Boolean).join(' in ')}
       </span>
     </div>
   );

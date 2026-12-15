@@ -83,3 +83,14 @@
 .profile-share h2 { overflow-wrap: anywhere; }
 .profile-share p { margin: 8px 0 20px; line-height: 1.4; }
 .profile-share input { display: block; width: 100%; min-height: 44px; margin-bottom: 12px; font-size: 16px; }
+.profile-share .profile-initial {
+  display:grid; place-items:center; flex:none; width:52px; aspect-ratio:1;
+  border-radius:50%; background:var(--plate-blue); color:white; font:600 28px/1 var(--font-serif);
+}
+.account-ui .profile-share p { text-align:left; text-wrap:pretty; margin-bottom:16px; }
+.account-ui .profile-share .share-heading button { border-radius:50%; background:none; }
+.people .people-section { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.people .people-section button { flex: none; color: var(--plate-blue); font: 600 15px var(--font-sans); min-height: 44px; }
+.recent-people .friend-link { min-height: 48px; overflow-wrap: anywhere; }
+.recent-people .friend-link i { font-size: 20px; color: var(--label-2); }
+.recent-people .friend-link b { min-width: 0; }

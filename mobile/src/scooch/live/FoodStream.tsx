@@ -21,7 +21,7 @@ export function Around({ current, choose }: { current?: Neighborhood; choose: (a
   const [editing, edit] = useState(!current);
   const [query, set] = useState('');
   if (!editing) return <button className="food-source" onClick={() => edit(true)}>
-    <i className="ph ph-map-pin" />Around {current?.name}<i className="ph ph-caret-down" />
+    <i className="ph ph-map-pin" />Around {current?.name}<span>Change</span>
   </button>;
   return <section className="food-area">
     <h2>Where should we eat?</h2>
@@ -36,11 +36,12 @@ export function Around({ current, choose }: { current?: Neighborhood; choose: (a
         set(''); edit(false); choose(n);
       }}>{n.name}<small>{n.borough}</small></button>) : <p role="status">No matching neighborhoods</p>;
     }}</Load>}
-    {current && <button onClick={() => edit(false)}>Cancel</button>}
+    {current && <button onClick={() => { set(''); edit(false); }}>Cancel</button>}
   </section>;
 }
 
-export function FoodStream({ owner, events, render, empty }: {
+export function FoodStream({ owner, events, render, empty, nearby }: {
+  nearby?: boolean;
   owner: string; events: RankingEvent[]; render: (event: RankingEvent) => ReactNode; empty: ReactNode;
 }) {
   const session = useAuth().session!;
@@ -51,11 +52,12 @@ export function FoodStream({ owner, events, render, empty }: {
   useEffect(() => {
     let active = true;
     demoCatalog().then(c => { if (active) load(c); });
+    if (nearby && !area) return;
     discover(owner, area).then(rows => { if (active) set(rows); }).catch(() => {
       if (active) { fail(true); set([]); }
     });
     return () => { active = false; };
-  }, [owner, area]);
+  }, [owner, area, nearby]);
   const cards = blend(events, picks ?? [], catalog?.saved ?? {});
   const path = '/search?picks=1' + (area ? '&area=' + encodeURIComponent(area.code) : '');
   return <>
@@ -68,7 +70,7 @@ export function FoodStream({ owner, events, render, empty }: {
     {cards.length ? cards.map(row => 'venue' in row ?
       <Suggestion key={row.venue.id} pick={row} path={path} /> : render(row)) :
       area ? <div role="status">{failed ? 'Couldn’t load recommendations.' : picks ? 'No new places within 3 miles. Try another neighborhood.' : 'Finding restaurants…'}</div> : empty}
-    <Link className="more-picks" to={path} state={origin}>Picks <i className="ph ph-caret-right" /></Link>
+    {(!nearby || area) && <Link className="more-picks" to={path} state={origin}>Picks <i className="ph ph-caret-right" /></Link>}
   </>;
 }
 
@@ -106,8 +108,8 @@ function Suggestion({ pick, path }: { pick: Pick; path: string }) {
     </Link>
     <FoodTitle venue={venue} name={venue.name} id={venue.id} />
     <div className="post-tools">
-      <Link to={'/venue/' + encodeURIComponent(venue.id)} state={origin}>View restaurant <i className="ph ph-arrow-up-right" /></Link>
-      <SharePlace name={venue.name} venue={venue.id} suggest />
+      <Link to={'/venue/' + encodeURIComponent(venue.id)} state={origin}>View restaurant</Link>
+      <SharePlace name={venue.name} venue={venue.id} address={venue.address} suggest />
       {saved ? <Link state={origin} to={'/saved/' + encodeURIComponent(saved._id)}><i className="ph-fill ph-bookmark-simple" />Want to try</Link> :
         <button onClick={save} disabled={busy} aria-label={'Save ' + venue.name + ' to Want to try'}>
           <i className="ph ph-bookmark-simple" />{busy ? 'Saving…' : 'Save'}
@@ -134,7 +136,7 @@ export function FoodTitle({ id, name, venue, author, taste, from = '/feed', onDi
       </Link>
     </div>
     <div className="food-detail">
-      {venue && <small>{[venue.cuisine, venue.neighborhood?.name ?? venue.address].filter(Boolean).join(' · ')}</small>}
+      {venue && <small>{venue.address || [venue.cuisine, venue.neighborhood?.name].filter(Boolean).join(' in ')}</small>}
       {!venue && <Link to={to} state={{ ...origin, from }}>Find location <i className="ph ph-caret-right" /></Link>}
       {taste}
     </div>
@@ -150,7 +152,7 @@ export function getDishIndex(session: Session, id: string) {
 }
 
 // Photographs belong to the menu, never to the person who ranked this place.
-export function Dishes({ id, to, from, tab = 'feed', selectDish }: { id: string; to: string; from: string; tab?: string; selectDish?: (dish?: string) => void }) {
+export function Dishes({ id, to, from, tab = 'feed', selectDish, captionBelow }: { captionBelow?: boolean; id: string; to: string; from: string; tab?: string; selectDish?: (dish?: string) => void }) {
   const [catalog, load] = useState<Catalog>(null);
   const [failed, omit] = useState<string[]>([]);
   const session = useAuth().session!;
@@ -186,7 +188,8 @@ export function Dishes({ id, to, from, tab = 'feed', selectDish }: { id: string;
     }}>
       {dishes.map(([dish, [url, credit]]) => <div key={dish}>
         <Link to={to} state={{ ...origin, from, tab, dish }} tabIndex={-1} aria-hidden="true"><img src={url} loading="lazy" referrerPolicy="no-referrer" alt={dish} onError={() => omit(old => [...old, dish])} /></Link>
-        <a href={credit} target="_blank" rel="noreferrer" aria-label={'Photo source for ' + dish}>Menu · {dish} <i className="ph ph-arrow-up-right" /></a>
+        {!captionBelow && <span className="menu-title">{dish}</span>}
+        <a href={credit} target="_blank" rel="noreferrer" aria-label={'Photo source for ' + dish}><i className="ph ph-camera" aria-hidden="true" /></a>
       </div>)}
     </div>
     {dishes.length > 1 && <button aria-label={'Next dish, ' + (index + 1) + ' of ' + dishes.length} onClick={() => {

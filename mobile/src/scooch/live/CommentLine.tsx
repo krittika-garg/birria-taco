@@ -3,7 +3,7 @@ import type { Message } from './discussion';
 
 export type Action = 'reply' | 'edit' | 'more' | 'mark';
 type LineProps = {
-  owner: string; active?: string; disabled: boolean; act: (row: Message, action: Action) => void;
+  own?: boolean; owner: string; active?: string; disabled: boolean; act: (row: Message, action: Action) => void;
 };
 
 function date(at: number) {
@@ -13,7 +13,7 @@ function date(at: number) {
     : stamp.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: now.getFullYear() !== stamp.getFullYear() ? 'numeric' : undefined });
 }
 
-export function CommentLine({ row, owner, active, disabled, act, reply = false }: LineProps & { row: Message; reply?: boolean }) {
+export function CommentLine({ own, row, owner, active, disabled, act, reply = false }: LineProps & { row: Message; reply?: boolean }) {
   const timer = useRef<number>(undefined);
   const start = useRef({x: 0, y: 0});
   const [more, setMore] = useState(false);
@@ -23,7 +23,7 @@ export function CommentLine({ row, owner, active, disabled, act, reply = false }
   return <article className="response" data-reply={reply} data-id={row.id} data-active={row.id === active}>
     <span className="cr-avatar" aria-hidden="true">{owner[0]?.toUpperCase()}</span>
     <div>
-      <div className="response-by"><b>You</b>
+      <div className="response-by"><b>You</b>{own && <span>Author</span>}
         {!!row.at && <time dateTime={new Date(row.at).toISOString()}>{date(row.at)}</time>}
         {row.edited && <span>Edited</span>}
       </div>
@@ -39,6 +39,7 @@ export function CommentLine({ row, owner, active, disabled, act, reply = false }
         onContextMenu={e => { e.preventDefault(); stop(); if (!disabled) act(row, 'more'); }}
         onDoubleClick={() => !disabled && act(row, 'mark')}>{row.text}</p>
       {long && <button aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Show less' : 'Read more'}</button>}
+      {own && row.marked && <small className="author-liked"><i aria-hidden="true" className="ph-fill ph-heart" />Liked by author</small>}
       <div className="response-tools">
         <button disabled={disabled} onClick={() => act(row, 'reply')}>Reply</button>
         <button disabled={disabled} onClick={() => act(row, 'edit')}>Edit</button>
@@ -48,7 +49,7 @@ export function CommentLine({ row, owner, active, disabled, act, reply = false }
       </div>
     </div>
     <button disabled={disabled} className="response-mark" aria-label="Mmm" aria-pressed={!!row.marked}
-      onClick={() => act(row, 'mark')}><i className={(row.marked ? 'ph-fill' : 'ph') + ' ph-fork-knife'} /></button>
+      onClick={() => act(row, 'mark')}><i className={(row.marked ? 'ph-fill' : 'ph') + ' ph-heart'} />{row.marked && <small>1</small>}</button>
   </article>;
 }
 

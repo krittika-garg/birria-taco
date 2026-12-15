@@ -1,3 +1,5 @@
+import { SearchPicker } from './SearchPicker';
+import { milesFrom } from './placeActions';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
@@ -11,7 +13,7 @@ import { Cover, defaultCover, mealTitle, plans, tableName, whenLabel } from '../
 import { useGroupPicks, VenueVote } from '../../screens/GroupVote';
 import { Dishes, getSelectedDish } from './FoodStream';
 import { Load } from './Load';
-import { demoCatalog, Photo } from './Photo';
+import { Photo, demoCatalog } from './Photo';
 import { dismissPanel } from './useNavigationMotion';
 import './groupDiscover.css';
 
@@ -60,7 +62,9 @@ function Discover({ group, initial, user, back }: { group: Group; initial: Votes
   const plan = plans(user).find(p => p.id === id || p.localId === id);
   const pin = plan?.pin.venue ?? state?.venue;
   const expired = now >= Date.parse(group.expiresAt) || (plan && now >= Date.parse(plan.when) + 10800000);
-  const ended = expired || plan?.cancelled || plan?.fixed || plan?.winner || votes.decision;
+  const ended = expired || plan?.times || plan?.cancelled || plan?.fixed || plan?.winner || votes.decision;
+  const [cuisine, setCuisine] = useState(food);
+  const [district, setDistrict] = useState(area);
   const panel = useRef<HTMLDialogElement>(null);
   const head = useRef<HTMLElement>(null);
   const resume = useRef(0);
@@ -110,6 +114,7 @@ function Discover({ group, initial, user, back }: { group: Group; initial: Votes
     change(next);
   }
   function filter(food: string, area: string) {
+    setCuisine(food); setDistrict(area);
     resume.current = 0;
     const next = new URLSearchParams();
     if (food) next.set('food', food);
@@ -122,12 +127,12 @@ function Discover({ group, initial, user, back }: { group: Group; initial: Votes
     const winner = votes.decision?.name ?? plan?.winner ?? (plan?.fixed && plan.pin.name);
     return <section className="discover-stop">
       <p>{title}</p>
-      {winner && !plan?.cancelled && <div className="meal-cover">
+      {winner && !plan?.times && !plan?.cancelled && <div className="meal-cover">
         <Cover index={plan?.cover ?? defaultCover(id)} venue={plan?.winningPin?.venue ?? votes.decision?.restaurantId} />
       </div>}
-      <h1 role="status">{plan?.cancelled ? 'Meal cancelled.' : winner ? 'Meeting at ' + winner + '.' :
+      <h1 role="status">{plan?.cancelled ? 'Meal cancelled.' : plan?.times ? 'Choosing a time.' : winner ? 'Meeting at ' + winner + '.' :
         expired ? 'Voting has closed.' : paused}</h1>
-      {plan && winner && !plan.cancelled && <time dateTime={plan.when}>{whenLabel(plan.when)}</time>}
+      {plan && winner && !plan.times && !plan.cancelled && <time dateTime={plan.when}>{whenLabel(plan.when)}</time>}
       <button className="cr-btn cr-btn--primary" onClick={back}>Back to meal</button>
       {paused && !ended && <button className="cr-btn" onClick={() => retry(n => n + 1)}>Retry</button>}
     </section>;
@@ -150,31 +155,31 @@ function Discover({ group, initial, user, back }: { group: Group; initial: Votes
       </div>
     </header>
     {short && <section className="discover-kept">
-      <p>Only in this tab. Vote to suggest a place to the group.</p>
-      {picks.ids.map(venue => <Load key={venue} read={() => getVenue(venue)} failure="Couldn’t load this restaurant.">
-        {place => <Restaurant venue={place} picks={picks} compact />}</Load>)}
+      <h2>{picks.ids.length > 1 ? 'Compare your picks' : 'Your shortlist'}</h2>
+
+      {!!picks.ids.length && <Load read={() => getSuggestions(id).catch(() => null)}>
+        {shared => picks.ids.map(venue => <Load key={venue} read={() => getVenue(venue)} failure="Couldn’t load this restaurant.">
+          {place => <Restaurant venue={place} picks={picks} compact midpoint={shared?.midpoint} />}</Load>)}
+      </Load>}
       {!picks.ids.length && <button className="cr-btn" onClick={() => compare(false)}>Explore restaurants</button>}
     </section>}
     <div hidden={short}>
       <Load key={id + ':' + pin + ':' + area} read={() => discover(id, pin, area)} pending="Finding restaurants…" failure="Couldn’t load restaurants.">
-        {data => <Explore key={food} data={data} food={food} area={area} picks={picks} clear={() => filter('', '')} />}
+        {data => <Explore key={food} data={data} food={food} area={area} picks={picks} clear={() => filter('', '')} refine={() => panel.current?.showModal()} review={() => compare(true)} />}
       </Load>
     </div>
-    <dialog ref={panel} className="venue-panel discover-filter" aria-labelledby="discover-filter-title" closedby="any" onClose={e => e.currentTarget.querySelector('form')?.reset()}
+    <dialog ref={panel} className="venue-panel discover-filter" aria-labelledby="discover-filter-title" closedby="any" onClose={() => { setCuisine(food); setDistrict(area); }}
       onCancel={e => { e.preventDefault(); dismissPanel(e.currentTarget); }}>
       <h2 id="discover-filter-title">Filter restaurants</h2>
       <form key={food + '/' + area} onSubmit={e => {
         e.preventDefault();
-        const data = new FormData(e.currentTarget);
-        filter(String(data.get('food') || ''), String(data.get('area') ?? area));
+        filter(cuisine, district);
       }}>
-        <label>Cuisine<select aria-label="Cuisine" name="food" defaultValue={food}>
-          <option value="">Any cuisine</option>{CUISINES.map(c => <option key={c}>{c}</option>)}
-        </select></label>
-        <Load read={listNeighborhoods}>{rows => <label>Neighborhood<select aria-label="Neighborhood" name="area" defaultValue={area}>
-          <option value="">Anywhere</option>{rows.filter(n => n.residential).map(n =>
-            <option key={n.code} value={n.code}>{n.name}, {n.borough}</option>)}
-        </select></label>}</Load>
+        <SearchPicker title="Cuisine" value={cuisine} change={setCuisine} prompt="Any cuisine"
+          options={[{ id: '', name: 'Any cuisine' }, ...CUISINES.map(name => ({ id: name, name }))]} />
+        <Load read={listNeighborhoods}>{rows => <SearchPicker title="Neighborhood" value={district} change={setDistrict}
+          prompt="Anywhere" options={[{ id: '', name: 'Anywhere' }, ...rows.filter(n => n.residential).map(n =>
+            ({ id: n.code, name: n.name, detail: n.borough }))]} />}</Load>
         <button className="cr-btn cr-btn--primary">Show restaurants</button>
         <button type="button" className="cr-btn" onClick={() => dismissPanel(panel.current)}>Cancel</button>
       </form>
@@ -192,19 +197,22 @@ async function discover(id: string, pin: string | undefined, area: string) {
     searchVenues({ limit: 50, ...(area ? { neighborhood: area } : { near }) }),
     shared?.pick ?? getPick(id).catch(() => null),
   ]);
+  // An empty result still needs the selected area's name on reload.
+  const areaName = area && (venues[0]?.neighborhood?.name ||
+    (await listNeighborhoods().catch(() => [])).find(n => n.code === area)?.name || area);
   const branches = new Set(shared?.suggestions.map(s => catalog?.saved[s.restaurantId]));
   const priority = (v: Venue) => branches.has(v.id) ? 0 : pick && v.cuisine === pick.cuisine ? 1 : 2;
   // A stale search index can still list a removed pin. Do not let it
   // reappear as a new candidate while its canonical lookup is failing.
   const rows = venues.filter(v => !pin || anchor || v.id !== pin).sort((a, b) => priority(a) - priority(b));
   if (anchor && !area) rows.unshift(anchor);
-  return { rows: [...new Map(rows.map(v => [v.id, v])).values()], anchor, pick, shared, branches, failed: !!pin && !anchor };
+  return { areaName, rows: [...new Map(rows.map(v => [v.id, v])).values()], anchor, pick, shared, branches, failed: !!pin && !anchor };
 }
 
 type Picks = ReturnType<typeof useGroupPicks>;
 type Data = Awaited<ReturnType<typeof discover>>;
 
-function Explore({ data, food, area, picks, clear }: { data: Data; food: string; area: string; picks: Picks; clear: () => void }) {
+function Explore({ data, food, area, picks, clear, refine, review }: { data: Data; food: string; area: string; picks: Picks; clear: () => void; refine: () => void; review: () => void }) {
   const venues = data.rows.filter(v => !food || v.cuisine === food);
   const more = useRef<HTMLButtonElement>(null);
   const { key } = useLocation();
@@ -223,51 +231,53 @@ function Explore({ data, food, area, picks, clear }: { data: Data; food: string;
   }, [count, venues.length]);
   return <>
     {(food || area) && <button className="discover-clear" onClick={clear}>
-      {[food, area && (data.rows[0]?.neighborhood?.name || 'Neighborhood')].filter(Boolean).join(' · ')} <i className="ph ph-x" /> Clear
+      {[food, data.areaName].filter(Boolean).join(' in ')} <i className="ph ph-x" /> Clear
     </button>}
     {data.failed && <p role="status">The original restaurant couldn’t be loaded.</p>}
     {venues.slice(0, count).map(v => {
       const own = picks.saved?.find(s => s.venue_id === v.id);
       const shared = data.branches.has(v.id) || data.shared?.suggestions.some(s => s.restaurantId === own?._id);
       const source = data.anchor?.id === v.id ? 'Suggested for this meal' : shared ? 'From the group’s saves' :
-        data.pick && v.cuisine === data.pick.cuisine ? 'Group pick · ' + v.cuisine : '';
-      return <Restaurant key={v.id} venue={v} source={source} picks={picks} />;
+        data.pick && v.cuisine === data.pick.cuisine ? 'Group pick for ' + v.cuisine : '';
+      return <Restaurant key={v.id} venue={v} source={source} picks={picks} midpoint={data.shared?.midpoint} />;
     })}
-    {!venues.length && <p role="status">No restaurants found. Try another area or cuisine.</p>}
+    {venues.length <= count && <div className="discover-end">
+      {!venues.length && <h2 role="status">No restaurants found</h2>}
+      {!!picks.ids.length && <button className="cr-btn cr-btn--primary" onClick={review}>Review shortlist ({picks.ids.length})</button>}
+      <button className="cr-btn" onClick={refine}>Change area or cuisine</button>
+    </div>}
     {venues.length > count && <button ref={more} className="cr-btn" onClick={() => show(n => n + pageSize)}>More restaurants</button>}
   </>;
 }
 
-function Restaurant({ venue, picks, source, compact }: {
-  venue: Venue; picks: Picks; source?: string; compact?: boolean;
+function Restaurant({ venue, picks, source, compact, midpoint }: {
+  venue: Venue; picks: Picks; source?: string; compact?: boolean; midpoint?: Venue['location'];
 }) {
   const { pathname, search, state } = useLocation();
   const session = useAuth().session!;
-  const selected = compact ? getSelectedDish(session, venue.id) : undefined;
+  const [selected, select] = useState(() => getSelectedDish(session, venue.id));
   const from = pathname + search;
   const tab = state?.tab ?? 'groups';
   const to = '/venue/' + encodeURIComponent(venue.id);
-  const [unavailable, fallback] = useState(false);
-  const [dish, setDish] = useState<{ name: string; price_cents?: number }>();
+  const [items, setItems] = useState<{ name: string; price_cents?: number }[]>([]);
   useEffect(() => {
-    if (compact) return;
     let live = true;
-    demoCatalog().then(c => {
-      if (!live || (!unavailable && Object.keys(c?.venues[venue.id]?.images ?? {}).some(k => k !== 'cover'))) return;
-      getVenueMenu(venue.id).then(menu => { if (live) setDish(menu?.items[0]); }).catch(() => {});
-    });
+    getVenueMenu(venue.id).then(menu => { if (live) setItems(menu?.items ?? []); }).catch(() => {});
     return () => { live = false; };
-  }, [venue.id, compact, unavailable]);
-  return <article data-feed-row={venue.id} className="food-post discover-place" onErrorCapture={() => fallback(true)}>
+  }, [venue.id]);
+  const dish = selected ? items.find(d => d.name === selected) : items[0];
+  const distance = midpoint && milesFrom(midpoint, venue.location);
+  return <article data-feed-row={venue.id} className="food-post discover-place">
     {source && <div className="discover-source"><i className="ph ph-fork-knife" />{source}</div>}
-    {!compact && <Dishes id={venue.id} to={to} from={from} tab={tab} />}
+    {!compact && <Dishes id={venue.id} to={to} from={from} tab={tab} selectDish={select} captionBelow />}
     <div className="food-info">
       {compact && <Photo id={venue.id} size={56} dish={selected} link={false} food />}
       <Link to={to} state={{ tab, from, returnBack: true, previewName: venue.name, dish: selected ?? dish?.name }}>
-        <b>{venue.name}</b><small>{[venue.cuisine, venue.address].filter(Boolean).join(' · ')}</small>
-        {selected && <span>{selected}</span>}
-        {dish && <span className="discover-dish"><i aria-label="On the menu" className="ph ph-fork-knife" />{dish.name}
-          {dish.price_cents != null && <small>${(dish.price_cents / 100).toFixed(2)}</small>}</span>}
+        <b>{venue.name}</b>
+        <small>{[venue.cuisine, venue.address].filter(Boolean).join(' at ')}</small>
+        {distance && <small>{distance} from midpoint, straight line</small>}
+        {(dish || selected) && <span className="discover-dish">{selected ?? dish?.name}
+          {dish?.price_cents != null && <small>${(dish.price_cents / 100).toFixed(2)}</small>}</span>}
       </Link>
       <i className="ph ph-caret-right" />
     </div>

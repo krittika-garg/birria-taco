@@ -28,4 +28,7 @@
 .idea-row span { flex: 1; }
 .idea-share p { white-space: pre-wrap; user-select: text; max-height: 18dvh; overflow: auto; }
 .idea-share small { color: var(--label-2); }
-.idea-share img { max-height: 16dvh; max-width: 100%; border-radius: 14px; }
+.account-ui dialog.venue-panel.idea-share { text-align: left; padding: 18px; }
+.idea-share blockquote { margin: 8px 0 4px; font-size: 18px; font-weight: 560; overflow-wrap: anywhere; max-height: 18dvh; overflow: auto; }
+.idea-share .share-actions { margin-top: 18px; }
+.idea-share .share-heading button { border-radius: 50%; }

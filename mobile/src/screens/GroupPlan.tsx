@@ -1,3 +1,4 @@
+import { PreviewTimes } from './GuestTimes';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { createGroup, getVenue, listRestaurants, type Group } from '../api/endpoints';
@@ -17,10 +18,14 @@ import { Photo } from '../scooch/live/Photo';
 const covers = ['#b33323', '#2854a0', '#ce6b1a', '#235f43', '#883646'];
 
 export type Pin = { name: string; venue?: string; saved?: string; dish?: string };
+export type Availability = { guest: string; source: string; revision: number; times: string[]; removed?: boolean };
 export type Plan = {
+  times?: string[]; seats?: number; solo?: boolean; replyBy?: string; availability?: Availability[];
+  handoff?: { room: string; host: string; address?: string };
   id: string; title: string; when: string; cover: number; guests: string[]; pin: Pin;
   winner?: string; winningPin?: Pin; fixed?: boolean; note?: string;
   localId?: string; reference?: string; moved?: boolean; cancelled?: boolean; table?: number | 'walk-in';
+  reservation?: { occasion: string; request: string };
   hostName?: string; hosting?: boolean; revision?: number; schedule?: number;
 };
 
@@ -73,6 +78,11 @@ export function whenLabel(when: string) {
   const date = new Date(when);
   return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' at ' +
     date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+
+export function slotLabel(iso: string) {
+  return new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric',
+    hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
 }
 
 export function localDate(date: Date) {
@@ -220,21 +230,21 @@ export function MealCard({ group, plan, user, label, featured, privatePlan }: { 
         dish={plan?.winner ? undefined : plan?.pin.dish} venue={plan?.winner ? plan.winningPin?.venue : !plan?.cover ? plan?.pin.venue : undefined} />
     </div>
     <div className="meal-foot">
-      {plan && <time dateTime={plan.when}>{whenLabel(plan.when)}</time>}
+      {plan?.times ? <span>Choosing from {plan.times.length} times</span> : plan && <time dateTime={plan.when}>{whenLabel(plan.when)}</time>}
       <strong>{title}</strong>
-      {plan?.cancelled ? <span>Cancelled</span> : place && <span>{!plan?.winner && !plan?.fixed && 'Suggested · '}{place}</span>}
+      {plan?.cancelled ? <span>Cancelled</span> : place && <span>{!plan?.winner && !plan?.fixed && 'Suggested place: '}{place}</span>}
       {privatePlan && <span>On this device</span>}
       {group && !plan?.cancelled && <span className="meal-host">
         {group.members.length > 1 && <Faces names={group.members} />}
         {group.host === user ? 'Hosting' : 'Hosted by @' + group.host}
         {!name && group.members.length === 1 && <small>{group.id.slice(-5).toUpperCase()}</small>}
       </span>}
-      {group && !plan?.cancelled && !plan?.winner && <span>Open until {new Date(group.expiresAt).toLocaleTimeString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</span>}
+      {group && !plan?.cancelled && !plan?.times && !plan?.winner && <span>{plan?.fixed ? 'Join by ' : 'Vote by '}{new Date(group.expiresAt).toLocaleTimeString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</span>}
     </div>
   </>;
   const style = featured ? 'meal-tile meal-next' : 'meal-tile';
   const id = group?.id ?? plan?.id;
-  return id && (group || plan?.cancelled || plan?.fixed || plan?.winner || plan?.hosting) ?
+  return id && (group || plan?.times || plan?.cancelled || plan?.fixed || plan?.winner || plan?.hosting) ?
     <Link className={style + ' cr-press'} to={'/groups/' + id}>{content}</Link> :
     <article className={style}>{content}{plan && <>
       {plan.note && <p className="meal-note">{plan.note}</p>}
@@ -284,35 +294,64 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
   const [note, setNote] = useState(resume?.note ?? edit?.note ?? '');
   const [pin, setPin] = useState(initial);
   const address = useBranch(pin);
-  const [when, setWhen] = useState(() => resume?.when ?? (edit ? localDate(new Date(edit.when)) : tonight()));
+  const [when, setWhen] = useState(() => resume?.when ?? (edit ? localDate(new Date(edit.times?.[0] ?? edit.when)) : tonight()));
+  const [options, setOptions] = useState(() => resume?.options ?? edit?.times?.slice(1).map(t => localDate(new Date(t))) ?? []);
+  const [replyBy, setDeadline] = useState(() => resume?.replyBy ?? (edit?.replyBy ? localDate(new Date(edit.replyBy)) : ''));
+  const [solo, setSolo] = useState(resume?.solo ?? draft?.solo ?? false);
+  const [crews] = useState(() => plans(user).filter(p => p.hosting && p.guests.length && p.id !== existing).slice(0, 4));
+  const [seats, setSeats] = useState(resume?.seats ?? draft?.seats);
+  function anotherTime() {
+    const next = new Date(options.at(-1) || when || tonight());
+    next.setDate(next.getDate() + 1);
+    setOptions([...options, localDate(next)]);
+    change();
+  }
   const [shuffle, setShuffle] = useState(0);
   const cover = (shuffle + (resume?.cover ?? draft?.cover ?? 0)) % covers.length;
   const title = customTitle ?? (pin.name.trim() && when ? mealAt(when) : '');
   const [guests, setGuests] = useState(resume?.guests ?? draft?.guests ?? initialGuests?.filter(n => n !== user) ?? []);
-  const [picker, pick] = useState<'guests' | 'saved' | 'branch'>();
+  const [picker, pick] = useState<'guests' | 'saved' | 'branch' | 'preview'>();
 
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [discard, ask] = useState(false);
+  const [reset, confirmReset] = useState(false);
   const [dirty, mark] = useState(false);
   const edited = useRef(!!resume);
-  function change() { mark(true); edited.current = true; setError(''); }
+  function change() { confirmReset(false); mark(true); edited.current = true; setError(''); }
   const backup = useDraft(user, resume, !existing && dirty ?
-    { title: customTitle, when, guests, pin, note, cover, fixed } : undefined);
+    { title: customTitle, when, options, seats, solo, replyBy, guests, pin, note, cover, fixed } : undefined);
   function dismiss() { edited.current = false; history.back(); }
   const submitting = useRef(false);
+  const created = useRef<string | undefined>(undefined);
 
   const shouldClose = useCallback(() => {
     if (submitting.current) return false;
     if (edited.current) ask(wasOpen => !wasOpen);
     return !edited.current;
-  }, []);
+  }, [ask]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!(e.nativeEvent as SubmitEvent).submitter?.closest('footer') || !title.trim() || submitting.current) return;
     if (!(Date.parse(when) > Date.now())) return setError('Choose a future time.');
-    const details = { title: title.trim(), when: new Date(when).toISOString(), cover, guests,
+    if (seats !== undefined && (!Number.isInteger(seats) || seats < 1 || seats > 99)) {
+      pick('guests');
+      return setError('Choose a seat limit from 1 to 99 or leave it blank.');
+    }
+    const choices = [when, ...options];
+    const skipped = choices.find(t => t && localDate(new Date(t)) !== t);
+    if (skipped) return setError(skipped.slice(-5) + ' doesn’t exist when the clock changes. Choose another time.');
+    if (choices.some(t => !(Date.parse(t) > Date.now())))
+      return setError('Check each time and choose future dates.');
+    if (new Set(choices).size !== choices.length) return setError('Choose different times.');
+    const sorted = choices.map(t => new Date(t).toISOString()).sort();
+    if (replyBy && (localDate(new Date(replyBy)) !== replyBy || Date.parse(replyBy) >= Date.parse(sorted[0]) ||
+        (Date.parse(replyBy) <= Date.now() && edit?.replyBy !== new Date(replyBy).toISOString()))) {
+      pick('guests');
+      return setError('Choose a reply deadline before the first meal time and after now.');
+    }
+    const details = { replyBy: replyBy ? new Date(replyBy).toISOString() : undefined, title: title.trim(), when: sorted[sorted.length - 1], times: options.length ? sorted : undefined, seats, solo: solo || undefined, cover, guests,
       note: note.trim(), fixed: fixed && !!pin.name.trim(), pin: { ...pin, name: pin.name.trim() } };
     if (existing && baseline !== JSON.stringify(plans(user).find(p => p.id === existing)))
       return setError('This meal changed elsewhere. Close and reopen it before editing.');
@@ -327,11 +366,15 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
     if (edit && saved) {
       if (!dirty) return dismiss();
       if (edit.winner) details.fixed = !!edit.fixed;
-      const moved = details.when !== edit.when || details.pin.name !== edit.pin.name ||
+      const moved = JSON.stringify(details.times) !== JSON.stringify(edit.times) || details.when !== edit.when || details.pin.name !== edit.pin.name ||
         edit.pin.venue !== details.pin.venue || !!edit.fixed !== details.fixed;
-      const shared = moved || details.title !== edit.title || cover !== edit.cover || details.note !== (edit.note ?? '');
+      if (moved && edit.availability?.some(a => !a.removed) && !reset) {
+        confirmReset(true);
+        return setError('Changing the plan clears all availability. Ask everyone again.');
+      }
+      const shared = moved || details.replyBy !== edit.replyBy || details.solo !== edit.solo || details.title !== edit.title || cover !== edit.cover || details.note !== (edit.note ?? '');
       const changed = { ...edit, ...details, reference: edit.reference ?? mealReference(),
-        table: moved ? undefined : edit.table, revision: (edit.revision ?? 0) + Number(shared),
+        reservation: moved ? undefined : edit.reservation, availability: moved ? undefined : edit.availability, table: moved ? undefined : edit.table, revision: (edit.revision ?? 0) + Number(shared),
         schedule: (edit.schedule ?? 0) + Number(moved) };
       if (!remember(user, changed)) return setError('Couldn’t save changes on this device.');
       saved(changed);
@@ -342,10 +385,14 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
     submitting.current = true;
     setBusy(true);
     try {
-      const group = await createGroup();
-      const stored = remember(user, { ...details, id: group.id, hosting: true, reference: mealReference() });
-      if (stored) backup.discard();
-      navigate('/groups/' + group.id, { replace: true, state: { storageFailed: !stored } });
+      // Retry a failed local write against the same group. Without a local
+      // plan a poll would look like a restaurant ballot.
+      const id = created.current ?? (await createGroup()).id;
+      created.current = id;
+      if (!remember(user, { ...details, id, hosting: true, reference: mealReference() }))
+        throw new Error('Group opened. Couldn’t save the plan on this device. Free space and try again.');
+      backup.discard();
+      navigate('/groups/' + id, { replace: true });
     } catch (err) {
       submitting.current = false;
       setBusy(false);
@@ -354,9 +401,55 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
   }
 
   const heading = existing ? 'Edit meal' : resume ? 'Resume meal' : 'New meal';
-  return <GroupSheet heading={heading} cover={cover} close={close} busy={busy} shouldClose={shouldClose}>
+  const page = { guests: 'Who to invite', saved: 'Your lists', branch: 'Choose a branch', preview: 'Guest preview' };
+  const done = () => pick(undefined);
+  const guestSettings = [seats && seats + (seats === 1 ? ' seat' : ' seats'), solo && 'No plus ones',
+    replyBy && 'Reply by ' + whenLabel(replyBy)].filter(Boolean).join(', ');
+  return <GroupSheet heading={picker ? page[picker] : heading} back={picker ? done : undefined} cover={cover} close={close} busy={busy} shouldClose={shouldClose}>
     <form onSubmit={submit} onChange={e => { if (e.target.type !== 'search') change(); }}>
-      <div className="meal-scroll" inert={busy || discard}>
+      {picker && <>
+        <div className="meal-scroll meal-page">
+          <div className="meal-fields">
+          {picker === 'guests' && <>
+            <PeoplePicker selected={guests} onChange={setGuests} />
+            {!!crews.length && <section className="meal-crew">
+              <h2>Recent meals</h2>
+              {crews.map(p => <button key={p.id} type="button" disabled={p.guests.every(n => guests.includes(n))} onClick={() => {
+                change(); setGuests([...new Set([...guests, ...p.guests])]);
+              }}><strong>{mealTitle(p)}</strong><i aria-hidden="true" className={p.guests.every(n => guests.includes(n)) ? "ph ph-check" : "ph ph-plus"} /><span>{p.guests.map(n => '@' + n).join(', ')}</span></button>)}
+            </section>}
+            <label className="meal-seats">Seat limit, including you
+              <input aria-label="Seat limit, including you" type="number" min="1" max="99" placeholder="None"
+                value={seats ?? ''} onChange={e => setSeats(e.target.value ? Number(e.target.value) : undefined)} />
+            </label>
+            <div className="meal-slot">
+              <label className="meal-time">
+                <i className="ph ph-clock" /><span>{replyBy ? 'Reply by ' + whenLabel(replyBy) : 'Set a reply deadline'}</span>
+                <input type="datetime-local" aria-label="Reply by" value={replyBy} onChange={e => setDeadline(e.target.value)} />
+              </label>
+              {replyBy && <button type="button" onClick={() => { setDeadline(''); change(); }}>Clear</button>}
+            </div>
+            <label>Allow plus-one requests<input type="checkbox" checked={!solo} onChange={e => setSolo(!e.target.checked)} /></label>
+          </>}
+          {picker === 'branch' && <OtherBranches key={pin.name} query={pin.name.trim()} current={address ? pin.venue : undefined}
+            select={v => { change(); setPin({ name: v.name, venue: v.id }); pick(undefined); }} />}
+          {picker === 'saved' && <Load read={listRestaurants}>{rows => rows.length ?
+            <div className="meal-choices">{rows.map(r => <button key={r._id} type="button" onClick={() => {
+              change();
+              setPin({ name: r.name, venue: r.venue_id ?? undefined, saved: r._id });
+              pick(undefined);
+            }}><Photo id={r.venue_id} size={44} /><span>{r.name}
+                {ambiguous(rows, r) && <small><Branch place={r} /></small>}</span></button>)}</div> : <p>No saved places yet.</p>}</Load>}
+          {picker === 'preview' && <section className="meal-crew">
+                <strong>{title || 'Your meal'}</strong>
+                <p>Hosted by @{user}</p>
+                <PreviewTimes key={[when, ...options].join()} options={[when, ...options]} />
+                </section>}
+          </div>
+        </div>
+        <footer>{error && <small role="alert">{error}</small>}<button type="button" className="btn primary" onClick={done}>Done</button></footer>
+      </>}
+      <div className="meal-scroll" hidden={!!picker} inert={busy || discard || !!picker}>
         <div className="meal-cover" inert={!!picker}>
           <Cover priority index={cover} venue={cover ? undefined : pin.venue} dish={pin.dish} />
           <button type="button" aria-label="Shuffle cover" onClick={() => { change(); setShuffle(n => n + 1); }}>
@@ -368,42 +461,48 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
             value={title} onChange={e => setTitle(e.target.value.replace(/[\r\n]+/g, ' '))} />
         </div>
         <div className="meal-fields">
-          <button type="button" aria-expanded={picker === 'guests'} onClick={() => pick(picker === 'guests' ? undefined : 'guests')}>
+          <button type="button" onClick={() => pick('guests')}>
             <i className="ph ph-users" />Who to invite
-            {guests.length > 0 && <><Faces names={guests} /><strong className="meal-selected">{guests.length}</strong></>}<i className="ph ph-caret-down" />
+            {guests.length > 0 && <><Faces names={guests} /><strong className="meal-selected">{guests.length}</strong></>}<i className="ph ph-caret-right" />
           </button>
           {picker !== 'guests' && guests.length > 0 ?
-            <p className="meal-intended">Private list · {guests.map(n => '@' + n).join(', ')}</p> : null}
-          {picker === 'guests' && <PeoplePicker selected={guests} onChange={setGuests} />}
-          <label className="meal-time">
-            <i className="ph ph-calendar-blank" />
-            <time dateTime={when}>{when ? whenLabel(when) : 'Choose a time'}</time>
-            <input type="datetime-local" aria-label="When" required value={when} onChange={e => setWhen(e.target.value)} />
-          </label>
+            <p className="meal-intended">Private list for {guests.map(n => '@' + n).join(', ')}</p> : null}
+          {guestSettings && <p className="meal-intended">{guestSettings}</p>}
+          <div className="meal-slots">
+            {[when, ...options].map((value, i) => <div key={i} className="meal-slot">
+              <label className="meal-time">
+                {options.length ? <strong aria-hidden="true" className="meal-index">{i + 1}</strong> : <i className="ph ph-calendar-blank" />}
+                <time dateTime={value}>{!value ? 'Choose a time' : localDate(new Date(value)) !== value ?
+                  value.slice(-5) + ' unavailable' : whenLabel(value).replace(' PM', ' PM').replace(' AM', ' AM')}</time>
+                <input type="datetime-local" aria-label={i ? 'Option ' + (i + 1) : 'When'} required value={value}
+                  onChange={e => i ? setOptions(options.map((t, j) => i === j + 1 ? e.target.value : t)) : setWhen(e.target.value)} />
+              </label>
+              {!options.length ? <button type="button" onClick={anotherTime}>Poll friends</button> :
+                <button type="button" aria-label={'Remove option ' + (i + 1)} onClick={() => {
+                  const [first, ...rest] = [when, ...options].filter((_, j) => i !== j);
+                  setWhen(first); setOptions(rest); change();
+                }}><i className="ph ph-minus" /></button>}
+            </div>)}
+            {options.length > 0 && <>
+              {options.length < 2 && <button type="button" onClick={anotherTime}>Add another time</button>}
+              <p className="meal-intended">{Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop()?.replaceAll('_', ' ')} time. Remove all but one date to skip the poll.</p>
+              <button type="button" onClick={() => pick('preview')}>Preview guest choices</button>
+            </>}
+          </div>
           {!edit?.winner && <><div className="meal-location">
             <i className="ph ph-map-pin" />
             <div className="meal-write" data-text={pin.name}>
               <textarea rows={1} aria-label="Where" value={pin.name} maxLength={100} placeholder="Decide together"
                 onChange={e => { setPin({ name: e.target.value.replace(/[\r\n]+/g, ' ') }); pick(undefined); }} />
             </div>
-            <button type="button" aria-label="Pick from Lists" aria-expanded={picker === 'saved'} onClick={() => pick(picker === 'saved' ? undefined : 'saved')}>
+            <button type="button" aria-label="Pick from Lists" onClick={() => pick('saved')}>
               <i className="ph ph-bookmark-simple" />Lists
             </button>
           </div>
           {pin.dish && <p className="meal-intended">{pin.dish}</p>}
-          {pin.name.trim() && <button type="button" className="meal-branch" aria-expanded={picker === 'branch'}
-            onClick={() => pick(picker === 'branch' ? undefined : 'branch')}>
-            <span>{address || 'Choose a street address'}</span><i className="ph ph-caret-down" />
+          {pin.name.trim() && <button type="button" className="meal-branch" onClick={() => pick('branch')}>
+            <span>{address || 'Choose a street address'}</span><i className="ph ph-caret-right" />
           </button>}
-          {picker === 'branch' && <OtherBranches key={pin.name} query={pin.name.trim()} current={address ? pin.venue : undefined}
-            select={v => { change(); setPin({ name: v.name, venue: v.id }); pick(undefined); }} />}
-          {picker === 'saved' && <Load read={listRestaurants}>{rows => rows.length ?
-            <div className="meal-choices">{rows.map(r => <button key={r._id} type="button" onClick={() => {
-              change();
-              setPin({ name: r.name, venue: r.venue_id ?? undefined, saved: r._id });
-              pick(undefined);
-            }}><Photo id={r.venue_id} size={44} /><span>{r.name}
-                {ambiguous(rows, r) && <small><Branch place={r} /></small>}</span></button>)}</div> : <p>No saved places yet.</p>}</Load>}
           {pin.name.trim() && <div className="meal-mode" role="group" aria-label="How to decide">
             <button type="button" aria-pressed={!fixed} onClick={() => { change(); setFixed(false); }}>Vote together</button>
             <button type="button" aria-pressed={fixed} onClick={() => { change(); setFixed(true); }}>Meet here</button>
@@ -418,7 +517,7 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
         </div>
 
       </div>
-      {discard ? <footer key="discard" role="alert">
+      {picker ? null : discard ? <footer key="discard" role="alert">
         <strong>{edit ? 'Discard changes?' : 'Keep this meal?'}</strong>
         {!existing && !backup.issue && <small>Drafts stay on this device. No one is invited.</small>}
         {backup.issue && <small role="alert">{backup.issue}</small>}
@@ -428,10 +527,10 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
         <button autoFocus type="button" className="btn" onClick={() => ask(false)}>Keep editing</button>
         <button type="button" className="btn link" onClick={() => { backup.discard(); dismiss(); }}>Discard</button>
       </footer> : <footer>
-        {error || backup.issue ? <small role="alert">{error || backup.issue}</small> : <small>{existing ? 'Saved here. Share the new details with your guests.' :
-          fixed && pin.name.trim() ? 'Join link lasts 2 hours. No reservation made.' : 'Voting lasts 2 hours from creation.'}</small>}
+        {error || backup.issue ? <small role="alert">{error || backup.issue}</small> : <small>{options.length ? 'Friends choose available times. You set the date.' : edit?.times ? 'Ends the poll and clears availability.' : existing ? 'Saved here. Share the new details with your guests.' :
+          fixed && pin.name.trim() ? 'Join link lasts 2 hours.' : 'Voting lasts 2 hours.'}</small>}
         <button className="btn primary" disabled={busy || !title.trim() || !when}>
-          {busy ? 'Creating…' : existing ? 'Save changes' : 'Create meal'}
+          {busy ? 'Creating…' : reset ? 'Clear replies and save' : existing ? 'Save changes' : options.length ? 'Create poll' : 'Create meal'}
         </button>
       </footer>}
     </form>
@@ -442,28 +541,33 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
 // fragment is user-controlled, never a source of permissions or a decision.
 export function invitePreview(plan: Plan, handoff?: { room: string; host: string; address?: string }) {
   const bytes = new TextEncoder().encode(JSON.stringify([plan.title, plan.when, plan.cover, plan.pin.name, plan.pin.venue,
-    plan.fixed, plan.note, plan.revision, plan.schedule, plan.reference, plan.moved, plan.cancelled, handoff]));
+    plan.fixed, plan.note, plan.revision, plan.schedule, plan.reference, plan.moved, plan.cancelled, handoff, plan.times, plan.solo, !plan.winner && plan.pin.venue ? plan.pin.dish : undefined, plan.replyBy]));
   return '#meal=' + btoa(String.fromCharCode(...bytes));
 }
 
-export type Invitation = Omit<Plan, 'id'> & { handoff?: { room: string; host: string; address?: string } };
+export type Invitation = Omit<Plan, 'id'>;
 export function readInvite(hash: string): Invitation | undefined {
   if (!hash.startsWith('#meal=') || hash.length > 4096) return;
   try {
     const bytes = Uint8Array.from(atob(hash.slice(6)), c => c.charCodeAt(0));
-    const [title, when, cover, name, venue, fixed, note, revision, schedule, reference, moved, cancelled, transfer] = JSON.parse(new TextDecoder().decode(bytes));
+    const [title, when, cover, name, venue, fixed, note, revision, schedule, reference, moved, cancelled, transfer, times, solo, dish, replyBy] = JSON.parse(new TextDecoder().decode(bytes));
     if (typeof title !== 'string' || !title.trim() || title.length > 60 || typeof name !== 'string' ||
         name.length > 100 || !Number.isInteger(cover) || !covers[cover] ||
         typeof when !== 'string' || new Date(when).toISOString() !== when) return;
     const handoff = typeof transfer?.room === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(transfer.room) &&
       typeof transfer.host === 'string' && /^[a-zA-Z0-9_-]{3,30}$/.test(transfer.host) ?
       { room: transfer.room, host: transfer.host, address: typeof transfer.address === 'string' ? transfer.address.slice(0, 160) : undefined } : undefined;
-    return { title, when, cover, handoff, fixed: fixed === true && !!name.trim() || undefined,
+    if (times != null && (!handoff || !/^[0-9a-f]{24}$/.test(reference) ||
+        !Array.isArray(times) || times.length < 2 || times.length > 3 || when !== times.at(-1) ||
+        times.some((t, i) => typeof t !== 'string' || new Date(t).toISOString() !== t || (i && t <= times[i - 1])))) return;
+    if (replyBy != null && (typeof replyBy !== 'string' || new Date(replyBy).toISOString() !== replyBy ||
+        replyBy >= (times?.[0] ?? when))) return;
+    return { title, when, cover, handoff, replyBy: replyBy ?? undefined, solo: solo === true || undefined, times: times ?? undefined, fixed: fixed === true && !!name.trim() || undefined,
       reference: typeof reference === 'string' && /^[0-9a-f]{24}$/.test(reference) ? reference : undefined,
       moved: moved === true && fixed === true && !!name.trim() || undefined, cancelled: cancelled === true || undefined,
       schedule: Number.isSafeInteger(schedule) && schedule > 0 ? schedule : undefined,
       revision: Number.isSafeInteger(revision) && revision > 0 ? revision : undefined,
-      note: typeof note === 'string' ? note.slice(0, 180) : undefined, pin: { name, venue: typeof venue === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(venue) ? venue : undefined }, guests: [] };
+      note: typeof note === 'string' ? note.slice(0, 180) : undefined, pin: { name, dish: typeof dish === 'string' ? dish.slice(0, 120) : undefined, venue: typeof venue === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(venue) ? venue : undefined }, guests: [] };
   } catch { return; }
 }
 

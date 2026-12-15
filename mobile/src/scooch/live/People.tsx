@@ -2,7 +2,7 @@ import { selectCopy } from './CopyText';
 import { ProfileVisibility } from './Privacy';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useHref, useLocation, useSearchParams } from 'react-router-dom';
-import { ApiError } from '../../api/client';
+import { ApiError, type Session } from '../../api/client';
 import { follow, getFeed, getFollowers, getFollowing, getPrediction, getSimilarity, unfollow } from '../../api/endpoints';
 import { useAuth } from '../../auth/useAuth';
 import { Load } from './Load';
@@ -41,13 +41,15 @@ export function InviteFriend({ owner, compact }: { owner: string; compact?: bool
     <dialog className="venue-panel profile-share" ref={panel} aria-labelledby="share-handle" closedby="any"
       onCancel={e => { e.preventDefault(); dismissPanel(e.currentTarget); }}
       onClick={e => { if (e.target === e.currentTarget) dismissPanel(e.currentTarget); }}>
-      <h2 className="cr-t-headline" id="share-handle">Share @{owner}</h2>
-      <p className="muted">Anyone with the link can find and follow you. Your photo, name and bio stay on this device.</p>
+      <header className="share-heading">
+        <span className="profile-initial" aria-hidden="true">{owner[0].toUpperCase()}</span>
+        <div><h2 id="share-handle">@{owner}</h2><small>Profile link</small></div>
+        <button aria-label="Close" onClick={() => dismissPanel(panel.current)}><i className="ph ph-x" /></button>
+      </header>
       {manual}
-      <div className="cr-col">
-        {typeof navigator.share === 'function' && <button className="cr-btn cr-btn--primary" onClick={() => send(true)}>Share</button>}
-        <button className="cr-btn" aria-live="polite" onClick={() => send(false)}>{result === 'copied' ? 'Link copied' : 'Copy link'}</button>
-        <button className="cr-btn" onClick={() => dismissPanel(panel.current)}>Close</button>
+      <div className="share-actions">
+        {typeof navigator.share === 'function' && <button className="cr-btn cr-btn--primary" onClick={() => send(true)}><i aria-hidden="true" className="ph ph-export" />Share</button>}
+        <button className="cr-btn" aria-live="polite" onClick={() => send(false)}><i aria-hidden="true" className="ph ph-link" />{result === 'copied' ? 'Link copied' : 'Copy link'}</button>
       </div>
     </dialog>
   </>;
@@ -69,10 +71,10 @@ async function discover({ owner, following }: Network) {
   const similar = ranked.filter(r => r.match && r.match.method !== 'none' && r.match.score > 0)
     .sort((a, b) => b.match!.score - a.match!.score);
   const linked = new Map<string, string>();
-  const sources = similar.slice(0, 2);
-  const lists = await Promise.all(sources.map(r => getFollowing(r.name).catch(() => [])));
+  const sources = (similar.length ? similar.map(r => r.name) : following).slice(0, 2);
+  const lists = await Promise.all(sources.map(name => getFollowing(name).catch(() => [])));
   lists.forEach((names, i) => names.forEach(n => {
-    if (n !== owner && !following.includes(n) && !linked.has(n)) linked.set(n, sources[i].name);
+    if (n !== owner && !following.includes(n) && !linked.has(n)) linked.set(n, sources[i]);
   }));
   return { similar, linked, following };
 }
@@ -130,15 +132,47 @@ export function People() {
           aria-current={tab === key ? 'page' : undefined}>{label}</Link>;
       })}
     </nav>}
-    <Load key={owner} read={async () => {
-      const [following, followers] = await Promise.all([getFollowing(owner), getFollowers(owner)]);
-      return { owner, following, followers };
-    }}>{data => <Directory {...data} user={user} tab={tab} />}</Load>
+    <Connections owner={owner} tab={tab} user={user} />
     {!user && tab === 'find' && <InviteFriend owner={owner} />}
   </main>;
 }
 
-function Directory({ owner, following: initial, followers, user, tab }: Network & { user: string | null; tab: string }) {
+type DirectoryProps = { owner: string; tab: string; user: string | null };
+
+export function Connections(props: DirectoryProps) {
+  return <Load key={props.owner} pending="Checking connections…" failure="Couldn’t load connections." read={async () => {
+    const [following, followers] = await Promise.all([getFollowing(props.owner), getFollowers(props.owner)]);
+    return { following, followers };
+  }}>{data => <Directory {...data} {...props} />}</Load>;
+}
+
+// Keep successful profile opens only for the current session. Never store a raw query.
+const recents = new WeakMap<Session, string[]>();
+function RecentPeople({ recent, forget }: { recent: string[]; forget: (name?: string) => void }) {
+  const { state } = useLocation();
+  return !recent.length ? null : <section className="recent-people">
+    <div className="people-section"><h2>Recent</h2><button aria-label="Clear recent people" onClick={() => forget()}>Clear all</button></div>
+    {recent.map(n => <div className="friend-row" key={n}>
+      <Link className="friend-link" state={{ ...state, returnBack: true, directory: true }} to={'/friends?user=' + encodeURIComponent(n)}>
+        <i className="ph ph-clock-counter-clockwise" aria-hidden="true" /><b>@{n}</b>
+      </Link>
+      <button className="friend-hide" aria-label={'Remove ' + n + ' from recent people'} onClick={() => forget(n)}>
+        <i className="ph ph-x" aria-hidden="true" />
+      </button>
+    </div>)}
+  </section>;
+}
+
+function Directory({ owner, following: initial, followers, user, tab }: Network & DirectoryProps) {
+  const session = useAuth().session!;
+  const [{ recent, profile }, remember] = useState({ recent: recents.get(session) ?? [], profile: user });
+  if (profile !== user) remember({ recent: recents.get(session) ?? [], profile: user });
+  function forget(name?: string) {
+    const next = name ? recent.filter(n => n !== name) : [];
+    recents.set(session, next);
+    remember({ recent: next, profile });
+  }
+  const [expanded, seeAll] = useState(false);
   const [following, update] = useState(initial);
   const [busy, pending] = useState('');
   const [added, announce] = useState('');
@@ -160,12 +194,18 @@ function Directory({ owner, following: initial, followers, user, tab }: Network 
   const { state } = useLocation();
   // Router replacements are transitions and can lag rapid input. Keep the field synchronous.
   const [{ term, scope }, type] = useState({ term: params.get('q') ?? '', scope: tab });
-  if (scope !== tab) type({ term: '', scope: tab });
+  if (scope !== tab) type({ term: params.get('q') ?? '', scope: tab });
   const q = (user ?? term).trim();
   const exact = handle.test(q) && q !== owner;
   const known = following.includes(q) || followers.includes(q);
-  const { status, names, retry } = useLookup(exact && (user || !known) ? q : '');
+  const { status, names, retry } = useLookup(exact && (user || (explore && !known)) ? q : '');
   const connects = names?.filter(n => n !== owner && n !== q);
+  const resolved = user && exact && (known || status === 'found');
+  useEffect(() => {
+    if (!resolved || !state?.directory) return;
+    const list = [q, ...(recents.get(session) ?? []).filter(n => n !== q)].slice(0, 5);
+    recents.set(session, list);
+  }, [session, q, resolved, state?.directory]);
   const [all, expand] = useState('');
   async function change(name: string, add: boolean) {
     pending(name);
@@ -257,11 +297,19 @@ function Directory({ owner, following: initial, followers, user, tab }: Network 
   const contacts = tab === 'followers' ? followers : tab === 'following' ? following :
     [...new Set([...following, ...followers])];
   const discovered = explore && friends?.following === following ? friends : undefined;
-  const similar = (discovered?.similar ?? []).filter(r => q || r.name !== added);
-  const others = following.filter(n => n !== added);
+  const fresh = (name: string) => !!q || !recent.includes(name);
+  const similar = (discovered?.similar ?? []).filter(r => fresh(r.name) && (q || r.name !== added));
+  const others = following.filter(n => n !== added && fresh(n));
   const suggestions = [...(discovered?.linked.keys() ?? [])]
-    .filter(n => !hidden.includes(n) && matches(n, q)).slice(0, 3);
-  const back = followers.filter(n => !following.includes(n) && !suggestions.includes(n) && !hidden.includes(n));
+    .filter(n => fresh(n) && !hidden.includes(n) && matches(n, q));
+  const back = followers.filter(n => fresh(n) && !following.includes(n) && !suggestions.includes(n) && !hidden.includes(n));
+  const recommendations = <>
+    {!!suggestions.length && <section><div className="people-section"><h2>Suggested for you</h2>
+      {!q && suggestions.length > 3 && <button aria-expanded={expanded} onClick={() => seeAll(!expanded)}>{expanded ? 'Show fewer' : 'See all'}</button>}</div>
+      {suggestions.slice(0, expanded || q ? suggestions.length : 3).map(n => row(n, 'Followed by @' + discovered?.linked.get(n), true))}
+    </section>}
+    {!q && explore && !!back.length && <section><h2>Follow back</h2>{back.slice(0, 3).map(n => row(n))}</section>}
+  </>;
   const results = contacts.filter(n => matches(n, q) && !suggestions.includes(n));
   return <>
     <AccountSearch label="Username to follow" value={term} set={value => {
@@ -273,14 +321,17 @@ function Directory({ owner, following: initial, followers, user, tab }: Network 
     }} />
     {notices}
     {q || !explore ? <div>
-      {q && !results.includes(q) && !suggestions.includes(q) && (known || status === 'found') && row(q)}
+      {explore && q && !results.includes(q) && !suggestions.includes(q) && (known || status === 'found') && row(q)}
       {results.map(n => {
         const match = similar.find(r => r.name === n)?.match;
         return row(n, match ? taste(match) : undefined);
       })}
-      {!results.length && !suggestions.length && !known && status !== 'found' && <p role="status" className="muted">{q ? problem :
+      {q && !explore && !results.length && <Link className="friend-more"
+        to={'/friends?q=' + encodeURIComponent(q)} state={state} replace>Search all people</Link>}
+      {!results.length && !suggestions.length && (!q || explore) && !known && status !== 'found' && <p role="status" className="muted">{q ? problem :
         tab === 'followers' ? 'No followers yet.' : 'You aren’t following anyone yet.'}</p>}
     </div> : <>
+      <RecentPeople recent={recent} forget={forget} />
       {!!similar.length && <section><h2>Similar tastes</h2>
         {similar.slice(0, 3).map(r => row(r.name, r.match!.overlap ? r.match!.overlap + ' places in common' : taste(r.match!)))}
       </section>}
@@ -290,10 +341,7 @@ function Directory({ owner, following: initial, followers, user, tab }: Network 
       </section>}
       {!contacts.length && <p className="muted">Enter an exact username or share your link to get started.</p>}
     </>}
-    {!!suggestions.length && <section><h2>Suggested for you</h2>
-      {suggestions.map(n => row(n, 'Followed by @' + discovered?.linked.get(n), true))}
-    </section>}
-    {!q && explore && !!back.length && <section><h2>Follow back</h2>{back.slice(0, 3).map(n => row(n))}</section>}
+    {recommendations}
   </>;
 }
 
@@ -341,7 +389,6 @@ export function PeoplePicker({ selected, onChange }: { selected: string[]; onCha
   const [order] = useState(selected);
   const { status, retry } = useLookup(handle.test(query) && query !== owner && !selected.includes(query) ? query : '');
   return <div className="guest-search">
-    <small>Only you see this list. Share the meal link to invite people.</small>
     <AccountSearch label="Find a guest" value={term} set={set} />
     <Load read={() => getFollowing(owner).catch(() => null)}>{names => {
       const choices = [...new Set([...order, ...(names ?? []), ...selected, ...(status === 'found' ? [query] : [])])]

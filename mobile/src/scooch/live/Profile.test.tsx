@@ -185,6 +185,8 @@ it('reviews retained data without signing out or showing private captions', asyn
     expect(screen.queryByText('Personal notes')).toBeNull();
     expect(service.logout).not.toHaveBeenCalled();
     await userEvent.click(screen.getByLabelText('Back'));
+    expect(screen.getByRole('heading', { name: 'Privacy' })).toBeVisible();
+    await userEvent.click(screen.getByLabelText('Back'));
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeVisible();
   } finally { read.mockRestore(); }
 });

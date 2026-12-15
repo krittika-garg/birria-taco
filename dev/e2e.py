@@ -29,11 +29,18 @@ def journey(page, base, password):
     expect(page).to_have_url(base + '/feed?following=1')
     bookmark = page.get_by_role('button', name='Save post for').first
     place = bookmark.get_attribute('aria-label').removeprefix('Save post for ')
-    for _ in range(3):
+    for count in range(1, 4):
+        # Saving reveals a receipt. Center the next control clear of the dock.
+        bookmark.evaluate("button => button.scrollIntoView({block: 'center', behavior: 'instant'})")
         bookmark.click()
+        expect(page.get_by_role('button', name='Remove saved post for')).to_have_count(count)
     dock.get_by_role('link', name='You').click()
     page.get_by_role('link', name=re.compile('^Saved posts')).click()
     expect(dock.get_by_role('link', name='You')).to_have_attribute('aria-current', 'page')
+    # The third post is below the lazy-load boundary in compact viewports.
+    rows = page.locator('[data-feed-row]')
+    expect(rows).to_have_count(3)
+    rows.last.scroll_into_view_if_needed()
     expect(page.get_by_role('article')).to_have_count(3)
     page.reload()
     query = page.get_by_label('Search saved activity')
@@ -107,17 +114,12 @@ def journey(page, base, password):
     expect(page.get_by_text('Gunpowder Dosa')).to_be_visible()
     page.goto(base + '/following')
     post = page.get_by_role('article').first
-    match = post.get_by_role('button', name='Taste match')
-    match.click()
     expect(post.get_by_text('5 shared places')).to_be_visible()
     expect(post.get_by_text('Predicted score')).to_be_visible()
     post.get_by_role('link', name='Plan a meal at').click()
     page.get_by_role('dialog').get_by_label('Close').click()
-    expect(match).to_have_attribute('aria-expanded', 'true')
     expect(post.get_by_text('5 shared places')).to_be_visible()
-    match.click()
-    expect(match).to_have_attribute('aria-expanded', 'false')
-    expect(post.locator('.activity-reveal')).to_have_css('height', '0px')
+    expect(post.get_by_text('Predicted score')).to_be_visible()
     page.goto(base + '/groups')
     page.get_by_role('link', name='With maya', exact=False).click()
     expect(page.get_by_text('Vote on a place')).to_be_visible()
@@ -126,7 +128,9 @@ def journey(page, base, password):
     tap('Explore restaurants')
     actions = page.locator('.meal-vote-tools').first.get_by_role('button')
     expect(actions).to_have_count(2)
-    shortlist, vote = [b.bounding_box() for b in actions.all()]
+    # Measure both controls in the same frame during the incoming transition.
+    shortlist, vote = actions.evaluate_all(
+        'buttons => buttons.map(b => b.getBoundingClientRect().toJSON())')
     assert abs(shortlist['y'] - vote['y']) <= 2, (shortlist, vote)
     assert min(shortlist['width'], vote['width']) >= 120, (shortlist, vote)
     assert min(shortlist['height'], vote['height']) >= 44, (shortlist, vote)

@@ -1,3 +1,5 @@
+import { preference } from './preferences';
+
 // Decode once, limit storage cost and strip the original file's GPS metadata.
 export async function photoBlob(file: File, limit = 1600) {
   const img = new Image();
@@ -20,7 +22,7 @@ export async function addVisitPhotos(existing: ArrayBuffer[], files: File[]) {
   if (files.length + existing.length > 6) throw Error('Choose up to 6 photos.');
   const photos = [...existing];
   for (const file of files) {
-    const photo = await (await photoBlob(file).catch(() => { throw Error('Choose a different photo.'); })).arrayBuffer();
+    const photo = await (await photoBlob(file, preference('compact') ? 960 : 1600).catch(() => { throw Error('Choose a different photo.'); })).arrayBuffer();
     const bytes = new Uint8Array(photo);
     if (!photos.some(p => p.byteLength === photo.byteLength && new Uint8Array(p).every((n, i) => bytes[i] === n))) {
       photos.push(photo);

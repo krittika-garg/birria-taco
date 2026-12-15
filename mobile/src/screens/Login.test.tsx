@@ -214,11 +214,13 @@ describe('live signup', () => {
     expect(await screen.findByTestId('where')).toHaveTextContent(from);
   });
 
-  it('keeps a pending reply while changing accounts without exposing its contents', async () => {
-    const from = '/groups/abc#reply=maya&answer=Going&plus=1&schedule=123';
+  it.each([
+    '/groups/abc#reply=maya&answer=Going&plus=1&schedule=123',
+    '/groups/abc#reply=~times&ref=poll&version=1&source=adfe143423765987&revision=1&times=2027-05-01T19%3A30%3A00.000Z',
+  ])('keeps a pending reply while changing accounts without exposing its contents', async from => {
     renderLogin({ from }, true);
     expect(screen.getByText('Sign in as the host to review this reply.')).toBeVisible();
-    expect(document.body.innerText ?? document.body.textContent).not.toMatch(/maya|Going/);
+    expect(document.body.innerText ?? document.body.textContent).not.toMatch(/maya|Going|adfe1434|2027-05-01/);
     await logIn();
     expect(await screen.findByTestId('where')).toHaveTextContent(from);
   });
@@ -273,4 +275,17 @@ describe('live signup', () => {
     await userEvent.click(screen.getByText('Take the taste quiz'));
     expect(screen.getByText('Skip')).toHaveAttribute('href', '/list');
   });
+});
+
+it('can forget a login shortcut without granting access or preloading a password', async () => {
+  localStorage.setItem('scooch.rememberHandle', 'maya');
+  renderLogin(undefined, true);
+  await userEvent.click(screen.getByText('Continue as @maya'));
+  expect(screen.getByLabelText('Username')).toHaveValue('maya');
+  expect(screen.getByLabelText('Password')).toHaveValue('');
+  expect(screen.getByRole('button', { name: 'Log in' })).toBeDisabled();
+  await userEvent.click(screen.getByLabelText('Back'));
+  await userEvent.click(screen.getByText('Forget username'));
+  expect(localStorage.getItem('scooch.rememberHandle')).toBeNull();
+  expect(mocked.login).not.toHaveBeenCalled();
 });

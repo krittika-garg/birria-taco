@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/useAuth';
 import { returnTo } from '../auth/returnTo';
+import { EditProfile, readDetails } from '../scooch/live/EditProfile';
 import { Around, areas } from '../scooch/live/FoodStream';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -25,8 +26,11 @@ export function Onboarding() {
 function FirstRun() {
   const session = useAuth().session!;
   const navigate = useNavigate();
+  const [details, update] = useState(() => readDetails(session.username));
   return <main className="screen onboarding first-run">
-    <h1 className="muted">Welcome, @{session.username}</h1>
+    <header className="first-account"><h1 className="muted">Welcome, @{session.username}</h1>
+      <EditProfile setup username={session.username} details={details} onSave={update} />
+    </header>
     <Around choose={n => {
       areas.set(session, n);
       navigate('/feed', { replace: true });
@@ -197,7 +201,7 @@ function Result({ back, result, profile }: { back: string; result: QuizResult; p
     <main className="screen onboarding">
       <p className="eyebrow">Your taste type</p>
       <h1 className="display quiz-type">{result.type}</h1>
-      {result.words.length > 0 && <p className="quiz-words">{result.words.join(' · ')}</p>}
+      {result.words.length > 0 && <p className="quiz-words">{result.words.join(', ')}</p>}
       <section className="stack tight" aria-labelledby="top-cuisines">
         <h2 id="top-cuisines" className="display small">Top cuisines</h2>
         {top.length === 0 ? (

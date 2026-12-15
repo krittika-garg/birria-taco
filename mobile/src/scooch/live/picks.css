@@ -6,7 +6,7 @@
 .sc .picks small, .pick-why small { display: block; color: var(--label-2); font: 400 14px/19px var(--font-sans); }
 .sc .picks h2 { font: 650 23px/28px var(--font-serif); letter-spacing: -.04em; margin: 0 0 12px; }
 .picks .pick-source, .pick-setting, .pick-taste, .pick-undo { justify-content: space-between; gap: 12px; }
-.sc .pick-source button, .sc .pick-choose button, .sc .pick-foot > *, .sc .pick-setting button, .sc .pick-undo button, .sc .pick-taste {
+.sc .pick-source button, .sc .pick-choose button, .sc .pick-foot > :is(a,button), .sc .pick-setting button, .sc .pick-undo button, .sc .pick-taste {
   display: flex; align-items: center; gap: 7px; min-height: 44px; min-width: 44px; color: var(--plate-blue); font-size: 15px; font-weight: 600;
 }
 .sc .pick-source button, .sc .pick-choose button { color: var(--label); font-size: 16px; text-align: left; }
@@ -39,10 +39,8 @@
 .sc .place-details:not(:has(.place-cover img[data-loaded])) .venue-bar > button, .sc .venue-bar[data-compact] > button { background: var(--bg); color: var(--label); }
 .sc .picks .pick-range,.sc .pick-none { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sc .picks .pick-range { margin-top: -18px; }
-.sc .picks .pick-range select, .sc .picks .pick-none :is(a,button) { display: flex; align-items: center; min-height: 44px; flex: none; font: 600 16px var(--font-sans); color: var(--plate-blue); background: transparent; border: 0; }
-.sc .picks .pick-range select { text-align: right; }
+.sc .picks .pick-none :is(a,button) { display: flex; align-items: center; min-height: 44px; flex: none; font: 600 16px var(--font-sans); color: var(--plate-blue); background: transparent; border: 0; }
 .rank-address { display: block; text-align: center; color: var(--label-2); font-size: 14px; }
-.sc .picks .pick-range select { height: 44px; }
 .pick-card > a { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .pick-card > a img { pointer-events: none; }
 .sc .picks .pick-toast {
@@ -56,3 +54,10 @@
   .pick-card > a { transition: opacity .15s; }
   .pick-card > a:active { opacity: .7; }
 }
+.sc .radius-choice { display: flex; gap: 3px; border-radius: 13px; padding: 3px; background: var(--surface-2); }
+.sc .radius-choice button { flex: 1; min-height: 44px; font: 550 14px var(--font-sans); border-radius: 10px; }
+.sc .radius-choice button[aria-pressed=true] { background: var(--bg); box-shadow: 0 1px 4px #1111; }
+@media (prefers-reduced-motion:no-preference) { .radius-choice button { transition: background-color .15s ease-out; } }
+.sc .pick-foot { flex-wrap: wrap; gap: 0 6px; }
+.sc .pick-foot > :is(a,button) { gap: 4px; }
+@media (max-width:350px) { .sc .pick-foot > :is(a,button) { font-size: 14px; } }

@@ -38,7 +38,7 @@ export function RankSheet({ phase, busy, begin, answer, error, initial, another 
         {phase.kind === 'bucket' && <>
           <div className="rank-image"><Photo id={place.venue_id} /></div>
           <h1 className="pa-serif cr-t-title2">How was it?</h1>
-          {place.venue_id && <small className="rank-address"><Branch place={place} /></small>}
+          <small className="rank-address">{place.venue_id ? <Branch place={place} /> : [place.cuisine, place.city].filter(Boolean).join(", ")}</small>
           <fieldset className="cr-col verdicts" aria-label="How was it?">
             {(Object.keys(labels) as Bucket[]).map(bucket =>
               <label className="cr-row cr-t-headline" key={bucket}>

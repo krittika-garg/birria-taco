@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Composer, Cover, mealReference, type Pin, whenLabel } from './GroupPlan';
 
-type Fields = { title?: string; when: string; guests: string[]; pin: Pin; note: string; cover: number; fixed: boolean };
+type Fields = { options?: string[]; seats?: number; solo?: boolean; replyBy?: string; title?: string; when: string; guests: string[]; pin: Pin; note: string; cover: number; fixed: boolean };
 export type Draft = Fields & { key: string; updated: number };
 const prefix = (user: string) => 'scooch.mealDrafts.' + user + '.';
 const change = 'meal-drafts-changed';
@@ -69,7 +69,7 @@ export function DraftRows({ user }: { user: string }) {
         <span className="meal-cover"><Cover index={d.cover} venue={d.cover ? undefined : d.pin.venue} dish={d.pin.dish} /></span>
         <span className="meal-foot"><strong>{d.title || d.pin.name || 'Untitled meal'}</strong>
           {d.title && d.pin.name && <span>{d.pin.name}</span>}
-          <span>{Date.parse(d.when) > now ? whenLabel(d.when) : 'Choose a new time'}</span>
+          <span>{d.options?.length ? 'Choosing a time' : Date.parse(d.when) > now ? whenLabel(d.when) : 'Choose a new time'}</span>
           {d.guests.length > 0 && <span>{d.guests.slice(0, 2).map(n => '@' + n).join(', ')}{d.guests.length > 2 && ' +' + (d.guests.length - 2)}</span>}
         </span>
         <i className="ph ph-pencil-simple" aria-hidden="true" />

@@ -130,7 +130,7 @@ def _populate(app, password):
                 step = call(client, path, answer='worse')
             if i == 0:
                 call(client, '/notes', restaurant_id=rid,
-                     text='Demo · Try with friends')
+                     text='Try with friends')
         if name == 'maya':
             path = '/groups/' + group['_id']
             call(client, path + '/location', 'PUT', lat=40.73, lon=-74.0)

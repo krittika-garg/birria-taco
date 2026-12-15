@@ -46,7 +46,7 @@ it('uses exact venue and personal saved IDs even when the address is offline', a
   expect(screen.getByText('View meal')).toHaveAttribute('href', '/groups/m1');
   expect(await screen.findByText('Rank it')).toHaveAttribute('href', '/rank?id=s2');
   expect(screen.queryByText('Private reply')).toBeNull();
-  expect(screen.queryByText('Make a card')).toBeNull();
+  expect(screen.getByText('Make a card')).toBeVisible();
 });
 
 it('omits sharing from private visits', async () => {
@@ -54,6 +54,7 @@ it('omits sharing from private visits', async () => {
   open();
   expect(await screen.findByText('Private visit on this device')).toBeVisible();
   expect(screen.queryByLabelText('Share place Cafe')).toBeNull();
+  expect(screen.queryByText('Make a card')).toBeNull();
 });
 
 it('leaves no editing or sharing controls on a missing visit', async () => {

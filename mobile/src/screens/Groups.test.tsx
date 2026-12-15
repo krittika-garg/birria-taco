@@ -89,10 +89,10 @@ describe('Groups', () => {
     expect(screen.getByText('Loading your groups…')).toBeInTheDocument();
     const yours = await screen.findByRole('link', { name: /Your group/ });
     expect(yours).toHaveAttribute('href', '/groups/g1');
-    expect(yours).toHaveTextContent('2 members · ends in 42m');
+    expect(yours).toHaveTextContent('2 membersEnds in 42m');
     const other = screen.getByRole('link', { name: /Hosted by dan/ });
     expect(other).toHaveAttribute('href', '/groups/g2');
-    expect(other).toHaveTextContent('3 members · ends in 1h 30m');
+    expect(other).toHaveTextContent('3 membersEnds in 1h 30m');
   });
 
   it('says so when there are no groups', async () => {
@@ -354,6 +354,7 @@ it('resumes just this account’s unsent meal with changed guests, selected dish
   await userEvent.click(await screen.findByText('Who to invite'));
   await userEvent.click(await screen.findByLabelText('@maya'));
   await userEvent.click(screen.getByLabelText('@dan'));
+  await userEvent.click(screen.getByText('Done'));
   await userEvent.type(screen.getByLabelText('Note for guests'), 'Window');
   start.unmount();
   expect(drafts('anu')).toMatchObject([{ pin: { name: 'Cafe', venue: 'v2', dish: 'Margherita' }, guests: ['dan'] }]);

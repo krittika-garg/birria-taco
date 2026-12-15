@@ -1,3 +1,4 @@
+import { SearchPicker } from './SearchPicker';
 import { CopyText } from './CopyText';
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useHref, useLocation, useSearchParams } from 'react-router-dom';
@@ -57,7 +58,7 @@ export function SendGuide({ rows }: { rows: Restaurant[] }) {
   useLayoutEffect(() => { if (open) ref.current?.showModal(); }, [open]);
   if (!ids.length) return null;
   return <>
-    <button className="send-guide" aria-haspopup="dialog" onClick={() => show(true)}><i className="ph ph-export" />Share a guide</button>
+    <button className="send-guide" aria-haspopup="dialog" onClick={() => show(true)}><i aria-hidden="true" className="ph ph-export" />Share a guide</button>
     {open && <dialog ref={ref} className="venue-panel guide-export" aria-label="Share a guide" closedby="any" onClose={() => show(false)}
       onCancel={e => { e.preventDefault(); dismissPanel(e.currentTarget); }}>
       <header><h2>Share a guide</h2>
@@ -94,7 +95,7 @@ function Compose({ entries, total }: { entries: Entry[]; total: number }) {
   }
   if (!entries.length) return <p role="alert">No verified places to share. Close and try again.</p>;
   return <>
-    <p>Recipients sign in to open the guide. The link includes the title, checked places and dishes. Notes and ranks stay private.</p>
+    <p>Sign-in required. Notes and ranks stay private.</p>
     <input aria-label="Guide title" maxLength={50} value={name} onChange={e => { title(e.target.value); notify(''); }} />
     {total > entries.length && <small>Showing {entries.length} of {total}. Only the first {max} linked places can be included.</small>}
     <div className="guide-choices">
@@ -102,17 +103,24 @@ function Compose({ entries, total }: { entries: Entry[]; total: number }) {
         <label><Photo id={v.id} size={48} dish={picks.get(v.id) || undefined} link={false} food />
           <span>{v.name}<small>{v.address}</small></span>
           <input type="checkbox" checked={picks.has(v.id)} onChange={e => change(v.id, e.target.checked ? '' : undefined)} /></label>
-        {picks.has(v.id) && !!dishes.length && <select aria-label={'Dish at ' + v.name + ', ' + v.address}
-          value={picks.get(v.id)} onChange={e => change(v.id, e.target.value)}>
-          <option value="">Add a dish</option>{dishes.map(d => <option key={d}>{d}</option>)}</select>}
+        {picks.has(v.id) && !!dishes.length && <DishChoice venue={v} dishes={dishes}
+          value={picks.get(v.id)!} choose={dish => change(v.id, dish)} />}
       </div>)}
     </div>
+    <small role="status">{picks.size} {picks.size === 1 ? 'place' : 'places'} selected</small>
     {tooLong && <small role="alert">Choose fewer places or dishes for a shorter link.</small>}
     {status && <small role="status">{status}</small>}
     {status.startsWith('Select') && <CopyText label="Guide link" text={url} />}
     <footer><button className="cr-btn" disabled={disabled} onClick={() => send(true)}>Copy link</button>
       {typeof navigator.share === 'function' && <button className="cr-btn cr-btn--primary" disabled={disabled} onClick={() => send(false)}>Share</button>}</footer>
   </>;
+}
+
+function DishChoice({ venue, dishes, value, choose }: {
+  venue: Venue; dishes: string[]; value: string; choose: (dish: string) => void;
+}) {
+  return <SearchPicker title={'Dish at ' + venue.name} prompt="Add a dish" value={value} change={choose}
+    options={[{ id: '', name: 'No dish' }, ...dishes.map(d => ({ id: d, name: d }))]} />;
 }
 
 export function Guide({ store }: { store: Store }) {
@@ -188,9 +196,9 @@ function Stop({ entry: { venue: v, dish, missing }, existing }: { entry: Entry; 
       <Photo id={v.id} size={60} dish={dish} link={false} food />
       <span><b>{v.name}</b><small>{v.address}</small>{dish || (missing && 'Dish unavailable')}</span>
     </Link>
-    <div>{saved ? <Link to={'/saved/' + encodeURIComponent(saved._id)} state={state}>In Lists</Link> :
+    <div>{saved && <small>{saved.status === 'want_to_try' ? 'Want to try' : 'Visited'}</small>}{saved ? <Link to={'/saved/' + encodeURIComponent(saved._id)} state={state}>In Lists</Link> :
       <button aria-label={'Save ' + v.name + ' at ' + v.address} disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>}
-      <Link state={state} aria-label={'Plan a meal at ' + v.name} to={placeActions(v.name, v.id, saved?._id).plan}>Plan <i className="ph ph-arrow-up-right" /></Link>
+      <Link state={state} aria-label={'Plan a meal at ' + v.name} to={placeActions(v.name, v.id, saved?._id).plan}>Plan</Link>
     </div>
     {error && <p role="alert">Couldn’t save. Try again.</p>}
   </article>;

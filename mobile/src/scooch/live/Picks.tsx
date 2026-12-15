@@ -1,6 +1,7 @@
+import { ConfirmVisit } from './ConfirmVisit';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { addRestaurant, getRankings, getTasteProfile, getVenue, listNeighborhoods, listRestaurants, searchVenues, type Restaurant } from '../../api/endpoints';
+import { addRestaurant, updateRestaurant, getRankings, getTasteProfile, getVenue, listNeighborhoods, listRestaurants, searchVenues, type Restaurant } from '../../api/endpoints';
 import { useAuth } from '../../auth/useAuth';
 import { NeighborhoodPicker } from '../../location/NeighborhoodPicker';
 import { Load } from './Load';
@@ -49,7 +50,7 @@ type Store = ReturnType<typeof usePicks>;
 
 function PickSettings({ store }: { store: Store }) {
   return <>
-    <p className="cr-t-sub">These changes apply to Picks on this device. Rankings, lists and meal votes stay the same.</p>
+    <p className="cr-t-sub">Picks on this device</p>
     {store.error && <p role="alert">{store.error}</p>}
     {(['exclude', 'hide', 'skip'] as const).map(kind => {
       const group = store.rows!.filter(r => r.kind === kind);
@@ -101,7 +102,8 @@ function Explore({ data, store }: { data: Signals; store: Store }) {
   const area = params.get('area');
   const [choosing, choose] = useState(false);
   const id = params.get('around') ?? data.anchors[0]?.place.venue_id;
-  const cold = !area && !id;
+  const view = params.has('view') && state?.mapCenter;
+  const cold = !area && !id && !view;
   const miles = Number(params.get('mi'));
   const cap = [1, 2, 5, 10].includes(miles) ? miles : 0;
   function setCap(value: number) {
@@ -122,14 +124,14 @@ function Explore({ data, store }: { data: Signals; store: Store }) {
   if (cold) return <>
     <section className="picks-cold">
       <h2>Where should we look?</h2>
-      <p>Choose a neighborhood or rank a place you’d revisit.</p>
     </section>
     {chooser}
     <Link to="/search" className="cr-btn cr-btn--primary">Find a place to rank</Link>
   </>;
-  return <Load key={area ?? id} pending="Finding places…" read={async () => {
+  return <Load key={view ? 'map' : area ?? id} pending="Finding places…" read={async () => {
     const hood = area ? (await listNeighborhoods()).find(n => n.code === area) : null;
-    const source = hood ? { location: hood.center, name: hood.name, address: 'Neighborhood center, ' + hood.borough, id: undefined } :
+    const source = view ? { location: view, name: 'map center', address: 'Straight-line distance', id: undefined } :
+      hood ? { location: hood.center, name: hood.name, address: 'Neighborhood center, ' + hood.borough, id: undefined } :
       !area && id ? await getVenue(id).catch(() => null) : null;
     if (!source) return null;
     const venues = await searchVenues({ near: source.location, limit: 50 });
@@ -140,10 +142,14 @@ function Explore({ data, store }: { data: Signals; store: Store }) {
     const offered = venues.filter(v => v.id !== source?.id && (!cap || (v.distanceKm != null && v.distanceKm <= cap * 1.609344)));
     const picks = recommend(offered, data);
     const empty = !picks.matched.length && !picks.browse.length;
+    if (choosing) return <>
+      <div className="pick-source cr-row"><h2>Starting point</h2><button onClick={() => choose(false)}>Cancel</button></div>
+      {chooser}
+    </>;
     return <>
       <div className="pick-source cr-row">
-        <button onClick={() => choose(!choosing)} aria-expanded={choosing}>
-          <i className="ph ph-map-pin" />From {source.name}<i className="ph ph-caret-down" />
+        <button onClick={() => choose(true)}>
+          <i className="ph ph-map-pin" />From {source.name}<i className="ph ph-pencil-simple" />
         </button>
         {!empty && <Link className="view-map cr-row" aria-label="Show map" replace state={state} to={'?' + params + '&map=1'}>
           <i className="ph ph-map-trifold" />Map
@@ -151,14 +157,13 @@ function Explore({ data, store }: { data: Signals; store: Store }) {
       </div>
       <div className="pick-range">
         <small>{source.address}</small>
-        <select aria-label="Maximum distance" value={cap} onChange={e => setCap(Number(e.target.value))}>
-          <option value={0}>Any distance</option>
-          {[1, 2, 5, 10].map(n => <option key={n} value={n}>Within {n} mi</option>)}
-        </select>
       </div>
-      {choosing && chooser}
+      <div className="radius-choice" role="group" aria-label="Maximum distance">
+        {[0, 1, 2, 5, 10].map(n => <button key={n} aria-pressed={cap === n} aria-label={n ? 'Within ' + n + ' mi' : 'Any distance'}
+          onClick={() => setCap(n)}>{n ? n + ' mi' : 'Any'}</button>)}
+      </div>
       {empty && !choosing && <div className="pick-none">
-        <small>No new places here.</small>
+        <small>{view && cap ? 'No new places within ' + cap + ' mi.' : 'No new places here.'}</small>
         <button onClick={() => cap ? setCap(0) : choose(true)}>{cap ? 'All distances' : 'Change area'}</button>
       </div>}
       <Results data={data} picks={picks} source={source.name} store={store} />
@@ -215,6 +220,7 @@ function Results({ data, picks, source, store }: {
 
 function PickCard({ pick, saved, inspect, added }: { pick: Pick; saved?: Restaurant; inspect: () => void; added: (r: Restaurant) => void }) {
   const { venue, reason } = pick;
+  const navigate = useNavigate();
   const distance = milesAway(pick);
   const { state } = useLocation();
   const tab = state?.tab ?? 'search';
@@ -226,6 +232,16 @@ function PickCard({ pick, saved, inspect, added }: { pick: Pick; saved?: Restaur
   useEffect(() => cancel, []);
   const [busy, pending] = useState(false);
   const [error, fail] = useState(false);
+  async function visit() {
+    pending(true);
+    fail(false);
+    try {
+      const row = saved ? await updateRestaurant({ ...saved, status: 'visited' }) :
+        await addRestaurant({ name: venue.name, city: 'New York', venueId: venue.id, status: 'visited' });
+      navigate('/rank?id=' + encodeURIComponent(row._id), { state: { returnBack: true, tab } });
+    } catch { fail(true); }
+    finally { pending(false); }
+  }
   async function bookmark() {
     pending(true);
     fail(false);
@@ -251,13 +267,14 @@ function PickCard({ pick, saved, inspect, added }: { pick: Pick; saved?: Restaur
       <span className="pick-copy">
         <span className="pick-heading"><b>{venue.name}</b>{distance && <span>{distance}</span>}</span>
         <span className="pick-caption">
-          <small>{[venue.cuisine, venue.address].filter(Boolean).join(' · ')}</small>
+          <small>{[venue.cuisine, venue.address].filter(Boolean).join(' at ')}</small>
           {reason && <span>{reason}</span>}
         </span>
       </span>
     </Link>
     <div className="pick-foot">
       <button onClick={inspect} aria-haspopup="dialog" aria-description={venue.name + ', ' + venue.address}>{reason ? 'Why this pick?' : 'Options'}</button>
+      <ConfirmVisit name={venue.name} address={venue.address} saved={!!saved} compact busy={busy} commit={visit} />
       {saved ? <Link state={{ returnBack: true, tab, previewName: venue.name }} to={'/saved/' + encodeURIComponent(saved._id)}>
         <i className="ph-fill ph-bookmark-simple" />Want to try</Link> :
         <button aria-label={'Save ' + venue.name + ' at ' + venue.address} disabled={busy} onClick={bookmark}>
@@ -290,7 +307,6 @@ function Why({ pick, source, close, store }: { pick: Pick; source: string; close
     {reason && <p>{evidence && reason.startsWith('You liked') ? evidence : reason + '. ' + evidence}</p>}
     <p>{milesAway(pick) ? milesAway(pick) + ' from ' + source + ' in a straight line.' :
       'Exploring from ' + source + '.'}</p>
-    <small>Hiding affects Picks on this device only.</small>
     {store.error && <p role="alert">{store.error}</p>}
     <div className="cr-col">
       <button className="cr-btn" onClick={() => dismissPanel(ref.current)}>Close</button>

@@ -38,8 +38,8 @@
 .sc .btn.primary, .sc a.btn.primary { background: var(--label); color: var(--bg); }
 .btn.link { background: none; text-decoration: underline; font-size: 15px; }
 button:disabled { opacity: .55; cursor: default; }
-.field :is(input,select,textarea), .taste-row select { min-height: 44px; padding: 12px; color: var(--label); background: var(--surface-2); border-radius: 14px; font: 400 16px/22px var(--font-sans); border: 1px solid transparent; }
-.field :is(input,select,textarea):focus-visible { outline: 2px solid var(--plate-blue); outline-offset: 0; }
+.field :is(input,textarea) { min-height: 44px; padding: 12px; color: var(--label); background: var(--surface-2); border-radius: 14px; font: 400 16px/22px var(--font-sans); border: 1px solid transparent; }
+.field :is(input,textarea):focus-visible { outline: 2px solid var(--plate-blue); outline-offset: 0; }
 .login input, .account-page input { font-size: 16px; }
 .field textarea { min-height: 110px; --qp-field: var(--surface-2); --qp-hair: none; }
 .avatars, .badges { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -119,7 +119,7 @@ button:disabled { opacity: .55; cursor: default; }
   .connections .avatar { width: 76px; height: 76px; font: 600 36px var(--font-serif); }
   .connections a { min-height: 44px; flex: 1; text-align: center; font-size: 14px; }
   .connections b { display: block; font-size: 20px; }
-  .account-page .cr-row-item, .account-page summary { min-height: 54px; font-size: 16px; }
+  .account-page .cr-row-item { min-height: 54px; font-size: 16px; }
   .login .logo { display: flex; flex-direction: column; gap: 18px; margin-bottom: 8px; }
   .login .logo .sco-icon { width: 48px; height: 48px; border-radius: 14px; }
   .login .logo .display { font-size: 34px; }
@@ -144,16 +144,13 @@ button:disabled { opacity: .55; cursor: default; }
   .account-top:not(:has(img)) div { width: 42px; margin: 0; background: none; font-size: 27px; justify-items: start; }
   .account-top:not(:has(img)) small { display: block; font-weight: 400; color: var(--label-2); }
   .account-top img { inset: 0; width: 100%; height: 100%; position: absolute; object-fit: cover; }
-  .account-top img + span { position: absolute; inset: auto 0 0; color: white; padding: 20px 10px 4px; background: linear-gradient(transparent,#000b); }
+  .account-top img[data-ready] + span { position: absolute; inset: auto 0 0; color: white; padding: 20px 10px 4px; background: linear-gradient(transparent,#000b); }
   .people-tabs { display: flex; border-bottom: 1px solid var(--line); }
   .people-tabs a { flex: 1; line-height: 44px; text-align: center; color: var(--muted); }
   .people-tabs [aria-current] { border-bottom: 2px solid; font-weight: 600; color: var(--label); }
   .account-page .cards { gap: 0; }
   .account-page .cards .card { background: transparent; border-radius: 0; border-bottom: 1px solid var(--line); padding: 12px 0; }
   .account-page .cr-search { height: 48px; }
-  .account-page summary { cursor: pointer; list-style: none; }
-  .account-page summary::-webkit-details-marker { display: none; }
-  details[open] .ph-caret-right { transform: rotate(90deg); }
   .account-page .cards .btn { background: transparent; color: var(--label-2); padding: 0 4px; font-size: 14px; }
   .account-page .cards .avatar { width: 36px; height: 36px; font: 600 15px var(--font-sans); color: var(--plate-blue); background: var(--plate-blue-soft); }
   .account-page .cards .card { padding-block: 6px; min-height: 56px; justify-content: center; }
@@ -174,13 +171,8 @@ button:disabled { opacity: .55; cursor: default; }
   .account-page .badge-tile progress { grid-row: 2; grid-column: 1/-1; width: 100%; }
   .account-page .badge-tile progress::-webkit-progress-bar { background: var(--fill); }
   .account-page .badge-tile progress::-webkit-progress-value { background: var(--plate-blue); }
-  .nearby .nearby-field :is(input,textarea,select) { appearance: none; min-height: 48px; font-size: 16px; width: 100%; }
-  .nearby .nearby-field:has(select) { position: relative; }
-  .nearby .nearby-field select { padding-right: 40px; }
-  .nearby .nearby-field:has(select)::after {
-    content: ""; position: absolute; right: 20px; bottom: 21px; width: 8px; height: 8px;
-    transform: rotate(45deg); border: solid currentColor; border-width: 0 2px 2px 0; pointer-events: none;
-  }
+  .nearby .nearby-field :is(input,textarea) { appearance: none; min-height: 48px; font-size: 16px; width: 100%; }
+  .nearby .nearby-field .discovery-field { min-height: 48px; text-align: left; color: var(--plate-blue); justify-content: space-between; }
   .nearby .small.display { color: var(--label); }
   .nearby .nearby-access { gap: 4px; }
   .nearby .nearby-panel, .nearby .nearby-panel form { gap: 8px; }
@@ -191,16 +183,14 @@ button:disabled { opacity: .55; cursor: default; }
   .nearby .nearby-field textarea:focus { border-color: var(--plate-blue); }
   .nearby .nearby-field { gap: 6px; }
   .nearby .nearby-counter { margin-top: -8px; }
-  .account-page .jar h2 { display: none; }
   @media (max-height: 740px) {
     .account-page { gap: 14px; padding-top: max(32px,env(safe-area-inset-top)); }
     .account-page .avatar { height: 60px; width: 60px; font-size: 28px; }
     .account-top div { aspect-ratio: 1; }
   }
-  .account-page .jar .row { justify-content: center; }
+  .account-page .jar .row { justify-content: space-between; flex-wrap: wrap; }
   .taste-page .account-heading .btn { padding: 0; background: none; }
   .taste-page .account-heading .btn span { display: none; }
-  .taste-row select { text-align: right; background: none; border: none; }
   .taste-save { position: sticky; top: env(safe-area-inset-top,0); background: inherit; padding: 4px 0; }
   .taste-editor .card { padding: 0; background: var(--bg); }
   .taste-editor .btn { padding-inline: 10px; font-size: 15px; min-height: 44px; }
@@ -222,13 +212,8 @@ button:disabled { opacity: .55; cursor: default; }
   .taste-page > .btn { justify-content: space-between; padding: 0; background: none; color: var(--plate-blue); }
   .taste-page > .btn::after { content: "→"; font-size: 21px; }
   .taste-editor .taste-save button:not(.btn) { min-height: 44px; padding: 0 4px; font-size: 15px; }
-  .taste-row { position: relative; }
-  .taste-row::after { content: ""; width: 7px; height: 7px; position: absolute; right: 3px;
-    transform: rotate(45deg); border: solid var(--label-2); border-width: 0 1.5px 1.5px 0; pointer-events: none; }
-  .taste-editor .taste-row select { min-height: 48px; font-size: 16px; appearance: none; width: 58%; padding-right: 20px; }
   .taste-editor .taste-chip { background: var(--surface); font-size: 15px; }
   .taste-editor .taste-chip[aria-pressed=true] { color: var(--bg); background: var(--label); }
-  .taste-row select:focus-visible { outline: 2px solid var(--plate-blue); }
   .onboarding { padding-bottom: max(24px,env(safe-area-inset-bottom)); }
   .onboarding .quiz-nav { margin-top: auto; }
   .onboarding .quiz-progress { appearance: none; height: 4px; background: var(--fill); border-radius: 3px; overflow: hidden; }
@@ -253,7 +238,6 @@ button:disabled { opacity: .55; cursor: default; }
   .wrapped .stat { display: flex; justify-content: space-between; gap: 12px; padding-block: 8px; }
   @media (prefers-reduced-motion: no-preference) {
     .quiz-question { animation: question-in .18s ease-out; }
-    .account-page summary i { transition: transform .18s ease-out; }
   }
   .taste-row { scroll-margin-top: 80px; }
   .screen.wrapped .stat { display: flex; justify-content: space-between; gap: 12px; }
@@ -312,3 +296,60 @@ button:disabled { opacity: .55; cursor: default; }
   .account-page .screen-head h2 + a { min-height: 44px; }
   .profile-visits:has(> h2:only-child) { display: none; }
 }
+
+.account-ui {
+  .keep-handle { display: flex; align-items: center; min-height: 44px; gap: 10px; font-size: 15px; }
+  .keep-handle input { width: 21px; height: 21px; accent-color: var(--plate-blue); appearance: auto; }
+  .first-account, .settings-owner, .settings-owner a { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .first-account { justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+  .first-account h1 { word-break: break-all; }
+  .first-account .edit-profile { flex: none; gap: 7px; color: var(--plate-blue); background: none; margin: 0; max-width: 100%; }
+  .first-account .avatar img { width: 100%; height: 100%; border-radius: inherit; }
+  .profile-editor .portrait-picker { position: relative; justify-self: center; }
+  .portrait-picker i { position: absolute; right: -3px; bottom: 0; display: grid; place-items: center; width: 32px; height: 32px;
+    background: var(--label); color: var(--bg); border-radius: 50%; border: 2px solid var(--bg); font-size: 18px; }
+  .account-bio a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--plate-blue); }
+  .account-bio small { display: block; color: var(--label-2); }
+  .account-page .profile-map { margin-left: auto; color: var(--plate-blue); }
+  .account-top:has(img) div:not(:has(img[data-ready])) { background: #e4ebfc; color: #1b387d; font: 650 38px/1 var(--font-serif); }
+  .settings-page { gap: 15px; }
+  .settings-page > h2 { margin: 6px 0 -7px; font: 560 15px/20px var(--font-sans); color: var(--label-2); }
+  .settings-page > .cr-list .cr-row-item { min-height: 48px; }
+  .settings-owner a { flex: 1; overflow-wrap: anywhere; }
+  .settings-owner .avatar { width: 52px; height: 52px; font-size: 22px; }
+  .settings-owner small, [role=switch] small { display: block; color: var(--label-2); font-size: 14px; }
+  .settings-owner .edit-profile { flex: none; padding: 0 12px; }
+  .setting-switch { background: var(--fill-2); width: 47px; height: 28px; border-radius: 22px; margin-left: auto; padding: 3px; flex: none; }
+  .setting-switch::before { content: ''; display: block; background: white; width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 1px 4px #0002; }
+  [aria-checked=true] > .setting-switch { background: var(--plate-blue); }
+  [aria-checked=true] > .setting-switch::before { transform: translateX(19px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .setting-switch::before { transition: transform .18s ease-out; }
+  }
+  .help-page section h2 { font-size: 19px; margin-bottom: 6px; }
+  .help-page section p { line-height: 1.4; }
+}
+.account-ui[data-display~=contrast] .sc { --label-2: #363532; --separator: #a2a09d; --plate-blue: #113776; }
+.account-ui[data-display~=counts] :is(button:has(.ph-heart),.response-mark) small { display: none; }
+.account-ui[data-display~=motion] .sc *, .account-ui[data-display~=motion] .sc *::before, .account-ui[data-display~=motion] .sc *::after {
+  animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important;
+}
+.account-ui .account-page .screen-head h1 {
+  min-width: 0; word-break: break-all; white-space: normal; line-height: 1.13;
+}
+.account-ui .account-page .screen-head a { flex-shrink: 0; }
+.account-ui .profile-actions button, .account-ui .first-account button { overflow-wrap: anywhere; white-space: normal; }
+.account-ui .account-bio, .account-ui .settings-owner span { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+.account-ui .visit-switch, .account-ui .visit-switch nav { display: flex; align-items: center; justify-content: space-between; }
+.account-ui .visit-switch { margin-bottom: 10px; }
+.account-ui .visit-switch :is(span, a) { color: var(--label-2); }
+.account-ui .visit-switch a { display: grid; place-items: center; width: 44px; height: 44px; }
+.account-ui .visit-switch a[aria-current] { color: var(--plate-blue); background: var(--plate-blue-soft); border-radius: 14px; }
+.account-ui .visit-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; }
+.account-ui .visit-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.account-ui .welcome-handle { padding: 10px 16px; height: auto; min-height: 52px; white-space: normal; word-break: break-word; }
+.account-ui .settings-owner span:not(.avatar) { word-break: break-all; }
+.account-ui .account-top img:not([data-ready]) { opacity: 0; }
+.account-ui .taste-picks small { font-size: 14px; line-height: 1.35; display: block; font-weight: 400; color: var(--label-2); }
+.account-ui .settings-owner .local-name { word-break: normal; overflow-wrap: anywhere; }
+.account-ui .taste-picks { display: flex; align-items: center; justify-content: space-between; min-height: 48px; color: var(--plate-blue); font-weight: 600; }

@@ -113,7 +113,8 @@ def visit_post(page):
     page.get_by_label('Caption').fill('Order the special')
     page.get_by_label('With whom').fill('@friend')
     page.get_by_label('Dish name').fill('House special')
-    upload = page.locator('input[type=file]')
+    expect(page.locator('input[type=file][capture=environment]')).to_have_count(1)
+    upload = page.locator('input[type=file][multiple]')
     upload.set_input_files({'name': 'bad.jpg', 'mimeType': 'image/jpeg',
                             'buffer': b'invalid image'})
     expect(page.get_by_role('alert')).to_be_visible()
@@ -244,9 +245,12 @@ def journey(page, origin):
     tap('Done')
     lists.pop('.pa-seg')
     current = layout([*lists, '.list-switch'])
-    # Live filters now use the full column and a 44px touch target.
-    lists['.ql-search']['height'] = 44
-    lists['.list-switch'] = {**lists['.ql-search'], 'y': 172, 'height': 45}
+    # Choose the list first, then search it. Keep full-width targets and
+    # assert the 10px header gap and 12px gap between scope and query.
+    header = lists['.sc__top']
+    switch_y = header['y'] + header['height'] + 10
+    lists['.list-switch'] = {**lists['.ql-search'], 'y': switch_y, 'height': 45}
+    lists['.ql-search'].update(y=switch_y + 45 + 12, height=44)
     assert current == lists, (current, lists)
 
     def shot(path, board):
@@ -352,11 +356,13 @@ def journey(page, origin):
     tap('Save note')
     expect(page.get_by_text('Window seat')).to_be_visible()
     tap('Log a visit')
+    page.get_by_role('dialog', name='Save visit').get_by_role('button', name='Save visit').click()
     tap('Would go back')
     tap('Next')
     tap('Back to my list')
     find('Mango Bar')
     tap('Log a visit')
+    page.get_by_role('dialog', name='Save visit').get_by_role('button', name='Save visit').click()
     tap('Would go back')
     tap('Next')
     tap('Too close to call')
@@ -396,7 +402,7 @@ def journey(page, origin):
     other.goto(invite)
     expect(other.get_by_text('Mango night', exact=True)).to_be_visible()
     other.get_by_role('link', name='Sign in to join').click()
-    expect(other.get_by_text('Meal invitation · Mango night')).to_be_visible()
+    expect(other.get_by_text('Invitation to Mango night')).to_be_visible()
     other.get_by_label('Back', exact=True).click()
     expect(other).to_have_url(invite)
     other.get_by_role('link', name='Sign in to join').click()
@@ -410,7 +416,7 @@ def journey(page, origin):
     expect(other.get_by_text('Joining as @friend')).to_be_visible()
     other.get_by_role('button', name='Switch account').click()
     other.get_by_role('dialog').get_by_role('button', name='Sign out').click()
-    expect(other.get_by_text('Meal invitation · Mango night')).to_be_visible()
+    expect(other.get_by_text('Invitation to Mango night')).to_be_visible()
     other.get_by_label('Username').fill('friend')
     other.get_by_label('Username').press('Enter')
     secret = other.get_by_label('Password', exact=True)
@@ -489,7 +495,7 @@ def journey(page, origin):
     page.get_by_role('button', name='Back', exact=True).click()
     expect(page.get_by_text('Private visits')).to_have_count(0)
     tap('You')
-    expect(page.get_by_text('@guest', exact=True)).to_be_visible()
+    expect(page.get_by_role('heading', name='@guest', level=1, exact=True)).to_be_visible()
     expect(page.get_by_text('Mango host')).to_have_count(0)
     expect(page.locator('.connections img')).to_have_count(0)
     expect(page.get_by_text('9 meals with Maya')).to_have_count(0)
@@ -504,7 +510,7 @@ def journey(page, origin):
     tap('Feed')
     expect(page.get_by_role('alert')).to_have_text('Couldn’t load friends’ rankings.')
     tap('Retry')
-    page.get_by_role('button', name='Taste match').first.click()
+    expect(page.get_by_role('button', name='Taste match')).to_have_count(0)
     expect(page.get_by_text('Mango Bar')).to_be_visible()
     expect(page.get_by_text('Window seat')).to_have_count(0)
 
@@ -558,14 +564,15 @@ def journey(page, origin):
     expect(dairy).to_have_attribute('aria-pressed', 'true')
     page.get_by_label('Discard diet and allergies').click()
     expect(dairy).to_have_attribute('aria-pressed', 'false')
-    page.get_by_label('Mexican', exact=True).select_option('love')
+    page.get_by_label('Mexican', exact=True).click()
+    page.get_by_role('dialog').get_by_role('button', name='Love', exact=True).click()
     page.get_by_role('button', name='Save cuisines').click()
     page.get_by_text('Saved', exact=True).wait_for()
     tap('vegan')
     page.get_by_role('button', name='Save diet and allergies').click()
     page.get_by_text('Saved', exact=True).nth(1).wait_for()
     page.reload()
-    expect(page.get_by_label('Mexican', exact=True)).to_have_value('love')
+    expect(page.get_by_role('button', name='Mexican', exact=True)).to_contain_text('Love')
     expect(page.get_by_text('vegan', exact=True)).to_have_attribute(
         'aria-pressed', 'true')
     tap('You')
@@ -590,7 +597,7 @@ def journey(page, origin):
     expect(page.get_by_text('Mango Bar')).to_be_visible()
     expect(page.get_by_text('Mango Cafe')).to_have_count(0)
     # The search bookmark persists without opening the venue. The in-list
-    # search includes both visited and unvisited places.
+    # search keeps its query when crossing to the matching list.
     tap('Search')
     page.get_by_label('Find the place').fill('Lemon')
     page.get_by_label('Save Lemon Deli to Want to try').click()
@@ -602,9 +609,16 @@ def journey(page, origin):
     expect(page.get_by_label('Find the place')).to_have_value('Lemon')
     tap('Lists')
     page.get_by_label('Search your lists').fill('Lemon')
+    expect(page.get_by_text('No matches')).to_be_visible()
+    expect(page.get_by_role('tab', name='Visited 0')).to_have_attribute('aria-selected', 'true')
+    page.get_by_role('link', name='Show in Want to try').click()
+    expect(page.get_by_role('tab', name='Want to try 1')).to_have_attribute('aria-selected', 'true')
+    expect(page.get_by_label('Search your lists')).to_have_value('Lemon')
     expect(page.get_by_text('Lemon Deli')).to_be_visible()
     expect(page.get_by_text('Mango Bar')).to_have_count(0)
     page.get_by_label('Search your lists').clear()
+    page.get_by_role('tab', name='Visited').click()
+    expect(page.get_by_text('Mango Bar')).to_be_visible()
     page.get_by_role('tab', name='Want to try').click()
     page.reload()
     expect(page.get_by_text('Lemon Deli')).to_be_visible()
@@ -614,6 +628,8 @@ def journey(page, origin):
     page.get_by_label('More options').click()
     page.get_by_label('Delete post').click()
     tap('Delete')
+    expect(page.get_by_text('No visits here yet')).to_be_visible()
+    page.get_by_label('Back to Feed', exact=True).click()
     expect(page.get_by_text('Private visits')).to_have_count(0)
     page.reload()
     expect(page.get_by_text('Private visits')).to_have_count(0)

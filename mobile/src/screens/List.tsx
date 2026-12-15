@@ -81,7 +81,7 @@ export function List() {
             <li key={r._id} className="card row">
               <div className="stack tight">
                 <span className="card-title">{r.name}</span>
-                <span className="muted small">{[r.cuisine, r.city].filter(Boolean).join(' · ')}</span>
+                <span className="muted small">{[r.cuisine, r.city].filter(Boolean).join(' in ')}</span>
               </div>
               {score !== undefined ? (
                 <span className="score">{score.toFixed(1)}</span>

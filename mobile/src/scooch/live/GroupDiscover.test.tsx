@@ -36,8 +36,8 @@ beforeEach(() => {
   service.getVenueMenu.mockResolvedValue(null);
 });
 
-function open(venue?: string) {
-  render(<AuthProvider><MemoryRouter initialEntries={[{ pathname: '/groups/meal/discover', state: { venue } }]}>
+function open(venue?: string, search = '') {
+  render(<AuthProvider><MemoryRouter initialEntries={[{ pathname: '/groups/meal/discover', search, state: { venue } }]}>
     <Routes><Route path="/groups/:id/discover" element={<GroupDiscover />} /></Routes>
   </MemoryRouter></AuthProvider>);
 }
@@ -91,7 +91,7 @@ it('recovers a failed query, uses the actual group pick and never treats a sugge
   service.searchVenues.mockRejectedValueOnce(new Error());
   open();
   await userEvent.click(await screen.findByText('Retry'));
-  expect(await screen.findByText('Group pick · Italian')).toBeVisible();
+  expect(await screen.findByText('Group pick for Italian')).toBeVisible();
   expect(screen.getAllByText('From the group’s saves')).toHaveLength(1);
   expect(service.getVenue).not.toHaveBeenCalledWith('r0');
   expect(service.searchVenues).toHaveBeenLastCalledWith({ near: { lat: 40.72, lon: -74.03 }, limit: 50 });
@@ -163,6 +163,45 @@ it('suppresses a deleted pin even while the catalog still returns it', async () 
   service.getVenue.mockRejectedValue(new ApiError(404, 'Gone'));
   open('v0');
   await screen.findByText('The original restaurant couldn’t be loaded.');
-  expect(screen.queryByText('French · 0 Main St')).toBeNull();
-  expect(screen.getByText('French · 1 Main St')).toBeVisible();
+  expect(screen.queryByText('French at 0 Main St')).toBeNull();
+  expect(screen.getByText('French at 1 Main St')).toBeVisible();
+});
+
+it('redirects a provisional time poll back to the meal without dates or voting', async () => {
+  localStorage.setItem('scooch.plans.v1.ana', JSON.stringify([{
+    id: group.id, when: group.expiresAt, times: [group.expiresAt], title: 'Supper',
+    pin: { name: 'Cafe' }, cover: 0, guests: [], hosting: true,
+  }]));
+  open();
+  expect(await screen.findByText('Choosing a time.')).toBeVisible();
+  expect(document.querySelector('time')).toBeNull();
+  expect(screen.queryByText('Vote')).toBeNull();
+  expect(service.searchVenues).not.toHaveBeenCalled();
+});
+
+it('shows only actual item prices and measures from a real midpoint in the shortlist', async () => {
+  service.getSuggestions.mockResolvedValue({
+    midpoint: { lat: 40.72, lon: -74.03 }, radiusKm: 5, pick: null, suggestions: [],
+  });
+  service.getVenueMenu.mockImplementation(async id => ({
+    checked_on: '', source_url: '', items: [{ section: 'Dinner', name: 'Ravioli', price_cents: id === 'v1' ? 1450 : undefined }],
+  }));
+  open('v1');
+  const entries = await screen.findAllByRole('article');
+  expect(await within(entries[0]).findByText('$14.50')).toBeVisible();
+  expect(within(entries[1]).queryByText(/\$/)).toBeNull();
+  await userEvent.click(within(entries[0]).getByText('Shortlist'));
+  await userEvent.click(screen.getByText('Shortlist 1'));
+  const kept = within((await screen.findAllByRole('article'))[0]);
+  expect(await kept.findByText('$14.50')).toBeVisible();
+  expect(kept.getByText(/from midpoint, straight line/)).toBeVisible();
+  expect(kept.getByText(/1 Main St/)).toBeVisible();
+});
+
+it('names the selected neighborhood even when no restaurants match it', async () => {
+  service.searchVenues.mockResolvedValue([]);
+  service.listNeighborhoods.mockResolvedValue([{ code: 'test', name: 'Chelsea', borough: 'Manhattan',
+    residential: true, center: { lat: 40.7, lon: -74 } }]);
+  open(undefined, '?area=test&food=French');
+  expect(await screen.findByRole('button', { name: /French in Chelsea/ })).toBeVisible();
 });

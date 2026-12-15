@@ -22,8 +22,8 @@ export function GuestReply({ invite }: { invite: Invitation }) {
   const fields = new URLSearchParams({ source, revision: String(revision),
     schedule: String(invite.schedule ?? 0), ref: invite.reference!, version: String(invite.revision ?? 0),
     answer: answer?.choice ?? '', plus: answer?.plus ? '1' : '0' });
-  const message = [name.trim() + ' · ' + answer?.choice, answer?.plus && 'Could I bring one more person?',
-    invite.title, when, invite.pin.name && (invite.fixed ? invite.pin.name : 'Suggested · ' + invite.pin.name), note.trim()].filter(Boolean).join('\n');
+  const message = [name.trim(), answer?.choice, answer?.plus && 'Could I bring one more person?',
+    invite.title, when, invite.pin.name && (invite.fixed ? invite.pin.name : 'Suggested place: ' + invite.pin.name), note.trim()].filter(Boolean).join('\n');
   return <>
     <button className="btn primary" aria-haspopup="dialog" onClick={() => { preview(false); show(true); }}>
       {revision ? 'Edit guest reply' : 'Reply as a guest'}
@@ -33,7 +33,6 @@ export function GuestReply({ invite }: { invite: Invitation }) {
         {review ? <>
           <h2>For @{host}</h2>
           <p className="guest-message">{message}</p>
-          <p className="meal-note">Send the message and link privately for the host to record. Clearing this form won’t recall a message.</p>
           <ShareText label={typeof navigator.share === 'function' ? 'Share reply' : 'Copy reply'} text={message + '\n' + location.origin + path + '#reply=~guest&' + fields} />
           <button className="btn" onClick={() => preview(false)}>Edit reply</button>
           <button className="btn link" onClick={() => {
@@ -42,11 +41,10 @@ export function GuestReply({ invite }: { invite: Invitation }) {
         </> : <>
           <h2>{invite.title}</h2>
           <p>{when}</p>
-          <Choices answer={answer} change={(choice, plus) => choose({ choice, plus, schedule: invite.schedule ?? 0 })} />
+          <Choices solo={invite.solo} answer={answer} change={(choice, plus) => choose({ choice, plus, schedule: invite.schedule ?? 0 })} />
           <input className="meal-copy" aria-label="Your name" placeholder="Your name" maxLength={48} value={name} onChange={e => identify(e.target.value)} />
           <textarea aria-label="Message for the host" className="meal-copy" value={note} maxLength={240}
             placeholder="Suggest a time or ask about food or access" onChange={e => write(e.target.value)} />
-          <p className="meal-note">You’ll share this yourself. Joining the vote requires an account.</p>
           <button className="btn primary" disabled={!answer || !name.trim()} onClick={() => { advance(n => n + 1); preview(true); }}>Review reply</button>
         </>}
       </div>
@@ -73,7 +71,7 @@ export function GuestReview({ plan, owner }: { plan: Plan; owner: string }) {
   const [opened] = useState(Date.now);
   const invalid = !source || !/^[a-f0-9]{16}$/.test(source) || !Number.isSafeInteger(revision) || revision <= 0 ||
     !plan.reference || fields.get('ref') !== plan.reference || fields.get('reply') !== '~guest' ||
-    (answer !== 'Going' && fields.get('plus') === '1') || !['0', '1'].includes(fields.get('plus') ?? '') || !['Going', 'Maybe', 'Can’t go'].includes(answer ?? '');
+    ((plan.solo || answer !== 'Going') && fields.get('plus') === '1') || !['0', '1'].includes(fields.get('plus') ?? '') || !['Going', 'Maybe', 'Can’t go'].includes(answer ?? '');
   const stale = plan.cancelled || fields.get('version') !== String(plan.revision ?? 0) ||
     fields.get('schedule') !== String(schedule) || Date.parse(plan.when) + 10800000 <= opened;
   const sameName = !saved && Object.values(book).some(r => r.guest?.toLowerCase() === guest.toLowerCase());
@@ -104,7 +102,7 @@ export function GuestReview({ plan, owner }: { plan: Plan; owner: string }) {
         </>}
         {sameName ? <p role="alert">Already listed. Edit their saved reply in Guests, or add a surname for another person.</p> :
           guest ? <ReviewReply name={key} incoming={incoming} saved={saved?.schedule === schedule ? saved : undefined} accept={accept} /> :
-          <strong>{answer}{incoming.plus && ' · +1 requested'}</strong>}
+          <strong>{answer}{incoming.plus && ' with a +1 request'}</strong>}
       </>}
     {error && <p role="alert">{error}</p>}
     <button className="btn link" onClick={dismiss}>Dismiss</button>

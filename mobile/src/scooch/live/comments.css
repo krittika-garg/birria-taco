@@ -113,3 +113,27 @@
 @keyframes thread-pop { 55% { transform: scale(1.14); } }
 @keyframes response-flash { 55% { background-color: color-mix(in srgb,var(--plate-blue) 7%,transparent); } to { background-color: transparent; } }
 .thread-body section:focus-visible { outline: 2px solid var(--plate-blue); outline-offset: -3px; }
+.thread-options blockquote {
+  border-radius: 0; background: none; border-left: 3px solid var(--plate-blue);
+  padding: 2px 12px; margin: 8px 0 14px; font: 580 20px/1.24 var(--font-serif);
+}
+.thread-options button:last-child { background: none; border-top: 1px solid var(--separator); border-radius: 0; }
+.thread-options[data-mode=share] > p { font-size: 14px; color: var(--label-2); }
+@media (prefers-reduced-motion:no-preference) {
+  .thread-options blockquote { animation: thread-quote 170ms ease-out; }
+}
+@keyframes thread-quote { from { opacity: .45; translate: 0 4px; } }
+.quick-comment { display:flex; justify-content:space-around; }
+.thread-body .quick-comment button { min-width:44px; min-height:44px; font-size:23px; }
+@media (max-height:500px) { .quick-comment {display:none;} }
+.discussion[data-compact] .quick-comment { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+ .quick-comment button { transition:scale 140ms ease-out; }
+ .quick-comment button:active { scale:1.25; }
+}
+.comment-mentions { display:flex; gap:4px; overflow:auto; }
+.comment-mentions button { color:var(--plate-blue); padding-inline:8px; }
+.response .response-mark { flex-direction:column; gap:0; }
+.response-mark small { font-size:11px; }
+.response .author-liked { display:flex; align-items:center; gap:5px; margin-top:4px; color:var(--label-2); font-size:12px; }
+.author-liked i { color:var(--plate-blue); }

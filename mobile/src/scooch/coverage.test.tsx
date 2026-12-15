@@ -29,3 +29,15 @@ it('keeps every screen reachable by ID with local images and no SMS destinations
     expect(html, id).not.toMatch(/type="tel"|href="sms:|reply stop|send code|text you the pick/i);
   }
 }, 15000);
+
+it('keeps dot separators out of authored screen copy and generated labels', () => {
+  // Check source templates, including conditional joins and CSS content.
+  // Never alter a real name, note, price or message at render time.
+  const files = import.meta.glob<string>(
+    ['/src/**/*.{ts,tsx,css,json,svg}', '!/src/**/*.test.*', '/index.html'],
+    { query: '?raw', import: 'default', eager: true },
+  );
+  const separator = /[\u00b7\u2022\u2027\u2219\u22c5]|&(?:middot|bull|sdot|#183|#8226|#x0*b7|#x2022);|\\u(?:00b7|2022)|\\(?:00b7|2022)\b/i;
+  expect(Object.keys(files).length).toBeGreaterThan(30);
+  expect(Object.keys(files).filter(file => separator.test(files[file]))).toEqual([]);
+});

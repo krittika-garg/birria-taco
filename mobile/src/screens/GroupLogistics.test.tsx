@@ -34,18 +34,18 @@ it('hands a guest reply to the host without sharing the invite token or placing 
   expect(localStorage.getItem('scooch.replies.alex')).toBeNull();
   view.unmount();
   const host = renderRoom('alex', url.hash);
-  expect(screen.getByText('RSVPs · 0 of 1')).toBeVisible();
+  expect(screen.getByText('0 of 1 RSVPs')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Record reply' }));
-  expect(screen.getByText('RSVPs · 1 of 1')).toBeVisible();
+  expect(screen.getByText('1 of 1 RSVPs')).toBeVisible();
   expect(screen.queryByText('Record reply')).toBeNull();
   await user.click(screen.getByText('You’re hosting'));
-  expect(screen.getByText(/Going · \+1 requested/)).toBeVisible();
-  await user.click(screen.getByText(/Going · \+1 requested/));
+  expect(screen.getByText(/Going with a \+1 request/)).toBeVisible();
+  await user.click(screen.getByText(/Going with a \+1 request/));
   await user.click(screen.getByText('Count +1'));
-  expect(screen.getByText(/Going · \+1 included/)).toBeVisible();
+  expect(screen.getByText(/Going with a \+1/)).toBeVisible();
   host.unmount();
   renderRoom('alex', '', 1);
-  await user.click(screen.getByText('RSVPs · 0 of 1'));
+  await user.click(screen.getByText('0 of 1 RSVPs'));
   expect(screen.getByText('Ask again')).toBeVisible();
 });
 
@@ -87,7 +87,7 @@ it('compares updates, blocks duplicates and older links, including a removed plu
   await user.click(screen.getByText('Record reply'));
   first.unmount();
   const update = renderRoom('alex', link(2));
-  expect(screen.getByText('Going · +1 requested')).toBeVisible();
+  expect(screen.getByText('Going with a +1 request')).toBeVisible();
   expect(screen.getByText('Going')).toBeVisible();
   await user.click(screen.getByText('Replace reply'));
   update.unmount();
@@ -98,7 +98,7 @@ it('compares updates, blocks duplicates and older links, including a removed plu
     expect(screen.getByText(reason)).toBeVisible();
     expect(screen.queryByText(/Record reply|Replace reply/)).toBeNull();
     await user.click(screen.getByText('Dismiss'));
-    expect(screen.getByText('RSVPs · 1 of 1')).toBeVisible();
+    expect(screen.getByText('1 of 1 RSVPs')).toBeVisible();
     view.unmount();
   }
   renderRoom('alex', '#reply=jonah&answer=Maybe&schedule=0');
@@ -119,4 +119,27 @@ it('confirms a repeated choice before rejecting a delayed change from the same g
   review('Maybe', 2);
   expect(screen.getByText(/newer reply/)).toBeVisible();
   expect(screen.queryByText('Replace reply')).toBeNull();
+});
+
+it('filters waiting guests without counting the host and preserves the roster after a response', async () => {
+  const user = userEvent.setup();
+  renderRoom('alex');
+  await user.click(screen.getByText('You’re hosting'));
+  await user.click(screen.getByRole('button', { name: 'Waiting (1)' }));
+  expect(screen.queryByText('@alex')).toBeNull();
+  await user.click(screen.getByText('@jonah'));
+  await user.click(screen.getByRole('button', { name: 'Going' }));
+  await user.click(screen.getByText('Done'));
+  expect(screen.getByRole('button', { name: 'Waiting (0)' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Going (1)' })).toHaveAttribute('aria-pressed', 'false');
+  expect(screen.getByText('@alex')).toBeVisible();
+});
+
+it('discloses a solo invitation before a member considers extra seats', async () => {
+  const user = userEvent.setup();
+  render(<MemoryRouter><Guestbook group={group} user="jonah" solo cover={0} faces={null}>{null}</Guestbook></MemoryRouter>);
+  await user.click(screen.getByText('Reply to the host'));
+  await user.click(screen.getByRole('button', { name: 'Going' }));
+  expect(screen.queryByLabelText('Request a plus one')).toBeNull();
+  expect(screen.getByText('One seat per invitation.')).toBeVisible();
 });

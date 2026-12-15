@@ -5,6 +5,8 @@ import { flushSync } from 'react-dom';
 import { applyComment, messages, StaleComment, type Change, type Draft, type Message, type SavedMessage } from './discussion';
 import { useCommentSheet } from './useCommentSheet';
 import { Conversation, type Action } from './CommentLine';
+import { getFollowing } from '../../api/endpoints';
+import { Load } from './Load';
 import './comments.css';
 
 type Props = {
@@ -59,7 +61,9 @@ export function Comments(props: Props) {
       {resume ? <span className="continue-draft">Continue draft</span> : <span><b>You</b> {rows[0].text}</span>}
     </button>}
     {open && <Sheet {...props} tapped={open === 'tap'} draft={draft} write={write} rows={rows} update={update} blocked={blocked}
-      close={() => { show(null); opener.current?.focus({ preventScroll: true }); onDismiss?.(); }} />}
+      close={() => { if (open === 'key') opener.current?.focus({ preventScroll: true });
+        else opener.current?.blur();
+        show(null); onDismiss?.(); }} />}
   </>;
 }
 
@@ -80,6 +84,7 @@ function Sheet({ tapped, rows, owner, children, close, update, blocked, privateV
   const [menu, choose] = useState<{ row: Message; mode: 'more' | 'delete' | 'share' | 'copy' }>();
   const selected = menu?.row;
   const text = draft.edit?.text ?? draft.text;
+  const mention = /(?:^|\s)@([a-z0-9_.-]*)$/i.exec(text)?.[1];
   const reply = rows.find(m => m.id === draft.reply);
   const active = selected?.id ?? draft.edit?.id ?? reply?.id ?? focus;
   const stale = 'Comment changed elsewhere. Reload to see the latest.';
@@ -193,13 +198,13 @@ function Sheet({ tapped, rows, owner, children, close, update, blocked, privateV
       </header>
       <section ref={scroll} tabIndex={0} aria-label="Thread" hidden={!!menu} aria-live="polite">
         <div className="thread-context">{children}</div>
-        <Conversation rows={rows} active={active} owner={owner ?? 'You'} act={act} disabled={busy || !!draft.edit || !!menu} />
+        <Conversation own={!!save && !plan} rows={rows} active={active} owner={owner ?? 'You'} act={act} disabled={busy || !!draft.edit || !!menu} />
       </section>
       {error || blocked ? <p className="thread-feedback" role="alert">{error || 'Draft not saved. Check device storage.'}</p> :
         hint && <div className="thread-feedback" role="status">{hint}
           {undo && <button disabled={busy} onClick={() => commit({ type: 'restore', row: undo })}>Undo</button>}
         </div>}
-      {menu && selected ? <div className="thread-options">
+      {menu && selected ? <div className="thread-options" data-mode={menu.mode}>
         {menu.mode === 'copy' ? <CopyText label="Copy this comment" text={selected.text} /> :
           <blockquote>{selected.text}</blockquote>}
         {menu.mode === 'more' ? <>
@@ -221,13 +226,27 @@ function Sheet({ tapped, rows, owner, children, close, update, blocked, privateV
           </> : <p>Select and copy the text above.</p>}
         <button disabled={busy} onClick={cancel}>{menu.mode === 'delete' ? 'Keep' : 'Cancel'}</button>
       </div> : <footer>
-        {save && <small><i className="ph ph-lock-simple" />{!!text && !blocked && 'Draft saved · '}Only you on this device</small>}
+        {save && <small><i className="ph ph-lock-simple" />{text && !blocked ? 'Draft saved' : 'Only you can see these comments'}</small>}
         {(draft.edit || draft.reply) && <div className="thread-target">
           <span>{draft.edit ? 'Editing comment' : 'Replying to'} <b>{draft.edit?.before ?? reply?.text ?? 'Removed comment'}</b></span>
           <button aria-label={draft.edit ? 'Cancel edit' : 'Cancel reply'}
             onClick={() => { write(draft.edit ? { ...draft, edit: undefined } : { text: draft.text }); fail(''); focusEditor(); }}>
             <i className="ph ph-x" />
           </button>
+        </div>}
+        {save && owner && mention !== undefined && <Load read={async () => {
+          try { return await getFollowing(owner); } catch { return []; }
+        }}>{people => {
+          const results = people?.filter(name => name.toLowerCase().startsWith(mention.toLowerCase())).slice(0, 5);
+          return results?.length ? <div className="comment-mentions">{results.map(name => {
+            const next = text.slice(0, text.length - mention.length) + name + ' ';
+            return <button key={name} disabled={next.length > 500} onMouseDown={e => e.preventDefault()}
+              onClick={() => { change(next); focusEditor(); }}>@{name}</button>;
+          })}</div> : null;
+        }}</Load>}
+        {save && !text && !draft.edit && <div className="quick-comment" role="group" aria-label="Add emoji">
+          {['❤️','🔥','😋','😍','👏','@'].map(emoji => <button key={emoji} disabled={busy}
+            onMouseDown={e => e.preventDefault()} onClick={() => { change(emoji); focusEditor(); }}>{emoji}</button>)}
         </div>}
         <form aria-busy={busy} onClick={e => { if (e.target === e.currentTarget) focusEditor(); }} onSubmit={e => { e.preventDefault(); submit(); }}>
           <textarea ref={input} rows={1} maxLength={500} readOnly={busy} aria-label={draft.edit ? 'Edit comment' : 'Add a comment'}

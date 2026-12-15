@@ -1,5 +1,5 @@
+import { BookmarkFolder } from './BookmarkFolder';
 import { feedArchive } from './routes';
-import type { Session } from '../../api/client';
 import { useAuth } from '../../auth/useAuth';
 import { FoodStream, FoodTitle, getSelectedDish, useFeedVenue } from './FoodStream';
 import { Photo } from './Photo';
@@ -31,13 +31,10 @@ export function Prediction({ id }: { id: string }) {
 
 const reactions = { liked: 'would go back', fine: 'would try somewhere else', disliked: 'would skip it' };
 
-// Returning from a plan should reopen the specific comparisons the diner was making.
-const comparisons = new WeakMap<Session, Set<string>>();
+type Change = Partial<Pick<Reaction, 'saved' | 'liked' | 'comments' | 'bookmark' | 'favorite' | 'folder'>>;
 
-type Change = Partial<Pick<Reaction, 'saved' | 'liked' | 'comments' | 'bookmark' | 'favorite'>>;
-
-function Ranking({ event, record, update, archive, options, refresh, library }: {
-  library?: Restaurant[]; options?: ReactNode; refresh: () => void;
+function Ranking({ compare, records, event, record, update, archive, options, refresh, library }: {
+  compare: typeof getSimilarity; records: Reaction[]; library?: Restaurant[]; options?: ReactNode; refresh: () => void;
   event: RankingEvent; record?: Reaction; archive: boolean;
   update: (name: string, change: Change) => void;
 }) {
@@ -46,21 +43,18 @@ function Ranking({ event, record, update, archive, options, refresh, library }: 
   const { search } = useLocation();
   const inSaved = feedArchive(new URLSearchParams(search)) === 'Saved posts';
   const key = eventKey(event);
-  const [open, setOpen] = useState<boolean | undefined>(() => comparisons.get(session)?.has(key) || undefined);
   const [error, setError] = useState(false);
+  const receipt = useRef<HTMLAnchorElement>(null);
   const [notice, setNotice] = useState<'saved' | 'liked'>();
   useEffect(() => {
     if (!notice) return;
+    const link = receipt.current;
+    if (link && link.getBoundingClientRect().bottom > innerHeight - 96) {
+      link.scrollIntoView?.({ block: 'nearest', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    }
     const timer = setTimeout(() => setNotice(undefined), 3200);
     return () => clearTimeout(timer);
   }, [notice]);
-  function toggle() {
-    const expanded = comparisons.get(session) ?? new Set();
-    if (open) expanded.delete(key);
-    else expanded.add(key);
-    comparisons.set(session, expanded);
-    setOpen(!open);
-  }
   const [visible, show] = useState(typeof IntersectionObserver === 'undefined');
   const [currentDish, selectDish] = useState(() => getSelectedDish(session, restaurantId));
   const venue = useFeedVenue(restaurantId, visible);
@@ -80,7 +74,8 @@ function Ranking({ event, record, update, archive, options, refresh, library }: 
   return <div ref={row} data-feed-row={key} className="activity-entry">
     {visible && <Load read={read} failure="Couldn’t load this restaurant.">{({ name, score, method }) => {
       const chosen = archive && record ? new URLSearchParams(search).has('liked')
-        ? record.favorite : record.bookmark ?? record.favorite : undefined;
+        ? record.favorite : new URLSearchParams(search).has('saved') ? record.bookmark :
+          record.discussion ?? record.bookmark ?? record.favorite : undefined;
       const branch = venue?.name === name && (!chosen || chosen.venue === venue.id) ? venue : undefined;
       const venueId = chosen ? chosen.venue : branch?.id;
       const dish = chosen ? chosen.dish : currentDish;
@@ -96,9 +91,13 @@ function Ranking({ event, record, update, archive, options, refresh, library }: 
           if (active) pulse(button, field === 'liked');
         } catch { setError(true); }
       }
-      const taste = <button className="activity-match" aria-expanded={!!open} onClick={toggle}>
-        Taste match <i aria-hidden="true" className="ph ph-caret-down" />
-      </button>;
+      const taste = <div className="activity-detail cr-t-sub">
+        {score !== null && <b>{method === 'ranked' ? 'Your score' : 'Predicted score'} {score.toFixed(1)}/10</b>}
+        <Load read={() => compare(user)} failure="Couldn’t compare tastes.">{match =>
+          match?.method && match.method !== 'none' && match.overlap > 0 &&
+            <span>{match.overlap} shared {match.overlap === 1 ? 'place' : 'places'}</span>}
+        </Load>
+      </div>;
       return <ActivityPost origin={inSaved ? 'me' : 'feed'} food={!archive && <FoodTitle taste={taste} onDish={selectDish} id={restaurantId} author={user} name={name} venue={branch} from={'/feed' + search} />} options={options} from={'/feed' + search} author={'@' + user} authorTo={'/friends?user=' + encodeURIComponent(user)}
         place={name} to={path} dish={dish} date={rankedAt} detail={reactions[bucket]}
         media={<Photo id={photo} food dish={dish} link={false} />}>
@@ -109,24 +108,28 @@ function Ranking({ event, record, update, archive, options, refresh, library }: 
         <div className="post-tools post-responses">
           <LiveComments thread={'ranking:' + key} owner={session.username} subject={name} initial={record?.comments} draft={record?.draft}
             plan={<Link to={placeActions(name, venueId).plan} state={{ returnBack: true, dish, companions: [user] }}>Plan with @{user}</Link>}
-            write={draft => updateReaction(session.username, event, name, { draft })}
+            write={draft => updateReaction(session.username, event, name, { draft,
+              ...(draft ? { discussion: { dish, venue: venueId, address: branch?.address ?? chosen?.address } } : {}) })}
             save={async change => changeRankingComment(session.username, event, name, change)} onDismiss={refresh}>
-            <Photo id={photo} food dish={dish} link={false} size={46} /><b>{name}</b><p>@{user} {reactions[bucket]}</p>
+            <Photo id={photo} food dish={dish} link={false} size={46} /><b>{name}</b><p>{dish && <>{dish}<br /></>}@{user} {reactions[bucket]}</p>
           </LiveComments>
           <button aria-label={'Like ' + name + ' on this device'} aria-pressed={!!record?.liked}
             onClick={e => react('liked', e.currentTarget)}>
-            <i className={(record?.liked ? 'ph-fill' : 'ph') + ' ph-heart'} />
+            <i className={(record?.liked ? 'ph-fill' : 'ph') + ' ph-heart'} />{record?.liked && <small>1</small>}
           </button>
-          <SharePlace name={name} venue={venueId} dish={dish} suggest />
+          <SharePlace name={name} venue={venueId} address={branch?.address ?? chosen?.address} dish={dish} suggest />
           <button aria-label={record?.saved ? 'Remove saved post for ' + name : 'Save post for ' + name}
             aria-pressed={!!record?.saved} onClick={e => react('saved', e.currentTarget)}>
             <i className={(record?.saved ? 'ph-fill' : 'ph') + ' ph-bookmark-simple'} />
           </button>
         </div>
         {error && <p role="alert">Couldn’t save. Check browser storage.</p>}
-        {notice && !inSaved && <Link className="post-receipt" state={{ from: '/feed' + search, returnBack: true }} to={'/feed?' + notice + '=1'}>
-          <span role="status">{notice === 'saved' ? 'Saved' : 'Liked'} on this device</span> View
+        {notice && !inSaved && <Link ref={receipt} className="post-receipt" state={{ from: '/feed' + search, returnBack: true }} to={'/feed?' + notice + '=1'}>
+          <Photo id={photo} food dish={(notice === 'saved' ? record?.bookmark : record?.favorite)?.dish} link={false} size={44} />
+          <span role="status"><b>{(notice === 'saved' ? record?.bookmark : record?.favorite)?.dish ?? name}</b>
+            {notice === 'saved' ? 'Saved' : 'Liked'} on this device</span> View
         </Link>}
+        {inSaved && record?.saved && <BookmarkFolder post={record} records={records} save={folder => update(name, { folder })} />}
         {inSaved && (venueId ?
           <KeepPlace name={name} venue={venueId} dish={dish} existing={library?.find(r => r.venue_id === venueId)} /> :
           <div className="keep-place"><Link to={path} state={{ tab: 'me', returnBack: true, from: '/feed' + search }}>
@@ -138,23 +141,12 @@ function Ranking({ event, record, update, archive, options, refresh, library }: 
             <i aria-hidden="true" className="ph ph-calendar-plus" /><span>Plan with @{user}</span>
           </Link>
         </div>}
-        <div className="activity-reveal" inert={!open}>
-          <div className="activity-detail cr-t-sub">
-            {open !== undefined && <>
-              {score !== null && <b>{method === 'ranked' ? 'Your score' : 'Predicted score'} {score.toFixed(1)}/10</b>}
-              <Load read={() => getSimilarity(user)} failure="Couldn’t compare your tastes.">{match =>
-                <span>{match.method === 'none' ? 'Not enough shared tastes yet.' :
-                  `${match.overlap} shared ${match.overlap === 1 ? 'place' : 'places'}`}</span>}
-              </Load>
-            </>}
-          </div>
-        </div>
       </ActivityPost>;
     }}</Load>}
   </div>;
 }
 
-const filters = ['following', 'saved', 'liked', 'comments', 'home'] as const;
+const filters = ['following', 'nearby', 'saved', 'liked', 'comments', 'home'] as const;
 type Filter = typeof filters[number];
 
 export function Feed() {
@@ -164,6 +156,15 @@ export function Feed() {
 
 function AccountFeed({ owner }: { owner: string }) {
   const [params] = useSearchParams();
+  // Visible posts by the same diner share a single comparison for this feed.
+  const [comparisons] = useState(() => new Map<string, ReturnType<typeof getSimilarity>>());
+  function compare(user: string) {
+    const known = comparisons.get(user);
+    if (known) return known;
+    const request = getSimilarity(user).catch(error => { comparisons.delete(user); throw error; });
+    comparisons.set(user, request);
+    return request;
+  }
   const friendsOrigin = { from: '/feed' + useLocation().search, tab: 'feed', returnBack: true };
   const filter = filters.find(key => params.has(key)) ?? 'home';
   const post = params.get('post');
@@ -203,7 +204,7 @@ function AccountFeed({ owner }: { owner: string }) {
   }, [checkLibrary]);
   const term = query.trim().toLowerCase();
   const matches = rows.filter(r => !term || [
-    r.name, '@' + r.user, ...(filter === 'liked' ? [r.favorite?.dish, r.favorite?.address] :
+    r.name, r.folder, '@' + r.user, ...(filter === 'liked' ? [r.favorite?.dish, r.favorite?.address] :
       [r.bookmark?.dish, r.bookmark?.address]), r.draft?.text, r.draft?.edit?.text,
     ...r.comments.map(m => typeof m === 'string' ? m : m.text),
   ].some(text => text?.toLowerCase().includes(term)));
@@ -213,7 +214,7 @@ function AccountFeed({ owner }: { owner: string }) {
     if (!archive && names?.includes(event.user)) {
       return key === undo ? <HiddenNotice key={key} name={event.user} undo={() => change(event.user, false)} /> : null;
     }
-    return <Ranking library={library} key={key} event={event} record={(archive ? rows : records).find(r => eventKey(r) === key)} archive={archive}
+    return <Ranking compare={compare} records={records} library={library} key={key} event={event} record={(archive ? rows : records).find(r => eventKey(r) === key)} archive={archive}
       refresh={() => setRecords(readReactions(owner))}
       options={archive ? undefined : <RankingOptions name={event.user} change={hide => {
         if (!change(event.user, hide)) return false;
@@ -228,6 +229,8 @@ function AccountFeed({ owner }: { owner: string }) {
     return <Link replace={switching} data-return={switching ? '' : undefined} state={switching ? state : undefined} to={key === 'home' ? '/feed' : '/feed?' + key + '=1'} onClick={() => setQuery('')}
       aria-current={key === filter && !item && !post ? 'page' : undefined}>{text}</Link>;
   }
+  if (params.has('visits')) return <MyVisits history={params.get('visits') === 'private' ? 'private' : 'public'} />;
+
   return <main className="sc__scroll activity-feed" key={reset + params.toString()}>
     {item || post ? <Heading title="Post" /> : page ?
       <Heading title={page} fallback={filter === 'comments' ? '/activity' : '/me'} /> : <>
@@ -239,6 +242,7 @@ function AccountFeed({ owner }: { owner: string }) {
       <nav className="feed-sections" aria-label="Feed views">
       {tab('home', 'For you')}
       {tab('following', 'Following')}
+      {tab('nearby', 'Nearby')}
       <Link to="/friends" state={friendsOrigin} aria-label="Find friends"><i className="ph ph-user-plus cr-ico" /></Link>
     </nav>
     </>}
@@ -248,9 +252,9 @@ function AccountFeed({ owner }: { owner: string }) {
         <span className="cr-t-foot">On this device</span>
       </div>
       {filter === 'comments' && <MyVisits commented />}
-      {!item && (rows.length > 2 || query) && <label className="cr-search">
+      {!item && (rows.length > 2 || query || rows.some(r => r.folder)) && <label className="cr-search">
         <i className="ph ph-magnifying-glass" />
-        <input className="query cr-grow" type="search" aria-label="Search saved activity" placeholder="Place, dish, person or comment"
+        <input className="query cr-grow" type="search" aria-label="Search saved activity" placeholder="Place, dish, folder or person"
           value={query} onChange={e => setQuery(e.target.value)} />
         {query && <button aria-label="Clear search" onClick={e => {
           setQuery('');
@@ -264,6 +268,8 @@ function AccountFeed({ owner }: { owner: string }) {
           filter === 'liked' ? 'Tap a heart to revisit a favorite.' : 'Comment on a friend’s ranking to find it here.'}</p>}
         {query ? <button onClick={() => setQuery('')}>Clear search</button> : tab('following', 'See what friends ranked')}
       </div>}
+    </section> : filter === 'nearby' ? <section className="activity-following">
+      <FoodStream nearby owner={owner} events={[]} render={card} empty={null} />
     </section> : <>
       <MyVisits home />
       <section className="activity-following">

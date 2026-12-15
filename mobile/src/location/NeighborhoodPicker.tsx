@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { listNeighborhoods, type Neighborhood } from '../api/endpoints';
-import { BOROUGHS } from '../api/vocab';
+import { SearchPicker } from '../scooch/live/SearchPicker';
 
 interface Props {
   onPick: (n: Neighborhood) => void;
@@ -19,7 +19,7 @@ type Load =
  * Pick a neighborhood by hand when GPS isn't available. Only residential
  * neighborhoods are offered, grouped by borough.
  */
-export function NeighborhoodPicker({ onPick, initial = '', placeholder = 'Select…', label = 'Choose your neighborhood' }: Props) {
+export function NeighborhoodPicker({ onPick, initial = '', label = 'Choose your neighborhood', placeholder = label }: Props) {
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
@@ -57,36 +57,10 @@ export function NeighborhoodPicker({ onPick, initial = '', placeholder = 'Select
 
   if (load.neighborhoods.length === 0) return <p className="muted">No neighborhoods to choose from.</p>;
 
-  const byCode = new Map(load.neighborhoods.map((n) => [n.code, n]));
-
-  return (
-    <label className="field">
-      {label}
-      <select
-        defaultValue={initial}
-        onChange={(e) => {
-          const n = byCode.get(e.target.value);
-          if (n) onPick(n);
-        }}
-      >
-        <option value="" disabled>
-          {placeholder}
-        </option>
-        {BOROUGHS.map((borough) => {
-          const inBorough = load.neighborhoods.filter((n) => n.borough === borough);
-          return (
-            inBorough.length > 0 && (
-              <optgroup key={borough} label={borough}>
-                {inBorough.map((n) => (
-                  <option key={n.code} value={n.code}>
-                    {n.name}
-                  </option>
-                ))}
-              </optgroup>
-            )
-          );
-        })}
-      </select>
-    </label>
-  );
+  return <SearchPicker value={initial} title={label} prompt={placeholder}
+    options={load.neighborhoods.map(n => ({ id: n.code, name: n.name, detail: n.borough }))}
+    change={code => {
+      const choice = load.neighborhoods.find(n => n.code === code);
+      if (choice) onPick(choice);
+    }} />;
 }

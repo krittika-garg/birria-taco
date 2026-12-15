@@ -48,3 +48,18 @@ it('protects a newer profile edit in another tab', async () => {
   expect(readDetails('amy').name).toBe('Updated name');
   expect(save).not.toHaveBeenCalled();
 });
+
+it('rejects unsafe links both when saving and when reading untrusted storage', async () => {
+  const saved = await edit();
+  const link = screen.getByLabelText('Website');
+  await userEvent.type(link, 'javascript:alert(1)');
+  await userEvent.click(screen.getByText('Save'));
+  expect(saved).not.toHaveBeenCalled();
+  expect(screen.getByRole('alert')).toHaveTextContent('HTTPS');
+  await userEvent.clear(link);
+  await userEvent.type(link, 'example.org');
+  await userEvent.click(screen.getByText('Save'));
+  expect(readDetails('amy').website).toBe('https://example.org/');
+  localStorage.setItem('scooch.profile.amy', JSON.stringify({ website: 'http://example.org' }));
+  expect(readDetails('amy').website).toBe('');
+});

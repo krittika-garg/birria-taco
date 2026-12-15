@@ -4,6 +4,7 @@ import { returnTo } from '../../auth/returnTo';
 function parent(from: string | null, directory: boolean, feed: boolean) {
   if (!directory && from?.startsWith('/friends?user=')) return [from, 'Profile'];
   if (directory) return ['/friends', 'Friends'];
+  if (from === '/search' || from?.startsWith('/search?')) return [from, 'Search'];
   if (from === '/me') return [from, 'You'];
   if (from === '/tonight') return [from, 'Tonight'];
   if (from === '/privacy') return [from, 'Privacy'];

@@ -86,7 +86,7 @@ it('lets the host maintain a named response after the voting session ends', asyn
   store('alex', 'dinner', { '~guest': { guest: 'Dee', choice: 'Going', plus: true, schedule: 0 } });
   const changed = vi.fn();
   const view = render(<SavedReplies id="dinner" user="alex" onChange={changed} />);
-  await user.click(screen.getByText('Saved RSVPs'));
+  expect(screen.getByText('Saved RSVPs')).toBeVisible();
   await user.click(screen.getByText('Dee'));
   await user.click(screen.getByText('Count +1'));
   expect(books('alex').dinner['~guest'].counted).toBe(true);

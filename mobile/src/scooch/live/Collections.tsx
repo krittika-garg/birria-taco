@@ -1,5 +1,6 @@
+import { ListStarters } from './ListStarters';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { Restaurant } from '../../api/endpoints';
 import { useAuth } from '../../auth/useAuth';
 import { dismissPanel } from './useNavigationMotion';
@@ -8,15 +9,30 @@ import { parseGuide, SendGuide } from './Guide';
 import { Photo } from './Photo';
 import { placeActions } from './placeActions';
 
-export type Collection = { id: string; name: string; note?: string; guide?: string; ids: string[] };
-const index = '/list?custom=all';
-const url = (id: string) => '/list?custom=' + encodeURIComponent(id);
+export type Collection = { id: string; name: string; note?: string; occasion?: string; guide?: string; ids: string[] };
+const occasions = ['Date night', 'With friends', 'Celebrations', 'Work meals'];
+
+// Group only explicitly tagged, private lists. Never infer intent from a venue or a shared title.
+export function withOccasions(items: Collection[]): Collection[] {
+  const owned = items.filter(c => !c.guide);
+  const groups = occasions.flatMap(value => {
+    const ids = new Set(owned.filter(c => c.occasion === value).flatMap(c => c.ids));
+    return ids.size ? [{ id: 'occasion-' + value, name: 'For ' + (value === 'With friends' ? 'friends' : value.toLowerCase()), ids: [...ids] }] : [];
+  });
+  return [...groups, ...owned];
+}
+
+export function customListPath(params: URLSearchParams, id = 'all') {
+  const next = new URLSearchParams(params);
+  next.set('custom', id);
+  return '/list?' + next;
+}
 
 function read(key: string): Collection[] | null {
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? '[]');
     if (Array.isArray(data) && data.every(c => typeof c?.id === 'string' && typeof c.name === 'string' && (c.guide == null || (typeof c.guide === 'string' && parseGuide(c.guide))) &&
-      (c.note == null || typeof c.note === 'string') && Array.isArray(c.ids) && c.ids.every((x: unknown) => typeof x === 'string'))) return data;
+      (c.occasion == null || occasions.includes(c.occasion)) && (c.note == null || typeof c.note === 'string') && Array.isArray(c.ids) && c.ids.every((x: unknown) => typeof x === 'string'))) return data;
   } catch { /* A denied or invalid store must never be overwritten. */ }
   return null;
 }
@@ -38,13 +54,15 @@ export function useCollections() {
 type Store = ReturnType<typeof useCollections>;
 const unavailable = 'Custom lists are unavailable. Check storage on this device.';
 
-function ListEditor({ store, current, places, place, close, start }: {
+export function ListEditor({ store, current, places, place, close, start }: {
   start?: string[]; store: Store; current?: Collection; places?: Restaurant[]; place?: Restaurant; close: () => void;
 }) {
+  const [params] = useSearchParams();
   const navigate = useNavigate();
   const dialog = useRef<HTMLDialogElement>(null);
   const items = store.items!.filter(c => !c.guide);
   const [name, type] = useState(current?.name ?? '');
+  const [occasion, tag] = useState(current?.occasion ?? '');
   const [note, annotate] = useState(current?.note ?? '');
   const [term, search] = useState('');
   const initial = place ? items.filter(c => c.ids.includes(place._id)).map(c => c.id) :
@@ -57,7 +75,7 @@ function ListEditor({ store, current, places, place, close, start }: {
   const title = place ? 'Add to a list' : current ? 'Edit list' : 'New list';
   const clean = name.trim();
   const duplicate = items.some(c => c.id !== current?.id && c.name.toLowerCase() === clean.toLowerCase());
-  const changed = clean !== (current?.name ?? '') || note.trim() !== (current?.note ?? '') ||
+  const changed = occasion !== (current?.occasion ?? '') || clean !== (current?.name ?? '') || note.trim() !== (current?.note ?? '') ||
     selected.length !== initial.length || selected.some(id => !initial.includes(id));
   const disabled = !changed || (!clean && !place) || duplicate;
   useLayoutEffect(() => { dialog.current!.showModal(); }, []);
@@ -78,14 +96,14 @@ function ListEditor({ store, current, places, place, close, start }: {
   function submit() {
     if (!deleting && disabled) return;
     let next = items.filter(c => c.id !== current?.id);
-    let path = index;
+    let path = customListPath(params);
     if (!deleting) {
       if (place) next = next.map(c => ({ ...c, ids: selected.includes(c.id) ?
         [...new Set([...c.ids, place._id])] : c.ids.filter(id => id !== place._id) }));
       if (clean) {
         const id = current?.id ?? crypto.getRandomValues(new Uint32Array(2)).join('-');
-        next.unshift({ id, name: clean, note: note.trim(), ids: place ? [place._id] : selected });
-        path = url(id);
+        next.unshift({ id, name: clean, note: note.trim(), occasion: occasion || undefined, ids: place ? [place._id] : selected });
+        path = customListPath(params, id);
       }
     }
     const issue = store.save([...next, ...store.items!.filter(c => c.guide)]);
@@ -109,12 +127,16 @@ function ListEditor({ store, current, places, place, close, start }: {
         {!!places && places.length > 5 && <input type="search" aria-label="Filter saved places" placeholder="Filter saved places"
           value={term} onChange={e => search(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }} />}
         <div className="list-choices">
+          {!place && <div className="list-occasion" role="group" aria-label="Occasion">
+            {occasions.map(value => <button type="button" key={value} aria-pressed={occasion === value}
+              onClick={() => tag(occasion === value ? '' : value)}>{value}</button>)}
+          </div>}
           {choices.map(c => <label key={c.id}><span>{c.name}{c.detail && <small>{c.detail}</small>}</span>
             <input type="checkbox" checked={selected.includes(c.id)} onChange={e => select(e.target.checked ?
               [...selected, c.id] : selected.filter(id => id !== c.id))} /></label>)}
           {term && !choices.length && <p role="status">No matching places</p>}
         </div>
-        <small>Only on this device{places && ' · ' + selected.length + ' selected'}</small>
+        {places && <small>{selected.length} selected</small>}
         {current && <button type="button" className="cr-btn cr-btn--danger" onClick={() => ask('delete')}>Delete list</button>}
       </form>
       {error && <p role="alert">{error}</p>}
@@ -148,6 +170,16 @@ export function Membership({ place }: { place: Restaurant }) {
   </>;
 }
 
+export function SaveSelection({ store, places, rows }: { store: Store; places: Restaurant[]; rows: Restaurant[] }) {
+  const [open, show] = useState(false);
+  return <div className="save-selection">
+    {store.items && <button aria-haspopup="dialog" onClick={() => show(true)}>
+      <i aria-hidden="true" className="ph ph-list-plus" />Save as list</button>}
+    <SendGuide rows={rows} />
+    {open && <ListEditor store={store} places={places} start={rows.map(r => r._id)} close={() => show(false)} />}
+  </div>;
+}
+
 function Cover({ places }: { places: Restaurant[] }) {
   return <span className="list-cover" aria-hidden="true">{places.slice(0, 2).map(r =>
     <span key={r._id} className="spot-thumb" data-letter={r.name[0]}><Photo id={r.venue_id} size={50} /></span>)}
@@ -155,8 +187,12 @@ function Cover({ places }: { places: Restaurant[] }) {
 }
 
 export function Collections({ store, places, current }: { store: Store; places: (Restaurant & { rank?: number })[]; current?: Collection }) {
+  const [params] = useSearchParams();
   const [editing, edit] = useState<string[]>();
+  const [target, manage] = useState<Collection>();
   if (!store.items) return <p role="status">{unavailable}</p>;
+  const kept = store.items.filter(c => !!c.guide);
+  const owned = store.items.filter(c => !c.guide);
   const members = (c: Collection) => places.filter(p => c.ids.includes(p._id));
   const rows = current && members(current);
   const ranked = places.filter(p => p.rank).slice(0, 3);
@@ -177,13 +213,13 @@ export function Collections({ store, places, current }: { store: Store; places: 
       {rows.map(r => <div className="cr-row" key={r._id}>
         <Link className="cr-row cr-grow" to={'/saved/' + encodeURIComponent(r._id)} state={{ tab: 'list', returnBack: true, previewName: r.name }}>
           <span className="spot-thumb" data-letter={r.name[0]}><Photo id={r.venue_id} size={50} /></span>
-          <span><b>{r.name}</b><small>{r.rank ? 'Your #' + r.rank + ' · ' : ''}{ambiguous(places, r) ? <Branch place={r} /> : r.cuisine || r.city}</small></span>
+          <span><b>{r.name}</b><small>{r.rank ? 'Your #' + r.rank : r.status === 'want_to_try' ? 'Want to try' : 'Visited'}<br />{ambiguous(places, r) ? <Branch place={r} /> : r.cuisine || r.city}</small></span>
         </Link>
         <Link className="collection-plan" aria-label={'Plan a meal at ' + r.name} state={{ returnBack: true }}
           to={placeActions(r.name, r.venue_id, r._id).plan}>Plan</Link>
       </div>)}
     </> : <>
-      {!store.items.length && (starters.length ? <>
+      {!owned.length && (starters.length ? <>
         <h2>Start with saved places</h2>
         {starters.map(({ name, group }) => <button className="cr-row list-starter" key={name}
           aria-haspopup="dialog" onClick={() => edit(group.map(p => p._id))}>
@@ -191,25 +227,33 @@ export function Collections({ store, places, current }: { store: Store; places: 
           <span className="cr-grow"><b>{name}</b><small>{group.slice(0, 2).map(p => p.name).join(', ')}{group.length > 2 && '…'}</small></span>
           <i className="ph ph-list-plus" />
         </button>)}
-      </> : <p>Group saved places and past visits for a night out.</p>)}
-      {store.items.map(c => {
-        if (c.guide) {
-          const picks = parseGuide(c.guide)!.items;
-          return <Link key={c.id} className="cr-row guide-link" to={'/list?guide=1' + c.guide}>
-            <span className="list-cover" aria-hidden="true">{picks.slice(0, 2).map(([id, dish]) =>
-              <span key={id} className="spot-thumb" data-letter={c.name[0]}><Photo id={id} dish={dish} link={false} food size={50} /></span>)}</span>
-            <span className="cr-grow">{c.name}<small>Shared guide · {picks.length} {picks.length === 1 ? 'place' : 'places'}</small></span>
-            <i className="ph ph-caret-right" /></Link>;
-        }
+      </> : null)}
+      {owned.map(c => {
         const list = members(c);
-        return <Link className="cr-row" to={url(c.id)} key={c.id}>
-          <Cover places={list} />
-          <span className="cr-grow"><b>{c.name}</b><small>{list.length} {list.length === 1 ? 'place' : 'places'}</small></span>
-          <i className="ph ph-caret-right" />
-        </Link>;
+        return <div className="cr-row" key={c.id}>
+          <Link className="cr-row cr-grow" to={customListPath(params, c.id)}>
+            <Cover places={list} />
+            <span className="cr-grow"><b>{c.name}</b><small>{c.occasion ? c.occasion + ', private' : 'Private'}, {list.length} {list.length === 1 ? 'place' : 'places'}</small></span>
+          </Link>
+          <button className="cr-icon-btn" aria-label={'Edit ' + c.name} aria-haspopup="dialog" onClick={() => manage(c)}>
+            <i className="ph ph-pencil-simple" /></button>
+        </div>;
+      })}
+      {!!kept.length && <h2>Kept guides</h2>}
+      {kept.map(c => {
+        const picks = parseGuide(c.guide!)!.items;
+        const overlap = picks.filter(([id]) => wants.some(r => r.venue_id === id)).length;
+        return <Link key={c.id} className="cr-row guide-link" to={'/list?guide=1' + c.guide}>
+          <span className="list-cover" aria-hidden="true">{picks.slice(0, 2).map(([id, dish]) =>
+            <span key={id} className="spot-thumb" data-letter={c.name[0]}><Photo id={id} dish={dish} link={false} food size={50} /></span>)}</span>
+          <span className="cr-grow"><b>{c.name}</b><small>Shared guide with {picks.length} {picks.length === 1 ? 'place' : 'places'}</small>
+            {!!overlap && <small>{overlap} in Want to try</small>}</span>
+          <i className="ph ph-caret-right" /></Link>;
       })}
     </>}
+    {!current && !!places.length && <ListStarters places={places} edit={edit} />}
     {!places.length && <Link className="collection-plan" to="/search">Find a place</Link>}
+    {target && <ListEditor store={store} current={target} places={places} close={() => manage(undefined)} />}
     {editing && <ListEditor store={store} current={current} start={current ? undefined : editing} places={places} close={() => edit(undefined)} />}
   </section>;
 }

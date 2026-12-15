@@ -1,3 +1,4 @@
+import { SearchPicker } from '../scooch/live/SearchPicker';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { returnTo } from '../auth/returnTo';
@@ -185,11 +186,11 @@ function NotesHere({ where }: { where: LatLon }) {
             <li key={note.id} className="card nearby-note">
               <span className="card-title">
                 {note.placeName}
-                {note.neighborhood && <span className="muted nearby-hood"> · {note.neighborhood.name}</span>}
+                {note.neighborhood && <span className="muted nearby-hood"> in {note.neighborhood.name}</span>}
               </span>
               <p className="nearby-note-text">{note.text}</p>
               <span className="muted small">
-                by @{note.author} · {leftAgo(note.createdAt, fetchedAt)} · about {note.distanceM} m away
+                by @{note.author} {leftAgo(note.createdAt, fetchedAt)}<br />About {note.distanceM} m away
               </span>
             </li>
           ))}
@@ -302,15 +303,12 @@ function LeaveNote({ here }: { here: LatLon | null }) {
 
       {options.length > 0 && (
         <form className="stack" onSubmit={submit}>
-          <label className="field nearby-field">
+          <div className="field nearby-field">
             Where
-            <select value={selected} onChange={(e) => setChoice(e.target.value)}>
-              {(places ?? []).map((p) => (
-                <option key={p._id} value={p._id}>{p.name}</option>
-              ))}
-              {here && <option value={HERE}>Here (your current location)</option>}
-            </select>
-          </label>
+            <SearchPicker title="Where" value={selected} change={setChoice} prompt="Choose a place"
+              options={[...(places ?? []).map(p => ({ id: p._id, name: p.name, detail: p.city })),
+                ...(here ? [{ id: HERE, name: 'Here (your current location)' }] : [])]} />
+          </div>
 
           {atHere && (
             <label className="field nearby-field">

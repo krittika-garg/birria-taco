@@ -1,7 +1,9 @@
+import { VisitPicker } from './VisitPicker';
+import { VisitNote } from './VisitNote';
 import { addVisitPhotos } from './visitPhotos';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { getFollowing, getVenueMenu, getRankings, listRestaurants } from '../../api/endpoints';
+import { getFollowing, getVenue, getVenueMenu, getRankings, listRestaurants } from '../../api/endpoints';
 import { useAuth } from '../../auth/useAuth';
 import { VenuePicker } from '../../components/VenuePicker';
 import type { Session } from '../../api/client';
@@ -9,7 +11,8 @@ import { dismissPanel } from './useNavigationMotion';
 import { Photo } from './Photo';
 import { Load } from './Load';
 import { DevicePostCard, PostPhoto } from './DevicePostCard';
-import { getPost, savePost, type DevicePost } from './postStore';
+import { getPost, savePost, VisitConflict, type DevicePost } from './postStore';
+import { PhotoEditor } from './PhotoEditor';
 import './post.css';
 
 function today(date = new Date()) {
@@ -28,25 +31,27 @@ export function PostComposer() {
   const [params] = useSearchParams();
   const owner = useAuth().session!.username;
   const edit = params.get('edit');
+  const [attempt, reload] = useState(0);
   const { state } = useLocation();
   const when = new Date(state?.mealWhen);
+  const startingDish = params.get('venue') && params.has('rank') && typeof state?.dish === 'string' ? state.dish.trim() : '';
   const fromMeal = typeof state?.fromMeal === 'string' ? state.fromMeal : undefined;
-  if (edit) return <Load key={edit} read={() => getPost(owner, edit)}>{post =>
-    post ? <Editor initial={post} owner={owner} /> :
+  if (edit) return <Load key={JSON.stringify([owner, edit, attempt])} read={() => getPost(owner, edit)}>{post =>
+    post ? <Editor initial={post} owner={owner} reload={() => reload(n => n + 1)} /> :
       <main className="screen"><h1>Post unavailable</h1><Link to="/feed">Back to feed</Link></main>}
   </Load>;
   return <Editor key={params.toString()} owner={owner} initial={{
     id: '', name: params.get('name')?.trim() ?? '', venue: params.get('venue') || undefined,
     saved: params.get('saved') || undefined, ranked: params.has('rank'), fromMeal,
     date: fromMeal && state?.mealWhen && when <= new Date() ? today(when) : today(), caption: '', companions: '',
-    photos: [], dishes: [], comments: [], private: false,
+    photos: [], dishes: startingDish ? [startingDish] : [], comments: [], private: false,
   }} />;
 }
 
 // Browser Back can bypass Cancel. Keep one interrupted visit in this signed-in session.
 const drafts = new WeakMap<Session, { key: string; post: DevicePost; dish: string }>();
 
-function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
+function Editor({ initial, owner, reload }: { reload?: () => void; initial: DevicePost; owner: string }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const session = useAuth().session!;
@@ -59,9 +64,20 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
     return last?.key === key ? last : undefined;
   });
   const [post, setPost] = useState(draft?.post ?? initial);
+  const [editingPhoto, editPhoto] = useState<number>();
   const [dish, setDish] = useState(draft?.dish ?? '');
+  const [friends, setFriends] = useState<string[]>([]);
+  useEffect(() => {
+    let active = true;
+    getFollowing(owner).then(rows => { if (active) setFriends(rows); }).catch(() => {});
+    return () => { active = false; };
+  }, [owner]);
+  const options = [...new Set([...members, ...friends.filter(name => name !== owner).map(name => '@' + name)])];
+  const names = post.companions.split(',').map(v => v.trim()).filter(Boolean);
+  const [pickingFriends, showFriends] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const dirty = !!dish.trim() || post.caption.trim() !== initial.caption.trim()
+  const dirty = post.labels !== initial.labels || post.privateNote !== initial.privateNote || JSON.stringify(post.photoNotes) !== JSON.stringify(initial.photoNotes)
+    || !!dish.trim() || post.caption.trim() !== initial.caption.trim()
     || post.companions.trim() !== initial.companions.trim() || post.date !== initial.date
     || post.private !== initial.private || post.photos.length !== initial.photos.length
     || post.photos.some((photo, i) => photo !== initial.photos[i])
@@ -77,13 +93,32 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
   const [review, setReview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [conflict, setConflict] = useState(false);
   const [allVisits, showVisits] = useState(false);
   const [manual, setManual] = useState<string>();
   const [selecting, setSelecting] = useState(!post.name);
   const discard = useRef<HTMLDialogElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
   const file = useRef<HTMLInputElement>(null);
-  const [removed, setRemoved] = useState<{ photo: ArrayBuffer; index: number }[]>([]);
+  const [removed, setRemoved] = useState<{ photo: ArrayBuffer; index: number; note?: NonNullable<DevicePost["photoNotes"]>[number] }[]>([]);
   const screen = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const editor = screen.current!.parentElement!;
+    function resize() {
+      const height = viewport?.height ?? innerHeight;
+      editor.style.setProperty('--edit-height', height + 'px');
+      editor.style.setProperty('--edit-lift', Math.max(0, innerHeight - height - (viewport?.offsetTop ?? 0)) + 'px');
+      editor.toggleAttribute('data-small', height < 470);
+      const field = document.activeElement;
+      if (field && editor.contains(field) && field.matches('input,textarea')) {
+        field.scrollIntoView?.({ block: 'nearest' });
+      }
+    }
+    resize();
+    viewport?.addEventListener('resize', resize);
+    return () => viewport?.removeEventListener('resize', resize);
+  }, []);
   const invalidDate = !post.date || post.date > today();
   const patch = (change: Partial<DevicePost>) => setPost(old => ({ ...old, ...change }));
   function choose(name: string, venue?: string, saved?: string, ranked = false) {
@@ -123,12 +158,29 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
     finally { setBusy(false); }
   }
   function undoRemoval() {
-    const { photo, index } = removed[removed.length - 1];
+    const { photo, index, note } = removed[removed.length - 1];
     const photos = [...post.photos];
     photos.splice(index, 0, photo);
-    patch({ photos });
+    const photoNotes = post.photos.map((_, i) => post.photoNotes?.[i]);
+    photoNotes.splice(index, 0, note);
+    patch({ photos, photoNotes });
     setRemoved(removed.slice(0, -1));
     setError('');
+  }
+  function reorder(index: number, target: number, note = post.photoNotes?.[index], replacement?: ArrayBuffer) {
+    const photos = [...post.photos];
+    const photoNotes = photos.map((_, i) => post.photoNotes?.[i]);
+    photos.splice(target, 0, ...photos.splice(index, 1));
+    if (replacement) photos[target] = replacement;
+    photoNotes.splice(index, 1);
+    photoNotes.splice(target, 0, note);
+    patch({ photos, photoNotes });
+    editPhoto(undefined);
+    requestAnimationFrame(() => {
+      const button = screen.current?.querySelectorAll<HTMLButtonElement>('.photo-edit')[target];
+      button?.focus({ preventScroll: true });
+      button?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    });
   }
   async function publish() {
     if (busy) return;
@@ -146,8 +198,9 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
         replace: true, state: { tab: state?.tab ?? 'groups', from: '/groups/' + encodeURIComponent(post.fromMeal), returnBack: true },
       });
       navigate('/feed', { replace: true, state: { postedId: id, posted: post.private ? 'Saved privately' : post.id ? 'Changes saved' : 'Visit saved' } });
-    } catch {
-      setError('Couldn’t save. Check storage and retry.');
+    } catch (error) {
+      if (error instanceof VisitConflict) setConflict(true);
+      else setError('Couldn’t save. Check storage and retry.');
       setBusy(false);
     }
   }
@@ -155,7 +208,7 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
   const hasContent = post.caption.trim() || post.photos.length || dishes.length;
   const ready = post.name && !invalidDate && hasContent;
   return <main className="post-editor" onKeyDown={e => {
-    if (e.key === 'Escape' && !discard.current?.open) cancel();
+    if (editingPhoto === undefined && e.key === 'Escape' && !discard.current?.open) cancel();
   }}>
     <header className="account-heading">
       <button className="cr-icon-btn" aria-label={review ? 'Edit post' : 'Cancel'} onClick={cancel} disabled={busy}>
@@ -165,7 +218,10 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
       {!selecting && !review && <button className="post-preview" disabled={!ready || busy}
         onClick={() => { setError(''); setReview(true); }}>Preview</button>}
     </header>
-    <section ref={screen}>
+    <section ref={screen} onFocus={e => {
+      const field = e.target;
+      if (field.matches('input,textarea')) requestAnimationFrame(() => field.scrollIntoView?.({ block: 'nearest' }));
+    }}>
       {selecting ? manual !== undefined ? <form className="stack" onSubmit={e => {
         e.preventDefault();
         if (manual.trim()) choose(manual.trim());
@@ -189,27 +245,43 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
       review ? <DevicePostCard preview={owner} post={{ ...post, dishes }} /> :
       <>
         <button className="post-place" onClick={() => setSelecting(true)}>
-          <Photo id={post.venue ?? post.saved} size={40} /><b>{post.name}</b><span>Change</span>
+          <Photo id={post.venue ?? post.saved} size={48} />
+          <div><b>{post.name}</b>
+            {post.venue && <Load key={post.venue} pending="" read={async () => {
+              try { return await getVenue(post.venue!); } catch { return null; }
+            }}>{branch => branch?.id === post.venue && branch?.address && <small>{branch.address}</small>}</Load>}
+          </div><span>Change</span>
         </button>
         <div className="post-content">
           <div className="post-strip">
             {post.photos.map((photo, i) => <div key={i}>
-              <PostPhoto photo={photo} alt={'Photo ' + (i + 1)} />
+              <button className="photo-edit" aria-label={'Edit photo ' + (i + 1)} aria-haspopup="dialog" disabled={busy} onClick={() => editPhoto(i)}>
+                <PostPhoto photo={photo} alt={'Photo ' + (i + 1)} />
+                <i className={'ph ' + (post.photoNotes?.[i]?.favorite ? 'ph-heart' : 'ph-pencil-simple')} />
+              </button>
               {post.photos.length > 1 && (i === 0 ? <span>Cover</span> :
                 <button className="move-photo" aria-label={'Make photo ' + (i + 1) + ' cover'} onClick={() => {
-                  patch({ photos: [photo, ...post.photos.filter((_, j) => i !== j)] });
-                  screen.current?.querySelector('.post-strip')?.scrollTo({ left: 0 });
+                  reorder(i, 0);
                 }}>Make cover</button>)}
               <button disabled={busy} onClick={() => {
-                setRemoved([...removed, { photo, index: i }]);
-                patch({ photos: post.photos.filter((_, j) => j !== i) });
+                setRemoved([...removed, { photo, index: i, note: post.photoNotes?.[i] }]);
+                patch({ photos: post.photos.filter((_, j) => j !== i),
+                  photoNotes: post.photoNotes?.filter((_, j) => j !== i) });
                 setError('');
               }}
                 aria-label={'Remove photo ' + (i + 1)}><i className="ph-bold ph-x" /></button>
             </div>)}
             {post.photos.length < 6 && <button aria-label={busy ? 'Preparing…' : 'Add photos'} onClick={() => file.current?.click()} disabled={busy}>
-              <i className="ph ph-camera" />{!post.photos.length && (busy ? 'Preparing…' : 'Add photos')}
+              <i className="ph ph-images" />{!post.photos.length && (busy ? 'Preparing…' : 'Add photos')}
             </button>}
+            {post.photos.length < 6 && <button className="use-camera" aria-label="Take a photo" disabled={busy} onClick={() => camera.current?.click()}>
+              <i className="ph ph-camera" />Camera
+            </button>}
+            <input hidden ref={camera} type="file" accept="image/*" capture="environment" onChange={e => {
+              const photo = e.target.files?.[0];
+              e.target.value = '';
+              if (photo) void addPhotos([photo]);
+            }} />
             <input hidden ref={file} type="file" accept="image/*" multiple onChange={e => {
               const files = Array.from(e.target.files ?? []);
               e.target.value = '';
@@ -227,9 +299,11 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
           const names = [...new Set([...(menu?.items.map(item => item.name) ?? []), ...post.dishes])];
           return <fieldset className="post-menu">
             <legend>What did you get?</legend>
-            {names.length > 2 && <button className="post-expand" aria-label={expanded ? 'Show less' : 'See all dishes'} aria-expanded={expanded}
-              onClick={() => setExpanded(!expanded)}>{expanded ? 'Show less' : 'See all'}</button>}
-            {names.filter((name, i) => expanded || i < 2 || post.dishes.includes(name)).map(name =>
+            {names.length > 2 && <button className="post-expand" aria-label="Choose dishes" aria-haspopup="dialog"
+              onClick={() => setExpanded(true)}>Choose dishes</button>}
+            {expanded && <VisitPicker title="Dishes" options={names} current={post.dishes}
+              save={dishes => patch({ dishes })} close={() => setExpanded(false)} />}
+            {names.filter((name, i) => i < 2 || post.dishes.includes(name)).map(name =>
               <label key={name}>{name}<input type="checkbox" checked={post.dishes.includes(name)} onChange={e =>
                 patch({ dishes: e.target.checked ? [...post.dishes, name] : post.dishes.filter(d => d !== name) })} /></label>)}
             <form onSubmit={e => {
@@ -253,20 +327,33 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
                 onChange={e => patch({ date: e.target.value })} />
             </span>
           </label>
-          <label><i className="ph ph-users" />With
-            <input aria-label="With whom" list="companions" placeholder="Add names" maxLength={180} value={post.companions}
-              onChange={e => patch({ companions: e.target.value })} />
+          <div className="visit-people">
+            <label><i className="ph ph-users" />With
+              <input aria-label="With whom" placeholder="Add names" maxLength={180} value={post.companions}
+                onChange={e => patch({ companions: e.target.value })} />
+            </label>
+            {options.length > 0 && <>
+              <button type="button" aria-label="Choose companions" aria-haspopup="dialog" onClick={() => showFriends(true)}>
+                <i aria-hidden="true" className="ph ph-user-plus" />
+              </button>
+              {pickingFriends && <VisitPicker title="Companions" current={names} options={options}
+                save={names => patch({ companions: names.join(', ') })} close={() => showFriends(false)} />}
+              {members.length > 0 && <div className="post-company">
+                {members.map(handle => {
+                  const selected = names.includes(handle);
+                  const next = (selected ? names.filter(v => v !== handle) : [...names, handle]).join(', ');
+                  return <button key={handle} disabled={next.length > 180} aria-pressed={selected}
+                    onClick={() => patch({ companions: next })}>
+                    <i className={'ph ' + (selected ? 'ph-check' : 'ph-plus')} />{handle}
+                  </button>;
+                })}
+              </div>}
+            </>}
+          </div>
+          <label><i className="ph ph-list-bullets" />Labels
+            <input aria-label="Labels" maxLength={100} placeholder="Brunch, date night" value={post.labels ?? ''} onChange={e => patch({ labels: e.target.value })} />
           </label>
-          {members.length > 0 && <div className="post-company">{members.map(handle => {
-            const names = post.companions.split(',').map(v => v.trim()).filter(Boolean);
-            const selected = names.includes(handle);
-            const next = (selected ? names.filter(v => v !== handle) : [...names, handle]).join(', ');
-            return <button key={handle} disabled={next.length > 180} aria-pressed={selected}
-              onClick={() => patch({ companions: next })}><i className={'ph ' + (selected ? 'ph-check' : 'ph-plus')} />{handle}</button>;
-          })}</div>}
-          <Load read={() => getFollowing(owner).catch(() => [])}>{people =>
-            <datalist id="companions">{people.map(name => <option key={name} value={'@' + name} />)}</datalist>}
-          </Load>
+          <VisitNote value={post.privateNote} update={privateNote => patch({ privateNote })} />
           <label><i className="ph ph-lock-simple" />Keep private
             <input type="checkbox" role="switch" aria-describedby="visit-scope" checked={post.private} onChange={e => patch({ private: e.target.checked })} />
           </label>
@@ -277,14 +364,17 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
       {error || 'Choose today or an earlier date.'}
     </p>}
     {!selecting && <footer>
+      {conflict ? <p role="alert">This visit changed or was deleted in another tab. Your edits haven’t been saved.</p> :
       <p className="cr-t-foot" id="visit-scope" aria-live="polite">
-        Only on this device. Nobody gets notified.<br />
-        {post.private ? 'In Private visits, hidden from Activity.' : 'Visible in your feed and Activity.'}
-      </p>
+        {post.private ? 'Private visits only on this device' : 'Your feed and Activity on this device'}
+      </p>}
+      {conflict ? <button className="btn primary" onClick={() => { clearDraft(); reload?.(); }}>Discard edits and reload</button> :
       <button className="btn primary" aria-describedby="visit-scope" disabled={busy || !ready} onClick={publish}>
         {!hasContent ? 'Add a dish, photo or caption' : post.id ? 'Save changes' : post.private ? 'Save privately' : 'Save visit'}
-      </button>
+      </button>}
     </footer>}
+    {editingPhoto !== undefined && <PhotoEditor post={post} index={editingPhoto}
+      close={() => editPhoto(undefined)} done={reorder} />}
     <dialog ref={discard} className="post-confirm" aria-label="Discard changes"
       onClick={e => { if (e.target === e.currentTarget) dismissPanel(e.currentTarget); }}
       onCancel={e => { e.preventDefault(); dismissPanel(e.currentTarget); }}>

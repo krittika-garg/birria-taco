@@ -49,7 +49,7 @@ describe('Wrapped', () => {
   it('shows a full year', async () => {
     mocked.getWrapped.mockResolvedValue(full);
     renderWrapped();
-    expect(await screen.findByText('Palate Wrapped · 2026')).toBeInTheDocument();
+    expect(await screen.findByText('Palate Wrapped 2026')).toBeInTheDocument();
     expect(screen.getByText('23')).toBeInTheDocument();
     expect(screen.getByText('places. 14 of them were Mexican.')).toBeInTheDocument();
     expect(screen.getByText('La Esquinita')).toBeInTheDocument();
@@ -63,7 +63,7 @@ describe('Wrapped', () => {
   it('asks for this year with the session username', async () => {
     mocked.getWrapped.mockResolvedValue(full);
     renderWrapped();
-    await screen.findByText('Palate Wrapped · 2026');
+    await screen.findByText('Palate Wrapped 2026');
     expect(mocked.getWrapped).toHaveBeenCalledWith('anu');
   });
 
@@ -85,7 +85,7 @@ describe('Wrapped', () => {
   it('hides the #1 card when there is no number 1, and shows Beat 0 when there is', async () => {
     mocked.getWrapped.mockResolvedValue({ ...full, number1: null });
     const { unmount } = renderWrapped();
-    await screen.findByText('Palate Wrapped · 2026');
+    await screen.findByText('Palate Wrapped 2026');
     expect(screen.queryByText('Your #1')).not.toBeInTheDocument();
     expect(screen.queryByText(/Beat/)).not.toBeInTheDocument();
     noNulls();
@@ -114,7 +114,7 @@ describe('Wrapped', () => {
   it('shows an empty year', async () => {
     mocked.getWrapped.mockResolvedValue(empty);
     renderWrapped();
-    expect(await screen.findByText('Palate Wrapped · 2026')).toBeInTheDocument();
+    expect(await screen.findByText('Palate Wrapped 2026')).toBeInTheDocument();
     expect(screen.getByText('0')).toBeInTheDocument();
     expect(screen.getByText('places.')).toBeInTheDocument();
     expect(screen.getByText('Rank a few places and your year fills in here.')).toBeInTheDocument();

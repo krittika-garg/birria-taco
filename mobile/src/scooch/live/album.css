@@ -70,3 +70,21 @@
 .recap-meal b { font: 620 21px/1.2 var(--font-serif); flex: 1; }
 .recap-meal small { display: block; margin-top: 4px; }
 .recap-page > h2 a { display: inline-block; min-height: 44px; }
+.album-undo { display: flex; justify-content: space-between; align-items: center; color: var(--label-2); }
+.album-undo button { min-height: 44px; color: var(--plate-blue); font-weight: 600; }
+.card-choices { flex: none; max-width: 100%; padding: 4px; gap: 8px; overflow: auto; }
+.card-choices button { position: relative; flex: none; }
+.card-choices b { position: absolute; right: 2px; top: 2px; display: grid; place-items: center; background: var(--plate-blue); color: white; border: 1px solid white; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; }
+.album-card footer a:only-child { background: var(--label); color: var(--surface); }
+@media (prefers-reduced-motion:no-preference) {
+  .album-undo, .card-choices b { animation: photo-ready 160ms ease-out; }
+  .card-choices button { transition: opacity 140ms, transform 130ms; }
+  .card-choices button:active { transform: scale(.975); }
+}
+
+.album-subject { display: grid; gap: 3px; padding: 4px 20px 14px; text-align: center; }
+.album-subject strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 21px/26px var(--font-serif); }
+.album-subject small { color: #dedbd7; }
+.card-caption { display:flex; gap:8px; max-width:100%; overflow:auto; padding-inline:16px; flex:none; scrollbar-width:none; }
+.card-caption button { min-height:44px; padding:6px 16px; flex:none; font-size:15px; border-radius:18px; max-width:82vw; overflow-wrap:anywhere; background:#ffffff8c; }
+.card-caption button[aria-pressed=true] { background:#211d19; color:#fff; }

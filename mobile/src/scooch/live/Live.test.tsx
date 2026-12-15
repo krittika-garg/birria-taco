@@ -57,6 +57,10 @@ it('opens a saved place, preserves its link and notes and answers a comparison',
   });
   const user = userEvent.setup();
   await user.click(await screen.findByText('Log a visit'));
+  expect(fetch.mock.calls.some(([, init]) => init.method === 'PUT')).toBe(false);
+  await user.click(within(screen.getByRole('dialog', { name: 'Save visit' })).getByText('Cancel'));
+  await user.click(screen.getByText('Log a visit'));
+  await user.click(screen.getByRole('button', { name: 'Save visit' }));
   const put = fetch.mock.calls.find(([, init]) => init.method === 'PUT')!;
   expect(JSON.parse(String(put[1].body))).toMatchObject({
     venue_id: 'v2', lat: 41, lon: -74, status: 'visited', notes: 'Window seat',
@@ -87,9 +91,8 @@ it('retries a failed feed without fixtures, loading only visible details on dema
   await screen.findByText('@alex');
   expect(await screen.findByText('Deli')).toBeVisible();
   expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-    '/api/feed', '/api/feed', '/api/predicted-score?restaurant_id=x',
+    '/api/feed', '/api/feed', '/api/predicted-score?restaurant_id=x', '/api/users/alex/similarity',
   ]);
-  await userEvent.click(screen.getByText('Taste match'));
   expect(await screen.findByText(/5 shared places/)).toBeVisible();
   expect(screen.getByText(/8.0\/10/)).toBeVisible();
   expect(fetch).toHaveBeenCalledTimes(4);
@@ -109,7 +112,7 @@ it('keeps links inside the authenticated app, including SVG seats', async () => 
   // Load the lazy Crew module before timing link rendering on a cold runner.
   await import('../views/planning');
   const fetch = open('/Crew', {});
-  await screen.findAllByRole('link');
+  await screen.findAllByRole('link', {}, { timeout: 3000 });
   const links = [...document.querySelectorAll('a[data-go]')];
   expect(links.some(a => a instanceof SVGElement)).toBe(true);
   for (const link of links) {
@@ -320,14 +323,18 @@ function customLists() {
   return open('/list?custom=all', libraryRoutes);
 }
 
-it('filters across both lists by cuisine without changing rank and keeps focus on clear', async () => {
+it('keeps text search inside each list while retaining the query when switching tabs', async () => {
   open('/list', libraryRoutes);
   const field = await screen.findByLabelText('Search your lists');
   await userEvent.type(field, 'french');
+  expect(screen.queryByText('Cafe')).toBeNull();
+  expect(screen.getByText('No matches')).toBeVisible();
+  await userEvent.click(screen.getByRole('tab', { name: /Want to try/ }));
   expect(await screen.findByText('Cafe')).toBeVisible();
   expect(screen.queryByText('Soup')).toBeNull();
   await userEvent.click(screen.getByLabelText('Clear search'));
-  expect(field).toHaveFocus();
+  expect(screen.getByRole('searchbox')).toHaveFocus();
+  await userEvent.click(screen.getByRole('tab', { name: /Visited/ }));
   expect(screen.getByLabelText('Ranked 1')).toBeVisible();
 });
 
@@ -428,7 +435,7 @@ it('filters Picks by actual distance and keeps the chosen branch through Save an
   const user = userEvent.setup();
   expect((await screen.findByText('3.1 mi')).parentElement).toHaveTextContent('Cafe');
   expect(screen.getByText('0.6 mi').closest('a')).toHaveAttribute('href', '/scooch/live/venue/v4');
-  await user.selectOptions(await screen.findByLabelText('Maximum distance'), '1');
+  await user.click(await screen.findByRole('button', { name: 'Within 1 mi' }));
   expect(screen.queryByLabelText('Save Cafe at 1 West Street')).toBeNull();
   await user.click(await screen.findByLabelText('Save Cafe at 1 East Street'));
   expect(JSON.parse(String(fetch.mock.calls.find(([, init]) => init.method === 'POST')![1].body))).toMatchObject({ venue_id: 'v4' });
@@ -451,8 +458,11 @@ it('asks for a neighborhood without inventing a personal match or requesting GPS
 it('keeps category filters independent of text search and retains overall rank positions', async () => {
   open('/list', { ...libraryRoutes, 'GET /rankings': { rankings: [{ restaurant_id: 'other' }, { restaurant_id: 'r1' }] } });
   const user = userEvent.setup();
-  const filter = await screen.findByLabelText('Filter by cuisine');
-  await user.selectOptions(filter, 'Thai');
+  const filter = await screen.findByLabelText('Filter and sort');
+  await user.click(filter);
+  const sheet = within(screen.getByRole('dialog', { name: 'List filters' }));
+  expect(sheet.queryByText('French')).toBeNull();
+  await user.click(sheet.getByRole('button', { name: 'Thai' }));
   expect(screen.getByLabelText('Ranked 2')).toBeVisible();
   await user.type(screen.getByLabelText('Search your lists'), 'Cafe');
   expect(screen.getByText('No matches')).toBeVisible();
@@ -460,7 +470,7 @@ it('keeps category filters independent of text search and retains overall rank p
   expect(screen.getByLabelText('Ranked 2')).toBeVisible();
   await user.click(screen.getByRole('tab', { name: /Want to try/ }));
   expect(screen.getByText('No matches')).toBeVisible();
-  await user.click(screen.getByLabelText('Clear cuisine'));
+  await user.click(screen.getByText('Show all cuisines'));
   expect(screen.getByText('Cafe')).toBeVisible();
 });
 
@@ -496,4 +506,34 @@ it('recovers an incomplete guide from a fresh entry without venue reads or savin
   await userEvent.click(screen.getByRole('link', { name: 'Browse places' }));
   expect(await screen.findByLabelText('Find the place')).toBeVisible();
   expect(fetch.mock.calls.every(([url, init]) => !url.includes('/venues/') && init.method === 'GET')).toBe(true);
+});
+
+it('sorts only within the current list, keeps true ranks and saves the filtered selection', async () => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new Event('close')); };
+  const diner = { ...place, _id: 'r3', venue_id: 'v3', name: 'Aster', city: 'Boston', status: 'visited' };
+  const routes = {
+    'GET /restaurants': { restaurants: [...libraryRoutes['GET /restaurants'].restaurants, diner] },
+    'GET /rankings': { rankings: [{ restaurant_id: 'r1' }, { restaurant_id: 'r3' }] },
+  };
+  const fetch = open('/list', routes);
+  const user = userEvent.setup();
+  const filter = await screen.findByRole('button', { name: 'Filter and sort' });
+  async function choose(name: string) {
+    await user.click(filter);
+    await user.click(within(screen.getByRole('dialog', { name: 'List filters' })).getByRole('button', { name: new RegExp(name) }));
+  }
+  expect(screen.getAllByLabelText(/^Ranked/)[0]).toHaveAccessibleName('Ranked 1');
+  await choose('A–Z');
+  expect(screen.getAllByLabelText(/^Ranked/)[0]).toHaveAccessibleName('Ranked 2');
+  await choose('Boston');
+  expect(screen.queryByText('Soup')).toBeNull();
+  await user.click(screen.getByText('Save as list'));
+  expect(screen.getByRole('checkbox', { name: /Aster/ })).toBeChecked();
+  expect(screen.getByRole('checkbox', { name: /Soup/ })).not.toBeChecked();
+  await user.type(screen.getByLabelText('List name'), 'North');
+  await user.click(screen.getByText('Save'));
+  expect(JSON.parse(localStorage.getItem(customKey)!)[0].ids).toEqual(['r3']);
+  expect(fetch.mock.calls.every(([, init]) => init.method === 'GET')).toBe(true);
+  localStorage.removeItem(customKey);
 });

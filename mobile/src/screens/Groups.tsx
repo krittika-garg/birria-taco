@@ -45,11 +45,14 @@ export function Groups({ live }: { live?: boolean }) {
     const local = plans(user).sort((a, b) => Date.parse(a.when) - Date.parse(b.when));
     const labels = tableLabels(user);
     const groups = load.state === 'ready' ? load.groups : [];
-    const groupIds = new Set(groups.map(g => g.id));
-    const byId = new Map(local.map(p => [p.id, p]));
+    const byId = new Map(groups.map(g => [g.id, g]));
     const now = load.state === 'ready' ? load.now : openedAt;
-    const next = local.find(p => !p.cancelled && Date.parse(p.when) > now);
-    const offline = local.filter(p => !groupIds.has(p.id) && p !== next);
+    const meals = local.filter(p => !p.cancelled && !p.times && Date.parse(p.when) + 10800000 > now);
+    const polls = local.filter(p => !p.cancelled && p.times);
+    const active = groups.filter(g => !local.some(p => p.id === g.id));
+    const earlier = local.filter(p => p.cancelled || (!p.times && Date.parse(p.when) + 10800000 <= now)).reverse();
+    const card = (p: Plan, featured = false) => <MealCard key={p.id} plan={p} user={user}
+      group={byId.get(p.id)} featured={featured} privatePlan={!byId.has(p.id)} />;
     const empty = load.state === 'ready' && !groups.length && !local.length;
     return <main className="sc__scroll meal-plans">
       <header className="sc__top">
@@ -68,14 +71,17 @@ export function Groups({ live }: { live?: boolean }) {
       {load.state === 'loading' && <p className="meal-loading" role="status">Loading meals…</p>}
       {load.state === 'error' && <div className="meal-retry"><p role="alert">{load.message}</p>
         <button className="cr-btn" onClick={retry}>Retry</button></div>}
-      {!groups.length && next && <h2 className="cr-t-title2">On this device</h2>}
-      {next && <MealCard plan={next} group={groups.find(g => g.id === next.id)} user={user} featured privatePlan={groups.length > 0 && !groupIds.has(next.id)} />}
-      {groups.filter(group => group.id !== next?.id).map(group =>
-        <MealCard key={group.id} group={group} user={user} label={labels[group.id]?.title} plan={byId.get(group.id)} />)}
-      {offline.length > 0 && <>
-        {(groups.length > 0 || !next) && <h2 className="cr-t-title2">On this device</h2>}
-        {offline.map(plan => <MealCard key={plan.id} plan={plan} user={user} />)}
+      {!!meals.length && <>
+        {card(meals[0], true)}
+        {meals.length > 1 && <h2 className="meal-section">Coming up</h2>}
+        {meals.slice(1).map(p => card(p))}
       </>}
+      {!!polls.length && <><h2 className="meal-section">Finding a time</h2>{polls.map(p => card(p))}</>}
+      {!!active.length && <>
+        <h2 className="meal-section">Open groups</h2>
+        {active.map(group => <MealCard key={group.id} group={group} user={user} label={labels[group.id]?.title} />)}
+      </>}
+      {!!earlier.length && <><h2 className="meal-section">Past and cancelled</h2>{earlier.map(p => card(p))}</>}
     </main>;
   }
 
@@ -118,7 +124,7 @@ export function Groups({ live }: { live?: boolean }) {
                       {g.host === session?.username ? 'Your group' : `Hosted by ${g.host}`}
                     </span>
                     <span className="muted small">
-                      {g.members.length} {g.members.length === 1 ? 'member' : 'members'} · ends in{' '}
+                      {g.members.length} {g.members.length === 1 ? 'member' : 'members'}<br />Ends in{' '}
                       {timeLeft(msLeft(g.expiresAt, load.now))}
                     </span>
                   </Link>
@@ -171,6 +177,11 @@ export function Invite({ group, compact, plan, updated }: { updated?: boolean; g
     }
   }, [copy, compact]);
 
+  const manual = copy === 'manual' && <label className="field">
+    Select and copy this invitation
+    <input aria-label="Invitation link" readOnly value={link} onFocus={e => e.currentTarget.select()} onClick={e => selectCopy(e.currentTarget)} />
+  </label>;
+
   async function copyLink() {
     try {
       if (!navigator.clipboard?.writeText) throw new Error('No clipboard');
@@ -200,9 +211,9 @@ export function Invite({ group, compact, plan, updated }: { updated?: boolean; g
         toggle={value => { setInclude(value); setCopy('idle'); }} close={close}>
         <button className="btn primary" onClick={share}>{typeof navigator.share === 'function' ? 'Share invitation' : 'Copy link'}</button>
         {copy === 'copied' && <p role="status">Copied to clipboard</p>}
-        {copy === 'manual' && <a className="meal-back" href={link}>Hold to copy invitation</a>}
+        {manual}
       </SharePreview>}
-      {compact && !review && copy === 'manual' && <a className="meal-back" href={link}>Hold to copy invitation</a>}
+      {compact && !review && manual}
       <label className="field" hidden={compact}>
         Invite link
         <input ref={input} readOnly value={link} onFocus={e => e.currentTarget.select()} onClick={e => selectCopy(e.currentTarget)} />

@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, type ReactNode, type Dispatch, type SetStateAction } from 'react';
-import { setTasteOverrides, setTasteRestrictions, type TasteProfile } from '../api/endpoints';
+import { createContext, useContext, useRef, useState, type ReactNode, type Dispatch, type SetStateAction } from 'react';
+import { getSession } from '../api/client';
+import { getTasteProfile, setTasteOverrides, setTasteRestrictions, type TasteProfile } from '../api/endpoints';
 import {
   ALLERGIES,
   CUISINES,
@@ -8,6 +9,7 @@ import {
   vocabLabel,
   type TasteLevel,
 } from '../api/vocab';
+import { dismissPanel } from '../scooch/live/useNavigationMotion';
 import './TasteEditor.css';
 
 type Overrides = Partial<Record<string, TasteLevel>>;
@@ -54,6 +56,11 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
   const [cuisineSave, setCuisineSave] = useState<SaveState>(IDLE);
   const [restrictionSave, setRestrictionSave] = useState<SaveState>(IDLE);
 
+  const [undo, setUndo] = useState<Overrides>();
+  const panel = useRef<HTMLDialogElement>(null);
+  const [editing, edit] = useState('');
+  const [review, setReview] = useState(false);
+  const active = setEntries(saved.overrides);
   const cuisinesChanged = !sameOverrides(overrides, saved.overrides);
   const restrictionsChanged =
     !sameSet(diet, saved.restrictions.diet) || !sameSet(allergies, saved.restrictions.allergies);
@@ -64,6 +71,7 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
   );
 
   function setLevel(cuisine: string, level: string) {
+    setReview(false);
     setCuisineSave(IDLE);
     const next = { ...overrides };
     if (level === '') delete next[cuisine];
@@ -77,12 +85,22 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
     update(d => ({ ...d, restrictions: unchanged ? undefined : next }));
   }
 
-  async function saveCuisines() {
+  async function saveCuisines(replace?: Overrides) {
     setCuisineSave({ status: 'saving', error: '' });
     try {
-      const body: Overrides = Object.fromEntries(setEntries(overrides));
+      // A reset or undo must not silently replace a newer set of preferences.
+      if (replace) {
+        const owner = getSession()?.username;
+        const current = await getTasteProfile();
+        if (owner !== getSession()?.username || !sameOverrides(current.overrides, saved.overrides)) {
+          throw new Error('Preferences changed elsewhere. Reopen Taste & diet to review.');
+        }
+      }
+      const body: Overrides = replace ?? Object.fromEntries(setEntries(overrides));
       const next = await setTasteOverrides(body);
       setSaved((s) => ({ ...next, restrictions: s.restrictions }));
+      setReview(false);
+      setUndo(replace && active.length ? saved.overrides : undefined);
       update(d => d.overrides === overrides ? { ...d, overrides: undefined } : d);
       setCuisineSave({ status: 'saved', error: '' });
     } catch (err) {
@@ -166,33 +184,63 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
               aria-label="Save cuisines"
               aria-busy={cuisineSave.status === 'saving'}
               disabled={!cuisinesChanged || cuisineSave.status === 'saving'}
-              onClick={saveCuisines}
+              onClick={() => saveCuisines()}
             >
               {cuisineSave.status === 'saving' ? 'Saving…' : 'Save'}
             </button>
           </div>
           {cuisineSave.error && <p role="alert" className="error">{cuisineSave.error}</p>}
-          {cuisineSave.status === 'saved' && <p role="status" className="muted small">Saved</p>}
+          {!undo && !review && cuisineSave.status === 'saved' && <p role="status" className="muted small">Saved</p>}
         </header>
-        <p className="muted small">Your choices override your rankings.</p>
+        {!cuisinesChanged && (active.length || undo) ? (
+          <div className="taste-review" aria-live="polite">
+            {review ? <>
+              <h3>Clear cuisine preferences?</h3>
+              <p>{active.map(([name, level]) => LEVEL_LABELS[level!] + ' ' + name).join(', ')}</p>
+              <p>Your quiz, rankings, diet and allergies stay as they are.</p>
+              <button disabled={cuisineSave.status === 'saving'} onClick={() => {
+                setCuisineSave(IDLE);
+                setReview(false);
+              }}>Cancel</button>
+              <button disabled={cuisineSave.status === 'saving'} onClick={() => saveCuisines({})}>Clear preferences</button>
+            </> : undo ? <>
+              <span role="status">Preferences cleared</span>
+              <button disabled={cuisineSave.status === 'saving'} onClick={() => saveCuisines(undo)}>Undo</button>
+            </> : <>
+              <span>{active.length} manual {active.length === 1 ? 'choice' : 'choices'}</span>
+              <button onClick={() => setReview(true)}>Reset cuisines</button>
+            </>}
+          </div>
+        ) : null}
         <ul className="taste-rows">
-          {rows.map((cuisine) => (
-            <li key={cuisine} className="taste-row">
-              <span>{cuisine}</span>
-              <select
-                disabled={cuisineSave.status === 'saving'}
-                aria-label={cuisine}
-                value={overrides[cuisine] ?? ''}
-                onChange={(e) => setLevel(cuisine, e.target.value)}
-              >
-                <option value="">No preference</option>
-                {TASTE_LEVELS.map((level) => (
-                  <option key={level} value={level}>{LEVEL_LABELS[level]}</option>
-                ))}
-              </select>
-            </li>
-          ))}
+          {rows.map(cuisine => {
+            const level = overrides[cuisine];
+            const label = level ? LEVEL_LABELS[level] : 'No preference';
+            return <li key={cuisine} className="taste-row">
+              <button aria-haspopup="dialog" aria-label={cuisine} aria-description={label}
+                value={level ?? ''} disabled={cuisineSave.status === 'saving'}
+                onClick={() => { edit(cuisine); panel.current?.showModal(); }}>
+                {cuisine}<span>{label}</span>
+              </button>
+            </li>;
+          })}
         </ul>
+        <dialog ref={panel} className="venue-panel taste-choice" aria-label={editing}
+          onClick={e => { if (e.target === e.currentTarget) dismissPanel(panel.current); }}
+          onCancel={e => { e.preventDefault(); dismissPanel(panel.current); }}>
+          <h2 className="cr-t-headline" tabIndex={-1}>{editing}</h2>
+          {[...TASTE_LEVELS, '' as const].map(level => {
+            const selected = (overrides[editing] ?? '') === level;
+            return <button key={level} aria-pressed={selected} onClick={() => {
+              setLevel(editing, level);
+              dismissPanel(panel.current);
+            }}>
+              {level ? LEVEL_LABELS[level] : 'No preference'}
+              {selected && <i className="ph ph-check" aria-hidden="true" />}
+            </button>;
+          })}
+          <button onClick={() => dismissPanel(panel.current)}>Cancel</button>
+        </dialog>
       </section>
     </div>
   );

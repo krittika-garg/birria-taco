@@ -17,6 +17,6 @@ export function Branch({ place }: { place: Restaurant }) {
     }).catch(() => { if (active) show({ id, value: 'Address unavailable' }); });
     return () => { active = false; };
   }, [id]);
-  if (!id) return <>{place.city} · Manual entry</>;
+  if (!id) return <>Added manually in {place.city}</>;
   return <>{address?.id === id ? address.value : 'Checking address…'}</>;
 }

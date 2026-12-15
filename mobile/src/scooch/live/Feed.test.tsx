@@ -6,7 +6,6 @@ import { setSession } from '../../api/client';
 import * as api from '../../api/endpoints';
 import { AuthProvider } from '../../auth/AuthContext';
 import { remember } from '../../screens/GroupPlan';
-import { nextMeal, NextMeal } from './NextMeal';
 import { Feed } from './Feed';
 import { Privacy } from './Privacy';
 import { feedItem, readReactions, updateReaction } from './feedStore';
@@ -19,6 +18,7 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new Event('close')); };
   localStorage.clear();
   vi.resetAllMocks();
+  vi.mocked(api.getSimilarity).mockResolvedValue({ method: 'none', score: 0, overlap: 0 });
   setSession({ username: 'sam', accessToken: 'a', refreshToken: 'b' });
   vi.mocked(api.getFeed).mockResolvedValue([ranking]);
   vi.mocked(api.getPrediction).mockResolvedValue({ name: 'Cafe', method: 'none', score: null });
@@ -88,44 +88,12 @@ const dinner = {
   when: '2026-12-16T00:10:00', fixed: true,
 };
 
-it('shows just one nearby meal, favors changes and never assumes attendance', () => {
-  const now = Date.parse('2026-12-16T00:08:00');
-  remember('sam', dinner);
-  remember('sam', { ...dinner, id: 'dinner2', when: '2026-12-16T00:35:00', moved: true });
-  expect(nextMeal('alex', [], now)).toBeUndefined();
-  expect(nextMeal('sam', [], now)?.plan.id).toBe('dinner2');
-  remember('sam', { ...dinner, id: 'dinner2', cancelled: true });
-  expect(nextMeal('sam', [], now)?.plan.id).toBe('dinner1');
-  expect(nextMeal('sam', [], now + 12 * 3600000)?.recent).toBe(true);
-  expect(nextMeal('sam', [], now + 25 * 3600000)).toBeUndefined();
-  expect(nextMeal('sam', [{ fromMeal: dinner.id }], now)).toBeUndefined();
-  remember('sam', { ...dinner, localId: 'invite-only' });
-  expect(nextMeal('sam', [{ fromMeal: 'invite-only' }], now)).toBeUndefined();
-  expect(nextMeal('sam', [{}], now)?.plan.id).toBe('dinner1');
-});
-
-it('suppresses a decline but invites review when its schedule changes', () => {
-  const now = Date.parse(dinner.when);
-  remember('sam', dinner);
-  localStorage.setItem('scooch.replies.sam', JSON.stringify({ dinner1: { sam: { choice: 'Can’t go', schedule: 0 } } }));
-  expect(nextMeal('sam', [], now)).toBeUndefined();
-  remember('sam', { ...dinner, schedule: 1 });
-  expect(nextMeal('sam', [], now)?.changed).toBe(true);
-});
-
-it('rolls over at midnight and does not send a diner to an undecided suggestion', () => {
-  vi.useFakeTimers();
-  try {
-    vi.setSystemTime(new Date('2026-12-15T23:59:30'));
-    remember('sam', { ...dinner, fixed: false });
-    render(<MemoryRouter><NextMeal owner="sam" /></MemoryRouter>);
-    expect(screen.getByRole('link', { name: /Tomorrow.*View plan/ })).toHaveAttribute('href', '/groups/dinner1');
-    expect(document.body.textContent).not.toMatch(/private|Cafe|Arrival/);
-    act(() => vi.advanceTimersByTime(60000));
-    expect(screen.getByRole('link', { name: /Today/ })).toBeVisible();
-    act(() => vi.advanceTimersByTime(660000));
-    expect(screen.queryByRole('link')).toBeNull();
-  } finally { vi.useRealTimers(); }
+it('keeps active plans out of Home even when local visits are unavailable', async () => {
+  remember('sam', { ...dinner, when: new Date().toISOString() });
+  open();
+  await screen.findByLabelText('Save post for Cafe');
+  expect(screen.queryByText('Catch up')).toBeNull();
+  expect(api.listGroups).not.toHaveBeenCalled();
 });
 
 it('hides the whole author from Following, keeps saved posts and offers Undo', async () => {
@@ -271,4 +239,18 @@ it('rechecks the exact account branch after a failed save and avoids duplicate r
   expect(await screen.findByText('In your lists')).toHaveAttribute('href', '/saved/mine');
   expect(api.addRestaurant).toHaveBeenCalledOnce();
   expect(screen.queryByText('Private')).toBeNull();
+});
+
+it('organizes the bookmarked dish locally without changing the liked plate or its discussion', async () => {
+  updateReaction('sam', ranking, 'Cafe', { saved: true, liked: true, bookmark: { dish: 'Soba' },
+    favorite: { dish: 'Miso' }, discussion: { dish: 'Ramen' } });
+  const user = open('/feed?saved=1');
+  await user.click(await screen.findByRole('button', { name: 'Organize Cafe' }));
+  await user.type(screen.getByLabelText('Folder name'), 'Lunch');
+  await user.click(screen.getByRole('button', { name: 'Create' }));
+  expect(readReactions('sam')[0]).toMatchObject({ folder: 'Lunch', bookmark: { dish: 'Soba' },
+    favorite: { dish: 'Miso' }, discussion: { dish: 'Ramen' } });
+  await user.click(screen.getByLabelText('Remove saved post for Cafe'));
+  expect(readReactions('sam')[0].folder).toBeUndefined();
+  expect(api.addRestaurant).not.toHaveBeenCalled();
 });

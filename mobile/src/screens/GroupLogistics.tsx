@@ -27,7 +27,7 @@ export function ShareText({ label, text }: { label: string; text: string }) {
     } catch { setResult('manual'); }
   }
   return <>
-    <button type="button" className="meal-more" onClick={share}><i className="ph ph-export" />{result === 'manual' ? 'Select message' : result === 'retry' ? 'Copy message' : label}</button>
+    <button type="button" className="meal-more" onClick={share}><i aria-hidden="true" className={'ph ph-' + (result === 'copied' ? 'check' : result || !navigator.share ? 'copy' : 'export')} />{result === 'manual' ? 'Select message' : result === 'retry' ? 'Copy message' : label}</button>
     {result === 'retry' && <p className="meal-note" role="status">Couldn’t share. Copy and send it yourself.</p>}
     {result === 'copied' && <p className="meal-note" role="status">Copied to clipboard</p>}
     {result === 'manual' && <textarea ref={copy} className="meal-copy" aria-label="Copy message" readOnly value={text} onFocus={e => e.target.select()}
@@ -67,9 +67,30 @@ function HostChoices({ entry, schedule, save }: { entry?: Answer; schedule: numb
           aria-pressed={i === (!reply.plus ? 0 : reply.counted ? 2 : 1)}
           onClick={() => save({ ...reply, plus: i > 0, counted: i === 2 })}>{label}</button>)}
       </div>
-      {reply.plus && <p className="meal-note">Count an extra seat once agreed. Tell the guest yourself.</p>}
     </>}
   </>;
+}
+
+function GuestRow({ name, reply, schedule, edit }: {
+  name: string; reply?: Answer; schedule: number; edit?: () => void;
+}) {
+  const status = !reply ? 'No reply' : reply.schedule === schedule ? answerText(reply) : 'Ask again';
+  const row = <><strong>{name}</strong><span>{status}</span></>;
+  return edit ? <button className="meal-person" onClick={edit}>{row}<i aria-hidden="true" className="ph ph-pencil-simple" /></button>
+    : <p className="meal-person">{row}</p>;
+}
+
+function EditGuest({ name, reply, schedule, save, children }: {
+  name: string; reply?: Answer; schedule: number; save: (answer?: Answer) => void; children?: ReactNode;
+}) {
+  const outdated = reply && reply.schedule !== schedule;
+  return <section className="meal-response meal-person-edit">
+    <GuestRow name={name} reply={reply} schedule={schedule} />
+    {outdated && <p className="meal-note">Previously {reply.choice}. The plan changed.</p>}
+    <HostChoices entry={reply} schedule={schedule} save={save} />
+    {(!reply || outdated || reply.choice === 'Maybe') && children}
+    {reply && <button className="btn link" onClick={() => save()}>Clear reply</button>}
+  </section>;
 }
 
 export function SavedReplies({ user, id, schedule = 0, onChange }: {
@@ -77,6 +98,8 @@ export function SavedReplies({ user, id, schedule = 0, onChange }: {
 }) {
   const [error, fail] = useState('');
   const saved = books(user)[id] ?? {};
+  const [person, edit] = useState('');
+  const close = useCallback(() => edit(''), []);
   function update(key: string, answer?: Answer) {
     const current = books(user)[id] ?? {};
     if (JSON.stringify(current[key]) !== JSON.stringify(saved[key])) {
@@ -92,19 +115,19 @@ export function SavedReplies({ user, id, schedule = 0, onChange }: {
     } catch { fail('Couldn’t save here. Try again.'); }
   }
   if (!Object.keys(saved).length) return null;
-  return <details className="meal-reply">
-    <summary className="meal-more">Saved RSVPs<i className="ph ph-caret-down" /></summary>
+  return <section className="meal-reply">
+    <h2>Saved RSVPs</h2>
     {error && <p role="alert">{error}</p>}
-    <div className="meal-response">{Object.entries(saved).map(([key, reply]) => {
-      const label = reply.guest || '@' + key;
-      const status = reply.schedule === schedule ? answerText(reply) : 'Ask again';
-      return onChange ? <details key={key}>
-        <summary className="meal-more">{label}<span>{status}</span><i className="ph ph-caret-down" /></summary>
-        <HostChoices entry={reply} schedule={schedule} save={answer => update(key, answer)} />
-        <button className="btn link" onClick={() => update(key)}>Clear reply</button>
-      </details> : <p key={key} className="meal-note">{label} · {status}</p>;
-    })}</div>
-  </details>;
+    {Object.entries(saved).map(([key, reply]) =>
+      <GuestRow key={key} name={reply.guest || '@' + key} reply={reply} schedule={schedule}
+        edit={onChange ? () => edit(key) : undefined} />)}
+    {person && onChange && saved[person] && <GroupSheet heading="Edit RSVP" close={close}>
+      <div className="meal-scroll meal-tools">
+        {error && <p role="alert">{error}</p>}
+        <EditGuest name={saved[person].guest || '@' + person} reply={saved[person]} schedule={schedule} save={answer => update(person, answer)} />
+      </div>
+    </GroupSheet>}
+  </section>;
 }
 
 function response(link: URLSearchParams, members: string[]) {
@@ -129,7 +152,7 @@ function revisionAfter(previous?: Answer) {
 }
 
 function answerText(answer: Answer) {
-  return answer.choice + (answer.plus ? answer.counted ? ' · +1 included' : ' · +1 requested' : '');
+  return answer.choice + (answer.plus ? answer.counted ? ' with a +1' : ' with a +1 request' : '');
 }
 
 export function ReviewReply({ name, incoming, saved, accept }: {
@@ -155,26 +178,31 @@ export function ReviewReply({ name, incoming, saved, accept }: {
   </>;
 }
 
-export function Choices({ answer, change, host }: { answer?: Answer; host?: boolean; change: (choice: Answer['choice'], plus: boolean) => void }) {
+export function Choices({ answer, change, host, solo }: { solo?: boolean; answer?: Answer; host?: boolean; change: (choice: Answer['choice'], plus: boolean) => void }) {
   return <>
     <div className="meal-mode" role="group" aria-label="Response">
       {statuses.map(value => <button key={value} aria-pressed={answer?.choice === value} onClick={() => { if (answer?.choice !== value) change(value, false); }}>{value}</button>)}
     </div>
-    {!host && answer?.choice === 'Going' && <label className="meal-extra">
+    {!host && solo && <p className="meal-note">One seat per invitation.</p>}
+    {!host && !solo && answer?.choice === 'Going' && <label className="meal-extra">
       <input type="checkbox" checked={answer.plus} onChange={e => change('Going', e.target.checked)} />Request a plus one
     </label>}
   </>;
 }
 
-export function Guestbook({ group, user, schedule = 0, title, when, pending, cover, faces, children, onChange }: {
-  group: Group; user: string; schedule?: number; title?: string; when?: string;
+export function Guestbook({ group, user, seats, solo, schedule = 0, title, when, pending, cover, faces, children, onChange }: {
+  group: Group; user: string; seats?: number; solo?: boolean; schedule?: number; title?: string; when?: string;
   pending?: string[]; onChange?: () => void; cover: number; faces: ReactNode; children: ReactNode;
 }) {
   const { pathname, hash, state } = useLocation();
   const navigate = useNavigate();
   const host = user === group.host;
   const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  const [scope, filter] = useState<Answer['choice'] | 'Waiting'>();
+  const [query, search] = useState('');
+  const [alphabetical, order] = useState(false);
+  const [person, edit] = useState('');
+  const close = useCallback(() => { edit(''); setOpen(false); filter(undefined); search(''); order(false); }, []);
   const members = group.members.filter(n => n !== group.host);
   const [book, setBook] = useState<Book>(() => books(user)[group.id] ?? {});
   const [error, fail] = useState(false);
@@ -183,7 +211,7 @@ export function Guestbook({ group, user, schedule = 0, title, when, pending, cov
   const clear = () => navigate(pathname, { replace: true, state: !title ? { ...state, reviewOnly: true } : state });
   const [recorded, showRecorded] = useState(() => {
     const row = state?.recordedGuest && book[state.recordedGuest];
-    return row?.guest && row.schedule === schedule ? row.guest + ' · ' + row.choice + ' saved here' : '';
+    return row?.guest && row.schedule === schedule ? 'Saved ' + row.choice + ' for ' + row.guest : '';
   });
   useEffect(() => {
     function sync(e: StorageEvent) {
@@ -200,6 +228,7 @@ export function Guestbook({ group, user, schedule = 0, title, when, pending, cov
     const next = books(user)[group.id] ?? {};
     if (JSON.stringify(book[name]) !== JSON.stringify(next[name])) {
       setBook(next);
+      filter(undefined);
       onChange?.();
       showRecorded('');
       return;
@@ -209,10 +238,12 @@ export function Guestbook({ group, user, schedule = 0, title, when, pending, cov
     try {
       store(user, group.id, next);
       setBook(next);
+      if (!answer) edit('');
+      filter(undefined);
       onChange?.();
       fail(false);
       if (imported?.name === name) {
-        showRecorded('@' + name + ' · ' + answer?.choice + ' saved here');
+        showRecorded('Saved ' + answer?.choice + ' for @' + name);
         clear();
       } else showRecorded('');
     } catch { fail(true); }
@@ -221,14 +252,28 @@ export function Guestbook({ group, user, schedule = 0, title, when, pending, cov
   const saved = imported && book[imported.name];
   const guests = Object.keys(book).filter(k => book[k].guest);
   const current = [...members, ...guests].filter(name => book[name]?.schedule === schedule);
+  const attending = current.filter(n => book[n].choice === 'Going');
+  const party = 1 + attending.length + attending.filter(n => book[n].plus && book[n].counted).length;
   const counts = statuses.map(choice => current.filter(name => book[name].choice === choice).length);
+  const waiting = members.length + guests.length - current.length;
+  const matches = (name: string) => !scope || (book[name]?.schedule === schedule ? book[name].choice : 'Waiting') === scope;
+  const term = query.trim().replace(/^@/, '').toLowerCase();
+  function selectRows(rows: string[], label: (id: string) => string) {
+    const hits = rows.filter(n => label(n).toLowerCase().includes(term));
+    return alphabetical ? hits.sort((a, b) => label(a).localeCompare(label(b))) : hits;
+  }
+  const joined = selectRows(members.filter(matches), n => n);
+  const visible = selectRows(guests.filter(matches), k => book[k].guest!);
+  const checklist = !scope && host ? selectRows(pending ?? [], n => n) : [];
+  const total = members.length + guests.length + (pending?.length ?? 0);
+  const editing = host && (members.includes(person) || guests.includes(person));
   const label = mine && mine.schedule === schedule ? mine.choice : mine ? 'Confirm again' : 'Reply to the host';
-  const share = mine && new URLSearchParams({ reply: user, answer: mine.choice, plus: mine.plus ? '1' : '0', schedule: String(schedule) });
+  const share = mine && new URLSearchParams({ reply: user, answer: mine.choice, plus: mine.plus && !solo ? '1' : '0', schedule: String(schedule) });
   if (share && mine.source && mine.revision) {
     share.set('source', mine.source);
     share.set('revision', String(mine.revision));
   }
-  const message = mine && ['@' + user + ' · ' + mine.choice + (mine.plus ? ' · Can I bring someone?' : ''), title, when,
+  const message = mine && ['@' + user, mine.choice, mine.plus && !solo && 'Can I bring someone?', title, when,
     note.trim(), location.origin + location.pathname + '#'+ share].filter(Boolean).join('\n');
 
   return <>
@@ -243,67 +288,72 @@ export function Guestbook({ group, user, schedule = 0, title, when, pending, cov
     <button type="button" aria-haspopup="dialog" className="meal-people" onClick={() => { showRecorded(''); setOpen(true); }}>
       {faces}
       <span>{host ? 'You’re hosting' : 'Hosted by @' + group.host}
-        <small>{host ? (members.length + guests.length ? 'RSVPs · ' + current.length + ' of ' + (members.length + guests.length) : 'Guest list') : label}</small>
+        <small>{host ? (members.length + guests.length ? current.length + ' of ' + (members.length + guests.length) + ' RSVPs' : 'Guest list') : label}</small>
       </span>
       <i className="ph ph-caret-right" />
     </button>
-    {open && <GroupSheet heading={host ? 'Guests' : 'Your RSVP'} cover={cover} close={close}>
+    {open && <GroupSheet heading={editing ? 'Edit RSVP' : host ? 'Guests' : 'Your RSVP'} back={editing ? () => edit('') : undefined} cover={cover} close={close}>
       <div className="meal-scroll meal-roster">
-        <div className="meal-table" aria-hidden="true">
-          <div className="meal-center">{children}</div>
-          {group.members.slice(0, 6).map(name => <span className="cr-avatar" key={name}>{name.charAt(0).toUpperCase()}</span>)}
+        <div className="meal-roster-title">
+          <div className="meal-cover">{children}</div>
+          <div><strong>{title ?? 'Hosted by @' + group.host}</strong>{when && <time>{when}</time>}</div>
         </div>
-        <strong className="meal-identity">{title ?? 'Hosted by @' + group.host}</strong>
-        {when && <p className="meal-date">{when}</p>}
         {error && <p role="alert">Couldn’t save the response on this device.</p>}
+        {editing && <>
+          <EditGuest name={book[person]?.guest || '@' + person} reply={book[person]} schedule={schedule} save={answer => record(person, answer)}>
+            {members.includes(person) && <ShareText label="Ask about dinner"
+              text={['@' + person + ', can you make it?', title, when].filter(Boolean).join('\n')} />}
+          </EditGuest>
+        </>}
+        {!editing && <>
         {host ? <>
-          <div className="meal-stats">{statuses.map((s, i) => <div key={s}><b>{counts[i]}</b>{s}</div>)}</div>
-          <p className="meal-note">Guest replies on this device. {guests.length && members.length ? 'If a guest also joined, keep only one reply.' : 'Record what people tell you.'}</p>
+          {(total > 4 || !!query) && <div className="roster-find">
+            <input type="search" value={query} aria-label="Find a guest" placeholder="Find a guest" onChange={e => search(e.target.value)} />
+            <button aria-label="Sort guests by name" aria-pressed={alphabetical} onClick={() => order(!alphabetical)}>A–Z</button>
+          </div>}
+          <div className="meal-stats" role="group" aria-label="Filter guest replies">
+            {[...statuses, 'Waiting' as const].map((s, i) => {
+              const count = counts[i] ?? waiting;
+              return <button key={s} aria-label={s + ' (' + count + ')'} disabled={!count && s !== scope} aria-pressed={s === scope}
+                onClick={() => filter(s === scope ? undefined : s)}><b>{count}</b>{s}</button>;
+            })}
+          </div>
+          {scope && <button className="meal-all" onClick={() => filter(undefined)}>Show all guests</button>}
+          {seats && <p className="meal-limit" role="status">{party} of {seats} seats including you{party > seats ? '. Over limit' : party === seats ? '. Full' : ''}</p>}
+          {!total && <p className="meal-note">No guests yet</p>}
+          {!!guests.length && !!members.length && <p className="meal-note">If a guest also joined, keep one reply.</p>}
         </> : <>
           <div className="meal-response">
             {mine && mine.schedule !== schedule && <p className="meal-note">The plan changed. Can you still make it?</p>}
-            <Choices answer={mine?.schedule === schedule ? mine : undefined} change={(choice, plus) => record(user, { choice, plus, schedule, ...revisionAfter(mine) })} />
+            <Choices solo={solo} answer={mine?.schedule === schedule ? mine : undefined} change={(choice, plus) => record(user, { choice, plus, schedule, ...revisionAfter(mine) })} />
             <textarea className="meal-copy" aria-label="Message to host" maxLength={240} value={note}
               placeholder="Add a note or dietary request" onChange={e => setNote(e.target.value)} />
-            <p className="meal-note">{mine?.schedule === schedule ? 'Your RSVP is saved here. ' : ''}Share as @{user} with @{group.host}. Your note goes in the message only.</p>
+            <p className="meal-note">{mine?.schedule === schedule ? 'Your RSVP is saved here. ' : ''}To @{group.host}{note.trim() && '. Note included in the message only.'}</p>
             {mine?.schedule === schedule && message && <ShareText key={message} label="Share reply" text={message} />}
           </div>
           <Link className="meal-more" to="/me/taste" state={{ from: pathname }}><i className="ph ph-fork-knife" />My dietary preferences</Link>
         </>}
-        <h2>Joined · {group.members.length}</h2>
+        {((!scope && !term) || joined.length > 0) && <><h2>{scope || term ? 'Members' : group.members.length + ' joined'}</h2>
         <div className="meal-response">
-          <p className="meal-more">@{group.host}<span>Host</span></p>
-          {members.map(n => {
-            const reply = book[n];
-            const outdated = reply && reply.schedule !== schedule;
-            if (!host) return <p className="meal-more" key={n}>@{n}{user === n && <span>You</span>}</p>;
-            return <details key={n}>
-              <summary className="meal-more">@{n}<span>{outdated ? 'Ask again' : reply ? answerText(reply) : 'No reply'}</span>
-                <i className="ph ph-caret-down" /></summary>
-              {outdated && <p className="meal-note">Previously {reply.choice}. The plan changed.</p>}
-              <HostChoices entry={reply} schedule={schedule} save={answer => record(n, answer)} />
-              {(!reply || outdated || reply.choice === 'Maybe') && <ShareText label="Ask about dinner"
-                text={['@' + n + ', can you make it?', title, when].filter(Boolean).join(' · ')} />}
-              {reply && <button className="btn link" onClick={() => record(n)}>Clear reply</button>}
-            </details>;
-          })}
-        </div>
-        {host && !!guests.length && <>
-          <h2>Guest replies · {guests.length}</h2>
-          <div className="meal-response">{guests.map(k => {
-            const r = book[k];
-            return <details key={k}><summary className="meal-more">{r.guest}
-              <span>{r.schedule === schedule ? answerText(r) : 'Ask again'}</span><i className="ph ph-caret-down" /></summary>
-              <HostChoices entry={r} schedule={schedule} save={answer => record(k, answer)} />
-              <button className="btn link" onClick={() => record(k)}>Clear reply</button>
-            </details>;
-          })}</div>
+          {!scope && !term && <p className="meal-more">@{group.host}<span>Host</span></p>}
+          {joined.map(n => host ?
+            <GuestRow key={n} name={'@' + n} reply={book[n]} schedule={schedule} edit={() => edit(n)} /> :
+            <p className="meal-more" key={n}>@{n}{user === n && <span>You</span>}</p>)}
+        </div></>}
+        {(scope || term) && !joined.length && !visible.length && !checklist.length && <p role="status">No matching guests.</p>}
+        {host && !!visible.length && <>
+          <h2>Guest replies ({visible.length})</h2>
+          <div className="meal-response">{visible.map(k =>
+            <GuestRow key={k} name={book[k].guest!} reply={book[k]} schedule={schedule} edit={() => edit(k)} />)}</div>
         </>}
-        {host && !!pending?.length && <>
+        {!!checklist.length && <>
           <h2>Private checklist</h2>
-          <div className="meal-response">{pending.map(name => <p className="meal-more" key={name}>@{name}</p>)}</div>
+          <div className="meal-response">{checklist.map(name => <p className="meal-more" key={name}>@{name}</p>)}</div>
         </>}
+        </>}
+        {editing && seats && <p className="meal-limit" role="status">{party} of {seats} seats including you{party > seats ? '. Over limit' : party === seats ? '. Full' : ''}</p>}
       </div>
+      {editing && <footer><button className="btn primary" onClick={() => edit('')}>Done</button></footer>}
     </GroupSheet>}
   </>;
 }

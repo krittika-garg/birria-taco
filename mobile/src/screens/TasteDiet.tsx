@@ -46,12 +46,15 @@ export function TasteDiet() {
             <section className="card stack tight" aria-label="Your taste type">
               <p className="eyebrow">Your taste type</p>
               <p className="display quiz-type">{profile.quiz.type}</p>
-              {profile.quiz.words.length > 0 && <p className="quiz-words">{profile.quiz.words.join(' · ')}</p>}
+              {profile.quiz.words.length > 0 && <p className="quiz-words">{profile.quiz.words.join(', ')}</p>}
               <Link className="btn link" to="/onboarding" state={{ from: '/me/taste' }}>Retake the quiz</Link>
             </section>
           ) : (
             <Link className="btn" to="/onboarding" state={{ from: '/me/taste' }}>Take the taste quiz</Link>
           )}
+          <Link aria-label="Explore your picks" className="taste-picks" to="/search?picks=1" state={{ returnBack: true, tab: 'me' }}>
+            <span>Explore your picks{profile.ranked > 0 && <small>{profile.ranked} {profile.ranked === 1 ? 'restaurant ranked' : 'restaurants ranked'}</small>}</span> <i className="ph ph-caret-right" aria-hidden="true" />
+          </Link>
           <TasteEditor profile={profile} />
         </>
       )}

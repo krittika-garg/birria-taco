@@ -357,7 +357,8 @@ describe('GroupDetail', () => {
       mocked.shareLocation.mockResolvedValue(center);
       renderDetail();
       await userEvent.click(await screen.findByRole('button', { name: 'Choose a neighborhood' }));
-      await userEvent.selectOptions(await screen.findByLabelText('Share a neighborhood'), 'MN13');
+      await userEvent.click(await screen.findByLabelText('Share a neighborhood'));
+      await userEvent.click(screen.getByRole('button', { name: 'Chelsea' }));
       expect(await screen.findByText('Location shared: Chelsea')).toBeInTheDocument();
       expect(getCurrentPosition).not.toHaveBeenCalled();
       expect(mocked.shareLocation).toHaveBeenCalledWith('g1', center);
@@ -391,7 +392,8 @@ describe('GroupDetail', () => {
       renderDetail();
       await userEvent.click(await screen.findByRole('button', { name: 'Share my location' }));
       act(() => gps[0].fail({ code: 1, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }));
-      await userEvent.selectOptions(await screen.findByLabelText('Or choose your neighborhood'), 'MN13');
+      await userEvent.click(await screen.findByLabelText('Or choose your neighborhood'));
+      await userEvent.click(screen.getByRole('button', { name: 'Chelsea' }));
       expect(await screen.findByText('Location shared: Chelsea')).toBeInTheDocument();
       expect(mocked.shareLocation).toHaveBeenCalledWith('g1', chelsea.center);
     });
@@ -463,7 +465,7 @@ it('refreshes membership for a same-tab reply and does not invent a ballot witho
   expect(screen.getByText(/Meal details aren’t/)).toBeVisible();
   expect(screen.queryByText('Vote on a place')).toBeNull();
   await userEvent.click(screen.getByText('Record reply'));
-  expect(screen.getByText(/@dan · Going saved here/)).toBeVisible();
+  expect(screen.getByText(/Saved Going for @dan/)).toBeVisible();
   expect(screen.queryByText('Vote on a place')).toBeNull();
   localStorage.removeItem('scooch.replies.anu');
 });

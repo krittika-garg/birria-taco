@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from 'rea
 import { useHref, useLocation, useNavigationType } from 'react-router-dom';
 
 const cover = '.place-cover img, .meal-room .meal-cover img, .activity-feed:has(> .parent-heading) .activity-photo img';
-const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => !!document.querySelector('[data-display~=motion]') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 function picture(image: HTMLImageElement | null) {
   if (!image?.naturalWidth) return;
@@ -13,7 +13,15 @@ function picture(image: HTMLImageElement | null) {
 }
 
 type Picture = ReturnType<typeof picture>;
-type Source = { path: string; href: string; top: number; photo: Picture; feed?: { id: string; offset: number; touch: boolean } };
+type Source = { path: string; href: string; top: number; photo: Picture; touch: boolean; feed?: { id: string; offset: number } };
+
+function restoreFocus(link: HTMLAnchorElement, touch: boolean) {
+  if (touch) {
+    link.dataset.fromTap = '';
+    link.addEventListener('blur', () => delete link.dataset.fromTap, { once: true });
+  }
+  link.focus({ preventScroll: true });
+}
 
 // Keep the photo's crop intact as a thumbnail grows into the header.
 function zoom(root: HTMLElement, from: Picture, to: Picture) {
@@ -30,7 +38,7 @@ function zoom(root: HTMLElement, from: Picture, to: Picture) {
   photo.className = 'nav-photo';
   root.append(photo);
   const animation = photo.animate([rect(from), { ...rect(to), opacity: 1, offset: .8 }, { ...rect(to), opacity: 0 }],
-    { duration: 450, easing: 'cubic-bezier(.2,.8,.25,1)' });
+    { duration: 360, easing: 'cubic-bezier(.2,.8,.25,1)' });
   animation.onfinish = () => photo.remove();
 }
 
@@ -78,6 +86,7 @@ export function useNavigationMotion(primary: boolean, section: string) {
   const positions = useRef(new Map<string, number>());
   const previous = useRef(url);
   const paint = useRef<HTMLElement | null>(null);
+  const activityPost = useRef<HTMLElement | null>(null);
   const leaving = useRef<Picture>(undefined);
 
   function remember(e: MouseEvent) {
@@ -101,8 +110,10 @@ export function useNavigationMotion(primary: boolean, section: string) {
     if (origin.current.size >= 32) origin.current.delete(origin.current.keys().next().value!);
     const row = link.closest<HTMLElement>('[data-feed-row]');
     origin.current.set(destination(link), {
-      feed: row ? { id: row.dataset.feedRow!, offset: row.getBoundingClientRect().top, touch: e.detail > 0 } : undefined,
-      path: url, href: link.href, top: scroll.scrollTop, photo: picture(link.querySelector('img')),
+      feed: row ? { id: row.dataset.feedRow!, offset: row.getBoundingClientRect().top } : undefined,
+      path: url, href: link.href, touch: e.detail > 0, top: scroll.scrollTop,
+      // Activity badges stay in their row while the post and discussion appear.
+      photo: section === 'activity' ? undefined : picture(link.querySelector('img')),
     });
   }
 
@@ -116,21 +127,23 @@ export function useNavigationMotion(primary: boolean, section: string) {
     const changed = previous.current !== url;
     previous.current = url;
     const page = layer.querySelector<HTMLElement>('main');
+    const postFromActivity = section === 'feed' && from?.path.endsWith('/activity');
+    // Keep the outgoing post painted until the Activity rows return. Sliding
+    // two opaque pages avoids ghost text and a blank frame on dismissal.
+    const returning = section === 'activity' && pop && back?.path === url;
+    const previousPost = returning ? activityPost.current : null;
+    activityPost.current = postFromActivity ? page : null;
     const sheet = section === 'post' || (section === 'groups' && primary && from && new URL(from.href).searchParams.has('plan'));
     const motion = !reduced();
     const backdrop = changed && from && page && (motion || sheet) && typeof page.animate === 'function' ? paint.current : null;
     paint.current = null;
-    const slide = { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' };
+    const exit = motion && previousPost && page?.animate ? previousPost.cloneNode(true) as HTMLElement : null;
+    const slide = { duration: postFromActivity || returning ? 280 : 340, easing: 'cubic-bezier(.32,.72,0,1)' };
     const push = backdrop && !primary && !sheet &&
       (['tonight', 'activity', 'friends', 'settings', 'privacy', 'nearby', 'search', 'album'].includes(section) ||
         (section === 'groups' && (!from?.photo || page?.matches('.group-discover'))) ||
-        (section === 'feed' && !new URL(from!.href).searchParams.has('item')));
+        (section === 'feed' && (postFromActivity || !new URL(from!.href).searchParams.has('item'))));
     if (backdrop) {
-      // A diner can open the invitation before a remote cover arrives.
-      // Carry its illustration through the push instead of flashing a blank.
-      if (section === 'groups' && !from?.photo && backdrop.querySelector('.next-meal')) {
-        page!.classList.add('nav-illustrated');
-      }
       backdrop.inert = true;
       backdrop.classList.remove('nav-incoming');
       backdrop.classList.add('nav-previous');
@@ -152,7 +165,15 @@ export function useNavigationMotion(primary: boolean, section: string) {
     }
     const restore = back?.path === url && (pop || (section === 'groups' && primary));
     if (motion && changed && page?.animate && section !== 'rank') {
-      if (restore || (!backdrop && from?.photo)) page.animate({ opacity: [0, 1] }, { duration: 200 });
+      if (exit) {
+        exit.querySelectorAll('dialog').forEach(el => el.remove());
+        exit.inert = true;
+        exit.setAttribute('aria-hidden', 'true');
+        exit.classList.add('nav-incoming');
+        page.after(exit);
+        exit.animate({ translate: ['0 0', '100% 0'] }, slide).onfinish = () => exit.remove();
+        page.animate({ translate: ['-28% 0', '0 0'] }, slide);
+      } else if (restore || (!backdrop && from?.photo)) page.animate({ opacity: [0, 1] }, { duration: 200 });
       else if (section === 'post') page.animate({ translate: ['0 100%', '0 0'] }, slide);
       else if (!primary && !backdrop) page.animate({ translate: [pop ? '-28% 0' : '100% 0', '0 0'] }, slide);
     }
@@ -183,8 +204,8 @@ export function useNavigationMotion(primary: boolean, section: string) {
           page!.classList.add('nav-incoming');
           page!.animate({ transformOrigin: [`${x}px ${y}px`, `${x}px ${y}px`],
             scale: [.72, 1], borderRadius: ['28px', '0px'] },
-            { duration: 390, easing: 'cubic-bezier(.2,.8,.25,1)' });
-          backdrop.animate({ opacity: [1, .68] }, { duration: 390 }).onfinish = () => {
+            { duration: 320, easing: 'cubic-bezier(.2,.8,.25,1)' });
+          backdrop.animate({ opacity: [1, .68] }, { duration: 320 }).onfinish = () => {
             page!.classList.remove('nav-incoming');
             backdrop.remove();
           };
@@ -208,11 +229,7 @@ export function useNavigationMotion(primary: boolean, section: string) {
           if (document.activeElement === document.body) {
             const links = [...entry.querySelectorAll('a')].filter(a => a.tabIndex >= 0);
             const target = links.find(a => a.href === back.href) ?? links[0];
-            if (target) {
-              if (back.feed.touch) target.dataset.fromTap = '';
-              target.focus({ preventScroll: true });
-              target.addEventListener('blur', () => delete target.dataset.fromTap, { once: true });
-            }
+            if (target) restoreFocus(target, back.touch);
           }
         }
         return false;
@@ -221,13 +238,14 @@ export function useNavigationMotion(primary: boolean, section: string) {
         const link = [...layer.querySelectorAll('a')].find(a => a.href === back.href);
         if (!link) return false;
         const scroll = link.closest('.screen,.sc__scroll');
-        if (document.activeElement === document.body) link.focus({ preventScroll: true });
+        if (document.activeElement === document.body) restoreFocus(link, back.touch);
         if (scroll) {
           scroll.scrollTop = back.top;
           // A row can exist before thumbnails or tables above it gain height.
           // Keep watching until it fits, the user intervenes or we time out.
           if (scroll.scrollTop + 1 < back.top) return false;
         }
+        if (section === 'activity') return true;
         const img = link.querySelector('img');
         if (old && back.photo && (!img || !img.complete)) return false;
         zoom(layer, old, picture(img));
@@ -240,7 +258,8 @@ export function useNavigationMotion(primary: boolean, section: string) {
     });
     return () => {
       stop?.();
-      page?.classList.remove('nav-incoming', 'nav-illustrated');
+      page?.classList.remove('nav-incoming');
+      exit?.remove();
       if (backdrop) backdrop.remove();
       const moving = layer.querySelector<HTMLImageElement>('.nav-photo');
       if (moving && leaving.current) leaving.current = picture(moving) ?? leaving.current;

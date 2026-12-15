@@ -10,6 +10,7 @@ import { placeActions } from './placeActions';
 import { photoBlob } from './visitPhotos';
 import { day, tonight, useTonight, type Idea } from './tonightStore';
 import { dismissPanel } from './useNavigationMotion';
+import './share.css';
 import './tonight.css';
 
 type Branch = Pick<Venue, 'id' | 'name' | 'address'> & { dish?: string };
@@ -83,7 +84,6 @@ function Composer({ place, cancel, keep }: {
     </div>
     <textarea aria-label="Question" rows={2} placeholder="Dinner here?" value={question}
       maxLength={140} onChange={e => set(e.target.value)} />
-    <p>Only on this device. Choose who to share with next.</p>
     <button disabled={busy} className="cr-btn cr-btn--primary" onClick={() => {
       if (!keep({ ...place, photo, question: question.trim() || 'Dinner here?', until: Date.now() + day }))
         fail('Couldn’t save this idea. Check storage or try without a photo.');
@@ -125,12 +125,12 @@ function Kept({ idea, remove }: { idea: Idea; remove: () => boolean }) {
       <div>
         <b>{idea.question}</b>
         <Link to={'/venue/' + encodeURIComponent(idea.id)} state={{ ...origin, dish: idea.dish }}>
-          <i className="ph ph-map-pin" /><span>{idea.dish && <strong>{idea.dish} · </strong>}{idea.name}<small>{idea.address}</small></span>
+          <i className="ph ph-map-pin" /><span>{idea.dish && <strong>{idea.dish} at </strong>}{idea.name}<small>{idea.address}</small></span>
         </Link>
       </div>
     </div>
     <div className="idea-edit">
-      <small>On this device until {expiry(idea.until)}</small>
+      <small>Saved here until {expiry(idea.until)}</small>
       <button aria-label="Delete idea" onClick={() => { say(''); confirm.current?.showModal(); }}>
         <i className="ph ph-trash" />
       </button>
@@ -140,15 +140,17 @@ function Kept({ idea, remove }: { idea: Idea; remove: () => boolean }) {
     </button>
     <Link className="cr-btn" to={placeActions(idea.name, idea.id).plan} state={{ ...origin, dish: idea.dish }}>Plan a meal</Link>
     <dialog aria-label="Share idea" className="venue-panel idea-share" ref={review} closedby="any">
-      <h2>Share idea</h2>
-      {idea.photo && <img src={idea.photo} alt="Your photo" />}
-      <p>{body}</p>
-      <small>Shared copies won’t expire.</small>
-      <div className="cr-col">
-        <button className="cr-btn" onClick={() => dismissPanel(review.current)}>Close</button>
-        <button className="cr-btn" onClick={copy}>Copy text</button>
-        {typeof navigator.share === 'function' && <button className="cr-btn" onClick={share}>Choose recipients</button>}
-        {idea.photo && <a className="cr-btn" href={idea.photo} download="tonight.jpg">Save photo</a>}
+      <div className="share-heading">
+        {idea.photo && <span className="share-cover"><img src={idea.photo} alt="Your photo" /></span>}
+        <div><h2>{idea.name}</h2><small>{idea.address}</small></div>
+        <button aria-label="Close" onClick={() => dismissPanel(review.current)}><i className="ph ph-x" /></button>
+      </div>
+      <blockquote>{idea.question}</blockquote>
+      {idea.dish && <p>{idea.dish}</p>}
+      <div className="share-actions">
+        {typeof navigator.share === 'function' && <button onClick={share}>Choose recipients</button>}
+        <button onClick={copy}><i aria-hidden="true" className="ph ph-copy" />Copy text</button>
+        {idea.photo && <a href={idea.photo} download="tonight.jpg">Save photo</a>}
       </div>
       <p role="status">{notice}</p>
     </dialog>

@@ -70,7 +70,7 @@ function YearStory({ year: w, live }: { year: Year; live?: boolean }) {
     </section>}
     <dl className="year-details">
       {w.number1 && w.beat > 0 && <div><dt>Places it outranked</dt><dd>{w.beat}</dd></div>}
-      {w.topCuisine && <div><dt>Top cuisine</dt><dd>{w.topCuisine} · {w.topCuisineCount}</dd></div>}
+      {w.topCuisine && <div><dt>Top cuisine</dt><dd>{w.topCuisine} ({w.topCuisineCount})</dd></div>}
       {w.homeTurf && <div><dt>Home turf</dt><dd>{w.homeTurf}</dd></div>}
       {w.eatenWith && <div><dt>Most meals with</dt><dd>{w.eatenWith}</dd></div>}
     </dl>
@@ -78,7 +78,7 @@ function YearStory({ year: w, live }: { year: Year; live?: boolean }) {
   </>;
   return (
     <>
-      <span className="eyebrow light">Palate Wrapped · {w.year}</span>
+      <span className="eyebrow light">Palate Wrapped {w.year}</span>
       <div className="stack tight big-stat">
         <span>This year you ate at</span>
         <strong className="huge">{w.places}</strong>
