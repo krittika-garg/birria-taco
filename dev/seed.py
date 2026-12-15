@@ -79,14 +79,14 @@ def _populate(app, password):
             raise RuntimeError(path, response.status_code, response.json)
         return response.json
 
-    friends = ('maya', 'ren', 'jonah', 'sihan')
+    friends = {'dani': 0, 'maya': 6, 'ren': 3, 'jonah': 2, 'sihan': 1}
     ids = list(MENUS)
-    for offset, name in enumerate(('dani', *friends)):
+    for name, offset in friends.items():
         client = app.test_client()
         auth = call(client, '/register', username=name, password=password)
         token = auth['access_token']
         client.environ_base['HTTP_AUTHORIZATION'] = f'Bearer {token}'
-        if not offset:
+        if name == 'dani':
             host = client
             group = call(host, '/groups')['group']
             call(host, '/taste-profile/overrides', 'PUT',
@@ -95,7 +95,7 @@ def _populate(app, password):
             call(client, '/users/dani/follow')
             call(host, '/users/' + name + '/follow')
             call(client, '/groups/join/' + group['invite_token'])
-        offset *= 2
+        # Overlap the host’s rankings so similarity and predictions work.
         for i, key in enumerate((ids[offset:] + ids[:offset])[:8]):
             venue = by_id[key]
             rid = call(client, '/restaurants', name=venue['name'],
