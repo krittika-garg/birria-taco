@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { returnTo } from '../auth/returnTo';
+import { Link, useLocation } from 'react-router-dom';
 import { getWrapped, type Wrapped as Year } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import './Wrapped.css';
 
 export function Wrapped({ live }: { live?: boolean }) {
+  const back = returnTo(useLocation().state) ?? '/me';
   const { session } = useAuth();
   const username = session?.username;
   const [year, setYear] = useState<Year | null>(null);
+  const [attempt, retry] = useState(0);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -20,7 +23,7 @@ export function Wrapped({ live }: { live?: boolean }) {
     return () => {
       active = false;
     };
-  }, [username]);
+  }, [username, attempt]);
 
   return (
     <main className="screen wrapped">
@@ -31,7 +34,8 @@ export function Wrapped({ live }: { live?: boolean }) {
       ) : (
         <YearStory year={year} live={live} />
       )}
-      <Link className="btn link light" to="/me">Close</Link>
+      {error && <button className="btn" onClick={() => { setError(''); retry(n => n + 1); }}>Retry</button>}
+      <Link className="btn link light" to={back}>Close</Link>
     </main>
   );
 }

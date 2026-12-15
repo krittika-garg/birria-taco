@@ -1,8 +1,8 @@
 import { TabBar } from '../TabBar';
-import { useLayoutEffect, useRef } from 'react';
-import { Link, Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import { useLayoutEffect, useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 
-import { enter } from '../motion';
+import { pullSheet, useNavigationMotion } from './useNavigationMotion';
 
 const tabs = [
   ['feed', 'Feed', 'house'],
@@ -12,24 +12,27 @@ const tabs = [
   ['search', 'Search', 'magnifying-glass'],
 ];
 const parents: Record<string, string> = {
-  want: 'list', browse: 'search', friends: 'me', settings: 'me', rank: 'list', saved: 'list', venue: 'search', nearby: 'search', wrapped: 'me', onboarding: 'me', join: 'groups',
+  post: 'feed', want: 'list', browse: 'search', friends: 'me', settings: 'me', rank: 'list', saved: 'list', venue: 'search', nearby: 'search', wrapped: 'me', onboarding: 'me', join: 'groups',
 };
 
 export function Tabs() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const [filters, setFilters] = useState<Record<string, string>>({});
   const section = pathname.split('/')[1].toLowerCase();
   const index = tabs.findIndex(([path]) => path === (parents[section] ?? section));
-  const primary = pathname.toLowerCase() === '/' + tabs[index][0];
-  const pop = useNavigationType() === 'POP';
-  const root = useRef<HTMLDivElement>(null);
+  const primary = section === 'want' || pathname.toLowerCase() === '/' + tabs[index][0];
+  const params = new URLSearchParams(search);
+  const map = params.has('map');
+  params.delete('map');
+  const current = pathname + (params.size ? '?' + params : '');
+  const { root, remember } = useNavigationMotion(primary, section);
   useLayoutEffect(() => {
     document.title = 'Scooch · ' + tabs[index][1];
-    enter(root.current!, pop, primary);
-  }, [index, pathname, pop, primary]);
-  const modal = section === 'rank' || section === 'onboarding' || section === 'wrapped';
+  }, [index]);
+  const modal = section === 'post' || section === 'rank' || section === 'onboarding' || section === 'wrapped';
   const theme = section === 'groups' ? 'mx pb' : section === 'rank' ? 'pa sc--stacked' : 'pa';
   return <div className="scooch account-ui">
-    <div key={primary ? 'tabs' : pathname} ref={root} className="layer">
+    <div ref={root} className="layer" onClickCapture={remember} onPointerDown={modal ? pullSheet : undefined}>
       <div className={'sc ' + theme} data-theme="light">
         <Outlet key={pathname} />
         {!modal && <>
@@ -37,11 +40,19 @@ export function Tabs() {
           <div className="sc__bottom"><div className="cr-tabbar-wrap">
             <TabBar selected={index} label="Main">
               {tabs.map(([path, name, icon], i) =>
-                <Link key={path} to={'/' + path} className={'cr-tab cr-tab--' + path}
+                <Link key={path} to={i === index && primary ? current : filters[path] ?? '/' + path} className={'cr-tab cr-tab--' + path}
                   onClick={e => {
-                    if (!primary || index !== i || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    if (!primary || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    if (index !== i) {
+                      const tab = tabs[index][0];
+                      if (tab === 'list' || tab === 'search') setFilters(old => ({ ...old, [tab]: current }));
+                      return;
+                    }
+                    if (map) return;
                     e.preventDefault();
-                    root.current?.querySelector('.screen,.sc__scroll')?.scrollTo({ top: 0 });
+                    root.current?.querySelector('.screen,.sc__scroll')?.scrollTo({
+                      top: 0, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                    });
                   }}
                   aria-label={name} aria-current={i === index ? 'page' : undefined}>
                   <i className={(i === index ? 'ph-fill' : 'ph') + ' ph-' + icon + ' cr-ico'} aria-hidden="true" />

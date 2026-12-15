@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useHref, useNavigate } from 'react-router-dom';
+import { Link, useHref } from 'react-router-dom';
 import { createGroup, listGroups, type Group } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import { msLeft, timeLeft } from './groupTime';
+import { MealCard, PlanMeal, invitePreview, plans, type Plan } from './GroupPlan';
 import './Groups.css';
+export { PlanMeal } from './GroupPlan';
 
 type Load =
   | { state: 'loading' }
@@ -34,36 +36,31 @@ export function Groups({ live }: { live?: boolean }) {
     setAttempt((n) => n + 1);
   }
 
-  if (live) return (
-    <main className="sc__scroll meal-plans">
+  if (live) {
+    const user = session!.username;
+    const local = plans(user);
+    const groupIds = new Set(load.state === 'ready' ? load.groups.map(g => g.id) : []);
+    const past = local.filter(p => !groupIds.has(p.id)).sort((a, b) => a.when.localeCompare(b.when));
+    const empty = load.state === 'ready' && !load.groups.length && !past.length;
+    return <main className="sc__scroll meal-plans">
       <header className="sc__top">
         <h1 className="cr-t-large">Meals</h1>
-        {load.state === 'ready' && load.groups.length > 0 && <PlanMeal />}
+        {empty && <section className="meal-start">
+          <img alt="Shared plates at dinner" src="/scooch/friends-overhead.jpg" />
+          <h2>Who’s coming to dinner?</h2>
+        </section>}
+        <PlanMeal />
       </header>
       {load.state === 'loading' && <p role="status">Loading meals…</p>}
       {load.state === 'error' && <><p role="alert">{load.message}</p><button className="cr-btn" onClick={retry}>Retry</button></>}
-      {load.state === 'ready' && (load.groups.length === 0 ?
-        <section className="meal-start">
-          <img alt="" src="/scooch/friends-overhead.jpg" />
-          <h2>Where should we eat?</h2>
-          <p>Invite friends and vote on a place from your lists.</p>
-          <PlanMeal />
-        </section>
-        : load.groups.map(g => {
-          const others = g.members.filter(m => m !== session?.username);
-          return <Link className="meal-row" key={g.id} to={'/groups/' + g.id}>
-            <span className="cr-pile" aria-hidden="true">
-              {g.members.slice(0, 2).map(m => <span key={m} className="cr-avatar cr-avatar--md">{m[0].toUpperCase()}</span>)}
-            </span>
-            <span className="cr-col cr-grow">
-              <strong className="cr-ellipsis">{others.length ? 'With ' + others.join(', ') : 'Your meal'}</strong>
-              <span className="muted">{g.host === session?.username ? 'Hosting' : 'Hosted by ' + g.host} · Ends in {timeLeft(msLeft(g.expiresAt, load.now))}</span>
-            </span>
-            <i className="ph-bold ph-caret-right" aria-hidden="true" />
-          </Link>;
-        }))}
-    </main>
-  );
+      {load.state === 'ready' && load.groups.map(group =>
+        <MealCard key={group.id} group={group} user={user} plan={local.find(p => p.id === group.id)} />)}
+      {load.state !== 'loading' && past.length > 0 && <>
+        <h2 className="cr-t-title2">On this device</h2>
+        {past.map(plan => <MealCard key={plan.id} plan={plan} user={user} />)}
+      </>}
+    </main>;
+  }
 
   return (
     <main className="screen">
@@ -73,7 +70,7 @@ export function Groups({ live }: { live?: boolean }) {
       {created ? (
         <Invite group={created} />
       ) : (
-        <PlanMeal onCreated={group => {
+        <StartGroup onCreated={group => {
           setCreated(group);
           setLoad(l => l.state === 'ready' ? { ...l, groups: [group, ...l.groups.filter(g => g.id !== group.id)] } : l);
         }} />
@@ -117,18 +114,14 @@ export function Groups({ live }: { live?: boolean }) {
   );
 }
 
-/** Create only on an explicit tap. The new room owns invitations and voting. */
-export function PlanMeal({ onCreated, className }: { onCreated?: (group: Group) => void; className?: string }) {
-  const navigate = useNavigate();
+function StartGroup({ onCreated }: { onCreated: (group: Group) => void }) {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
   async function start() {
     setCreating(true);
     setError('');
     try {
-      const group = await createGroup();
-      if (onCreated) onCreated(group);
-      else navigate('/groups/' + group.id);
+      onCreated(await createGroup());
     } catch (err) {
       setError(messageOf(err, 'Could not start a group'));
     } finally {
@@ -136,26 +129,25 @@ export function PlanMeal({ onCreated, className }: { onCreated?: (group: Group) 
     }
   }
   return <>
-    <button type="button" data-account="" className={className ?? (onCreated ? 'btn primary' : 'cr-btn cr-btn--primary')} onClick={start} disabled={creating}>
-      {!onCreated && <i className="ph-bold ph-plus" aria-hidden="true" />}
-      {creating ? 'Starting…' : onCreated ? 'Start a group' : 'Plan a meal'}
+    <button type="button" className="btn primary" onClick={start} disabled={creating}>
+      {creating ? 'Starting…' : 'Start a group'}
     </button>
     {error && <p role="alert" className="error">{error}</p>}
   </>;
 }
 
 /** The new group's invite link, with a copy button that also works without the clipboard API. */
-export function Invite({ group, compact }: { group: Group; compact?: boolean }) {
-  const link = `${window.location.origin}${useHref('/join/' + group.inviteToken)}`;
+export function Invite({ group, compact, plan }: { group: Group; compact?: boolean; plan?: Plan }) {
+  const link = `${window.location.origin}${useHref('/join/' + group.inviteToken)}${plan ? invitePreview(plan) : ''}`;
   const input = useRef<HTMLInputElement>(null);
   const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
 
   useEffect(() => {
-    if (copy === 'manual') {
+    if (!compact && copy === 'manual') {
       input.current?.focus();
       input.current?.select();
     }
-  }, [copy]);
+  }, [copy, compact]);
 
   async function copyLink() {
     try {
@@ -171,7 +163,7 @@ export function Invite({ group, compact }: { group: Group; compact?: boolean }) 
   async function share() {
     if (!navigator.share) return copyLink();
     try {
-      await navigator.share({ title: 'Join my meal', url: link });
+      await navigator.share({ title: plan?.title ?? 'Join my meal', url: link });
     } catch (err) {
       if (!(err instanceof DOMException && err.name === 'AbortError')) await copyLink();
     }
@@ -182,7 +174,8 @@ export function Invite({ group, compact }: { group: Group; compact?: boolean }) 
       {compact ? <button type="button" className="btn" onClick={share}>
         <i className="ph ph-export" aria-hidden="true" />{typeof navigator.share === 'function' ? 'Invite friends' : 'Copy invite link'}
       </button> : <strong>Your group is open. Send this link to everyone coming:</strong>}
-      <label className="field" hidden={compact && copy !== 'manual'}>
+      {compact && copy === 'manual' && <a className="meal-back" href={link}>Hold to copy invitation</a>}
+      <label className="field" hidden={compact}>
         Invite link
         <input ref={input} readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
       </label>
@@ -191,7 +184,7 @@ export function Invite({ group, compact }: { group: Group; compact?: boolean }) 
         <Link className="btn small primary" to={`/groups/${group.id}`}>Open group</Link>
       </div>}
       {copy === 'copied' && <p role="status" className="muted small">Copied</p>}
-      {copy === 'manual' && <p role="status" className="muted small">Press and hold to copy</p>}
+      {!compact && copy === 'manual' && <p role="status" className="muted small">Press and hold to copy</p>}
     </section>
   );
 }

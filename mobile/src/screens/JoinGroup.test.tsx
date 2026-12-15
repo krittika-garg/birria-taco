@@ -47,7 +47,8 @@ describe('JoinGroup', () => {
   it('joins and opens the group', async () => {
     mocked.joinGroup.mockResolvedValue(group);
     renderJoin();
-    expect(screen.getByText('Joining…')).toBeInTheDocument();
+    expect(mocked.joinGroup).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByText('Join meal'));
     expect(await screen.findByTestId('group')).toHaveTextContent('group g1');
     expect(mocked.joinGroup).toHaveBeenCalledWith('t');
   });
@@ -55,6 +56,7 @@ describe('JoinGroup', () => {
   it('joins once under StrictMode', async () => {
     mocked.joinGroup.mockResolvedValue(group);
     renderJoin(true);
+    await userEvent.click(screen.getByText('Join meal'));
     expect(await screen.findByTestId('group')).toHaveTextContent('group g1');
     expect(mocked.joinGroup).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('alert')).toBeNull();
@@ -63,6 +65,7 @@ describe('JoinGroup', () => {
   it('says an expired invite has expired', async () => {
     mocked.joinGroup.mockRejectedValue(new ApiError(404, 'Group not found'));
     renderJoin();
+    await userEvent.click(screen.getByText('Join meal'));
     expect(await screen.findByText('This invite has expired')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'See your groups' })).toHaveAttribute('href', '/groups');
   });
@@ -70,6 +73,7 @@ describe('JoinGroup', () => {
   it('shows other errors with a retry', async () => {
     mocked.joinGroup.mockRejectedValueOnce(new Error('Network down')).mockResolvedValueOnce(group);
     renderJoin();
+    await userEvent.click(screen.getByText('Join meal'));
     expect(await screen.findByRole('alert')).toHaveTextContent('Network down');
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByTestId('group')).toHaveTextContent('group g1');
@@ -97,6 +101,7 @@ describe('invite link when logged out', () => {
     await userEvent.type(screen.getByLabelText('Username'), 'anu');
     await userEvent.type(screen.getByLabelText('Password'), 'secret-pass');
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+    await userEvent.click(await screen.findByText('Join meal'));
     expect(await screen.findByRole('heading', { name: 'dan’s group' })).toBeInTheDocument();
     expect(mocked.joinGroup).toHaveBeenCalledWith('t');
     expect(mocked.getGroup).toHaveBeenCalledWith('g1');

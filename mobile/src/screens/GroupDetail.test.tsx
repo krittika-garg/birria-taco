@@ -122,11 +122,11 @@ describe('GroupDetail', () => {
     expect(screen.getByText('Loading the group…')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Your group' })).toBeInTheDocument();
     expect(screen.getByText('anu, dan, matt')).toBeInTheDocument();
-    expect(screen.getByText('3 of 3 voted')).toBeInTheDocument();
+    expect(screen.getByLabelText('How voting works')).toBeInTheDocument();
     expect(screen.getByText(/ends in (59m|1h 0m)/)).toBeInTheDocument();
     expect(screen.getByText('Mexican', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.getByText('Everyone rates it 7+. Fair midpoint: Union Square.')).toBeInTheDocument();
-    expect(card('Birria Corner')).toHaveTextContent('Group score 8.6 · 12 min avg trip');
+    expect(card('Birria Corner')).toHaveTextContent('12 min');
     expect(within(card('Birria Corner')).getByLabelText('2 votes')).toBeInTheDocument();
     expect(card('Birria Corner')).toHaveAttribute('aria-pressed', 'true');
     expect(within(card('La Esquinita')).getByLabelText('0 votes')).toBeInTheDocument();
@@ -164,6 +164,10 @@ describe('GroupDetail', () => {
       mocked.getSuggestions.mockResolvedValue({ ...places, suggestions: [] });
       renderDetail();
       expect(await screen.findByText('No saved places near the midpoint')).toBeInTheDocument();
+      mocked.getSuggestions.mockResolvedValue(places);
+      await userEvent.click(screen.getByText('Search within 10 km'));
+      expect(mocked.getSuggestions).toHaveBeenLastCalledWith('g1', { radiusKm: 10 });
+      expect(await screen.findByText('Birria Corner')).toBeVisible();
     });
 
     it('expired: a 404', async () => {
@@ -193,6 +197,14 @@ describe('GroupDetail', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
       expect(await screen.findByRole('heading', { name: 'Your group' })).toBeInTheDocument();
     });
+  });
+
+  it('lets guests choose before showing the tally', async () => {
+    asGuest();
+    mocked.getVotes.mockResolvedValue(votes({ myVote: null }));
+    renderDetail();
+    await screen.findByText('Vote on a place');
+    expect(within(card('Birria Corner')).queryByLabelText('2 votes')).toBeNull();
   });
 
   it('votes and refreshes the tally', async () => {
@@ -240,8 +252,8 @@ describe('GroupDetail', () => {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
       mocked.decide.mockResolvedValue(meal('r1', 'Birria Corner'));
       renderDetail();
-      await user.click(await screen.findByRole('button', { name: 'Lock it in: Birria Corner' }));
-      expect(await screen.findByText('Decided: Birria Corner')).toBeInTheDocument();
+      await user.click(await screen.findByRole('button', { name: /Lock it in.*Birria Corner/ }));
+      expect(await screen.findByRole('status')).toHaveTextContent('Birria Corner');
       const calls = mocked.getVotes.mock.calls.length;
       await act(() => vi.advanceTimersByTimeAsync(30_000));
       expect(mocked.getVotes).toHaveBeenCalledTimes(calls);
@@ -254,17 +266,17 @@ describe('GroupDetail', () => {
         { restaurantId: 'r1', name: 'A', votes: 1 }, { restaurantId: 'r2', name: 'B', votes: 1 },
       ] }));
       renderDetail();
-      expect(await screen.findByRole('button', { name: 'Tap a place to lock it in' })).toBeEnabled();
+      expect(await screen.findByRole('button', { name: 'Pick the winner' })).toBeEnabled();
       expect(screen.queryByRole('button', { name: /^Lock it in:/ })).toBeNull();
     });
 
     it('the host locks in the leader', async () => {
       mocked.decide.mockResolvedValue(meal('r1', 'Birria Corner'));
       renderDetail();
-      await userEvent.click(await screen.findByRole('button', { name: 'Lock it in: Birria Corner' }));
+      await userEvent.click(await screen.findByRole('button', { name: /Lock it in.*Birria Corner/ }));
       expect(mocked.decide).toHaveBeenCalledWith('g1', undefined);
-      expect(await screen.findByText('Decided: Birria Corner')).toBeInTheDocument();
-      expect(card('La Esquinita')).toBeDisabled();
+      expect(await screen.findByRole('status')).toHaveTextContent('Birria Corner');
+      expect(screen.queryByRole('button', { name: /La Esquinita/ })).toBeNull();
       expect(screen.queryByRole('button', { name: /Lock it in/ })).toBeNull();
     });
 
@@ -280,19 +292,19 @@ describe('GroupDetail', () => {
         .mockRejectedValueOnce(new ApiError(409, 'Tie: pick a restaurant'))
         .mockResolvedValueOnce(meal('r2', 'La Esquinita'));
       renderDetail();
-      await userEvent.click(await screen.findByRole('button', { name: 'Lock it in: Birria Corner' }));
-      expect(await screen.findByText(/Tap a place to lock it in/)).toBeInTheDocument();
+      await userEvent.click(await screen.findByRole('button', { name: /Lock it in.*Birria Corner/ }));
+      expect(await screen.findByText(/It’s a tie/)).toBeInTheDocument();
       await userEvent.click(card('La Esquinita'));
       expect(mocked.decide).toHaveBeenLastCalledWith('g1', 'r2');
       expect(mocked.vote).not.toHaveBeenCalled();
-      expect(await screen.findByText('Decided: La Esquinita')).toBeInTheDocument();
+      expect(await screen.findByRole('status')).toHaveTextContent('La Esquinita');
     });
 
     it('with no votes the host taps a place to lock it in', async () => {
       mocked.getVotes.mockResolvedValue(votes({ tally: [], myVote: null, voted: 0 }));
       mocked.decide.mockResolvedValue(meal('r1', 'Birria Corner'));
       renderDetail();
-      await userEvent.click(await screen.findByRole('button', { name: 'Tap a place to lock it in' }));
+      await userEvent.click(await screen.findByRole('button', { name: 'Pick the winner' }));
       await userEvent.click(card('Birria Corner'));
       expect(mocked.decide).toHaveBeenCalledWith('g1', 'r1');
     });
@@ -301,9 +313,9 @@ describe('GroupDetail', () => {
       asGuest();
       mocked.getVotes.mockResolvedValue(votes({ decision: meal('r1', 'Birria Corner') }));
       renderDetail();
-      expect(await screen.findByText('Decided: Birria Corner')).toBeInTheDocument();
-      expect(card('Birria Corner')).toBeDisabled();
-      expect(card('La Esquinita')).toBeDisabled();
+      expect(await screen.findByRole('status')).toHaveTextContent('Birria Corner');
+      expect(screen.getByRole('link', { name: 'Directions' })).toHaveAttribute('href', 'https://maps.apple.com/?daddr=Birria%20Corner');
+      expect(screen.queryByRole('button', { name: /La Esquinita/ })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Share my location' })).toBeNull();
     });
   });

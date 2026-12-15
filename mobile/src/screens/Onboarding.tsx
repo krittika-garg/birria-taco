@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { returnTo } from '../auth/returnTo';
+import { Link, useLocation } from 'react-router-dom';
 import {
   getTasteQuiz,
   submitTasteQuiz,
@@ -15,6 +16,7 @@ import './Onboarding.css';
  * nothing; a profile whose quiz is null simply hasn't taken it.
  */
 export function Onboarding() {
+  const back = returnTo(useLocation().state) ?? '/list';
   const [quiz, setQuiz] = useState<TasteQuiz | null>(null);
   const [loadError, setLoadError] = useState('');
   const [reloads, setReloads] = useState(0);
@@ -39,7 +41,7 @@ export function Onboarding() {
     setReloads((n) => n + 1);
   }
 
-  if (done) return <Result result={done.result} profile={done.profile} />;
+  if (done) return <Result back={back} result={done.result} profile={done.profile} />;
 
   if (loadError) {
     return (
@@ -47,7 +49,7 @@ export function Onboarding() {
         <h1 className="display">Taste quiz</h1>
         <p role="alert" className="error">{loadError}</p>
         <button className="btn primary" onClick={retry}>Retry</button>
-        <Link className="btn link" to="/list">Skip</Link>
+        <Link className="btn link" to={back}>Skip</Link>
       </main>
     );
   }
@@ -69,7 +71,7 @@ export function Onboarding() {
         <div className="empty">
           <p className="display small">No quiz available</p>
           <p className="muted">There are no questions right now. You can take it later from Me.</p>
-          <Link className="btn primary" to="/list">Continue</Link>
+          <Link className="btn primary" to={back}>Continue</Link>
         </div>
       </main>
     );
@@ -101,10 +103,10 @@ export function Onboarding() {
     <main className="screen onboarding">
       <header className="screen-head">
         <h1 className="display">Taste quiz</h1>
-        <Link className="btn link" to="/list">Skip</Link>
+        <Link className="btn link" to={back}>Skip</Link>
       </header>
       <div className="stack tight">
-        <p className="small muted" id="quiz-progress">Question {step + 1} of {questions.length}</p>
+        <p className="small muted" id="quiz-progress" aria-live="polite">Question {step + 1} of {questions.length}</p>
         <progress
           className="quiz-progress"
           max={questions.length}
@@ -112,7 +114,7 @@ export function Onboarding() {
           aria-labelledby="quiz-progress"
         />
       </div>
-      <fieldset className="quiz-question">
+      <fieldset className="quiz-question" key={question.id} disabled={submitting}>
         <legend className="display small">{question.text}</legend>
         <div className="quiz-options">
           {question.options.map((o) => (
@@ -131,7 +133,7 @@ export function Onboarding() {
       {submitError && <p role="alert" className="error">{submitError}</p>}
       <div className="quiz-nav">
         {step > 0 && (
-          <button type="button" className="btn" onClick={() => setStep(step - 1)}>Back</button>
+          <button type="button" className="btn" disabled={submitting} onClick={() => setStep(step - 1)}>Back</button>
         )}
         {last && (
           <button
@@ -148,7 +150,7 @@ export function Onboarding() {
   );
 }
 
-function Result({ result, profile }: { result: QuizResult; profile: TasteProfile }) {
+function Result({ back, result, profile }: { back: string; result: QuizResult; profile: TasteProfile }) {
   const top = profile.cuisines.slice(0, 3);
   return (
     <main className="screen onboarding">
@@ -165,7 +167,7 @@ function Result({ result, profile }: { result: QuizResult; profile: TasteProfile
           </ol>
         )}
       </section>
-      <Link className="btn primary" to="/list">Done</Link>
+      <Link className="btn primary" to={back}>Done</Link>
       <TasteEditor profile={profile} />
     </main>
   );

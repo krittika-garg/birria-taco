@@ -51,3 +51,17 @@ it('keeps saved places out of the ranked photos, even when a social read fails',
   await userEvent.click(retry);
   await screen.findByText('Following');
 });
+
+it('accepts an exact handle, detects duplicate follows and offers undo', async () => {
+  open();
+  await userEvent.click(await screen.findByText('Following'));
+  await userEvent.type(await screen.findByLabelText('Username to follow'), '@milo');
+  await userEvent.click(screen.getByRole('button', { name: 'Follow' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('You already follow @milo.');
+  expect(service.follow).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('button', { name: 'Unfollow milo' }));
+  expect(service.unfollow).toHaveBeenCalledWith('milo');
+  await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+  expect(service.follow).toHaveBeenCalledWith('milo');
+  expect(await screen.findByText('@milo')).toBeVisible();
+});

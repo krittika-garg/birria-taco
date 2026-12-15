@@ -1,0 +1,85 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { setSession } from '../../api/client';
+import * as api from '../../api/endpoints';
+import { AuthProvider } from '../../auth/AuthContext';
+import { PostComposer } from './PostComposer';
+import { savePost } from './postStore';
+
+vi.mock('../../api/endpoints');
+vi.mock('./postStore');
+
+function open(query = '') {
+  render(<AuthProvider><MemoryRouter initialEntries={['/post' + query]}>
+    <Routes><Route path="/post" element={<PostComposer />} /><Route path="/feed" element={<p>Feed</p>} /></Routes>
+  </MemoryRouter></AuthProvider>);
+  return userEvent.setup();
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  setSession({ username: 'sam', accessToken: 'token', refreshToken: 'token' });
+  vi.mocked(api.getFollowing).mockResolvedValue([]);
+  vi.mocked(api.getVenueMenu).mockResolvedValue({ checked_on: '', source_url: '', items: [
+    { name: 'Tacos', section: 'Main', price_cents: 500 },
+  ] });
+});
+
+it('leaves private notes behind, keeps edits through review and posts only on request', async () => {
+  vi.mocked(api.listRestaurants).mockResolvedValue([{ _id: 'r1', venue_id: 'v1', name: 'Cafe', status: 'visited',
+    city: 'NYC', cuisine: 'Mexican', notes: 'Private note', rating: null }]);
+  vi.mocked(api.getRankings).mockResolvedValue([]);
+  const user = open();
+  await user.click(await screen.findByText('Cafe'));
+  expect(screen.getByLabelText('Caption')).toHaveValue('');
+  await user.click(await screen.findByLabelText('Tacos'));
+  await user.type(screen.getByLabelText('With whom'), 'Maya');
+  await user.click(screen.getByText('Preview'));
+  expect(screen.getByText('Tacos')).toBeVisible();
+  expect(savePost).not.toHaveBeenCalled();
+  await user.click(screen.getByLabelText('Edit post'));
+  expect(screen.getByLabelText('With whom')).toHaveValue('Maya');
+  expect(await screen.findByLabelText('Tacos')).toBeChecked();
+  await user.click(screen.getByText('Post'));
+  expect(await screen.findByText('Feed')).toBeVisible();
+  expect(savePost).toHaveBeenCalledWith('sam', expect.objectContaining({
+    venue: 'v1', saved: 'r1', name: 'Cafe', dishes: ['Tacos'], companions: 'Maya', private: false,
+  }));
+  expect(vi.mocked(savePost).mock.calls[0][1]).not.toHaveProperty('notes');
+});
+
+it('blocks future visits and preserves a private draft after a storage failure', async () => {
+  vi.mocked(savePost).mockRejectedValueOnce(new Error('Quota'));
+  const user = open('?name=Cafe&venue=v1&saved=r1&rank=2');
+  expect(screen.getByText('Write a post')).toBeVisible();
+  expect(screen.getByText('Preview')).toBeDisabled();
+  await user.type(await screen.findByLabelText('Dish name'), 'Corn');
+  await user.click(screen.getByRole('switch'));
+  const date = screen.getByLabelText('Visit date');
+  fireEvent.change(date, { target: { value: '2099-12-01' } });
+  expect(screen.getByText('Preview')).toBeDisabled();
+  fireEvent.change(date, { target: { value: '2025-12-01' } });
+  await user.click(screen.getByText('Save privately'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Check storage');
+  expect(screen.getByDisplayValue('Corn')).toBeVisible();
+  await user.click(screen.getByText('Save privately'));
+  expect(await screen.findByText('Feed')).toBeVisible();
+  expect(savePost).toHaveBeenCalledWith('sam', expect.objectContaining({ private: true, dishes: ['Corn'] }));
+});
+
+it('posts directly from the editor with the selected dish kept after collapsing the menu', async () => {
+  vi.mocked(api.getVenueMenu).mockResolvedValue({ checked_on: '', source_url: '', items:
+    ['Tamales', 'Flan', 'Elote'].map(name => ({ name, section: 'Menu', price_cents: 500 })) });
+  const user = open('?name=Cafe&venue=v1');
+  expect(screen.getByText('Post')).toBeDisabled();
+  await user.click(await screen.findByLabelText('See all dishes'));
+  await user.click(screen.getByLabelText('Elote'));
+  await user.click(screen.getByText('Show less'));
+  expect(screen.getByLabelText('Elote')).toBeChecked();
+  expect(screen.getByText('Your feed, only on this device.')).toBeVisible();
+  await user.click(screen.getByText('Post'));
+  expect(await screen.findByText('Feed')).toBeVisible();
+  expect(savePost).toHaveBeenCalledWith('sam', expect.objectContaining({ dishes: ['Elote'] }));
+});

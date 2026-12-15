@@ -10,11 +10,19 @@
 
 | Account routes under `/scooch/live` | What works | Backend gaps |
 |---|---|---|
-| Feed · `/feed` | Latest 20 followed rankings, place names from prediction reads, expandable taste match, Find friends and Plan a meal. A new account sees an empty feed. | FEED, POST, STORY, PICKS. No stable post IDs, public media, comment or reaction writes, stories or personalized For you feed. |
-| Meals · `/groups`, `/join/:token`, `/groups/:id` | Plan a meal creates and opens a two-hour group. The host can share or copy the invite again. Members can join, choose a neighborhood or share location, see suggestions and change their single vote. The host decides. Guests can leave. | PLAN, INV, RSVP, SLATE, BALLOT. A decision records the choice. It does not reserve a table. Scheduling, RSVP, waitlists, vetoes and booking require separate contracts. |
-| Lists · `/list`, `/want`, `/saved/:saved`, `/rank` | Search Visited and Want to try, edit private notes, mark visited, compare or tie, view rank and confirm removal. Removing a saved row also removes its rank. | LIB, VISIT, COLL, RANK. Visited is a status. Repeated visits, collections and reranking need new operations. |
+| Feed · `/feed`, `/post` | Up to 20 followed rankings. Prediction supplies a place name. Taste match loads on demand. Plan from a ranking or log a visit. The browser stores your own posts, private visits and comments. | FEED, POST, VISIT, STORY, PICKS. No public posts, media service, reactions, shared replies, stories or personalized For you feed. |
+| Meals · `/groups`, `/join/:token`, `/groups/:id` | Create meal starts a two-hour group. The host shares the link. Guests explicitly join or leave. Members share a neighborhood or location, vote from suggestions or Lists and may change their choice. The host decides. | PLAN, INV, RSVP, SLATE, BALLOT. No durable shared schedule, send receipts, guaranteed seats, booking, vetoes or waitlists. |
+| Lists · `/list`, `/want`, `/saved/:saved`, `/rank` | Search Visited and Want to try, browse on a map, edit notes, mark visited, compare or tie, view rank and confirm removal. Removing a saved row also removes its rank. | LIB, VISIT, COLL, RANK. The server stores visited status and ranking. Repeat visits stay local. Collections and reranking need endpoints. |
 | You · `/me`, `/friends`, `/settings`, `/me/taste`, `/wrapped` | Top ranks, saved count, followers and following, follow by username, unfollow, taste and diet edits, badges, annual Wrapped and confirmed sign-out on one or all devices. | PEOPLE, PRIV, TASTE, RECAP. Public profiles, privacy defaults and meal recaps remain open. |
-| Search · `/search`, `/browse`, `/venue/:venue`, `/nearby` | Name or neighborhood lookup, save directly to Want to try, manual entry, [menu highlights and source](../places/README.md#optional-venue-menus), location notes and undo. | SEARCH, LIB. Concurrent saves may duplicate. Menu ingestion and refresh, public photos and personal note history need services. |
+| Search · `/search`, `/browse`, `/venue/:venue`, `/nearby` | Name or neighborhood lookup, list/map switch, save to Want to try, manual entry, [read-only menu](../places/README.md#optional-venue-menus), directions and nearby notes with undo. | SEARCH, LIB. Concurrent saves may duplicate. Menu ingestion, refresh, public photos and note history need services. |
+
+### What stays on the device
+
+- [Meal plans](../mobile/src/screens/GroupPlan.tsx) open from Feed or Meals, or via `/groups?plan=1&name=…&venue=…&saved=…` with optional restaurant references. Only Create meal writes a group. Local storage under `scooch.plans.v1.<username>` keeps up to 20 snapshots, including the title, time, intended guests, cover, pin and observed decision. Reopening Meals after voting closes still offers a calendar file and directions when details exist. Another browser may see only a group with participants and the voting deadline.
+- The share sheet or clipboard carries a bearer link. Its optional `#meal=` fragment contains readable, untrusted presentation data including title, time, artwork index, place name and public venue ID. It excludes intended guests, private saved IDs, locations, ballots and decisions. Treat the entire link as sensitive. Membership and the result come from the server. Invalid preview data falls back to a generic invitation. A signed-out visitor returns to the invitation after login. A guest list selection sends nothing.
+- [Visit journal](../mobile/src/scooch/live/postStore.ts) uses IndexedDB `scooch-device-posts` keyed by username and post ID. `/post` accepts optional name, venue and saved IDs or `?edit=<id>`. Saved visits include date, caption, photos, companions, dishes, privacy choice and local comments. Editing, deleting and adding comments update this browser only. A private visit appears in Private visits. Other visits appear in your own feed. Both stay off followers’ feeds. One interrupted editor draft can survive Back in the same session. A ranking or group decision never creates a post.
+- These stores persist across sign-out and depend on the browser profile and origin. Account scoping prevents normal cross-account reads in the UI. It provides no encryption or protection against local access. Clearing site data removes this history. Obtain consent and verify account ownership before migrating any local data to shared services.
+- [MapLibre](../mobile/src/scooch/live/PlaceMap.tsx) uses OpenFreeMap tiles on demand. The public host sees the client IP and requested map area. Pins and user notes stay in the client. The list remains usable without WebGL, coordinates or tile service. Apple Maps directions leave the app. A restaurant name alone may resolve to another branch.
 
 ## Local NYC demo
 
@@ -58,6 +66,8 @@ build strips the request and never imports the catalog. The standalone design
 preview and For you examples keep their original art.
 
 ## Next integration and review
+
+See the [planning screen index](scooch-design/planning.md) and [feed and journal index](scooch-design/social.md) for UI behavior and verification.
 
 Start with a public feed projection. Return stable event and post IDs, a permitted place name, author and media in one read. Exclude private notes. Implement authorized comment and reaction writes keyed by post ID and verify visibility with two accounts. Today [preview comments](../mobile/src/scooch/PreviewFeed.tsx) stay on the screen, reactions use the in-memory client and sharing may open the device share sheet. None publishes to the live feed.
 

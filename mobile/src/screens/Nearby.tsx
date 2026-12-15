@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { returnTo } from '../auth/returnTo';
 import { ApiError } from '../api/client';
 import {
   MAX_NOTE_LENGTH,
@@ -44,16 +46,22 @@ function leftAgo(createdAt: string, now: number): string {
  * Needs real GPS: there's no neighborhood fallback here, so notes can't be
  * read or left "here" from a location you didn't actually visit.
  */
-export function Nearby() {
+function NearbyHeader() {
+  const back = returnTo(useLocation().state) ?? '/search';
+  return <header className="account-heading">
+    <Link to={back} aria-label="Back"><i className="ph ph-caret-left" aria-hidden="true" /></Link>
+    <h1>Nearby notes</h1>
+  </header>;
+}
+
+export function Nearby({ live }: { live?: boolean }) {
   const position = usePosition({ allowPicker: false });
   const here = position.status === 'ready' ? position.where : null;
 
   return (
     <main className="screen nearby">
-      <header className="stack tight">
-        <h1 className="display">Nearby</h1>
-        <p className="muted">Notes from people you follow, left within 150 m of you.</p>
-      </header>
+      {live ? <NearbyHeader /> : <h1 className="display">Nearby</h1>}
+      <p className="muted">Notes from people you follow, left within 150 m of you.</p>
 
       <section className="stack" aria-labelledby="nearby-notes-title">
         {here ? (

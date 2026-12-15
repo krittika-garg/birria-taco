@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../../App';
+import * as storage from './postStore';
 import { setSession } from '../../api/client';
 import { AuthProvider } from '../../auth/AuthContext';
 
@@ -25,7 +26,7 @@ function open(path: string, routes: Record<string, unknown>) {
   return fetch;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 it('filters after joining ranks, including unlinked rows', async () => {
   open('/list', {
@@ -54,7 +55,7 @@ it('opens a saved place, preserves its link and notes and answers a comparison',
     'POST /rank-sessions/s1/answer': { done: true, position: 1 },
   });
   const user = userEvent.setup();
-  await user.click(await screen.findByText('Mark visited & rank'));
+  await user.click(await screen.findByText('Log a visit'));
   const put = fetch.mock.calls.find(([, init]) => init.method === 'PUT')!;
   expect(JSON.parse(String(put[1].body))).toMatchObject({
     venue_id: 'v2', lat: 41, lon: -74, status: 'visited', notes: 'Window seat',
@@ -63,6 +64,8 @@ it('opens a saved place, preserves its link and notes and answers a comparison',
   await user.click(screen.getByText('Next'));
   await user.click(await screen.findByText('Deli'));
   expect(await screen.findByText('Cafe lands at #2')).toBeVisible();
+  expect(screen.getByText('Write a post')).toHaveAttribute('href', '/scooch/live/post?name=Cafe&venue=v2&saved=r2&rank=2');
+  expect(screen.getByText('Plan a meal')).toHaveAttribute('href', '/scooch/live/groups?plan=1&name=Cafe&venue=v2&saved=r2');
   expect(fetch).toHaveBeenCalledWith('/api/rank-sessions/s1/answer', expect.objectContaining({
     body: JSON.stringify({ answer: 'worse' }),
   }));
@@ -116,7 +119,7 @@ it.each([null, { source_url: 'https://cafe.test', checked_on: '2026-01-01', item
     'GET /restaurants': { restaurants: [] },
     'GET /venues/v1/menu': { menu },
   });
-  await screen.findByText('Save to Want to try');
+  await screen.findByRole('button', { name: 'Save to Want to try' });
   await vi.waitFor(() => expect(screen.queryByRole('status')).toBeNull());
   expect(screen.queryAllByText('Menu highlights')).toHaveLength(menu ? 1 : 0);
   if (menu) {
@@ -142,4 +145,116 @@ it.each([
   expect(document.querySelector('.cr-tab[aria-current]')).toHaveAccessibleName(label);
   expect(fetch).toHaveBeenCalled();
   expect(fetch.mock.calls.every(([, init]) => init.method === 'GET')).toBe(true);
+});
+
+it.each(['/saved/r2', '/venue/v2'])('combines the catalog, private history and ranking on %s', async path => {
+  const visited = { ...place, status: 'visited' };
+  const dish = { id: '1', venue: 'v2', name: 'Cafe', date: '2026-04-01', dishes: ['Ravioli'], companions: 'Mia',
+    caption: '', photos: [], comments: [], private: true };
+  const posts = vi.spyOn(storage, 'getPosts').mockResolvedValue([
+    { ...dish, venue: 'other', dishes: ['Unrelated'] }, dish, { ...dish, date: '2025-06-01', dishes: ['Older'] },
+  ]);
+  open(path, {
+    'GET /restaurants': { restaurants: [visited] },
+    'GET /restaurants/r2': { restaurant: visited },
+    'GET /venues/v2': { venue: { ...place, _id: 'v2', address: '1 Main Street', neighborhood: null } },
+    'GET /venues/v2/menu': { menu: { source_url: 'https://cafe.test', items: [{ section: 'Drinks', name: 'Tea' }] } },
+    'GET /rankings': { rankings: [{ restaurant_id: 'r2', bucket: 'liked', score: 9 }] },
+  });
+  expect(await screen.findByText('Tea')).toBeVisible();
+  expect(await screen.findByText('Ravioli')).toBeVisible();
+  expect(posts).toHaveBeenCalledWith('sam');
+  expect(screen.queryByText(/Unrelated|Older/)).toBeNull();
+  expect(screen.getByText('Window seat')).toBeVisible();
+  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Remove from Lists' })).toBeNull();
+  expect(screen.getByText('Write a post')).toHaveAttribute('href', '/scooch/live/post?name=Cafe&venue=v2&saved=r2&rank=1');
+  expect(screen.getByRole('link', { name: 'Directions to 1 Main Street' })).toHaveAttribute('href', 'https://maps.apple.com/?daddr=41%2C-74');
+});
+
+it('keeps an unlinked save actionable without inventing a venue or a visit', async () => {
+  open('/saved/r2', {
+    'GET /restaurants/r2': { restaurant: { ...place, name: 'A & B', venue_id: null, location: null } },
+    'GET /rankings': { rankings: [] },
+    'GET /predicted-score?restaurant_id=r2': { prediction: { score: null, method: 'none' } },
+  });
+  expect(await screen.findByText('Plan a meal')).toHaveAttribute('href', '/scooch/live/groups?plan=1&name=A+%26+B&saved=r2');
+  expect(screen.getByText('Log a visit')).toBeVisible();
+  expect(screen.queryByText(/Write a post|Menu highlights/)).toBeNull();
+  expect(screen.queryByRole('link', { name: /Directions/ })).toBeNull();
+});
+
+it('keeps the glass bar and returns focus to the restaurant after backing out', async () => {
+  const user = userEvent.setup();
+  const visited = { ...place, status: 'visited' };
+  open('/list', {
+    'GET /restaurants': { restaurants: [visited] },
+    'GET /restaurants/r2': { restaurant: visited },
+    'GET /venues/v2': { venue: { ...place, _id: 'v2' } },
+    'GET /venues/v2/menu': { menu: null },
+    'GET /rankings': { rankings: [] },
+  });
+  const bar = await screen.findByRole('navigation', { name: 'Main' });
+  await user.click(await screen.findByText('Cafe'));
+  await user.click(await screen.findByRole('button', { name: 'Back' }));
+  const source = (await screen.findByText('Cafe')).closest('a');
+  await vi.waitFor(() => expect(source).toHaveFocus());
+  expect(screen.getByRole('navigation', { name: 'Main' })).toBe(bar);
+});
+
+it('keeps the filtered list accessible when no matches have coordinates', async () => {
+  const fetch = open('/want?q=Cafe', {
+    'GET /restaurants': { restaurants: [{ ...place, location: null }] },
+    'GET /rankings': { rankings: [] },
+  });
+  await screen.findByText('Cafe');
+  await userEvent.click(screen.getByLabelText('Show map'));
+  await screen.findByText('No places with a location', {}, { timeout: 3000 });
+  await userEvent.click(screen.getByLabelText('Show list'));
+  await screen.findByText('Cafe');
+  expect(screen.getByLabelText('Search your lists')).toHaveValue('Cafe');
+  expect(fetch.mock.calls.every(([url]) => url.startsWith('/api/'))).toBe(true);
+});
+
+it('resumes the filtered Want to try list after a tab switch', async () => {
+  open('/want?q=Cafe', {
+    'GET /restaurants': { restaurants: [place] }, 'GET /rankings': { rankings: [] }, 'GET /feed': { feed: [] },
+  });
+  await screen.findByText('Cafe');
+  await userEvent.click(screen.getByRole('link', { name: 'Feed' }));
+  await screen.findByText('No rankings yet');
+  await userEvent.click(screen.getByRole('link', { name: 'Lists' }));
+  await screen.findByText('Cafe');
+  expect(screen.getByLabelText('Search your lists')).toHaveValue('Cafe');
+});
+
+it('opens the right list after manually saving a place for later', async () => {
+  const fetch = open('/search?q=Cafe', {
+    'GET /restaurants': { restaurants: [place] },
+    'GET /rankings': { rankings: [] },
+    'GET /venues?q=Cafe': { venues: [] },
+    'POST /restaurants': { restaurant: place },
+  });
+  const user = userEvent.setup();
+  await user.click(await screen.findByText('Add a place manually'));
+  expect(screen.getByLabelText('Name')).toHaveValue('Cafe');
+  await user.click(screen.getByLabelText('Want to try'));
+  await user.click(screen.getByText('Save'));
+  expect(await screen.findByRole('tab', { name: /Want to try/, selected: true })).toBeVisible();
+  const save = fetch.mock.calls.find(([, request]) => request.method === 'POST')!;
+  expect(JSON.parse(String(save[1].body))).toMatchObject({ name: 'Cafe', status: 'want_to_try' });
+});
+
+it('stays on the selected restaurant if a ranking cannot start', async () => {
+  open('/rank?id=r2', {
+    'GET /restaurants': { restaurants: [{ ...place, status: 'visited' }] },
+    'GET /rankings': { rankings: [] },
+    'POST /rank-sessions': Response.json({ Message: 'Unable to rank' }, { status: 503 }),
+  });
+  const user = userEvent.setup();
+  await user.click(await screen.findByText('Would go back'));
+  await user.click(screen.getByText('Next'));
+  expect(await screen.findByRole('alert')).toBeVisible();
+  expect(await screen.findByText('Cafe')).toBeVisible();
+  expect(screen.getByText('How was it?')).toBeVisible();
 });

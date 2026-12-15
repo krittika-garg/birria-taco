@@ -6,6 +6,7 @@ import { setSession } from '../api/client';
 import * as endpoints from '../api/endpoints';
 import { AuthProvider } from '../auth/AuthContext';
 import { Groups } from './Groups';
+import { Arrival, invitePreview, plans, readInvite, remember, type Plan } from './GroupPlan';
 
 vi.mock('../api/endpoints');
 const mocked = vi.mocked(endpoints);
@@ -33,7 +34,9 @@ const renderGroups = () =>
   render(<AuthProvider><MemoryRouter><Groups /></MemoryRouter></AuthProvider>);
 
 describe('Groups', () => {
-  it('opens the new live meal in one tap without creating anything on mount', async () => {
+  it('creates only on explicit confirmation and stores only the host’s draft details', async () => {
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    HTMLDialogElement.prototype.close = function () { this.open = false; };
     mocked.listGroups.mockResolvedValue([]);
     mocked.createGroup.mockResolvedValue(mine);
     render(<AuthProvider><MemoryRouter initialEntries={['/groups']}>
@@ -45,7 +48,14 @@ describe('Groups', () => {
     const plan = await screen.findByRole('button', { name: 'Plan a meal' });
     expect(mocked.createGroup).not.toHaveBeenCalled();
     await userEvent.click(plan);
+    expect(mocked.createGroup).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Create meal' })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText('Meal name'), 'Sunday brunch');
+    await userEvent.click(screen.getByRole('button', { name: 'Create meal' }));
     expect(await screen.findByText('New planning room')).toBeVisible();
+    expect(plans('anu')[0].title).toBe('Sunday brunch');
+    expect(plans('dan')).toEqual([]);
+    expect(JSON.stringify(plans('anu'))).not.toContain(mine.inviteToken);
     expect(mocked.createGroup).toHaveBeenCalledTimes(1);
   });
 
@@ -126,5 +136,54 @@ describe('Groups', () => {
     expect(input).toHaveFocus();
     expect(input.selectionStart).toBe(0);
     expect(input.selectionEnd).toBe(input.value.length);
+  });
+});
+
+
+describe('meal snapshots', () => {
+  const plan: Plan = { id: 'g1', title: 'Dim sum 🥟', when: '2099-03-01T15:00:00.000Z', cover: 2,
+    pin: { name: 'Jing Fong', saved: 'private-id' }, guests: ['anu', 'dan'] };
+
+  it('shares only display fields and drops malformed previews', () => {
+    const data = readInvite(invitePreview({ ...plan, winner: 'forged' }));
+    expect(data).toEqual({ title: plan.title, when: plan.when, cover: 2, pin: { name: 'Jing Fong' }, guests: [] });
+    expect(readInvite('#meal=broken%')).toBeUndefined();
+    expect(readInvite(invitePreview({ ...plan, cover: -1 }))).toBeUndefined();
+    expect(readInvite(invitePreview({ ...plan, when: 'bad' }))).toBeUndefined();
+  });
+
+  it('keeps local details available during a failed group list request', async () => {
+    remember('anu', plan);
+    mocked.listGroups.mockRejectedValue(new Error('Offline'));
+    render(<AuthProvider><MemoryRouter><Groups live /></MemoryRouter></AuthProvider>);
+    expect(await screen.findByText('Offline')).toBeVisible();
+    expect(screen.getByText(plan.title)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeEnabled();
+  });
+
+  it('gives same-host rooms distinct labels without guessing a restaurant', async () => {
+    localStorage.removeItem('scooch.plans.v1.anu');
+    const solo = { ...mine, members: ['anu'] };
+    mocked.listGroups.mockResolvedValue([{ ...solo, id: 'a12345' }, { ...solo, id: 'b54321' }]);
+    render(<AuthProvider><MemoryRouter><Groups live /></MemoryRouter></AuthProvider>);
+    expect(await screen.findByRole('link', { name: /Your table.*12345/ })).toHaveAttribute('href', '/groups/a12345');
+    expect(screen.getByRole('link', { name: /Your table.*54321/ })).toHaveAttribute('href', '/groups/b54321');
+    expect(screen.queryByRole('img')).toBeNull();
+  });
+
+  it('keeps a future meal and calendar after voting expires, without a post action', async () => {
+    remember('anu', plan);
+    mocked.listGroups.mockResolvedValue([]);
+    render(<AuthProvider><MemoryRouter><Groups live /></MemoryRouter></AuthProvider>);
+    expect(await screen.findByText(plan.title)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Calendar' })).toHaveAttribute('download', 'meal.ics');
+    expect(screen.queryByText('Log this meal')).toBeNull();
+  });
+
+  it('requires an explicit visited action to continue to posting', async () => {
+    render(<MemoryRouter><Arrival name="Jing Fong" plan={{ ...plan, when: '2020-01-01T12:00:00Z' }} /></MemoryRouter>);
+    expect(screen.queryByRole('link', { name: 'I ate here' })).toBeNull();
+    await userEvent.click(screen.getByText('Log this meal'));
+    expect(screen.getByRole('link', { name: 'I ate here' })).toHaveAttribute('href', '/post?name=Jing+Fong&saved=private-id');
   });
 });

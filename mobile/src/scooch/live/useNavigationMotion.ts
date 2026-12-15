@@ -1,0 +1,179 @@
+import { useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
+import { useHref, useLocation, useNavigationType } from 'react-router-dom';
+
+const cover = '.place-cover img, .meal-room .meal-cover img';
+const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+function picture(image: HTMLImageElement | null) {
+  if (!image?.naturalWidth) return;
+  const { top, left, width, height } = image.getBoundingClientRect();
+  if (top + height <= 0 || !width) return;
+  return { src: image.src, top, left, width, height, radius: image.closest('.meal-cover') ? '22px' : getComputedStyle(image).borderRadius };
+}
+
+type Picture = ReturnType<typeof picture>;
+type Source = { path: string; href: string; top: number; photo: Picture };
+
+// Keep the photo's crop intact as a thumbnail grows into the header.
+function zoom(root: HTMLElement, from: Picture, to: Picture) {
+  if (!from || !to || from.src !== to.src || reduced()) return;
+  const frame = root.getBoundingClientRect();
+  const rect = (r: NonNullable<Picture>) => ({
+    left: r.left - frame.left + 'px', top: r.top - frame.top + 'px',
+    width: r.width + 'px', height: r.height + 'px', borderRadius: r.radius,
+  });
+  const photo = new Image();
+  photo.alt = '';
+  photo.referrerPolicy = 'no-referrer';
+  photo.src = from.src;
+  photo.className = 'nav-photo';
+  root.append(photo);
+  const animation = photo.animate([rect(from), { ...rect(to), opacity: 1, offset: .8 }, { ...rect(to), opacity: 0 }],
+    { duration: 450, easing: 'cubic-bezier(.2,.8,.25,1)' });
+  animation.onfinish = () => photo.remove();
+}
+
+// Lists and covers appear after the API resolves. Stop watching once restored
+// or when the user takes over, so a late response never steals focus.
+function whenReady(root: HTMLElement, ready: () => boolean) {
+  if (ready()) return;
+  const observer = new MutationObserver(() => { if (ready()) stop(); });
+  const timeout = window.setTimeout(stop, 2500);
+  function stop() {
+    observer.disconnect();
+    clearTimeout(timeout);
+    root.removeEventListener('pointerdown', stop, true);
+    root.removeEventListener('keydown', stop, true);
+    root.removeEventListener('load', check, true);
+  }
+  function check() { if (ready()) stop(); }
+  observer.observe(root, { childList: true, subtree: true });
+  root.addEventListener('load', check, true);
+  root.addEventListener('pointerdown', stop, true);
+  root.addEventListener('keydown', stop, true);
+  return stop;
+}
+
+export function useNavigationMotion(primary: boolean, section: string) {
+  const { pathname } = useLocation();
+  const url = useHref(pathname);
+  const pop = useNavigationType() === 'POP';
+  const root = useRef<HTMLDivElement>(null);
+  const origin = useRef(new Map<string, Source>());
+  const positions = useRef(new Map<string, number>());
+  const previous = useRef(url);
+  const paint = useRef<HTMLElement | null>(null);
+  const leaving = useRef<Picture>(undefined);
+
+  function remember(e: MouseEvent) {
+    const link = (e.target as Element).closest('a');
+    if (!link || link.target || link.closest('.meal-back') || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (link.closest('.cr-tabbar')) {
+      if (primary) positions.current.set(url, root.current?.querySelector('main')?.scrollTop ?? 0);
+      return;
+    }
+    const scroll = link.closest('.screen,.sc__scroll');
+    if (!scroll) return;
+    if (/\/(post|saved|venue|groups)(\/|$)/.test(link.pathname)) {
+      paint.current = scroll.cloneNode(true) as HTMLElement;
+    }
+    if (origin.current.size >= 32) origin.current.delete(origin.current.keys().next().value!);
+    origin.current.set(link.pathname, {
+      path: url, href: link.href, top: scroll.scrollTop, photo: picture(link.querySelector('img')),
+    });
+  }
+
+  useLayoutEffect(() => {
+    const layer = root.current!;
+    const back = origin.current.get(previous.current);
+    const source = origin.current.get(url);
+    const from = source?.path === previous.current ? source : undefined;
+    const old = leaving.current;
+    leaving.current = undefined;
+    const changed = previous.current !== url;
+    previous.current = url;
+    const page = layer.querySelector<HTMLElement>('main');
+    const backdrop = changed && from && page && typeof page.animate === 'function' ? paint.current : null;
+    paint.current = null;
+    const sheet = section === 'post' || (section === 'groups' && primary && from && new URL(from.href).searchParams.has('plan'));
+    if (backdrop) {
+      backdrop.inert = true;
+      backdrop.classList.add('nav-previous');
+      backdrop.setAttribute('aria-hidden', 'true');
+      backdrop.querySelectorAll('dialog').forEach(el => el.remove());
+      page!.after(backdrop);
+      backdrop.scrollTop = from!.top;
+      if (sheet) backdrop.classList.add('behind-sheet');
+      else window.setTimeout(() => backdrop.remove(), 900);
+    }
+    const restore = back?.path === url && (pop || (section === 'groups' && primary));
+    if (changed && page?.animate && section !== 'rank') {
+      if (reduced() || restore || (!backdrop && from?.photo)) page.animate({ opacity: [0, 1] }, { duration: 200 });
+      else if (section === 'post') page.animate({ translate: ['0 100%', '0 0'] }, { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
+      else if (!primary && !backdrop) page.animate({ translate: [pop ? '-28% 0' : '100% 0', '0 0'] },
+        { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
+    }
+    const tabTop = changed && primary && !restore && positions.current.get(url);
+    positions.current.delete(url);
+    const stop = whenReady(layer, () => {
+      if (tabTop && page && !sheet) {
+        page.scrollTop = tabTop;
+        return page.scrollTop >= tabTop;
+      }
+      if (backdrop && !sheet && !backdrop.getAnimations().length) {
+        if (page!.querySelector('[role=status]') && !page!.querySelector('h1')) return false;
+        const image = page!.querySelector<HTMLImageElement>(cover);
+        if (from?.photo && !image?.complete && !page!.querySelector('[role=alert]')) return false;
+        const fade = backdrop.animate(reduced() ? { opacity: [1, 0] } : [
+          { opacity: 1, filter: 'blur(0)' }, { opacity: 1, filter: 'blur(7px)', offset: .35 },
+          { opacity: 0, filter: 'blur(8px)' },
+        ], { duration: 220 });
+        fade.onfinish = () => backdrop.remove();
+      }
+      if (restore) {
+        const link = [...layer.querySelectorAll('a')].find(a => a.href === back.href);
+        if (!link) return false;
+        const scroll = link.closest('.screen,.sc__scroll');
+        if (scroll) scroll.scrollTop = back.top;
+        if (document.activeElement === document.body) link.focus({ preventScroll: true });
+        const img = link.querySelector('img');
+        if (old && back.photo && (!img || !img.complete)) return false;
+        zoom(layer, old, picture(img));
+      } else if (from?.photo && changed) {
+        const target = picture(page?.querySelector<HTMLImageElement>(cover) ?? null);
+        if (!target) return false;
+        leaving.current = target;
+        zoom(layer, from.photo, target);
+      }
+      return true;
+    });
+    return () => {
+      stop?.();
+      if (backdrop) backdrop.remove();
+      layer.querySelector('.nav-photo')?.remove();
+    };
+  }, [url, pop, primary, section]);
+  return { root, remember };
+}
+
+// A downward pull uses the same close action as a tap, including discard prompts.
+export function pullSheet(e: PointerEvent) {
+  const target = e.target as HTMLElement;
+  if (!e.isPrimary || e.button || target.closest('button')) return;
+  const head = target.closest<HTMLElement>('.post-editor .account-heading,.rank-sheet .cr-sheet__head');
+  const sheet = head?.parentElement;
+  if (!head || !sheet) return;
+  const start = e.clientY;
+  head.setPointerCapture(e.pointerId);
+  head.onpointermove = move => {
+    if (!reduced() && move.pointerId === e.pointerId) sheet.style.translate = '0 ' + Math.max(0, move.clientY - start) + 'px';
+  };
+  head.onpointerup = head.onpointercancel = head.onlostpointercapture = end => {
+    if (end.pointerId !== e.pointerId) return;
+    head.onpointermove = head.onpointerup = head.onpointercancel = head.onlostpointercapture = null;
+    const offset = sheet.style.translate;
+    sheet.style.translate = '';
+    if (offset && !reduced()) sheet.animate({ translate: [offset, '0 0'] }, { duration: 320, easing: 'cubic-bezier(.22,1.15,.36,1)' });
+    if (end.type === 'pointerup' && end.clientY - start > 86) head.querySelector('button')?.click();
+  };
+}

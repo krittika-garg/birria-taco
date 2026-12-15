@@ -51,7 +51,7 @@ export function Rank({ live }: { live?: boolean }) {
 
   function restart(message = '') {
     setError(message);
-    setParams({});
+    if (!live) setParams({});
     setPhase({ kind: 'loading' });
     setReloads((n) => n + 1);
   }
@@ -62,6 +62,7 @@ export function Rank({ live }: { live?: boolean }) {
       return;
     }
     setPhase({ kind: 'done', place: current, position: step.position });
+    if (live) return;
     const rankings = await getRankings().catch(() => []);
     const score = rankings.find((r) => r.restaurant_id === current._id)?.score;
     setPhase({ kind: 'done', place: current, position: step.position, score });
@@ -69,6 +70,7 @@ export function Rank({ live }: { live?: boolean }) {
 
   async function begin(current: Restaurant, bucket: Bucket) {
     setBusy(true);
+    setError('');
     try {
       await handle(await startRanking(current._id, bucket), current, 0);
     } catch (err) {
@@ -90,23 +92,25 @@ export function Rank({ live }: { live?: boolean }) {
   }
 
   if (live && phase.kind !== 'pick' && phase.kind !== 'loading') {
-    return <RankSheet phase={phase} busy={busy} begin={begin} answer={answer} />;
+    return <RankSheet phase={phase} busy={busy} begin={begin} answer={answer} error={error} />;
   }
 
   return (
     <main className="screen">
       {error && <p role="alert" className="error">{error}</p>}
 
-      {phase.kind === 'loading' && <p className="muted">Warming up the oven…</p>}
+      {phase.kind === 'loading' && (live ? error ?
+        <><button className="btn primary" onClick={() => restart()}>Try again</button><Link className="btn" to="/list">Back to my list</Link></> :
+        <p role="status">Loading…</p> : <p className="muted">Warming up the oven…</p>)}
 
       {phase.kind === 'pick' && (
         <>
-          {live && <Link to="/list">← Lists</Link>}
-          <h1 className="display">What did you eat?</h1>
+          {live && <Link className="cr-row cr-t-headline" to="/list"><i className="ph ph-caret-left" /> Lists</Link>}
+          <h1 className="display">{live ? 'Rank a visit' : 'What did you eat?'}</h1>
           {unranked.length === 0 ? (
             <div className="empty">
               <p className="muted">Everything you've been to is ranked.</p>
-              <Link className="btn primary" to="/list">Add a place</Link>
+              <Link className="btn primary" to={live ? '/search' : '/list'}>Add a place</Link>
             </div>
           ) : (
             <ul className="cards">
@@ -117,7 +121,7 @@ export function Rank({ live }: { live?: boolean }) {
                       <span className="card-title">{r.name}</span>
                       <span className="muted small">{place(r)}</span>
                     </span>
-                    <span className="pill">Rank</span>
+                    {live ? <i className="ph ph-caret-right" /> : <span className="pill">Rank</span>}
                   </button>
                 </li>
               ))}

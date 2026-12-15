@@ -98,7 +98,7 @@ export function List() {
   );
 }
 
-export function AddForm({ onAdded, initial, live }: { live?: boolean; onAdded: () => void; initial?: string }) {
+export function AddForm({ onAdded, initial, live }: { live?: boolean; onAdded: (status: Status) => void; initial?: string }) {
   const [name, setName] = useState(initial ?? '');
   const [saving, setSaving] = useState(false);
   const [city, setCity] = useState('New York');
@@ -118,7 +118,7 @@ export function AddForm({ onAdded, initial, live }: { live?: boolean; onAdded: (
       await addRestaurant(
         venue ? { name: venue.name, city: 'New York', status, venueId: venue.id } : { name, city, cuisine, status },
       );
-      onAdded();
+      onAdded(status);
     } catch (err) {
       setSaving(false);
       setError(err instanceof Error ? err.message : 'Could not save it');

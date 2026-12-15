@@ -94,8 +94,19 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
   return (
     <div className="stack taste-editor">
       <section className="card stack" aria-labelledby="taste-restrictions">
-        <h2 id="taste-restrictions" className="display small">Diet and allergies</h2>
-        <h3 className="small taste-subhead">Diet</h3>
+        <header className="taste-save">
+          <div className="row">
+            <h2 id="taste-restrictions" className="display small">Diet & allergies</h2>
+            <button type="button" className="btn primary" aria-label="Save diet and allergies"
+              disabled={!restrictionsChanged || restrictionSave.status === 'saving'}
+              aria-busy={restrictionSave.status === 'saving'} onClick={saveRestrictions}>
+              {restrictionSave.status === 'saving' ? 'Saving…' : 'Save'}
+            </button>
+          </div>
+          {restrictionSave.error && <p role="alert" className="error">{restrictionSave.error}</p>}
+          {restrictionSave.status === 'saved' && <p role="status" className="muted small">Saved</p>}
+        </header>
+        <h3 className="small taste-subhead">Dietary preferences</h3>
         <div className="taste-chips">
           {DIETS.map((d) => (
             <button
@@ -125,16 +136,6 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
             </button>
           ))}
         </div>
-        {restrictionSave.error && <p role="alert" className="error">{restrictionSave.error}</p>}
-        {restrictionSave.status === 'saved' && <p role="status" className="muted small">Saved</p>}
-        <button
-          type="button"
-          className="btn primary"
-          disabled={!restrictionsChanged || restrictionSave.status === 'saving'}
-          onClick={saveRestrictions}
-        >
-          {restrictionSave.status === 'saving' ? 'Saving…' : 'Save diet and allergies'}
-        </button>
       </section>
 
       <section className="card stack" aria-labelledby="taste-cuisines">
@@ -144,10 +145,12 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
             <button
               type="button"
               className="btn primary"
+              aria-label="Save cuisines"
+              aria-busy={cuisineSave.status === 'saving'}
               disabled={!cuisinesChanged || cuisineSave.status === 'saving'}
               onClick={saveCuisines}
             >
-              {cuisineSave.status === 'saving' ? 'Saving…' : 'Save cuisines'}
+              {cuisineSave.status === 'saving' ? 'Saving…' : 'Save'}
             </button>
           </div>
           {cuisineSave.error && <p role="alert" className="error">{cuisineSave.error}</p>}

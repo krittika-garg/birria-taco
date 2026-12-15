@@ -6,6 +6,8 @@ interface Props {
   onPick: (n: Neighborhood) => void;
   /** Shown above the menu. */
   label?: string;
+  initial?: string;
+  placeholder?: string;
 }
 
 type Load =
@@ -17,7 +19,7 @@ type Load =
  * Pick a neighborhood by hand when GPS isn't available. Only residential
  * neighborhoods are offered, grouped by borough.
  */
-export function NeighborhoodPicker({ onPick, label = 'Choose your neighborhood' }: Props) {
+export function NeighborhoodPicker({ onPick, initial = '', placeholder = 'Select…', label = 'Choose your neighborhood' }: Props) {
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
@@ -61,14 +63,14 @@ export function NeighborhoodPicker({ onPick, label = 'Choose your neighborhood' 
     <label className="field">
       {label}
       <select
-        defaultValue=""
+        defaultValue={initial}
         onChange={(e) => {
           const n = byCode.get(e.target.value);
           if (n) onPick(n);
         }}
       >
         <option value="" disabled>
-          Select…
+          {placeholder}
         </option>
         {BOROUGHS.map((borough) => {
           const inBorough = load.neighborhoods.filter((n) => n.borough === borough);

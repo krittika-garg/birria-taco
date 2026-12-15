@@ -1,0 +1,62 @@
+# V2 · Food feed and visit journal
+
+A visit captures a past meal. A person can remember a dish, revisit the restaurant with friends, or see what another person liked. The first two jobs can start without ranking. Following uses real rankings. Posts, photos, comments and private visits live in IndexedDB under the signed-in account on this browser. Companion names convey context only. No invitations, public posts or follower notifications are sent.
+
+## Precedents and interpretation
+
+I inspected these Mobbin iOS screens and sequences. The references show layout and state changes. Timing, springs and touch thresholds below are Scooch choices inferred from those states. I did not measure reference video motion.
+
+| Key | Reference | Decision |
+| --- | --- | --- |
+| A | [Beli feed](https://mobbin.com/screens/3ee1c49d-56c5-45e6-9ec5-b6cf2e059ffa?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) and [text-only feed](https://mobbin.com/screens/044c6816-0ad6-40b4-bdc3-c83492eff9ba?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) | Keep identity with the place, optional image, then related actions. |
+| B | [Beli visit details](https://mobbin.com/screens/eb9f1de7-3a17-459f-9adc-afb00fdda8ca?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp), [Letterboxd diary](https://support.letterboxd.com/hc/en-us/articles/15178763117967-How-should-I-use-Letterboxd) | A dated visit can stand alone with a dish. Notes, company and media are optional. |
+| C | [Luma event creation](https://mobbin.com/flows/6ee14a90-2007-4007-9763-9f17f90cc315?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) | Location search first, suggestions second. Keep date and visibility in familiar rows. |
+| D | [Instagram compose](https://mobbin.com/flows/0273d39b-8328-4dfa-97ee-a0e84ad6c69c?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp), [publish](https://mobbin.com/flows/3153e956-9be0-4f4e-98f8-69f8153a992f?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) | Editor contains the final action. Photos and caption appear together, people below. |
+| E | [Instagram comments](https://mobbin.com/flows/04421fc7-b6a3-4509-8447-cb6cb91ead2e?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) | Keep the post behind a sheet. Newest message shows at top and the composer stays available. |
+| F | [Lex post actions](https://mobbin.com/screens/1a6cd847-d1e7-45c5-8d49-37108f60a446?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp), [Instagram draft deletion](https://mobbin.com/flows/99438a40-fbaf-4de0-b1ee-9167e1109d7a?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) | Put edit and delete in overflow. Separate confirmation from everyday actions. |
+
+## Live screen and control index
+
+Paths are relative to `mobile/src/scooch`. Screens use `/scooch/live` as the base. Shared rules live in `activity.css`, `live/post.css`, `layout.css` and `theme.css`. Each grouped control shares its row's interaction and motion unless stated otherwise. Buttons and links have 44px targets. Compact checkboxes and switches sit inside full-width labels. Native date, file and keyboard interactions use the browser's controls.
+
+| Screen and source | Purpose, placement and behavior | States, routing and motion | Basis |
+| --- | --- | --- | --- |
+| Feed, `live/Feed.tsx`, `ActivityPost.tsx` FeedHeader | Wordmark anchors the left. Pencil logs a past meal. Plus and Plan a meal open the future meal composer. | `/feed`, redirected `/following`. Pencil opens `/post` with return state. PlanMeal belongs to Groups. Normal press feedback. | A, C |
+| Following and Load | Section heading with Find friends icon to `/friends`. A new account sees the empty illustration, one short explanation and one Find friends link. | Initial loading, scoped error and inline Retry. Existing visits remain visible during errors. The empty state shortens when visits exist. | A |
+| Ranking, ActivityPost | Avatar initial, restaurant title, username plus verdict and date form a single link. Food photo appears when available. No substitute photo. | Near-viewport loading. Name-only records open `/search?q=…`. Calendar opens `/groups?plan=1&name=…`. Back returns to feed. | A |
+| Ranking detail, Prediction | Taste match and caret sit beneath media. Expand for your score or predicted score and overlap, or insufficient data. | First expansion requests similarity. Null score stays absent. Collapse retains results. Caret rotates in 200 ms. | A |
+| Visit picker, `live/PostComposer.tsx`, `../components/VenuePicker.tsx` | Search at top, up to six ranked or visited rows below. Restaurant photo when available, name, cuisine, city and trailing chevron. | `/post` without a place. Type to replace recents with results. Two characters trigger a debounced search. Loading, no matches and search error preserve manual entry. Change place returns to prior visit on cancel. | B, C |
+| Manual place | Keep the typed name editable. Use place accepts a trimmed value. Search instead returns to search. | Blank disables Use place. Remains inside the sheet. A manual place later opens search by name. | C |
+| Visit editor, Log a visit, Write a post, Edit visit | Centered title and leading close or back control. Optional Preview at right. Pin, name and Change above content. | `?name=&venue=&saved=&rank=` preselects a restaurant. `?edit=` reads own post only, with unavailable and feed return fallback. Modal enters over the previous route. Close and Escape back up a step or prompt discard. | C, D |
+| Media, PostPhoto in `live/DevicePostCard.tsx` | Camera and Add photos sit beside a borderless caption, then become a horizontal strip over it. Each thumbnail has a remove button. | Up to six photos, JPEG re-encode and object URL cleanup. Preparing, invalid file and limit states retain the draft. Caption accepts 1,000 characters. | D |
+| Dish selection | Two menu examples beneath the caption. See all and Show less share the legend row. Checked items stay visible. Add a dish and Add accept free text. | Custom entry works without menu data. Enter commits a dish. Preview and publish include pending text. Changing venue clears prior dishes. No animated list reshuffling. | B |
+| When, With, Keep private | Calendar, people and lock label aligned rows. Editable date, optional names with following suggestions, privacy switch. | Today or earlier only. Invalid date blocks save. Switch thumb translates in 200 ms. Private visits are collapsed separately on the device. | B, C |
+| Sticky footer and optional preview | Disabled hint explains the content minimum. Once ready, the footer names the local destination before Post, Save privately or Save changes. Preview reuses the card without action controls. | One dish, photo or caption enables submission. Edit post returns from preview. Storage errors keep edits for retry. Successful save replaces the route with `/feed`. | D |
+| Discard confirmation | Bottom dialog asks before loss, with Keep editing focused and a destructive Discard. | Keep editing preserves draft. Discard clears it. Browser Back can restore one interrupted draft on reopening the same URL during the same session. Reload and sign-out clear this memory. | F |
+| MyVisits, Visits, DevicePostCard, `live/postStore.ts` | Device scope and transient result above own visits. Private visits disclosure below. Restaurant, own initial, company, date, optional gallery, dishes and caption. | Swipe horizontally with native snap. Images enter over 150 ms. Venue ID opens `/venue/:id`, saved ID opens `/saved/:id`, otherwise search. No private restaurant notes copied. | A, B |
+| Card actions | Comments and count, Plan again calendar, then More options. | Plan again carries known venue and saved IDs to the meal composer. Overflow opens Edit post, Delete post and Cancel. Delete requires confirmation. Errors keep the post. Dialog slides up in 280 ms. | A, F |
+| Comments, `ActivityPost.tsx` | Bottom sheet with title, close, place and caption, scrollable thread, focused input, send arrow and local scope. | Blank and pending disable send. Saving adds newest first and retains focus. Failed saves retain text. Close, backdrop or Escape returns to post. Unsent text survives reopening while mounted. Entry takes 320 ms. | E |
+
+## Preview catalog boundary
+
+`PreviewFeed.tsx` and `views/social.tsx` serve design previews under `/scooch`. There is no live implication that other people can see a local post. The catalog also contains static Claude boards. The following index separates those examples from implemented workflows. Static boards retain the reference art and shared router transitions. Their existence does not establish working backend behavior or tested moderation.
+
+| Boards | Composition, controls and route intent |
+| --- | --- |
+| Main, FeedFollowing, Comments | PreviewFeed has Activity heart, Plan, For you and Following tabs, reaction and count, comment sheet, conditional native Share and Save or Open Want to try. React uses a reduced-motion-aware 450 ms pulse. Comments opens the first thread. Preview messages disappear on unmount. A and E. |
+| FeedEmpty, FeedError, FeedSkeleton, FeedGestures, MainSaved, MainTonightPosted | Sample feed variants illustrate empty, retry, placeholder, gesture hints and completion feedback. Live equivalents appear inline in Feed where supported. |
+| Activity, ActivityEmpty, ActivityFollowedBack, ActivityReactions, ActivityRecap, ActivityRecapReactions, ActivityTaggedMatthew, ReactionsList | Preview inbox with back, friends and settings controls, time groups, portraits, thumbnails and links to meals, profiles, posts or reactions. |
+| Post, PostOwn, PostPosted, PostAudience, PostEditCaption, PostMenu, PostMenuOwn, PostMenuTagged, PostDeleteConfirm, PostTagRemoved, PostWhy | Preview detail, visibility, editing, ownership, tag and explanation states. Local controls above replace the own-post path in live. |
+| ReplyLongPress, ReplyLongPressMaya, ReplyLongPressOwn, ReplyThreaded, ReplyingTo | Context menu, threaded replies and addressee examples. Live comments remain single level. |
+| Story, StoryMenu, StoryReplyMaya, StoryReplySent, TonightCompose, TonightDeleteConfirm, TonightOwn, TonightOwnMenu | Full-bleed viewing, overflow, reply, composer and deletion examples. No simulated live stories or sending. |
+| Recap, RecapPin, RecapPinned, RecapPost, RecapPostFriend, RecapPosted | Photo recap, pin affordance, own and friend detail and completion variants. |
+| FindFriends, FriendMenu, FriendProfile, FriendProfileLocked, FriendProfilePalate, Profile, ProfilePalate, ProfileUnpinned, PalateSheet, PalateSheetMenu | Profile, privacy and similarity variants. Live account screens are owned by the account flow. |
+| BlockConfirmKrit, BlockConfirmPost, ReportMeal, ReportProfile, ReportReply, ReportReplyMaya, ReportSent, ReportSentPhoto, ReportSentPost, ReportSentReply | Confirmation and reporting examples for different targets. No live enforcement is implied. |
+
+## Verification and tradeoffs
+
+Caption-only logging from Feed went from five taps to four, excluding typing. Optional preview remains available. Comment entry now focuses on open. Edit and delete each require one extra tap to avoid permanent destructive controls on the feed. These are path counts, not measured user preference.
+
+Playwright inspected seeded development pages at 390×844 in Chrome and 320×700 in WebKit. Early and settled captures of Scooch showed a 420 ms route entry and 320 ms comment sheet. Neither was active under reduced motion. Smaller control durations above come from CSS. Browser runs exercised adding and removing photos, preview, edit, local posts, comments, repeat planning, deletion, account isolation, search, manual entry, interruption and discard. Mocked social journeys recorded no HTTP writes. Physical device and software keyboard behavior remain unverified.
+
+From `mobile`, run `npm run typecheck` and `npx vitest run src/scooch/live/PostComposer.test.tsx src/scooch/live/Live.test.tsx src/scooch/Scooch.test.tsx`. V2 passed 39 tests, including menu expansion, no leaked private notes, future dates, failed saves and feed retries. Account-scoped browser storage does not encrypt the data. A production social service would require authenticated publication, media storage, visibility enforcement and comment IDs.

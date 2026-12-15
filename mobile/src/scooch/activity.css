@@ -11,7 +11,15 @@
 .activity-bar > a:not([aria-current]) { color: var(--label-2) !important; }
 .activity-bar > a[aria-current] { color: var(--label); box-shadow: 0 2px var(--label); }
 .activity-entry { min-height: 100px; }
-.activity-post .post__head { margin-bottom: 12px; }
+.activity-following { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.activity-following > .activity-bar { border: 0; }
+.activity-following:has(.activity-empty) > .activity-bar { display: none; }
+.sc .activity-following > .error { margin: 0; padding: 0; color: var(--label-2); background: none; }
+.activity-following:has(> .error) { display: grid; align-content: start; align-items: center; grid-template-columns: 1fr auto; gap: 0; }
+.activity-following > .activity-bar { grid-column: 1 / -1; }
+.sc .activity-following > .error + button { min-height: 44px; padding: 0 4px; color: var(--plate-blue) !important; background: transparent !important; font-size: 15px; }
+
+.activity-post .post__head { min-height: 44px; margin-bottom: 12px; }
 .activity-post time { flex: none; }
 .activity-photo img { width: 100%; display: block; border-radius: 18px; aspect-ratio: 4 / 3; object-fit: cover; }
 .activity-actions { display: flex; align-items: center; gap: 2px; margin: 0 -8px; font-size: 14px; }
@@ -31,7 +39,9 @@
 .activity-comments section { flex: 1 1 auto; overflow: auto; margin-bottom: 10px; color: var(--label); }
 .activity-comments section p { margin-bottom: 16px; }
 .activity-comments form { display: flex; align-items: center; border-radius: 24px; background: var(--fill-2); padding: 2px 2px 2px 14px; }
-.activity-comments input { flex: 1; font-size: 16px; color: inherit; border: none; background: transparent; }
+.activity-comments form:focus-within { box-shadow: inset 0 0 0 1px var(--plate-blue); }
+.activity-comments input:focus-visible { outline: none; }
+.activity-comments input { min-height: 44px; min-width: 0; flex: 1; font-size: 16px; color: inherit; border: none; background: transparent; }
 .activity-comments form button { background: var(--plate-blue); color: white; border-radius: 50%; }
 .activity-comments form button:disabled { opacity: .36; }
 .activity-comments small { align-self: center; margin-top: 6px; }

@@ -1,0 +1,81 @@
+# Scooch live design index · V2 integration
+
+Start with the task or search this page for the route, file, component or control. Routes are relative to `/scooch/live`. Source paths start at [mobile/src](../../mobile/src). The owner named in each row maintains the screen decisions. [Navigation](navigation.md) owns shared appearance, motion and interruption handling. The flow owner documents exceptions and what each action actually does.
+
+## Version record
+
+| Version | Review status | What can be reproduced |
+| --- | --- | --- |
+| V1 | **HOLD** after frame review | The reviewed frames showed a blank backdrop on post entry, the wrong background on meal creation, and competing text during a place transition. There is no distinct V1 Git snapshot. Earlier screenshots describe observations only. |
+| V2 | **Integration in progress** | This index describes source under review. Compare the same journeys after integration, including intermediate frames. Individual checks do not constitute release approval. |
+| V3 | Future review | Record the V2 commit and review outcome first. Keep the failing frames and exact starting state, list changed component rows, then pair before and after captures at the same sizes. Name the build, browser, fixture, motion setting, unresolved issues and independent reviewer. Change the version record only after review. |
+
+## Route and source inventory
+
+| Task and route | Owner | Source and searchable components | Control families |
+| --- | --- | --- | --- |
+| Enter or resume an invite, `/login` | [Account](account.md) | `screens/Login.tsx` Login, `scooch/Welcome.tsx` Welcome | Welcome, sign-in alternatives, credentials, error and return destination |
+| Route and protect account screens, `*` | [Navigation](navigation.md) | `App.tsx` App, AppRoutes, LoggedIn | Redirects, session boundary, fallback, basename |
+| Navigate and return | [Navigation](navigation.md) | `scooch/live/Tabs.tsx` Tabs, `scooch/TabBar.tsx` TabBar, `scooch/live/useNavigationMotion.ts` useNavigationMotion, pullSheet | Lens, tab links, safe area, scroll, focus, push, pull and dismissal |
+| Open old links, `/:page`, `/following`, `/Plan` | [Navigation](navigation.md) | `scooch/live/LiveBoard.tsx` LiveBoard, `scooch/live/routes.ts`, `scooch/Slot.tsx` Bindings, Slot, LibrarySlot, `scooch/Scooch.tsx` Scooch, Layer, Catalogue | Alias resolution and explicit account slots. See board boundary below |
+| Shared visual identity | [Navigation](navigation.md) | `scooch/Brand.tsx` PartSvg, PartPath6, PartG, PartScoWmScooch, `components/Cookie.tsx` Cookie, CookieDot | Wordmark, illustration, decorative state |
+| Resolve data and media | [Navigation](navigation.md) | `scooch/live/Load.tsx` Load, `scooch/live/Photo.tsx` Photo, DemoPhoto | Pending, retry, missing image, development sources |
+| Read following activity, `/feed` | [Social](social.md) | `scooch/live/Feed.tsx` Feed, Prediction, Ranking, `scooch/ActivityPost.tsx` FeedHeader, ActivityPost, Comments | Header, plan and log entry, friend discovery, ranking, comments |
+| Review personal visits on Feed and You | [Social](social.md) | `scooch/live/DevicePostCard.tsx` DevicePostCard, MyVisits, Visits, PostPhoto | Visit, media, repeat visit, edit, delete, device storage |
+| Log or edit a visit, `/post` | [Social](social.md) | `scooch/live/PostComposer.tsx` PostComposer, Editor, `scooch/live/postStore.ts` | Venue, date, companions, photo, caption, visibility, discard |
+| Plan, invite or manage meals, `/groups`, `/groups?plan=1` | [Planning](planning.md) | `screens/Groups.tsx` Groups, Invite, StartGroup, `screens/GroupPlan.tsx` Calendar, Cover, Faces, MealCard, PlanMeal, Composer, Arrival | Meal card, date/time, place, participants, invite, submit. Includes shared Feed entry |
+| Respond and decide, `/groups/:id`, `/join/:token` | [Planning](planning.md) | `screens/GroupDetail.tsx` GroupDetail, `screens/JoinGroup.tsx` JoinGroup | Room, invitation, votes, location, refresh and errors |
+| Search or add, `/search`, `/browse` | [Places](places.md) | `scooch/live/Places.tsx` Search, AccountSearch, Result, ManualPlace, `screens/List.tsx` AddForm | Query, neighborhood, results, manual fallback |
+| Pick a location across flows | [Places](places.md) | `components/VenuePicker.tsx` VenuePicker, PickedVenue, `location/NeighborhoodPicker.tsx` NeighborhoodPicker | Suggestions, selection, change place and location permission |
+| Revisit saved places, `/list`, `/want` | [Places](places.md) | `scooch/live/Places.tsx` MyLists, Lists, SavedRow, `scooch/Ranking.tsx` NumberBadge | Visited and Want to try, filters, row, rank |
+| Pan and select, `?map=1` on Lists or Search | [Places](places.md) | `scooch/live/Places.tsx` OpenMap, MapUnavailable, `scooch/live/PlaceMap.tsx` PlaceMap, Canvas | Map, pins, card, return to list |
+| Inspect and act, `/venue/:venue`, `/saved/:saved` | [Places](places.md) | `scooch/live/Places.tsx` Place, Details, LastOrder, `scooch/live/placeActions.ts` | Hero, back, overflow, menu, notes, save, log and plan |
+| Rank a visit, `/rank` | [Places](places.md) | `screens/Rank.tsx` Rank, `scooch/live/RankSheet.tsx` RankSheet | Verdict, comparison, completion, next task |
+| View profile and account, `/me`, `/friends`, `/settings` | [Account](account.md) | `scooch/live/Profile.tsx` Profile, Heading, Row, People, Following, Settings, Diet, `screens/Me.tsx` Friends, `components/MeBadges.tsx` MeBadges | Identity, connections, preferences, account actions and sign-out |
+| Set preferences, `/onboarding`, `/me/taste` | [Account](account.md) | `screens/Onboarding.tsx` Onboarding, Result, `screens/TasteDiet.tsx` TasteDiet, `components/TasteEditor.tsx` TasteEditor | Quiz, preference controls, save state |
+| Read or leave local notes, `/nearby` | [Account](account.md) | `screens/Nearby.tsx` Nearby, NearbyHeader, NotesHere, LeaveNote | Location, note, refresh, cooldown |
+| Review the year, `/wrapped` | [Account](account.md) | `screens/Wrapped.tsx` Wrapped, YearStory | Story, progress and exit |
+
+## Board boundary
+
+[Board inventory](../scooch-boards.csv) and [screen registry](../../mobile/src/scooch/screens.json) index the design boards in `scooch/views`. The authenticated router can display legacy boards through LiveBoard. Only its explicit bindings use account data. Preview fixtures and the standalone catalogue are outside live coverage. Shared modules can also contain non-live exports, including List, Me, Stat, Verdict, RankedRows and RankPhoto. The live router omits BottomNav. See [backend handoff](../scooch-backend.md) for capability gaps.
+
+## Coverage check
+
+From the repository root run this read-only inventory after a route or component change. Investigate each reported name. Add a row or explain a preview-only exclusion, then inspect nested controls against the [shared family index](navigation.md) and the owner page. The check covers literal routes, live modules, named React functions and common literal controls. It cannot recognize dynamically generated controls, verify interaction quality or prove API support.
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+import re
+src = Path('mobile/src')
+docs = Path('docs/scooch-design')
+index = (docs / 'README.md').read_text().split('## Coverage check')[0]
+shared = (docs / 'navigation.md').read_text()
+missing = set()
+for page in set(re.findall(r'\]\(([a-z]+\.md)\)', index)):
+    if not (docs / page).is_file():
+        missing.add(page)
+for route in re.findall(r'<Route path="([^"]+)"', (src / 'App.tsx').read_text()):
+    if f'`{route}`' not in index:
+        missing.add(route)
+files = {src / name for name in re.findall(r'`([\w/]+\.tsx)`', index)}
+files.update(p for p in (src / 'scooch/live').glob('*.tsx') if '.test.' not in p.name)
+for path in files:
+    name = str(path.relative_to(src))
+    if name not in index or not path.exists():
+        missing.add(name)
+        continue
+    code = path.read_text()
+    for widget in re.findall(r'\bfunction ([A-Z]\w*)', code):
+        if not re.search(r'\b' + widget + r'\b', index):
+            missing.add(f'{name} {widget}')
+    for control in re.findall(r'<(button|a|Link|details|dialog|summary|select|input|option|label|form|textarea|fieldset|progress|time)\b|(?:type|role)="([\w-]+)"', code):
+        key = ''.join(control)
+        if f'`{key}`' not in shared:
+            missing.add(f'{name} {key}')
+print(sorted(missing) or 'No unmatched entries')
+PY
+```
+
+For each changed row run the owning suite and capture the user journey with a signed-in development account in Chrome and WebKit at 320 and 390 CSS pixels. Include the initiating state, a moving frame, settled state, interruption, return, and reduced motion. Record which cases actually ran.

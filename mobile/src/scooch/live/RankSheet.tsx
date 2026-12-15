@@ -1,6 +1,7 @@
 import { Photo } from './Photo';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { placeActions, verdicts as labels } from './placeActions';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { Answer, Bucket, Restaurant } from '../../api/endpoints';
 import type { Phase } from '../../screens/Rank';
 
@@ -9,21 +10,26 @@ type Props = {
   busy: boolean;
   begin: (place: Restaurant, bucket: Bucket) => void;
   answer: (answer: Answer) => void;
+  error: string;
 };
 
-const labels = { liked: 'Would go back', fine: 'Once was enough', disliked: 'Skip it' };
-
-export function RankSheet({ phase, busy, begin, answer }: Props) {
+export function RankSheet({ phase, busy, begin, answer, error }: Props) {
   const [choice, select] = useState<Bucket>();
   const { place } = phase;
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const { plan, post } = placeActions(place.name, place.venue_id, place._id, phase.kind === 'done' ? phase.position + 1 : undefined);
   return <>
     <div className="sc__stack" aria-hidden="true"><Photo id={place.venue_id} /></div>
     <main className="sc__sheet sc__sheet--large rank-sheet">
-      <div className="cr-sheet">
+      <div className="cr-sheet" aria-busy={busy}>
         <header className="cr-sheet__head">
-          <span className="cr-t-headline cr-grow">{place.name}</span>
-          <Link className="cr-icon-btn" to="/list" aria-label="Close" replace><i className="ph-bold ph-x cr-ico" /></Link>
+          <span className="cr-t-headline cr-grow">{phase.kind === 'done' ? 'Rank saved' : place.name}</span>
+          <button className="cr-icon-btn" aria-label="Close" onClick={() => state?.returnBack ? navigate(-1) : navigate('/list', { replace: true })}>
+            <i className="ph-bold ph-x cr-ico" />
+          </button>
         </header>
+        {error && <p role="alert" className="error">{error}</p>}
         {phase.kind === 'bucket' && <>
           <Photo id={place.venue_id} size={108} />
           <h1 className="pa-serif cr-t-title2">How was it?</h1>
@@ -41,7 +47,7 @@ export function RankSheet({ phase, busy, begin, answer }: Props) {
           <h1 className="pa-serif cr-t-title2">Which was better?</h1>
           <div className="duel" key={phase.asked}>
             {[place, phase.other].map((r, i) =>
-              <button key={r._id} className="cr-press" disabled={busy} onClick={() => answer(i ? 'worse' : 'better')}>
+              <button key={r._id} className="cr-press" aria-pressed={phase.bitten === (i ? 'old' : 'new')} disabled={busy} onClick={() => answer(i ? 'worse' : 'better')}>
                 <span className="cr-photo"><Photo id={r.venue_id} /></span>
                 <span className="cr-scrim" />
                 <span className="hero-over"><b>{r.name}</b><small>{r.cuisine}</small></span>
@@ -51,8 +57,11 @@ export function RankSheet({ phase, busy, begin, answer }: Props) {
         </>}
         {phase.kind === 'done' && <>
           <Photo id={place.venue_id} size={140} />
-          <span className="rk rk--moment" aria-hidden="true"><span className="rk__n">{phase.position + 1}</span></span>
-          <h1 className="pa-serif cr-t-title2" role="status">{place.name} lands at #{phase.position + 1}</h1>
+          <h1 className="pa-serif cr-t-title2 rk--moment" role="status">{place.name} lands at #{phase.position + 1}</h1>
+          <div className="venue-actions">
+            <Link replace to={post} state={{ returnBack: true }}><i className="ph ph-pencil-simple" />Write a post</Link>
+            <Link replace to={plan} state={{ returnBack: true }}><i className="ph ph-calendar-blank" />Plan a meal</Link>
+          </div>
           <Link className="cr-btn cr-btn--primary cr-btn--lg" to="/list" replace>Back to my list</Link>
         </>}
       </div>

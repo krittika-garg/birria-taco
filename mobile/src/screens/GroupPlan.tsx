@@ -1,0 +1,329 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { createGroup, getFollowing, listRestaurants, type Group } from '../api/endpoints';
+import { useAuth } from '../auth/useAuth';
+import { Load } from '../scooch/live/Load';
+import { placeActions } from '../scooch/live/placeActions';
+import { Photo } from '../scooch/live/Photo';
+
+// Colorways for our illustrated place setting when no venue image exists.
+const covers = ['#b33323', '#2854a0', '#ce6b1a', '#235f43', '#883646'];
+
+type Pin = { name: string; venue?: string; saved?: string };
+export type Plan = {
+  id: string; title: string; when: string; cover: number; guests: string[]; pin: Pin;
+  winner?: string;
+};
+
+// The group API has no event metadata. Never cache invite tokens, member
+// locations or ballots. Each account keeps its own recent plans on this device.
+const key = (user: string) => 'scooch.plans.v1.' + user;
+export function plans(user: string): Plan[] {
+  try {
+    const data = JSON.parse(localStorage.getItem(key(user)) ?? '[]');
+    return Array.isArray(data) ? data.filter(p => p?.id && p.pin && Array.isArray(p.guests) && covers[p.cover]) : [];
+  } catch { return []; }
+}
+
+export function remember(user: string, plan: Plan) {
+  try {
+    localStorage.setItem(key(user), JSON.stringify([plan, ...plans(user).filter(p => p.id !== plan.id)].slice(0, 20)));
+    return true;
+  } catch { return false; }
+}
+
+export function forget(user: string, id: string) {
+  try {
+    localStorage.setItem(key(user), JSON.stringify(plans(user).filter(p => p.id !== id)));
+  } catch { /* Leaving the server group still succeeded. */ }
+}
+
+export function whenLabel(when: string) {
+  const date = new Date(when);
+  return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' at ' +
+    date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+
+function localDate(date: Date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+function tonight() {
+  const date = new Date();
+  date.setHours(19, 0, 0, 0);
+  if (date.getTime() <= Date.now()) date.setDate(date.getDate() + 1);
+  return localDate(date);
+}
+
+export function mealTitle(plan: Plan, winner = plan.winner) {
+  if (!winner || plan.title !== 'Meal at ' + plan.pin.name) return plan.title;
+  const hour = new Date(plan.when).getHours();
+  return hour < 11 ? 'Breakfast' : hour < 16 ? 'Lunch' : 'Dinner';
+}
+
+export function Calendar({ plan }: { plan: Plan }) {
+  const date = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const escape = (s: string) => s.replace(/[\r\n]+/g, ' ').replace(/[\\,;]/g, '\\$&');
+  const file = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Scooch//Meals//EN', 'BEGIN:VEVENT',
+    'UID:' + escape(plan.id) + '@scooch', 'DTSTAMP:' + date(new Date()), 'DTSTART:' + date(new Date(plan.when)),
+    'SUMMARY:' + escape(mealTitle(plan)), 'LOCATION:' + escape(plan.winner || plan.pin.name), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+  return <a className="btn" download="meal.ics" href={'data:text/calendar;charset=utf-8,' + encodeURIComponent(file)}>
+    <i className="ph ph-calendar-plus" aria-hidden="true" /><span>Calendar</span>
+  </a>;
+}
+
+export function defaultCover(id = '') {
+  return Array.from(id).reduce((n, letter) => n + letter.charCodeAt(0), 0) % covers.length;
+}
+
+export function Cover({ index, venue }: { index: number; venue?: string }) {
+  return <span className="meal-art" data-venue={!!venue && import.meta.env.DEV} style={{ color: covers[index] }} aria-hidden="true">
+    <svg key={index} viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      <g transform="rotate(-12 100 100)">
+        <circle cx="101" cy="106" r="62" fill="#4a291928" stroke="none" />
+        <circle cx="100" cy="100" r="62" fill="#fff7dc" stroke="#fff7dc" />
+        <circle cx="100" cy="100" r="57" strokeDasharray="1 4" strokeWidth="3" />
+        <circle cx="100" cy="100" r="48" strokeWidth="1.5" />
+        <path fill="#ea4f31" stroke="#712b20" strokeWidth="2" d="M100 80c27-14 41 18 24 37-10 13-38 16-48-1-12-21 3-45 24-36Z" />
+        <path fill="#286045" stroke="#286045" d="M100 80q-5-9 1-16l4 1q-5 7-1 14l15-2-12 6 8 5-14-3-6 8 1-9-14-3Z" />
+        <path d="M80 100q0-8 6-11" stroke="#ffb686" strokeWidth="4" />
+        <path d="M17 53v24q6 14 12 0V53m-6 0v95m152 0V53q-12 7-10 51h10" stroke="#fff7dc" strokeWidth="5" />
+      </g>
+    </svg>
+    {venue && <Photo id={venue} />}
+  </span>;
+}
+
+export function Faces({ names }: { names: string[] }) {
+  return <span className="cr-pile" aria-hidden="true">
+    {names.slice(0, 4).map(m => <span key={m} className="cr-avatar cr-avatar--md">{m.charAt(0).toUpperCase()}</span>)}
+  </span>;
+}
+
+export function MealCard({ group, plan, user }: { group?: Group; plan?: Plan; user: string }) {
+  const others = group?.members.filter(m => m !== user) ?? [];
+  const hosting = group?.host === user;
+  const title = plan ? mealTitle(plan) : others.length ? 'With ' + others.join(', ') : 'Your table';
+  const place = plan?.winner || plan?.pin.name;
+  const status = !group ? '' : hosting ? 'Hosting' : 'Hosted by @' + group.host;
+  const content = <>
+    <div className="meal-cover">
+      <Cover index={plan?.cover ?? defaultCover(group?.id)} venue={!plan?.cover && (!plan?.winner || plan.winner === plan.pin.name) ? plan?.pin.venue : undefined} />
+    </div>
+    <div className="meal-foot">
+      {group && <span className="meal-host"><Faces names={group.members} />{status}</span>}
+      <strong>{title}{group && !plan && <small> · {group.id.slice(-5).toUpperCase()}</small>}</strong>
+      {plan ? <time dateTime={plan.when}>{whenLabel(plan.when)}</time> :
+        group && <span>Voting ends {new Date(group.expiresAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span>}
+      {place && title !== 'Meal at ' + place && <span>{place}</span>}
+    </div>
+  </>;
+  return group ? <Link className="meal-tile cr-press" to={'/groups/' + group.id}>{content}</Link> :
+    <article className="meal-tile">{content}{plan && <Arrival plan={plan} name={place ?? ''} />}</article>;
+}
+
+export function PlanMeal({ className }: { className?: string }) {
+  const [params, setParams] = useSearchParams();
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const [fromPlace] = useState(!!state?.returnBack && params.get('plan') === '1');
+  const [open, setOpen] = useState(params.get('plan') === '1');
+  const close = useCallback(() => {
+    setOpen(false);
+    if (fromPlace) navigate(-1);
+  }, [fromPlace, navigate]);
+  const [initial] = useState(() => ({
+    name: (params.get('name') ?? '').slice(0, 100), venue: params.get('venue') || undefined, saved: params.get('saved') || undefined,
+  }));
+  useEffect(() => {
+    if (params.get('plan') === '1') setParams({}, { replace: true });
+  }, [params, setParams]);
+  return <>
+    <button type="button" className={className ?? 'cr-btn cr-btn--primary'} onClick={() => setOpen(true)} aria-haspopup="dialog">
+      <i className="ph-bold ph-plus" aria-hidden="true" />Plan a meal
+    </button>
+    {open && params.get('plan') !== '1' && <Composer initial={initial} close={close} />}
+  </>;
+}
+
+function Composer({ initial, close }: { initial: Pin; close: () => void }) {
+  const user = useAuth().session!.username;
+  const navigate = useNavigate();
+  const ref = useRef<HTMLDialogElement>(null);
+  const start = useRef<number | null>(null);
+  const [title, setTitle] = useState(initial.name ? ('Meal at ' + initial.name).slice(0, 60) : '');
+  const [pin, setPin] = useState(initial);
+  function changePlace(next: Pin) {
+    const automatic = !title.trim() || (pin.name && title === ('Meal at ' + pin.name).slice(0, 60));
+    if (automatic) setTitle(next.name ? ('Meal at ' + next.name).slice(0, 60) : '');
+    setPin(next);
+  }
+  const [when, setWhen] = useState(tonight);
+  const [cover, setCover] = useState(0);
+  const [guests, setGuests] = useState<string[]>([]);
+  const [picker, pick] = useState<'guests' | 'saved'>();
+
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [discard, ask] = useState(false);
+  const edited = useRef(false);
+  const submitting = useRef(false);
+
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    const mark = () => history.pushState({ ...history.state, mealSheet: true }, '');
+    if (!history.state?.mealSheet) mark();
+    function back() {
+      if (submitting.current || edited.current) {
+        mark();
+        if (!submitting.current) ask(true);
+      } else if (dialog.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        dialog.inert = true;
+        dialog.animate({ translate: [dialog.style.translate || '0 0', '0 100%'] },
+          { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { if (dialog.isConnected) close(); };
+      } else close();
+    }
+    window.addEventListener('popstate', back);
+    return () => { window.removeEventListener('popstate', back); dialog.close(); };
+  }, [close]);
+
+  function dismiss() {
+    if (busy) return;
+    if (edited.current) ask(true);
+    else history.back();
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!(e.nativeEvent as SubmitEvent).submitter?.closest('footer') || !title.trim() || submitting.current) return;
+    if (new Date(when).getTime() <= Date.now()) return setError('Choose a future time.');
+    submitting.current = true;
+    setBusy(true);
+    try {
+      const group = await createGroup();
+      const stored = remember(user, { id: group.id, title: title.trim(), when: new Date(when).toISOString(), pin, cover, guests });
+      navigate('/groups/' + group.id, { replace: true, state: { storageFailed: !stored } });
+    } catch (err) {
+      submitting.current = false;
+      setBusy(false);
+      setError(err instanceof Error ? err.message : 'Could not create meal.');
+    }
+  }
+
+  return <dialog className="meal-sheet" data-cover={cover} aria-label="New meal" ref={ref}
+    onCancel={e => { e.preventDefault(); dismiss(); }}
+    onClick={e => { if (e.target === ref.current) dismiss(); }}>
+    <form onSubmit={submit} onChange={() => { edited.current = true; setError(''); }}>
+      <header onPointerDown={e => {
+        if (!e.isPrimary || e.button || (e.target as Element).closest('button')) return;
+        e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        start.current = e.clientY;
+      }} onPointerMove={e => {
+        if (start.current !== null && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+          ref.current!.style.translate = '0 ' + Math.max(0, e.clientY - start.current) + 'px';
+      }} onPointerUp={e => {
+        const pulled = start.current !== null && e.clientY - start.current > 86;
+        start.current = null;
+        if (!pulled || edited.current || busy) ref.current!.style.translate = '';
+        if (pulled) dismiss();
+      }} onPointerCancel={() => { start.current = null; ref.current!.style.translate = ''; }}>
+        <button type="button" aria-label="Close" disabled={busy} onClick={dismiss}><i className="ph ph-x" /></button>
+        <strong>New meal</strong>
+      </header>
+      <div className="meal-scroll" inert={busy || discard}>
+        <div className="meal-cover" inert={!!picker}>
+          <Cover index={cover} venue={cover ? undefined : pin.venue} />
+          <button type="button" aria-label="Shuffle cover" onClick={() => { edited.current = true; setCover((cover + 1) % covers.length); }}>
+            <i key={cover} className="ph ph-shuffle" />
+          </button>
+        </div>
+        <input aria-label="Meal name" className="meal-name" placeholder="Meal name (required)" maxLength={60} required
+          value={title} onChange={e => setTitle(e.target.value)} />
+        <div className="meal-fields">
+          <button type="button" aria-expanded={picker === 'guests'} onClick={() => pick(picker === 'guests' ? undefined : 'guests')}>
+            <i className="ph ph-users" />Who’s coming?
+            {guests.length > 0 && <strong className="meal-selected">{guests.length}</strong>}<i className="ph ph-caret-down" />
+          </button>
+          {picker === 'guests' && <Load read={() => getFollowing(user)}>{names => names.length ?
+            <div className="meal-choices"><small>Share the invite after creating this meal.</small>{names.map(n => <label key={n}>
+              <Faces names={[n]} />{n}
+              <input type="checkbox" checked={guests.includes(n)} onChange={e =>
+                setGuests(e.target.checked ? [...guests, n] : guests.filter(g => g !== n))} />
+            </label>)}</div> : <p>Share the link after creating your meal.</p>}</Load>}
+          <label className="meal-time">
+            <i className="ph ph-calendar-blank" />
+            <time dateTime={when}>{when ? whenLabel(when) : 'Choose a time'}</time>
+            <input type="datetime-local" aria-label="When" required value={when} onChange={e => setWhen(e.target.value)} />
+          </label>
+          <div className="meal-location">
+            <i className="ph ph-map-pin" />
+            <input aria-label="Where" value={pin.name} maxLength={100} placeholder="Decide together" onChange={e => changePlace({ name: e.target.value })} />
+            <button type="button" aria-label="Pick from Lists" aria-expanded={picker === 'saved'} onClick={() => pick(picker === 'saved' ? undefined : 'saved')}>
+              <i className="ph ph-bookmark-simple" />Lists
+            </button>
+          </div>
+          {picker === 'saved' && <Load read={listRestaurants}>{rows => rows.length ?
+            <div className="meal-choices">{rows.map(r => <button key={r._id} type="button" onClick={() => {
+              edited.current = true;
+              changePlace({ name: r.name, venue: r.venue_id ?? undefined, saved: r._id });
+              pick(undefined);
+            }}><Photo id={r.venue_id} size={34} />{r.name}</button>)}</div> : <p>No saved places yet.</p>}</Load>}
+        </div>
+        <small>Voting lasts two hours from creation.</small>
+        {error && <p role="alert">{error}</p>}
+      </div>
+      {discard ? <footer role="alert">
+        <strong>Discard this meal?</strong>
+        <button type="button" className="btn primary" onClick={() => ask(false)}>Keep editing</button>
+        <button type="button" className="btn" onClick={() => { edited.current = false; history.back(); }}>Discard</button>
+      </footer> : <footer><button className="btn primary" disabled={busy || !title.trim() || !when}>{busy ? 'Creating…' : 'Create meal'}</button></footer>}
+    </form>
+  </dialog>;
+}
+
+// Supply the share preview without sending draft names to the server. The
+// fragment is user-controlled, never a source of permissions or a decision.
+export function invitePreview(plan: Plan) {
+  const bytes = new TextEncoder().encode(JSON.stringify([plan.title, plan.when, plan.cover, plan.pin.name, plan.pin.venue]));
+  return '#meal=' + btoa(String.fromCharCode(...bytes));
+}
+
+export function readInvite(hash: string): Omit<Plan, 'id'> | undefined {
+  if (!hash.startsWith('#meal=') || hash.length > 2048) return;
+  try {
+    const bytes = Uint8Array.from(atob(hash.slice(6)), c => c.charCodeAt(0));
+    const [title, when, cover, name, venue] = JSON.parse(new TextDecoder().decode(bytes));
+    if (typeof title !== 'string' || !title.trim() || title.length > 60 || typeof name !== 'string' ||
+        name.length > 100 || !Number.isInteger(cover) || !covers[cover] ||
+        typeof when !== 'string' || new Date(when).toISOString() !== when) return;
+    return { title, when, cover, pin: { name, venue: typeof venue === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(venue) ? venue : undefined }, guests: [] };
+  } catch { return; }
+}
+
+export function Arrival({ plan, name }: { plan?: Plan; name: string }) {
+  const [confirm, setConfirm] = useState(false);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!plan) return;
+    const remaining = new Date(plan.when).getTime() - now;
+    if (remaining <= 0) return;
+    const id = setTimeout(() => setNow(Date.now()), Math.min(remaining, 86400000));
+    return () => clearTimeout(id);
+  }, [now, plan]);
+  const pin = name === plan?.pin.name ? plan.pin : undefined;
+  return <>
+    <div className="meal-actions">
+      {name && <a className="btn primary" href={'https://maps.apple.com/?daddr=' + encodeURIComponent(name)} target="_blank" rel="noreferrer">
+        <i className="ph ph-navigation-arrow" aria-hidden="true" />Directions
+      </a>}
+      {plan && <Calendar plan={plan} />}
+    </div>
+    {name && (!plan || new Date(plan.when).getTime() <= now) && (confirm ?
+      <div className="meal-actions">
+        <Link className="btn primary" to={placeActions(name, pin?.venue, pin?.saved).post}>I ate here</Link>
+        <button className="btn" onClick={() => setConfirm(false)}>Cancel</button>
+      </div> : <button className="btn link" onClick={() => setConfirm(true)}>Log this meal</button>)}
+  </>;
+}

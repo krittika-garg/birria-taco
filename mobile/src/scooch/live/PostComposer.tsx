@@ -1,0 +1,248 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { getFollowing, getVenueMenu, getRankings, listRestaurants } from '../../api/endpoints';
+import { useAuth } from '../../auth/useAuth';
+import { VenuePicker } from '../../components/VenuePicker';
+import type { Session } from '../../api/client';
+import { Photo } from './Photo';
+import { Load } from './Load';
+import { DevicePostCard, PostPhoto } from './DevicePostCard';
+import { getPost, savePost, type DevicePost } from './postStore';
+import './post.css';
+
+function today() {
+  const date = new Date();
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+// Decode once, limit storage cost and strip the original file's GPS metadata.
+async function photoBlob(file: File) {
+  const img = new Image();
+  img.src = URL.createObjectURL(file);
+  try {
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(), 'image/jpeg', .86));
+  } finally {
+    URL.revokeObjectURL(img.src);
+  }
+}
+
+async function visited() {
+  const [all, ranks] = await Promise.all([listRestaurants(), getRankings().catch(() => [])]);
+  const ordered = ranks.map(r => r.restaurant_id);
+  return all.filter(row => row.status === 'visited' || ordered.includes(row._id))
+    .sort((a, b) => (ordered.indexOf(a._id) + 1 || Infinity) - (ordered.indexOf(b._id) + 1 || Infinity))
+    .slice(0, 6).map(({ _id, name, venue_id, cuisine, city }) => ({ cuisine, city, saved: _id, name, venue: venue_id ?? undefined }));
+}
+
+export function PostComposer() {
+  const [params] = useSearchParams();
+  const owner = useAuth().session!.username;
+  const edit = params.get('edit');
+  if (edit) return <Load key={edit} read={() => getPost(owner, edit)}>{post =>
+    post ? <Editor initial={post} owner={owner} /> :
+      <main className="screen"><h1>Post unavailable</h1><Link to="/feed">Back to feed</Link></main>}
+  </Load>;
+  return <Editor key={params.toString()} owner={owner} initial={{
+    id: '', name: params.get('name')?.trim() ?? '', venue: params.get('venue') || undefined,
+    saved: params.get('saved') || undefined, date: today(), caption: '', companions: '',
+    photos: [], dishes: [], comments: [], private: false,
+  }} />;
+}
+
+// Browser Back can bypass Cancel. Keep one interrupted visit in this signed-in session.
+const drafts = new WeakMap<Session, { key: string; post: DevicePost; dish: string }>();
+
+function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const session = useAuth().session!;
+  const key = params.toString();
+  const [draft] = useState(() => {
+    const last = drafts.get(session);
+    return last?.key === key ? last : undefined;
+  });
+  const [post, setPost] = useState(draft?.post ?? initial);
+  const [dish, setDish] = useState(draft?.dish ?? '');
+  const [expanded, setExpanded] = useState(false);
+  const dirty = post !== initial || !!dish.trim();
+  useEffect(() => {
+    if (dirty) drafts.set(session, { key, post, dish });
+    else if (drafts.get(session)?.key === key) drafts.delete(session);
+  }, [session, dirty, key, post, dish]);
+  function clearDraft() {
+    if (drafts.get(session)?.key === key) drafts.delete(session);
+  }
+  const [review, setReview] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [manual, setManual] = useState<string>();
+  const [selecting, setSelecting] = useState(!post.name);
+  const discard = useRef<HTMLDialogElement>(null);
+  const file = useRef<HTMLInputElement>(null);
+  const screen = useRef<HTMLElement>(null);
+  const patch = (change: Partial<DevicePost>) => setPost(old => ({ ...old, ...change }));
+  function choose(name: string, venue?: string, saved?: string) {
+    patch({ name, venue, saved, dishes: name === post.name && venue === post.venue ? post.dishes : [] });
+    setSelecting(false);
+    setExpanded(false);
+    setManual(undefined);
+    if (name !== post.name || venue !== post.venue) setDish('');
+  }
+  function cancel() {
+    if (busy) return;
+    if (review) { setReview(false); setError(''); }
+    else if (manual !== undefined) setManual(undefined);
+    else if (selecting && post.name) setSelecting(false);
+    else if (dirty) {
+      discard.current?.showModal();
+      discard.current?.querySelector<HTMLButtonElement>('button:last-child')?.focus();
+    }
+    else exit();
+  }
+  function exit() {
+    clearDraft();
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate('/feed', { replace: true });
+  }
+  useEffect(() => { screen.current?.scrollTo?.(0, 0); }, [review, selecting]);
+
+  async function addPhotos(files: File[]) {
+    if (files.length + post.photos.length > 6) return setError('Choose up to 6 photos.');
+    setBusy(true);
+    setError('');
+    try {
+      const photos = [...post.photos];
+      for (const image of files) photos.push(await (await photoBlob(image)).arrayBuffer());
+      patch({ photos });
+    } catch { setError('Choose a different photo.'); }
+    finally { setBusy(false); }
+  }
+  async function publish() {
+    setBusy(true);
+    setError('');
+    try {
+      await savePost(owner, { ...post, id: post.id || String(Date.now()), caption: post.caption.trim(),
+        companions: post.companions.trim(), dishes, comments: initial.comments });
+      clearDraft();
+      navigate('/feed', { replace: true, state: { posted: post.private ? 'Saved privately' : post.id ? 'Changes saved' : 'Posted' } });
+    } catch {
+      setError('Couldn’t save on this device. Check storage and try again.');
+      setBusy(false);
+    }
+  }
+  const dishes = dish.trim() ? [...new Set([...post.dishes, dish.trim()])] : post.dishes;
+  const hasContent = post.caption.trim() || post.photos.length || dishes.length;
+  const ready = post.name && post.date && post.date <= today() && hasContent;
+  return <main className="post-editor" onKeyDown={e => {
+    if (e.key === 'Escape' && !discard.current?.open) cancel();
+  }}>
+    <header className="account-heading">
+      <button className="cr-icon-btn" aria-label={review ? 'Edit post' : 'Cancel'} onClick={cancel} disabled={busy}>
+        <i className={'ph cr-ico ' + (review || (selecting && post.name) ? 'ph-caret-left' : 'ph-x')} />
+      </button>
+      <h1>{review ? 'Review post' : selecting && post.name ? 'Change place' : post.id ? 'Edit visit' : selecting ? 'Where did you eat?' : params.has('rank') ? 'Write a post' : 'Log a visit'}</h1>
+      {!selecting && !review && <button className="post-preview" disabled={!ready || busy}
+        onClick={() => { setError(''); setReview(true); }}>Preview</button>}
+    </header>
+    <section ref={screen}>
+      {selecting ? manual !== undefined ? <form className="stack" onSubmit={e => {
+        e.preventDefault();
+        if (manual.trim()) choose(manual.trim());
+      }}>
+        <label className="field">Place name<input autoFocus value={manual} maxLength={120} onChange={e => setManual(e.target.value)} /></label>
+        <button className="btn primary" disabled={!manual.trim()}>Use place</button>
+        <button className="btn link" type="button" onClick={() => setManual(undefined)}>Search instead</button>
+      </form> : <>
+        <VenuePicker live onPick={venue => choose(venue.name, venue.id)} onManual={setManual} />
+        <Load read={() => visited().catch(() => [])}>{rows => rows.length > 0 && <div className="post-recent">
+          <h2 className="cr-t-headline">From your lists</h2>
+          {rows.map(row => <button key={row.saved} onClick={() => choose(row.name, row.venue, row.saved)}>
+            <Photo id={row.venue ?? row.saved} size={48} />
+            <span><b>{row.name}</b><small>{[row.cuisine, row.city].filter(Boolean).join(', ')}</small></span>
+            <i className="ph ph-caret-right" /></button>)}
+        </div>}</Load>
+      </> :
+      review ? <DevicePostCard preview={owner} post={{ ...post, dishes }} /> :
+      <>
+        <button className="post-place" onClick={() => setSelecting(true)}>
+          <i className="ph ph-map-pin cr-ico" /><b>{post.name}</b><span>Change</span>
+        </button>
+        <div className="post-content">
+          <div className="post-strip">
+            {post.photos.map((photo, i) => <div key={i}>
+              <PostPhoto photo={photo} alt={'Photo ' + (i + 1)} />
+              <button disabled={busy} onClick={() => { patch({ photos: post.photos.filter((_, j) => j !== i) }); setError(''); }}
+                aria-label={'Remove photo ' + (i + 1)}><i className="ph-bold ph-x" /></button>
+            </div>)}
+            {post.photos.length < 6 && <button onClick={() => file.current?.click()} disabled={busy}>
+              <i className="ph ph-camera" />{busy ? 'Preparing…' : 'Add photos'}
+            </button>}
+            <input hidden ref={file} type="file" accept="image/*" multiple onChange={e => {
+              const files = Array.from(e.target.files ?? []);
+              e.target.value = '';
+              if (files.length) void addPhotos(files);
+            }} />
+          </div>
+          <textarea aria-label="Caption" maxLength={1000} rows={2} placeholder="What would you order again?"
+            value={post.caption} onChange={e => patch({ caption: e.target.value })} />
+        </div>
+        <Load key={post.venue} read={() => post.venue ? getVenueMenu(post.venue).catch(() => null) : Promise.resolve(null)}>{menu => {
+          const names = [...new Set([...(menu?.items.map(item => item.name) ?? []), ...post.dishes])];
+          return <fieldset className="post-menu">
+            <legend>What did you get?</legend>
+            {names.length > 2 && <button className="post-expand" aria-label={expanded ? 'Show less' : 'See all dishes'} aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}>{expanded ? 'Show less' : 'See all'}</button>}
+            {names.filter((name, i) => expanded || i < 2 || post.dishes.includes(name)).map(name =>
+              <label key={name}>{name}<input type="checkbox" checked={post.dishes.includes(name)} onChange={e =>
+                patch({ dishes: e.target.checked ? [...post.dishes, name] : post.dishes.filter(d => d !== name) })} /></label>)}
+            <form onSubmit={e => {
+              e.preventDefault();
+              if (dish.trim()) patch({ dishes });
+              setDish('');
+            }}>
+              <input value={dish} onChange={e => setDish(e.target.value)} maxLength={100} aria-label="Dish name" placeholder="Add a dish" />
+              <button disabled={!dish.trim()}>Add</button>
+            </form>
+          </fieldset>;
+        }}
+        </Load>
+        <div className="post-fields">
+          <label><i className="ph ph-calendar-blank" />When
+            <input type="date" aria-label="Visit date" max={today()} value={post.date} onChange={e => patch({ date: e.target.value })} />
+          </label>
+          <label><i className="ph ph-users" />With
+            <input aria-label="With whom" list="companions" placeholder="Add names" maxLength={180} value={post.companions}
+              onChange={e => patch({ companions: e.target.value })} />
+          </label>
+          <Load read={() => getFollowing(owner).catch(() => [])}>{people =>
+            <datalist id="companions">{people.map(name => <option key={name} value={'@' + name} />)}</datalist>}
+          </Load>
+          <label><i className="ph ph-lock-simple" />Keep private
+            <input type="checkbox" role="switch" checked={post.private} onChange={e => patch({ private: e.target.checked })} />
+          </label>
+        </div>
+        {(!post.date || post.date > today()) && <p role="alert">Choose today or an earlier date.</p>}
+      </>}
+    </section>
+    {error && <p role="alert" className="error">{error}</p>}
+    {!selecting && <footer>
+      <p className="cr-t-foot">{!hasContent ? 'Add a dish, photo or caption.' :
+        (post.private ? 'Private visit' : 'Your feed') + ', only on this device.'}</p>
+      <button className="btn primary" disabled={busy || !ready} onClick={publish}>
+        {post.id ? 'Save changes' : post.private ? 'Save privately' : 'Post'}
+      </button>
+    </footer>}
+    <dialog ref={discard} className="post-confirm" aria-label="Discard changes">
+      <h2 className="cr-t-title2">Discard changes?</h2>
+      <button onClick={exit}>Discard</button>
+      <button onClick={() => discard.current?.close()}>Keep editing</button>
+    </dialog>
+  </main>;
+}

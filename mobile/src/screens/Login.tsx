@@ -47,7 +47,7 @@ export function Login({ live }: { live?: boolean }) {
     <button className="cr-btn cr-btn--lg" style={{ background: '#fff', color: '#000' }}
       onClick={() => { setMode('signup'); showWelcome(false); }}>Create account</button>
     <button className="cr-btn cr-btn--lg cr-glass cr-glass--clear" style={{ color: '#fff' }}
-      onClick={() => showWelcome(false)}>Sign in with username</button>
+      onClick={() => { setMode('login'); showWelcome(false); }}>Sign in with username</button>
     <a className="preview-link" href="/scooch/Main">Explore with sample data</a>
   </Welcome></main>;
 
@@ -64,7 +64,7 @@ export function Login({ live }: { live?: boolean }) {
         <label className="field">
           Username
           <input value={username} onChange={(e) => setUsername(e.target.value)}
-            autoComplete="username" autoCapitalize="none" required />
+            autoCorrect="off" spellCheck={false} autoComplete="username" autoCapitalize="none" required />
         </label>
         <label className="field">
           Password

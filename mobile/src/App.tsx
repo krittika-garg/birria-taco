@@ -16,6 +16,7 @@ import { Wrapped } from './screens/Wrapped';
 
 import { lazy } from 'react';
 import { Tabs } from './scooch/live/Tabs';
+import { PostComposer } from './scooch/live/PostComposer';
 import { Feed } from './scooch/live/Feed';
 import { People, Profile, Settings } from './scooch/live/Profile';
 import { MyLists, Place, Search } from './scooch/live/Places';
@@ -26,9 +27,9 @@ type Mode = { live?: boolean };
 
 function LoggedIn({ live }: Mode) {
   const { session } = useAuth();
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
   // Remember the page so Login can come back to it (e.g. an invite link).
-  if (!session) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
+  if (!session) return <Navigate to="/login" replace state={{ from: pathname + search + hash }} />;
   if (live) return <Outlet key={session.username} />;
   return (
     <div className="app">
@@ -51,6 +52,7 @@ export function AppRoutes({ live }: Mode) {
         <Route element={live ? <Tabs /> : <Outlet />}>
           {live ? <>
             <Route path="/feed" element={<Feed />} />
+            <Route path="/post" element={<PostComposer />} />
             <Route path="/me" element={<Profile />} />
             <Route path="/friends" element={<People />} />
             <Route path="/settings" element={<Settings />} />
@@ -65,7 +67,7 @@ export function AppRoutes({ live }: Mode) {
             <Route path="/me" element={<Me />} />
           </>}
           <Route path="/rank" element={<Rank live={live} />} />
-          <Route path="/nearby" element={<Nearby />} />
+          <Route path="/nearby" element={<Nearby live={live} />} />
           <Route path="/groups" element={<Groups live={live} />} />
           <Route path="/groups/:id" element={<GroupDetail />} />
           <Route path="/join/:token" element={<JoinGroup />} />

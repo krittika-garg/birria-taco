@@ -135,17 +135,37 @@ button:disabled { opacity: .55; cursor: default; }
   .account-page .cards { gap: 0; }
   .account-page .cards .card { background: transparent; border-radius: 0; border-bottom: 1px solid var(--line); padding: 12px 0; }
   .account-page .cr-search { height: 48px; }
-  .account-page summary { cursor: pointer; padding: 16px; background: var(--surface-2); border-radius: 18px; }
-  .account-page dialog { width: min(340px,90%); border: 0; border-radius: 24px; padding: 24px; background: var(--bg); color: var(--label); }
-  .account-page dialog::backdrop { background: #0005; }
-  .account-page dialog form { margin-top: 24px; }
+  .account-page summary { cursor: pointer; list-style: none; }
+  .account-page summary::-webkit-details-marker { display: none; }
+  details[open] .ph-caret-right { transform: rotate(90deg); }
+  .account-page .cards .btn { width: 44px; background: transparent; color: var(--label-2); }
+  .account-page .cards .btn i { font-size: 20px; }
+  .account-page .cards .card { padding-block: 6px; min-height: 56px; justify-content: center; }
+  .account-page .cards .card.row { justify-content: space-between; }
+  .account-page .cards .card:last-child { border: none; }
+  .account-page .cards .card-title { font-weight: 500; }
+  .account-page .cr-search input { min-width: 0; }
+  .account-page .cr-search label { min-width: 0; }
   .account-page .small.display, .taste-editor .small.display, .quiz-question legend.display { color: var(--label); }
   .account-page .btn.small, .screen .taste-chip { min-height: 44px; }
   .account-page .card-title { overflow-wrap: anywhere; }
   .account-page .cards button { flex-shrink: 0; }
   .account-page .jar { margin-top: 8px; }
-  .account-page .badge-meta { color: var(--label-2); }
-  .account-page .badge-icon { font-family: var(--font-serif); }
+  .account-page .badges { grid-template-columns: 1fr; gap: 0; }
+  .account-page .badge-tile { display: grid; grid-template-columns: 1fr auto; text-align: left; padding: 10px 0; font-size: 15px; }
+  .account-page .badge-meta { color: var(--label-2); font-size: 13px; }
+  .account-page .badge-icon { display: none; }
+  .account-page .badge-tile progress { grid-row: 2; grid-column: 1/-1; width: 100%; }
+  .account-page .badge-tile progress::-webkit-progress-bar { background: var(--fill); }
+  .account-page .badge-tile progress::-webkit-progress-value { background: var(--plate-blue); }
+  .nearby .nearby-field :is(input,textarea,select) { appearance: none; min-height: 48px; font-size: 16px; width: 100%; }
+  .nearby .nearby-field:has(select) { position: relative; }
+  .nearby .nearby-field select { padding-right: 40px; }
+  .nearby .nearby-field:has(select)::after {
+    content: ""; position: absolute; right: 20px; bottom: 21px; width: 8px; height: 8px;
+    transform: rotate(45deg); border: solid currentColor; border-width: 0 2px 2px 0; pointer-events: none;
+  }
+  .nearby .small.display { color: var(--label); }
   .account-page .jar h2 { display: none; }
   @media (max-height: 740px) {
     .account-page { gap: 14px; padding-top: max(32px,env(safe-area-inset-top)); }
@@ -157,7 +177,25 @@ button:disabled { opacity: .55; cursor: default; }
   .taste-page .account-heading .btn span { display: none; }
   .taste-row select { text-align: right; background: none; border: none; }
   .taste-save { position: sticky; top: env(safe-area-inset-top,0); background: inherit; padding: 4px 0; }
-  .taste-save .btn { font-size: 14px; min-height: 44px; }
+  .taste-editor .card { padding: 0; background: var(--bg); }
+  .taste-editor .btn { padding-inline: 10px; font-size: 15px; min-height: 44px; }
+  .taste-editor .btn:disabled:not(:focus) { background: none; color: var(--label-2); opacity: 1; }
+  .taste-editor .btn:disabled:not([aria-busy=true]) { visibility: hidden; }
+  .taste-page, .onboarding:has(.taste-editor) { padding-top: 0; }
+  .taste-page > :first-child, .onboarding:has(.taste-editor) > :first-child { margin-top: max(56px,env(safe-area-inset-top)); }
+  .taste-editor .taste-save { z-index: 1; }
+  .taste-editor .taste-save .row { min-height: 44px; }
+  .taste-editor .taste-chip { background: var(--surface); font-size: 15px; }
+  .taste-editor .taste-chip[aria-pressed=true] { color: var(--bg); background: var(--label); }
+  .taste-editor .taste-row select { padding-inline: 4px; max-width: 60%; }
+  .wrapped .error { background: var(--surface); }
+  .wrapped .stat { display: flex; justify-content: space-between; gap: 12px; padding-block: 8px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .quiz-question { animation: question-in .18s ease-out; }
+    .account-page summary i { transition: transform .18s ease-out; }
+  }
   .taste-row { scroll-margin-top: 80px; }
   .screen.wrapped .stat { display: flex; justify-content: space-between; gap: 12px; }
 }
+
+@keyframes question-in { from { opacity: 0; transform: translateY(5px); } }

@@ -1,17 +1,36 @@
+import { useAuth } from '../../auth/useAuth';
+import { getPosts } from './postStore';
 import { Photo } from './Photo';
 import { createPortal } from 'react-dom';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import {
   addRestaurant, getRankings, getRestaurant, getVenue, getVenueMenu, listRestaurants, removeRestaurant,
-  searchVenues, updateRestaurant, type Restaurant, type Status, type Venue,
+  searchVenues, updateRestaurant, type Restaurant, type RankingEntry, type Venue,
 } from '../../api/endpoints';
+import { placeActions, verdicts } from './placeActions';
 import './places.css';
 import { NeighborhoodPicker } from '../../location/NeighborhoodPicker';
 import { AddForm } from '../../screens/List';
 import { NumberBadge } from '../Ranking';
 import { Prediction } from './Feed';
 import { Load } from './Load';
+
+const PlaceMap = lazy(() => import('./PlaceMap').catch(() => ({ default: MapUnavailable })));
+
+function MapUnavailable() {
+  const [params, setParams] = useSearchParams();
+  return <main className="sc__scroll"><p role="alert">Map unavailable</p>
+    <button className="cr-btn" onClick={() => { params.delete('map'); setParams(params, { replace: true }); }}>Show list</button>
+  </main>;
+}
+
+function OpenMap() {
+  const [params] = useSearchParams();
+  const query = new URLSearchParams(params);
+  query.set('map', '1');
+  return <Link replace className="cr-row view-map" aria-label="Show map" to={'?' + query}><i className="ph ph-map-trifold cr-ico" />Map</Link>;
+}
 
 const venuePath = (id: string) => '/venue/' + encodeURIComponent(id);
 const savedPath = (id: string) => '/saved/' + encodeURIComponent(id);
@@ -39,7 +58,7 @@ function Result({ place, saved, onSave }: { place: Venue; saved?: Restaurant; on
   return <div>
     <div className="cr-row-item spot-row">
       <Link className="cr-grow cr-row" to={venuePath(place.id)} state={{ returnBack: true }}>
-        <Photo id={place.id} size={50} />
+        <span className="spot-thumb" data-letter={place.name[0]}><Photo id={place.id} size={50} /></span>
         <span className="cr-col cr-grow">
           <b>{place.name}</b>
           <span className="cr-t-foot">{place.address}</span>
@@ -59,7 +78,7 @@ export function Search() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [manual, setManual] = useState(false);
-  const [area, setArea] = useState('');
+  const area = params.get('area') ?? '';
   const [added, setAdded] = useState<Restaurant[]>([]);
   const [term, search] = useState('');
   const query = params.get('q') ?? '';
@@ -67,20 +86,22 @@ export function Search() {
     const timer = setTimeout(() => search(query.trim()), 180);
     return () => clearTimeout(timer);
   }, [query]);
+  if (params.has('map')) return <Suspense fallback={<main className="sc__scroll" role="status">Loading map…</main>}><PlaceMap scope="search" /></Suspense>;
   return <main className="sc__scroll places-search">
-    <header className="sc__top"><h1 className="cr-t-large">Search</h1>
-      <Link to="/nearby" className="cr-row cr-t-sub-em"><i className="ph ph-map-pin" />Nearby notes</Link>
+    <header className="sc__top"><h1 className="cr-t-large">{manual ? 'Add a place' : 'Search'}</h1>
+      {manual ? <button className="cr-icon-btn" aria-label="Cancel" onClick={() => setManual(false)}><i className="ph ph-x cr-ico" /></button> : <OpenMap />}
     </header>
     {manual ? <>
-      <AddForm initial={query} onAdded={() => navigate('/list')} />
-      <button className="btn link" onClick={() => setManual(false)}>Search instead</button>
+      <AddForm initial={query} onAdded={status => navigate(status === 'visited' ? '/list' : '/want')} />
     </> : <>
       <label className="cr-search qp-search ql-search ql-search--on">
         <i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" />
         <input type="search" className="cr-grow query" aria-label="Find the place" autoComplete="off"
           placeholder="Restaurant name" value={query} onChange={e => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
       </label>
-      {!query && <NeighborhoodPicker onPick={n => setArea(n.code)} label="Browse by neighborhood" />}
+      {!query && <div className="cr-row area-picker"><NeighborhoodPicker initial={area} onPick={n => setParams({ area: n.code }, { replace: true })} label="Browse by neighborhood" placeholder="Browse by neighborhood" key={area} />
+        {area && <button className="cr-icon-btn" aria-label="Clear neighborhood" onClick={() => setParams({}, { replace: true })}><i className="ph ph-x" /></button>}
+      </div>}
       {added.length > 0 && <span className="sr-only" role="status">{added[0].name} saved to Want to try</span>}
       <Load read={listRestaurants}>{rows => {
         const saved = [...added, ...rows];
@@ -96,6 +117,7 @@ export function Search() {
           )}</div> : <p role="status">No places found</p>}
         </Load>;
       }}</Load>
+      {!query && !area && <Link to="/nearby" className="cr-row cr-t-sub-em"><i className="ph ph-note" />Nearby notes</Link>}
       <button className="cr-row cr-t-sub-em" onClick={() => setManual(true)}><i className="ph ph-plus" />Add a place manually</button>
     </>}
   </main>;
@@ -123,7 +145,7 @@ export function AccountSearch({ lists }: { lists: boolean }) {
     : (await searchVenues({ q: term })).map(p => ({ path: venuePath(p.id), name: p.name, rank: undefined }));
   return <>
     <input type="search" className="cr-grow query" ref={mount} value={query} onChange={e => type(e.target.value)}
-      aria-label={lists ? 'Search your lists' : 'Find the place'} placeholder={lists ? 'Search your lists' : 'Places, people, lists'} />
+      aria-label={lists ? 'Search your lists' : 'Find the place'} placeholder={lists ? 'Search your lists' : 'Restaurant name'} />
     {parent && term && term === query.trim() && createPortal(
       <div className={lists ? 'matches in-lists' : 'matches'} aria-live="polite">
         <Load key={term} read={read}>{results => results.length ? results.map(({ name, path, rank }) =>
@@ -137,22 +159,25 @@ function SavedRow({ place, rank }: { place: Restaurant; rank?: number }) {
   return <div className="cr-row-item spot-row">
     <Link className="cr-row cr-grow" to={savedPath(place._id)} state={{ returnBack: true }}>
       {rank && <NumberBadge initial={rank} />}
-      <Photo id={place.venue_id} size={50} />
+      <span className="spot-thumb" data-letter={place.name[0]}><Photo id={place.venue_id} size={50} /></span>
       <span className="cr-col cr-grow">
         <b>{place.name}</b>
-        <span className="cr-t-foot">{[place.cuisine, place.city].filter(Boolean).join(' · ')}</span>
+        <span className="cr-t-foot">{place.cuisine || place.city}</span>
       </span>
     </Link>
-    {!rank && place.status !== 'want_to_try' ? <Link className="cr-btn cr-btn--sm" to={rankPath(place._id)}>Rank it</Link> :
+    {!rank && place.status !== 'want_to_try' ? <Link className="cr-btn cr-btn--sm" state={{ returnBack: true }} to={rankPath(place._id)}>Rank it</Link> :
       <i className="ph ph-caret-right cr-row-item__chev" aria-hidden="true" />}
   </div>;
 }
 
 export function MyLists({ want = false }: { want?: boolean }) {
-  const [query, set] = useState('');
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q') ?? '';
+  if (params.has('map')) return <Suspense fallback={<main className="sc__scroll" role="status">Loading map…</main>}><PlaceMap scope={want ? 'want' : 'list'} /></Suspense>;
   return <main className="sc__scroll my-lists">
     <header className="sc__top">
       <h1 className="cr-t-large">Lists</h1>
+      <OpenMap />
       <Link className="cr-icon-btn cr-glass cr-glass--tint cr-lens" to="/search" aria-label="Add a place">
         <i className="ph-bold ph-plus cr-ico" />
       </Link>
@@ -160,7 +185,7 @@ export function MyLists({ want = false }: { want?: boolean }) {
     <label className="cr-search qp-search ql-search ql-search--on">
       <i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" />
       <span className="sr-only">Search your lists</span>
-      <input type="search" className="query cr-grow" placeholder="Search your lists" value={query} onChange={e => set(e.target.value)} />
+      <input type="search" className="query cr-grow" placeholder="Search your lists" value={query} onChange={e => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
     </label>
     <Lists want={want} query={query.trim()} />
   </main>;
@@ -191,93 +216,167 @@ export function Place() {
   const { venue, saved } = useParams();
   const { state } = useLocation();
   const navigate = useNavigate();
-  const read = async () => {
+  const back = () => state?.returnBack ? navigate(-1) : navigate(saved ? '/list' : '/search', { replace: true });
+  async function read() {
     if (saved) {
       const [row, ranks] = await Promise.all([getRestaurant(saved), getRankings()]);
-      const rank = ranks.findIndex(r => r.restaurant_id === saved) + 1;
-      return <Details row={row} rank={rank} />;
+      // An old or manual save remains editable when its catalog record is unavailable.
+      const place = row.venue_id ? await getVenue(row.venue_id).catch(() => undefined) : undefined;
+      return { row, place, ranks };
     }
     const [place, rows] = await Promise.all([getVenue(venue!), listRestaurants()]);
-    const match = rows.find(r => r.venue_id === place.id);
-    return <Details place={place} existing={match} />;
-  };
+    const row = rows.find(r => r.venue_id === place.id);
+    const ranks = row && row.status !== 'want_to_try' ? await getRankings() : [];
+    return { row, place, ranks };
+  }
   return <main className="sc__scroll place-details">
-    <button onClick={() => state?.returnBack ? navigate(-1) : navigate(saved ? '/list' : '/search')} className="cr-icon-btn cr-glass cr-lens" aria-label="Back">
+    <button onClick={back} className="cr-icon-btn cr-glass cr-lens" aria-label="Back">
       <i className="ph ph-caret-left cr-ico" />
     </button>
-    <Load key={saved ? 'row-' + saved : venue} read={read}>{content => content}</Load>
+    <Load key={saved ? 'row-' + saved : venue} read={read}>{data => <Details {...data} back={back} />}</Load>
   </main>;
 }
 
-type Detail = { row: Restaurant; rank: number; place?: never; existing?: never }
-  | { place: Venue; existing?: Restaurant; row?: never; rank?: never };
+type Detail = { row?: Restaurant; place?: Venue; ranks: RankingEntry[]; back: () => void };
 
-function Details({ place, row, rank, existing }: Detail) {
+function LastOrder({ row }: { row: Restaurant }) {
+  const owner = useAuth().session!.username;
+  const [order, setOrder] = useState<{ dishes: string[]; companions: string }>();
+  useEffect(() => {
+    let active = true;
+    getPosts(owner).then(posts => {
+      const last = posts.filter(p => p.dishes.length && (p.saved === row._id || (row.venue_id && p.venue === row.venue_id)))
+        .sort((a, b) => b.date.localeCompare(a.date))[0];
+      if (active && last) setOrder({ dishes: last.dishes, companions: last.companions });
+    }).catch(() => {}); // The catalog still works without local storage.
+    return () => { active = false; };
+  }, [owner, row._id, row.venue_id]);
+  return order && <div className="cr-col venue-memory">
+    <span className="cr-t-foot">Last order{order.companions && ' with ' + order.companions}</span>
+    {order.dishes.join(', ')}
+  </div>;
+}
+
+function Details({ place, row: initial, ranks, back }: Detail) {
   const navigate = useNavigate();
+  const [row, setRow] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notes, edit] = useState(row?.notes ?? '');
-  const [confirm, ask] = useState(false);
-  async function save(status: Status | 'remove') {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [panel, setPanel] = useState<'note' | 'options' | 'remove'>();
+  const name = place?.name ?? row!.name;
+  const venue = place?.id ?? row?.venue_id;
+  const cuisine = place?.cuisine || row?.cuisine;
+  const index = ranks.findIndex(r => r.restaurant_id === row?._id);
+  const rank = ranks[index];
+  const { plan, post } = placeActions(name, venue, row?._id, index + 1);
+  const location = place?.location;
+  const destination = location ? [location.lat, location.lon].join(',') : row?.location?.coordinates.slice().reverse().join(',');
+  function show(next: typeof panel) {
+    setError('');
+    setPanel(next);
+    if (next === 'note') edit(row?.notes ?? '');
+  }
+  useLayoutEffect(() => {
+    const sheet = dialog.current!;
+    if (panel && !sheet.open) sheet.showModal();
+    if (!panel && sheet.open) sheet.close();
+  }, [panel]);
+  async function save(action: 'bookmark' | 'visit' | 'note' | 'remove') {
     setBusy(true);
     setError('');
     try {
-      if (status === 'remove') {
+      if (action === 'remove') {
         if (!row) return;
         await removeRestaurant(row._id);
-        navigate('/list', { replace: true });
+        back();
         return;
       }
-      const result = row ? await updateRestaurant({ ...row, notes, status }) :
-        await addRestaurant({ name: place.name, city: 'New York', venueId: place.id, status });
-      navigate(status === 'visited' && (!row || row.status === 'want_to_try') ? rankPath(result._id) :
-        row ? '/list' : savedPath(result._id), { replace: true });
+      const status = action === 'visit' ? 'visited' : row ? row.status : 'want_to_try';
+      const result = row ? await updateRestaurant({ ...row, status, notes: action === 'note' ? notes : row.notes }) :
+        await addRestaurant({ name, city: 'New York', venueId: place!.id, status });
+      setRow(result);
+      show(undefined);
+      if (action === 'visit') navigate(rankPath(result._id), { state: { returnBack: true } });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save changes.');
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
   return <>
-    <div className="place-cover cr-photo">
-      <Photo id={place?.id ?? row?.venue_id} />
+    <header className="place-cover cr-photo">
+      <Photo id={venue} />
       <div className="cr-scrim cr-scrim--top" />
+      <button className="cr-icon-btn cr-glass cr-lens" disabled={busy} aria-label={row ? 'More options' : 'Save to Want to try'} aria-haspopup={row ? 'dialog' : undefined}
+        onClick={() => row ? show('options') : save('bookmark')}>
+        <i className={'ph cr-ico ' + (row ? 'ph-dots-three' : 'ph-bookmark-simple')} />
+      </button>
       <div className="hero-over">
-        <span className="cr-wordmark" style={{ fontSize: 32 }}>{place?.name ?? row?.name}</span>
-        <span className="cr-t-sub-em">{[place?.cuisine ?? row?.cuisine, place?.address ?? row?.city].filter(Boolean).join(' · ')}</span>
+        <h1 className="cr-wordmark">{name}</h1>
+        {cuisine && <span className="cr-t-sub-em">{cuisine}</span>}
       </div>
+    </header>
+    {destination ? <a className="cr-row venue-address" target="_blank" rel="noreferrer"
+      href={'https://maps.apple.com/?daddr=' + encodeURIComponent(destination)} aria-label={'Directions to ' + (place?.address || name)}>
+      <i className="ph ph-map-pin" /><span className="cr-grow">{place?.address || row?.city || name}</span>
+      <i className="ph ph-navigation-arrow" />
+    </a> : row?.city && <span className="cr-t-sub">{row.city}</span>}
+    <div className="venue-actions">
+      <Link className="cr-btn cr-btn--primary" state={{ returnBack: true }} to={plan}>Plan a meal</Link>
+      {!rank && (row && row.status !== 'want_to_try' ?
+        <Link className="cr-btn" state={{ returnBack: true }} to={rankPath(row._id)}>Rank it</Link> :
+        <button disabled={busy} className="cr-btn" onClick={() => save('visit')}>Log a visit</button>)}
+      {rank && <Link className="cr-btn" state={{ returnBack: true }} to={post}>Write a post</Link>}
     </div>
-    {existing ? <Link className="btn primary" to={savedPath(existing._id)}>View in Lists</Link> :
-      row ? <>
-        {row.venue_id && <Link to={venuePath(row.venue_id)}>Venue details</Link>}
-        {rank ? <strong>#{rank} on your list</strong> : row.status === 'want_to_try' ?
-          <><strong>Want to try</strong><Prediction id={row._id} /></> :
-          <Link className="btn primary" to={rankPath(row._id)}>Rank it</Link>}
-        <label className="field">Private notes<textarea value={notes} onChange={e => edit(e.target.value)} /></label>
-        {notes !== (row.notes ?? '') && <button className="btn" disabled={busy} onClick={() => save(row.status ?? 'visited')}>Save notes</button>}
-        {row.status === 'want_to_try' &&
-          <button className="btn primary" disabled={busy} onClick={() => save('visited')}>Mark visited & rank</button>}
-        {confirm ? <>
-          <p>Remove this place, its notes and ranking from your list?</p>
-          <button className="btn" disabled={busy} onClick={() => save('remove')}>Confirm removal</button>
-          <button className="btn link" onClick={() => ask(false)}>Cancel</button>
-        </> : <button className="btn link" disabled={busy} onClick={() => ask(true)}>Remove from Lists</button>}
-      </> : <>
-        <button className="btn primary" disabled={busy} onClick={() => save('want_to_try')}>Save to Want to try</button>
-        <button className="btn" disabled={busy} onClick={() => save('visited')}>Been there</button>
-      </>}
-    {place && <Load key={place.id} read={() => getVenueMenu(place.id)}>{menu => menu &&
-      <section className="cr-list">
+    {error && !panel && <p className="error" role="alert">{error}</p>}
+    {row && <section className="venue-personal">
+      {rank ? <div className="cr-row venue-rank">
+        <span className="pa-serif">{index + 1}</span>
+        <span className="cr-t-foot cr-grow">of {ranks.length}<br />on your list</span>
+        <span className="cr-col"><b>{verdicts[rank.bucket]}</b>
+          {rank.ranked_at && <time className="cr-t-foot" dateTime={rank.ranked_at}>
+            {new Date(rank.ranked_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+          </time>}
+        </span>
+      </div> : row.status === 'want_to_try' && <div className="cr-row venue-saved" role="status">
+        <i className="ph-fill ph-bookmark-simple" /><b className="cr-grow">Want to try</b><Prediction id={row._id} />
+      </div>}
+      {rank && <LastOrder row={row} />}
+      <button className="cr-row" aria-haspopup="dialog" disabled={busy} onClick={() => show('note')} aria-label={row.notes ? 'Edit private note' : 'Add private note'}>
+        <i className="ph ph-lock-simple" />
+        <span className="cr-grow">{row.notes || 'Add private note'}</span>
+        <i className="ph ph-pencil-simple" />
+      </button>
+    </section>}
+    {venue && <Load key={venue} read={() => getVenueMenu(venue)}>{menu => menu &&
+      <section className="venue-menu">
         <div className="menu-heading"><h2>Menu highlights</h2>
-          <a href={menu.source_url} target="_blank" rel="noreferrer">View menu <i className="ph ph-caret-right" aria-hidden="true" /></a>
+          <a href={menu.source_url} target="_blank" rel="noreferrer">View menu <i className="ph ph-arrow-up-right" aria-hidden="true" /></a>
         </div>
         {menu.items.map(({ section, name, price_cents }) =>
-          <div className="cr-row-item" key={section + '/' + name}>
-            <Photo id={place.id} dish={name} size={64} />
-            <span className="cr-col cr-grow"><b>{name}</b><small>{section}</small></span>
+          <div className="cr-row" key={section + '/' + name}>
+            <Photo id={venue} dish={name} size={64} />
+            <span className="cr-col cr-grow"><b>{name}</b><span className="cr-t-foot">{section}</span></span>
             {price_cents != null && <span>${(price_cents / 100).toFixed(2)}</span>}
           </div>)}
       </section>}
     </Load>}
-    {error && <p className="error" role="alert">{error}</p>}
+    <dialog ref={dialog} closedby={busy ? 'none' : 'any'} onClose={() => setPanel(undefined)} className="venue-panel" onCancel={e => { if (busy) e.preventDefault(); else setPanel(undefined); }}
+      aria-label={panel === 'note' ? 'Edit note' : 'List options'}>
+      {panel === 'options' && <h2 className="cr-t-headline">{name}</h2>}
+      {panel === 'note' ? <label className="field">Private notes
+        <textarea autoFocus value={notes} onChange={e => edit(e.target.value)} />
+      </label> : panel === 'remove' && <p>Remove {name}, its notes and ranking from your list?</p>}
+      {error && panel && <p className="error" role="alert">{error}</p>}
+      <div className={panel === 'note' ? 'cr-row' : 'cr-col'}>
+        <button className="cr-btn" disabled={busy} onClick={() => show(undefined)}>Cancel</button>
+        {panel === 'note' ? <button className="cr-btn cr-btn--primary" disabled={busy || notes === (row?.notes ?? '')}
+          onClick={() => save('note')}>Save note</button> :
+          <button className="cr-btn cr-btn--danger" disabled={busy} onClick={() => panel === 'remove' ? save('remove') : show('remove')}>
+            {panel === 'remove' ? 'Confirm removal' : 'Remove from Lists'}
+          </button>}
+        {panel === 'options' && <button className="cr-btn" onClick={() => show('note')}>{row?.notes ? 'Edit private note' : 'Add private note'}</button>}
+      </div>
+    </dialog>
   </>;
 }

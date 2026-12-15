@@ -5,7 +5,6 @@
 .spot-row img { flex: none; }
 .spot-row .cr-icon-btn { width: 44px; height: 44px; }
 .places-search .cr-row.cr-t-sub-em { gap: 6px; min-height: 44px; }
-.place-details .place-cover:not(:has(img)) { background: var(--plate-blue); height: 215px; }
 .rank-sheet .cr-sheet { text-align: center; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
 .rank-sheet .cr-sheet__head .cr-t-headline { text-align: left; overflow-wrap: anywhere; }
 .rank-sheet .cr-sheet > img { align-self: center; object-fit: cover; }
@@ -29,3 +28,81 @@
 .sc .places-search .segmented { flex-wrap: wrap; gap: 4px; }
 .places-search .segmented label { display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: 16px; }
 .sc .places-search > button.cr-row { font-size: 16px; }
+
+/* One restaurant page for discovery and saved places. */
+.sc .place-details { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+.sc .place-details > .cr-icon-btn, .sc .place-cover > .cr-icon-btn {
+  position: absolute; top: max(44px,env(safe-area-inset-top)); z-index: 4;
+  width: 44px; height: 44px; color: white; background: #0009; box-shadow: 0 0 0 1px #fff6;
+}
+.sc .place-cover > .cr-icon-btn { right: 16px; }
+.sc .place-details .place-cover.cr-photo { display: block; height: auto; min-height: clamp(224px, 34dvh, 300px); }
+.sc .place-cover .hero-over { position: relative; width: 100%; padding-top: 108px; min-height: inherit; justify-content: flex-end; }
+.sc .place-cover .cr-wordmark { font-size: 32px; line-height: 1.07; margin: 0; text-wrap: balance; }
+.sc .place-cover .cr-scrim { background: linear-gradient(transparent 15%,#0003 48%,#000b); }
+.sc .place-details .place-cover.cr-photo:not(:has(img)) { min-height: 194px; background: var(--surface-2); }
+.place-cover:not(:has(img)) .cr-scrim { display: none; }
+.place-cover:not(:has(img)) .hero-over, .place-cover:not(:has(img)) .hero-over .cr-wordmark {
+  color: var(--label); text-shadow: none;
+}
+.sc .place-details:not(:has(.place-cover img)) .cr-icon-btn { background: var(--surface); color: var(--label); }
+.place-details > .cr-icon-btn + :is([role=status],.error) { margin-top: 100px; }
+.place-details .venue-address { min-height: 44px; gap: 12px; font-size: 15px; line-height: 1.35; }
+.place-details .venue-address i { font-size: 22px; }
+.venue-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.venue-actions .cr-btn { flex: 1 0 120px; padding: 0 8px; min-height: 46px; }
+.venue-personal { padding-inline: 14px; border-radius: 20px; background: var(--surface-2); }
+.venue-personal > .cr-row { width: 100%; min-height: 50px; gap: 10px; font-size: 15px; }
+.venue-personal > * + * { border-top: 1px solid var(--separator); }
+.venue-personal .venue-rank { padding: 12px 0; }
+.venue-rank .pa-serif { font-size: 42px; line-height: 1; }
+.venue-rank .cr-col { text-align: right; gap: 2px; }
+.venue-personal button { text-align: left; padding-block: 10px; }
+.venue-personal button span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.venue-personal i { font-size: 18px; }
+.venue-saved { flex-wrap: wrap; }
+.venue-saved .cr-t-sub { font-size: 13px; }
+.venue-memory { padding: 12px 0; gap: 4px; overflow-wrap: anywhere; }
+.place-details .venue-menu .menu-heading { padding: 0; }
+.venue-menu > .cr-row { gap: 12px; padding-block: 10px; overflow-wrap: anywhere; }
+.venue-menu > .cr-row + .cr-row { border-top: 1px solid var(--separator); }
+.venue-menu .cr-col { gap: 3px; }
+.venue-menu .cr-row a { flex: none; }
+.venue-panel { inset: auto 0 max(12px,env(safe-area-inset-bottom)); margin: 0 auto; width: min(408px,calc(100% - 24px));
+  border: none; padding: 16px; border-radius: 24px; background: var(--bg); color: var(--label); }
+.venue-panel::backdrop { background: #0005; }
+.venue-panel .cr-row { justify-content: space-between; flex-wrap: wrap; }
+.venue-panel label { margin-bottom: 16px; }
+.venue-panel .field textarea { font-size: 17px; }
+.venue-panel .cr-col { flex-direction: column-reverse; gap: 10px; }
+.rank-sheet .duel button { aspect-ratio: 4 / 5; }
+.rank-sheet .duel button:active { transform: scale(1.03); }
+.rank-sheet .venue-actions { justify-content: center; }
+.rank-sheet .venue-actions a { min-height: 44px; display: flex; align-items: center; padding: 0 10px; }
+.sc .places-search > .cr-t-headline { min-height: 44px; }
+.spot-thumb { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--surface-2); }
+.spot-thumb:not(:has(img))::before { content: attr(data-letter); font: 600 21px var(--font-sans); }
+.places-search .area-picker > .field { flex: 1; min-width: 0; }
+.places-search .area-picker { align-items: end; }
+.sc .view-map { gap: 6px; min-height: 44px; font-size: 16px; font-weight: 600; }
+.sc .my-lists .pa-seg--tabs { min-height: 44px; align-items: center; margin-left: 0; }
+.sc .my-lists .pa-seg--tabs > * { min-height: 44px; border-radius: 22px !important; }
+.sc .my-lists .ql-search { min-height: 44px; }
+.sc .places-search .area-picker .field { gap: 0; font-size: 0; line-height: 0; }
+.sc .places-search .area-picker select { line-height: 20px; border: 0; padding-left: 14px; }
+.sc .places-search a.cr-t-sub-em, .sc .places-search button.cr-t-sub-em { gap: 12px; font-size: 16px; }
+.places-search .cr-t-sub-em > i { font-size: 20px; }
+.sc .places-search .segmented input { accent-color: var(--plate-blue); }
+.sc .venue-menu .menu-heading a { display: inline-flex; align-items: center; min-height: 44px; }
+.venue-panel h2 { margin: 0 0 16px; text-align: center; }
+.venue-panel textarea:focus { outline: 2px solid var(--plate-blue); }
+@media (prefers-reduced-motion: no-preference) {
+  .venue-panel[open] { animation: lift-sheet .32s var(--spring-glass); }
+}
+.rank-sheet .duel button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--plate-blue); opacity: 1; }
+.rank-sheet .duel .cr-scrim { background: linear-gradient(transparent,#000a); }
+.rank-sheet .verdicts label { min-height: 54px; }
+.rank-sheet .verdicts label:has(:checked) { background: var(--plate-blue-soft); color: var(--plate-blue); box-shadow: inset 0 0 0 2px var(--plate-blue); }
+.rank-sheet .verdicts input { accent-color: var(--plate-blue); }
+.rank-sheet .venue-actions a { gap: 6px; font-weight: 600; font-size: 15px; }
+.rank-sheet .venue-actions i { font-size: 18px; }

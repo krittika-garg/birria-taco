@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { getFollowers, getFollowing, getNoteCount, getTasteProfile } from '../../api/endpoints';
 import { useAuth } from '../../auth/useAuth';
 import { MeBadges } from '../../components/MeBadges';
@@ -16,7 +16,8 @@ function Heading({ title }: { title: string }) {
 }
 
 function Row({ to, icon, children }: { to: string; icon: string; children: ReactNode }) {
-  return <Link className="cr-row-item" to={to}>
+  const { pathname } = useLocation();
+  return <Link className="cr-row-item" state={{ from: pathname }} to={to}>
     <i className={'ph ph-' + icon} aria-hidden="true" />{children}
     <i className="ph ph-caret-right" aria-hidden="true" />
   </Link>;
@@ -25,8 +26,8 @@ function Row({ to, icon, children }: { to: string; icon: string; children: React
 export function Profile() {
   const name = useAuth().session!.username;
   return <main className="screen account-page">
-    <header className="screen-head">
-      <h1 className="display">@{name}</h1>
+    <header className="screen-head sc__top">
+      <h1 className="cr-t-large">@{name}</h1>
       <Link to="/friends" aria-label="Find friends"><i className="ph ph-user-plus" /></Link>
       <Link to="/settings" aria-label="Settings"><i className="ph ph-gear-six" /></Link>
     </header>
@@ -99,6 +100,7 @@ export function Settings() {
     setBusy(true);
     try {
       await (everywhere ? logOutEverywhere() : logOut());
+      confirmation.current?.close();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not sign out.');
     } finally {
@@ -113,21 +115,24 @@ export function Settings() {
       <Load read={() => getNoteCount(session!.username)}>{n =>
         <Row to="/nearby" icon="map-pin">Nearby notes <span className="muted">{n}</span></Row>}
       </Load>
+      <details>
+        <summary className="cr-row-item"><i className="ph ph-flag-checkered" aria-hidden="true" />Badges<i className="ph ph-caret-right" aria-hidden="true" /></summary>
+        <MeBadges username={session!.username} />
+      </details>
     </div>
-    <details><summary>Badges</summary><MeBadges username={session!.username} /></details>
     <div className="cr-list">
-      <button className="cr-row-item" disabled={busy} onClick={() => confirm(false)}>Sign out</button>
-      <button className="cr-row-item" disabled={busy} onClick={() => confirm(true)}>Log out on every device</button>
+      <button className="cr-row-item" disabled={busy} onClick={() => confirm(false)}><i className="ph ph-sign-out" aria-hidden="true" />Sign out</button>
+      <button className="cr-row-item" disabled={busy} onClick={() => confirm(true)}><i className="ph ph-lock-simple" aria-hidden="true" />Sign out on every device</button>
     </div>
-    {error && <p role="alert">{error}</p>}
-    <dialog ref={confirmation} aria-label="Sign out">
-      <h2 className="display small">Sign out of @{session!.username}{everywhere && ' on every device'}?</h2>
-      <form method="dialog" className="row">
-        <button className="btn grow">Cancel</button>
-        <button className="btn primary grow" onClick={signOut}>Sign out</button>
-      </form>
+    <dialog ref={confirmation} className="venue-panel" aria-labelledby="signout-title"
+      closedby={busy ? 'none' : 'any'} onCancel={e => { if (busy) e.preventDefault(); }}>
+      <h2 id="signout-title" className="cr-t-headline">Sign out of @{session!.username}{everywhere && ' on every device'}?</h2>
+      {error && <p role="alert" className="error">{error}</p>}
+      <div className="cr-col">
+        <button className="cr-btn" disabled={busy} onClick={() => confirmation.current?.close()}>Cancel</button>
+        <button className="cr-btn cr-btn--danger" disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</button>
+      </div>
     </dialog>
-    <a className="btn link" href="/me">Open Crumb</a>
   </main>;
 }
 
