@@ -39,3 +39,12 @@ it('leaves drafts available for retry when storage fails, and drops canceled edi
   expect(screen.getByLabelText('Display name')).toHaveValue('');
   expect(save).not.toHaveBeenCalled();
 });
+
+it('protects a newer profile edit in another tab', async () => {
+  const save = await edit();
+  localStorage.setItem('scooch.profile.amy', JSON.stringify({ name: 'Updated name' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('another tab');
+  expect(readDetails('amy').name).toBe('Updated name');
+  expect(save).not.toHaveBeenCalled();
+});

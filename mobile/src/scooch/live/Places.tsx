@@ -11,6 +11,7 @@ import {
 import { matchesPlace, placeActions, verdicts } from './placeActions';
 import './places.css';
 import { Branch, ambiguous } from './Branch';
+import { Guide } from './Guide';
 import { Picks, usePicks } from './Picks';
 import { SharePlace } from './SharePlace';
 import { Collections, Membership, useCollections } from './Collections';
@@ -148,7 +149,9 @@ export function Search() {
       {manual ? <button className="cr-icon-btn" aria-label="Cancel" onClick={() => setManual(false)}><i className="ph ph-x cr-ico" /></button> : <OpenMap />}
     </header>
     {manual ? <>
-      <AddForm initial={query} onAdded={status => navigate(status === 'visited' ? '/list' : '/want')} />
+      <Load read={() => listRestaurants().catch(() => [])}>{saved =>
+        <AddForm saved={saved} initial={query} onAdded={status => navigate(status === 'visited' ? '/list' : '/want')} />}
+      </Load>
     </> : <>
       <PlaceQuery />
       {!query && <Link className="pick-entry cr-row" to={'/search?picks=1' + (area ? '&area=' + encodeURIComponent(area) : '')}
@@ -229,7 +232,8 @@ export function MyLists({ want = false }: { want?: boolean }) {
   const query = params.get('q') ?? '';
   const custom = params.get('custom');
   const store = useCollections();
-  const current = store.items?.find(c => c.id === custom);
+  if (params.has('guide')) return <Guide store={store} />;
+  const current = store.items?.find(c => !c.guide && c.id === custom);
   const detail = custom && custom !== 'all';
   if (params.has('map') && (!custom || current)) return <Suspense fallback={<main className="sc__scroll" role="status">Loading map…</main>}>
     <PlaceMap scope={want ? 'want' : 'list'} collection={current} />
@@ -344,7 +348,13 @@ function Details({ place, row: initial, ranks, back, bar }: Detail) {
   const [error, setError] = useState('');
   const [notes, edit] = useState(row?.notes ?? '');
   const dialog = useRef<HTMLDialogElement>(null);
-  const [panel, setPanel] = useState<'note' | 'options' | 'remove'>();
+  const [panel, setPanel] = useState<'note' | 'options' | 'remove' | 'discard'>();
+  function cancel() {
+    if (busy) return;
+    if (panel === 'note' && notes !== (row?.notes ?? '')) setPanel('discard');
+    else if (panel === 'discard') setPanel('note');
+    else dismissPanel(dialog.current);
+  }
   const name = place?.name ?? row!.name;
   const venue = place?.id ?? row?.venue_id;
   const cuisine = place?.cuisine || row?.cuisine;
@@ -410,7 +420,8 @@ function Details({ place, row: initial, ranks, back, bar }: Detail) {
       </button>
     </>, bar)}
     <header className="place-cover cr-photo">
-      <Photo id={venue} />
+      <span className="place-monogram" aria-hidden="true">{name.trim().charAt(0)}</span>
+      <Photo id={venue} priority />
       <div className="cr-scrim cr-scrim--top" />
       <div className="hero-over">
         <h1 className="cr-wordmark">{name}</h1>
@@ -463,8 +474,14 @@ function Details({ place, row: initial, ranks, back, bar }: Detail) {
       to={'/search?picks=1&around=' + encodeURIComponent(place.id)}>
       <i className="ph ph-compass" />Explore from here<i className="ph ph-caret-right" />
     </Link>}
-    <dialog ref={dialog} closedby={busy ? 'none' : 'any'} onClose={() => setPanel(undefined)} className="venue-panel" onCancel={e => { e.preventDefault(); if (!busy) dismissPanel(e.currentTarget); }}
-      aria-label={panel === 'note' ? 'Edit note' : 'List options'}>
+    <dialog ref={dialog} closedby={busy || panel === 'note' || panel === 'discard' ? 'closerequest' : 'any'} onClick={e => { if (e.target === e.currentTarget) cancel(); }} onClose={() => setPanel(undefined)} className="venue-panel" onCancel={e => { e.preventDefault(); cancel(); }}
+      aria-label={panel === 'note' ? 'Edit note' : panel === 'discard' ? 'Discard note changes?' : 'List options'}>
+      {panel === 'discard' ? <>
+        <h2>Discard note changes?</h2>
+        <div className="cr-col"><button className="cr-btn" onClick={cancel}>Keep editing</button>
+          <button className="cr-btn cr-btn--danger" onClick={() => dismissPanel(dialog.current)}>Discard</button>
+        </div>
+      </> : <>
       {panel === 'options' && <h2 className="cr-t-headline">{name}</h2>}
       {panel === 'note' ? <>
         <h2>Private notes</h2>
@@ -475,7 +492,7 @@ function Details({ place, row: initial, ranks, back, bar }: Detail) {
       {panel && picks.error && <p role="alert">{picks.error}</p>}
       {error && panel && <p className="error" role="alert">{error}</p>}
       <div className={panel === 'note' ? 'cr-row' : 'cr-col'}>
-        <button className="cr-btn" disabled={busy} onClick={() => dismissPanel(dialog.current)}>Cancel</button>
+        <button className="cr-btn" disabled={busy} onClick={cancel}>Cancel</button>
         {panel === 'note' ? <button className="cr-btn cr-btn--primary" disabled={busy || notes === (row?.notes ?? '')}
           onClick={() => save('note')}>Save note</button> :
           <button className="cr-btn cr-btn--danger" disabled={busy} onClick={() => panel === 'remove' ? save('remove') : show('remove')}>
@@ -486,6 +503,7 @@ function Details({ place, row: initial, ranks, back, bar }: Detail) {
         }}>{excluded ? 'Use this rank for Picks' : 'Leave this rank out of Picks'}</button>}
         {panel === 'options' && <button className="cr-btn" onClick={() => show('note')}>{row?.notes ? 'Edit private note' : 'Add private note'}</button>}
       </div>
+      </>}
     </dialog>
   </>;
 }

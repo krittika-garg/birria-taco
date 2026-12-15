@@ -91,7 +91,7 @@ function ActiveTables({ groups, user }: { groups: Group[]; user: string }) {
 function discussion(rows: SavedMessage[], draft: boolean) {
   const latest = messages(rows).find(m => m.at);
   const label = draft ? 'Continue draft' : latest ? 'View comment' : '';
-  return { label, state: label ? { ...origin, comments: true, commentId: draft ? undefined : latest?.id } : origin };
+  return { draft, label, state: label ? { ...origin, comments: true, commentId: draft ? undefined : latest?.id } : origin };
 }
 
 // A visit date can be backdated. Only the creation ID identifies when the
@@ -99,18 +99,22 @@ function discussion(rows: SavedMessage[], draft: boolean) {
 async function historyFor(user: string) {
   const posts = await getPosts(user).catch(() => null);
   const visits = (posts ?? []).filter(p => !p.private && Number.isFinite(new Date(+p.id).getTime())).map(p => ({
-    name: p.name, photo: p.venue ?? p.saved, food: false, time: +p.id, icon: 'pencil-simple',
+    name: p.name, choice: undefined, photo: p.venue ?? p.saved, food: false, time: +p.id, icon: 'pencil-simple',
     detail: 'Logged a visit', to: '/feed?post=' + encodeURIComponent(p.id),
     thread: discussion(p.comments ?? [], !!visitDraft(user, p.id)),
   }));
   const actions = readReactions(user).filter(r => Number.isFinite(new Date(r.updatedAt).getTime())).map(row => ({
-    name: row.name, photo: row.restaurantId, food: true, time: row.updatedAt,
+    name: row.name, choice: row.bookmark ?? row.favorite,
+    photo: row.restaurantId, food: true, time: row.updatedAt,
     thread: discussion(row.comments, !!row.draft),
     icon: row.draft || row.comments.length ? 'chat-circle' : row.saved ? 'bookmark-simple' : 'heart',
     detail: [row.saved && 'Saved', row.liked && 'Liked'].filter(Boolean).concat('@' + row.user).join(' · '),
     to: feedItem(row),
   }));
-  return { rows: [...visits, ...actions].sort((a, b) => b.time - a.time), failed: !posts };
+  const rows = [...visits, ...actions]
+    .sort((a, b) => Number(b.thread.draft) - Number(a.thread.draft) || b.time - a.time)
+    .map(row => ({ ...row, group: row.thread.draft ? 'Drafts' : day(new Date(row.time)) }));
+  return { rows, failed: !posts };
 }
 
 export function Activity() {
@@ -121,8 +125,8 @@ export function Activity() {
   useReactionReset(user, () => refresh(r => r + 1));
   return <main className="screen inbox">
     <Heading title="Activity" />
-    <Link to="/feed?comments=1" state={origin} className="cr-row-item">
-      <i className="ph ph-chat-circle" aria-hidden="true" />Comments
+    <Link to="/feed?comments=1" state={origin} className="inbox-row inbox-comments">
+      <i className="ph ph-chat-circle" aria-hidden="true" /><span><strong>Comments</strong></span>
       <i className="ph ph-caret-right" aria-hidden="true" />
     </Link>
     {idea && <Link to="/tonight" state={origin} className="inbox-row">
@@ -141,15 +145,16 @@ export function Activity() {
         {rows.map((row, i) => {
           const date = new Date(row.time);
           return <div key={row.to}>
-            {(!i || day(date) !== day(new Date(rows[i - 1].time))) && <header>
-              <h2>{day(date)}</h2>
+            {row.group !== rows[i - 1]?.group && <header>
+              <h2>{row.group}</h2>
               {!i && <small>Only on this device</small>}
             </header>}
             <Link className="inbox-row" to={row.to} state={row.thread.state}>
               <i className={'ph ph-' + row.icon} aria-hidden="true" />
               <span><strong>{row.name}</strong><small>{row.detail}</small>{row.thread.label && <small className="thread-action">{row.thread.label}</small>}</span>
-              <time dateTime={date.toISOString()}>{clock(date)}</time>
-              <Photo id={row.photo} size={42} food={row.food} dish={row.food && row.photo ? getSelectedDish(session, row.photo) : undefined} link={false} />
+              <time dateTime={date.toISOString()}>{row.thread.draft && day(date) !== 'Today' ? day(date) : clock(date)}</time>
+              <Photo id={row.choice?.venue ?? row.photo} size={42} food={row.food}
+                dish={row.choice ? row.choice.dish : row.food && row.photo ? getSelectedDish(session, row.photo) : undefined} link={false} />
             </Link>
           </div>;
         })}

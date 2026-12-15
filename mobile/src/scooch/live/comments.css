@@ -112,3 +112,4 @@
 @keyframes thread-out { to { opacity: 0; } }
 @keyframes thread-pop { 55% { transform: scale(1.14); } }
 @keyframes response-flash { 55% { background-color: color-mix(in srgb,var(--plate-blue) 7%,transparent); } to { background-color: transparent; } }
+.thread-body section:focus-visible { outline: 2px solid var(--plate-blue); outline-offset: -3px; }

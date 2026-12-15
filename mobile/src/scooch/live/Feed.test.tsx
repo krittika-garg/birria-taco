@@ -131,12 +131,13 @@ it('rolls over at midnight and does not send a diner to an undecided suggestion'
 it('hides the whole author from Following, keeps saved posts and offers Undo', async () => {
   vi.mocked(api.getFeed).mockResolvedValue([ranking, { ...ranking, restaurantId: 'r2' }]);
   updateReaction('sam', ranking, 'Cafe', { saved: true });
-  const user = open();
+  const user = open('/feed?following=1');
   await user.click((await screen.findAllByLabelText('Ranking options for @alex'))[0]);
   await user.click(screen.getByRole('button', { name: 'Hide rankings' }));
   expect(screen.queryByText('Cafe')).toBeNull();
   expect(readReactions('sam')).toHaveLength(1);
   expect(api.unfollow).not.toHaveBeenCalled();
+  expect(screen.getByText('Manage hidden rankings')).toHaveAttribute('href', '/privacy');
   expect(localStorage.getItem('scooch.hidden.sam')).toBe('["alex"]');
   await user.click(screen.getByText('Undo'));
   expect(await screen.findAllByText('Cafe')).toHaveLength(2);
@@ -240,4 +241,34 @@ it('keeps a surviving comment usable when its parent has been removed', async ()
   await user.click(screen.getByLabelText('Add'));
   expect(readReactions('sam')[0].comments[0]).toMatchObject({ parent: 'answer', text: 'What time?' });
   expect(screen.getByText('What time?').closest('article')).toHaveAttribute('data-reply', 'true');
+});
+
+it('keeps different dish selections for one like and bookmark after reload', async () => {
+  const bookmark = { venue: 'branch', dish: 'Mango', address: '99 Main' };
+  updateReaction('sam', ranking, 'Cafe', { saved: true, bookmark });
+  updateReaction('sam', ranking, 'Cafe', { liked: true, favorite: { ...bookmark, dish: 'Coconut' } });
+  vi.mocked(api.listRestaurants).mockResolvedValue([]);
+  const user = open('/feed?saved=1');
+  expect(await screen.findByText('Mango')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Cafe' })).toHaveAttribute('href', '/venue/branch');
+  expect(screen.getByText('99 Main')).toBeVisible();
+  await user.click(screen.getByText('Likes'));
+  expect(await screen.findByText('Coconut')).toBeVisible();
+  expect(screen.queryByText('Mango')).toBeNull();
+  expect(api.addRestaurant).not.toHaveBeenCalled();
+});
+
+it('rechecks the exact account branch after a failed save and avoids duplicate rows', async () => {
+  updateReaction('sam', ranking, 'Cafe', { saved: true, bookmark: { venue: 'branch', dish: 'Mango' } });
+  const own = { _id: 'mine', name: 'Cafe', venue_id: 'branch', city: 'NYC', status: 'visited' as const,
+    notes: 'Private', rating: null, cuisine: '' };
+  vi.mocked(api.listRestaurants).mockResolvedValueOnce([]).mockResolvedValueOnce([{ ...own, venue_id: 'other' }]).mockResolvedValue([own]);
+  vi.mocked(api.addRestaurant).mockRejectedValueOnce(new Error('network'));
+  const user = open('/feed?saved=1');
+  await user.click(await screen.findByText('Add to Want to try'));
+  expect(api.addRestaurant).toHaveBeenCalledWith({ name: 'Cafe', city: 'New York', status: 'want_to_try', venueId: 'branch' });
+  await user.click(await screen.findByText('Retry'));
+  expect(await screen.findByText('In your lists')).toHaveAttribute('href', '/saved/mine');
+  expect(api.addRestaurant).toHaveBeenCalledOnce();
+  expect(screen.queryByText('Private')).toBeNull();
 });

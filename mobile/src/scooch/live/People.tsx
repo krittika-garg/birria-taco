@@ -1,3 +1,4 @@
+import { selectCopy } from './CopyText';
 import { ProfileVisibility } from './Privacy';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useHref, useLocation, useSearchParams } from 'react-router-dom';
@@ -7,10 +8,13 @@ import { useAuth } from '../../auth/useAuth';
 import { Load } from './Load';
 import { Heading } from './AccountHeading';
 import { Photo } from './Photo';
-import { verdicts } from './placeActions';
+import { getSelectedDish, useFeedVenue } from './FoodStream';
+import { placeActions, verdicts } from './placeActions';
+import { dismissPanel } from './useNavigationMotion';
 import './people.css';
 
 export function InviteFriend({ owner, compact }: { owner: string; compact?: boolean }) {
+  const panel = useRef<HTMLDialogElement>(null);
   const path = useHref('/friends?user=' + encodeURIComponent(owner));
   const url = new URL(path, window.location.origin).href;
   const [result, set] = useState<'copied' | 'manual'>();
@@ -28,12 +32,24 @@ export function InviteFriend({ owner, compact }: { owner: string; compact?: bool
       if (!(e instanceof Error && e.name === 'AbortError')) set('manual');
     }
   }
-  const manual = result === 'manual' && <label>Copy your link<input readOnly value={url} onFocus={e => e.target.select()} /></label>;
+  const manual = result === 'manual' && <label>Copy your link<input readOnly value={url} onFocus={e => e.target.select()} onClick={e => selectCopy(e.currentTarget)} /></label>;
   if (compact) return <>
-    <button className="btn edit-profile" aria-live="polite" onClick={() => send(true)}>
-      {result === 'copied' ? 'Link copied' : 'Share profile'}
-    </button>
-    {manual}
+    <button className="btn edit-profile" aria-haspopup="dialog" onClick={() => {
+      set(undefined);
+      panel.current?.showModal();
+    }}>Share profile</button>
+    <dialog className="venue-panel profile-share" ref={panel} aria-labelledby="share-handle" closedby="any"
+      onCancel={e => { e.preventDefault(); dismissPanel(e.currentTarget); }}
+      onClick={e => { if (e.target === e.currentTarget) dismissPanel(e.currentTarget); }}>
+      <h2 className="cr-t-headline" id="share-handle">Share @{owner}</h2>
+      <p className="muted">Anyone with the link can find and follow you. Your photo, name and bio stay on this device.</p>
+      {manual}
+      <div className="cr-col">
+        {typeof navigator.share === 'function' && <button className="cr-btn cr-btn--primary" onClick={() => send(true)}>Share</button>}
+        <button className="cr-btn" aria-live="polite" onClick={() => send(false)}>{result === 'copied' ? 'Link copied' : 'Copy link'}</button>
+        <button className="cr-btn" onClick={() => dismissPanel(panel.current)}>Close</button>
+      </div>
+    </dialog>
   </>;
   return <section className="friend-invite">
     <div><i className="ph ph-user-plus" /><span><b>Invite to Scooch</b><small aria-live="polite">{result === 'copied' ? 'Friend link copied' : 'Share your profile'}</small></span></div>
@@ -67,17 +83,32 @@ function taste(match: Match) {
   return (match.score > 0 ? 'Similar rankings' : 'Different rankings') + ' across ' + match.overlap + ' places';
 }
 
+function RecentPlace({ id, user, name, verdict }: { id: string; user: string; name: string; verdict: string }) {
+  const { state } = useLocation();
+  const venue = useFeedVenue(id, true);
+  const branch = venue?.name === name ? venue.id : undefined;
+  const dish = getSelectedDish(useAuth().session!, id);
+  const from = { returnBack: true, tab: state?.tab ?? 'me', dish };
+  return <div className="friend-row">
+    <Link className="friend-link" state={{ ...from, previewName: name }}
+      to={branch ? '/venue/' + encodeURIComponent(branch) : '/search?q=' + encodeURIComponent(name)}>
+      <span className="friend-thumb"><i aria-hidden="true" className="ph ph-bowl-food" /><Photo id={id} size={50} food dish={dish} link={false} /></span>
+      <span><b>{name}</b><small>{verdict}</small></span>
+    </Link>
+    <Link className="friend-plan" aria-label={'Plan at ' + name + ' with @' + user}
+      to={placeActions(name, branch).plan} state={{ ...from, companions: [user] }}>
+      <i aria-hidden="true" className="ph ph-calendar-plus" />Plan
+    </Link>
+  </div>;
+}
+
 function Recent({ user }: { user: string }) {
   return <Load read={getFeed}>{feed => {
     const recent = feed.filter(p => p.user === user).slice(0, 3);
     return recent.length ? <section className="recent-places">
       <h2>Recently ranked</h2>
-      {recent.map(event => <Load key={event.restaurantId} read={() => getPrediction(event.restaurantId)}>{place =>
-        <Link to={'/search?q=' + encodeURIComponent(place.name)}>
-          <span className="friend-thumb"><i aria-hidden="true" className="ph ph-bowl-food" /><Photo id={event.restaurantId} size={50} food /></span>
-          <span><b>{place.name}</b><small>{verdicts[event.bucket]}</small></span>
-          <i className="ph ph-caret-right" />
-        </Link>}
+      {recent.map(event => <Load key={event.restaurantId + event.rankedAt} read={() => getPrediction(event.restaurantId)}>{place =>
+        <RecentPlace id={event.restaurantId} user={user} name={place.name} verdict={verdicts[event.bucket]} />}
       </Load>)}
     </section> : <p className="muted">No recent rankings in your feed.</p>;
   }}</Load>;
@@ -191,21 +222,26 @@ function Directory({ owner, following: initial, followers, user, tab }: Network 
     {notices}
     {exact && (known || status === 'found') ? <>
       <section className="friend-profile" data-following={following.includes(q)}>
-        <span className="avatar" aria-hidden="true">{q[0].toUpperCase()}</span>
-        <h2>@{q}</h2>
-        {followers.includes(q) && <small>{following.includes(q) ? 'You follow each other' : 'Follows you'}</small>}
-        {!followers.includes(q) && friends?.linked.has(q) && <small>Followed by @{friends.linked.get(q)}</small>}
+        <header>
+          <span className="avatar" aria-hidden="true">{q[0].toUpperCase()}</span>
+          <div><h2>@{q}</h2>
+            {followers.includes(q) && <small>{following.includes(q) ? 'You follow each other' : 'Follows you'}</small>}
+            {!followers.includes(q) && friends?.linked.has(q) && <small>Followed by @{friends.linked.get(q)}</small>}
+          </div>
+        </header>
+        {following.includes(q) && <Load key={q} read={() => getSimilarity(q)} failure="Couldn’t compare tastes.">{m =>
+          <p className="friend-match">{taste(m)}</p>}
+        </Load>}
         <div>{action(q)}{plan(q)}</div>
-        {following.includes(q) && <ProfileVisibility name={q} />}
       </section>
       {following.includes(q) && <>
-        <Load key={q} read={() => getSimilarity(q)}>{m => <p className="friend-match">{taste(m)}</p>}</Load>
         <Recent key={'recent-' + q} user={q} />
+        <ProfileVisibility name={q} />
       </>}
       {!!connects?.length && <section className="friend-connections">
         <h2>People @{q} follows</h2>
         {connects.slice(0, all === q ? connects.length : 3).map(n => <Link key={n} className="friend-link"
-          state={{ ...state, returnBack: true }} to={'/friends?user=' + encodeURIComponent(n)}>
+          state={{ ...state, directory: false, from: '/friends?user=' + encodeURIComponent(q), returnBack: true }} to={'/friends?user=' + encodeURIComponent(n)}>
           <span className="avatar" aria-hidden="true">{n[0].toUpperCase()}</span>
           <span><b>@{n}</b>{following.includes(n) && <small>You both follow</small>}</span>
           <i className="ph ph-caret-right" />
@@ -225,7 +261,7 @@ function Directory({ owner, following: initial, followers, user, tab }: Network 
   const others = following.filter(n => n !== added);
   const suggestions = [...(discovered?.linked.keys() ?? [])]
     .filter(n => !hidden.includes(n) && matches(n, q)).slice(0, 3);
-  const back = followers.filter(n => !following.includes(n) && !suggestions.includes(n));
+  const back = followers.filter(n => !following.includes(n) && !suggestions.includes(n) && !hidden.includes(n));
   const results = contacts.filter(n => matches(n, q) && !suggestions.includes(n));
   return <>
     <AccountSearch label="Username to follow" value={term} set={value => {

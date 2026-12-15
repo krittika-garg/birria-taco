@@ -19,12 +19,12 @@
 .sc .friend-retry { color: var(--plate-blue); min-height: 44px; font-weight: 600; }
 .people small, .guest-search small { display: block; font: 400 13px/18px var(--font-sans); color: var(--label-2); }
 .people h2 { font: 650 20px/26px var(--font-sans); letter-spacing: -.03em; }
-.people .friend-row, .friend-link, .people .recent-places a, .people .friend-invite, .friend-invite div, .undo-follow {
+.people .friend-row, .friend-link, .people .friend-invite, .friend-invite div, .undo-follow {
   display: flex; align-items: center; gap: 10px; font-size: 16px; color: var(--label);
 }
-.people .friend-row, .people .recent-places a { border-bottom: 1px solid var(--line); gap: 8px; }
-.people .friend-row:last-child, .people .recent-places a:last-child { border: 0; }
-.friend-link, .people .recent-places a { flex: 1; min-width: 0; min-height: 70px; padding-block: 10px; }
+.people .friend-row { border-bottom: 1px solid var(--line); gap: 8px; }
+.people .friend-row:last-child { border: 0; }
+.friend-link { flex: 1; min-width: 0; min-height: 70px; padding-block: 10px; }
 .people .avatar { width: 42px; height: 42px; font: 650 21px var(--font-serif); background: var(--plate-blue-soft); color: var(--plate-blue); }
 .people :is(.follow,.unfollow,.friend-plan,.friend-hide,.friend-invite button,.friend-more,.undo-follow button) {
   display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: 14px;
@@ -42,15 +42,16 @@
 .friend-invite i, .people .friend-invite small { color: var(--plate-blue); }
 .friend-invite > :is(label,small) { width: 100%; padding: 6px 8px; text-align: center; }
 .friend-invite input { width: 100%; margin-top: 6px; padding: 10px; background: var(--bg); border-radius: 10px; }
-.people .friend-profile { display: grid; justify-items: center; gap: 8px; }
-.friend-profile h2 { font: 650 27px/32px var(--font-serif); }
-.friend-profile > div { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; width: 100%; margin-top: 8px; }
-.people .friend-match { font-size: 15px; color: var(--plate-blue); text-align: center; margin-bottom: 8px; }
+.people .friend-profile { display: grid; gap: 8px; }
+.friend-profile > header { display: flex; align-items: center; gap: 12px; overflow-wrap: anywhere; }
+.friend-profile h2 { font: 650 24px/30px var(--font-sans); }
+.friend-profile > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; width: 100%; margin-top: 8px; }
+.people .friend-match { font-size: 15px; color: var(--label-2); }
 .undo-follow { justify-content: space-between; }
 .guest-search { display: grid; gap: 10px; min-width: 0; }
 .guest-search .meal-choices label span { overflow-wrap: anywhere; }
 
-.sc .people .friend-profile .avatar { width: 76px; height: 76px; font-size: 34px; }
+.sc .people .friend-profile .avatar { flex: none; width: 58px; height: 58px; font-size: 26px; }
 .sc .people .friend-link .avatar { width: 42px; height: 42px; font-size: 21px; }
 .sc .people .friend-row .friend-plan { color: var(--plate-blue); }
 .sc .people .friend-profile a.friend-plan { color: var(--bg); }
@@ -70,3 +71,15 @@
 .sc .people .friend-connections .friend-link { color: var(--label); border-bottom: 1px solid var(--line); }
 .sc .people .friend-more, .sc .friend-invite input { min-height: 44px; }
 .sc .friend-retry { min-width: 48px; }
+
+.people .friend-link > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.people .recent-places .friend-link b { font: 650 17px/21px var(--font-serif); }
+.people .recent-places .friend-link small { margin-top: 3px; }
+.people .ranking-visibility { justify-self: start; }
+@media (max-width: 360px) {
+  .people .friend-profile > div .friend-plan { padding-inline: 4px; }
+}
+
+.profile-share h2 { overflow-wrap: anywhere; }
+.profile-share p { margin: 8px 0 20px; line-height: 1.4; }
+.profile-share input { display: block; width: 100%; min-height: 44px; margin-bottom: 12px; font-size: 16px; }

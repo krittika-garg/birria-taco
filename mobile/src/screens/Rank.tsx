@@ -30,6 +30,7 @@ export function Rank({ live }: { live?: boolean }) {
   const [unranked, setUnranked] = useState<Restaurant[]>([]);
   const [error, setError] = useState('');
   const [reloads, setReloads] = useState(0);
+  const [verdict, retain] = useState<{ id: string; bucket: Bucket }>();
   const chosenId = params.get('id');
 
   useEffect(() => {
@@ -69,6 +70,7 @@ export function Rank({ live }: { live?: boolean }) {
   }
 
   async function begin(current: Restaurant, bucket: Bucket) {
+    if (live) retain({ id: current._id, bucket });
     setBusy(true);
     setError('');
     try {
@@ -92,7 +94,9 @@ export function Rank({ live }: { live?: boolean }) {
   }
 
   if (live && phase.kind !== 'pick' && phase.kind !== 'loading') {
-    return <RankSheet phase={phase} busy={busy} begin={begin} answer={answer} error={error} />;
+    return <RankSheet key={phase.place._id} phase={phase} busy={busy} begin={begin} answer={answer} error={error}
+      initial={verdict?.id === phase.place._id ? verdict.bucket : undefined}
+      another={unranked.find(r => r._id !== phase.place._id)} />;
   }
 
   return (

@@ -167,3 +167,20 @@
   rotate: 45deg; margin: 0 0 4px 3px;
 }
 .my-visits details[open] summary::after { rotate: 225deg; margin-bottom: -3px; }
+.post-strip div .move-photo, .post-strip div > span {
+  position: absolute; inset: auto 0 0; height: 44px; width: 100%; color: white;
+  background: linear-gradient(transparent, #000c 54%); padding-top: 9px;
+  font: 600 13px/1.2 var(--font-sans); display: grid; place-items: center;
+}
+.post-strip div .move-photo:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+.share-dish { display: flex; align-items: center; min-height: 44px; gap: 10px; font-size: 16px; overflow-wrap: anywhere; }
+.share-dish input { width: 20px; height: 20px; accent-color: var(--plate-blue); flex: none; }
+.visit-photos { position: relative; }
+.visit-photos > button {
+  position: absolute; top: 4px; right: 12%; color: white;
+  display: grid; place-items: center; min-height: 44px; min-width: 48px;
+}
+.visit-photos > button span {
+  background: #000a; padding: 5px 8px; border-radius: 9px;
+  font: 580 13px/1.25 var(--font-sans); font-variant-numeric: tabular-nums;
+}

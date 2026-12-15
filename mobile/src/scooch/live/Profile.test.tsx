@@ -146,6 +146,7 @@ it('rejects affinity guesses, follows a public connection and keeps private rows
   expect(screen.queryByText('Similar tastes')).toBeNull();
   await userEvent.click(screen.getByText('@milo'));
   expect((await screen.findByText('Taï & Co')).closest('a')).toHaveAttribute('href', '/search?q=Ta%C3%AF%20%26%20Co');
+  expect(screen.getByRole('link', { name: 'Plan at Taï & Co with @milo' })).toHaveAttribute('href', '/groups?plan=1&name=Ta%C3%AF+%26+Co');
   expect(service.getRestaurant).not.toHaveBeenCalled();
   expect((await screen.findByText('@maya')).closest('a')).toHaveAttribute('href', '/friends?user=maya');
 });

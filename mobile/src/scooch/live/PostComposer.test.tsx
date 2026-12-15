@@ -42,7 +42,7 @@ it('leaves private notes behind, keeps edits through review and posts only on re
   await user.click(screen.getByLabelText('Edit post'));
   expect(screen.getByLabelText('With whom')).toHaveValue('Maya');
   expect(await screen.findByLabelText('Tacos')).toBeChecked();
-  await user.click(screen.getByText('Post'));
+  await user.click(screen.getByText('Save visit'));
   expect(await screen.findByText('Feed')).toBeVisible();
   expect(savePost).toHaveBeenCalledWith('sam', expect.objectContaining({
     venue: 'v1', saved: 'r1', name: 'Cafe', dishes: ['Tacos'], companions: 'Maya', private: false,
@@ -73,13 +73,16 @@ it('posts directly from the editor with the selected dish kept after collapsing 
   vi.mocked(api.getVenueMenu).mockResolvedValue({ checked_on: '', source_url: '', items:
     ['Tamales', 'Flan', 'Elote'].map(name => ({ name, section: 'Menu', price_cents: 500 })) });
   const user = open('?name=Cafe&venue=v1');
-  expect(screen.getByText('Post')).toBeDisabled();
+  expect(screen.getByText('Add a dish, photo or caption')).toBeDisabled();
   await user.click(await screen.findByLabelText('See all dishes'));
   await user.click(screen.getByLabelText('Elote'));
   await user.click(screen.getByText('Show less'));
   expect(screen.getByLabelText('Elote')).toBeChecked();
-  expect(screen.getByText('Your feed, only on this device.')).toBeVisible();
-  await user.click(screen.getByText('Post'));
+  expect(screen.getByRole('switch')).toHaveAccessibleDescription(/Only on this device.*Nobody gets notified.*feed and Activity/);
+  await user.click(screen.getByRole('switch'));
+  expect(screen.getByText('Save privately')).toHaveAccessibleDescription(/Private visits, hidden from Activity/);
+  await user.click(screen.getByRole('switch'));
+  await user.click(screen.getByText('Save visit'));
   expect(await screen.findByText('Feed')).toBeVisible();
   expect(savePost).toHaveBeenCalledWith('sam', expect.objectContaining({ dishes: ['Elote'] }));
 });
@@ -107,9 +110,25 @@ it('dates a past meal and includes only the diners explicitly selected', async (
   expect(screen.getByLabelText('With whom')).toHaveValue('');
   await user.click(screen.getByText('@june'));
   await user.type(screen.getByLabelText('Caption'), 'Good');
-  await user.click(screen.getByText('Post'));
+  await user.click(screen.getByText('Save visit'));
   expect(await screen.findByText('Meal recap')).toBeVisible();
   expect(savePost).toHaveBeenCalledWith('sam', expect.objectContaining({
     date: '2026-01-10', fromMeal: 'm1', companions: '@june', venue: 'v1',
   }));
+});
+
+it('puts a new unranked visit within reach and expands older saved visits', async () => {
+  const rows = Array.from({ length: 8 }, (_, i) => ({
+    _id: String(i), name: 'Cafe ' + i, status: 'visited' as const,
+    city: 'Queens', notes: '', cuisine: '', rating: null,
+  }));
+  vi.mocked(api.listRestaurants).mockResolvedValue(rows);
+  vi.mocked(api.getRankings).mockResolvedValue(rows.slice(0, 7).map(row => ({
+    restaurant_id: row._id, bucket: 'liked', ranked_at: '', score: 7,
+  })));
+  const user = open();
+  expect(await screen.findByText('Cafe 7')).toBeVisible();
+  expect(screen.queryByText('Cafe 6')).toBeNull();
+  await user.click(screen.getByText('See all visits'));
+  expect(screen.getByText('Cafe 6')).toBeVisible();
 });

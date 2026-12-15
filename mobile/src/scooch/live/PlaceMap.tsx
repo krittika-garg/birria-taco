@@ -11,6 +11,7 @@ import type { Collection } from './Collections';
 import { matchesPlace, placeActions } from './placeActions';
 
 type Pin = {
+  dish?: string;
   name: string; detail: string; at: [number, number]; venue?: string | null; saved?: string; rank?: number; want?: boolean;
 };
 
@@ -33,20 +34,20 @@ async function points(scope: string, term: string, area: string | null, collecti
   });
 }
 
-export default function PlaceMap({ scope, collection, suggestions }: {
-  scope: 'search' | 'list' | 'want'; collection?: Collection; suggestions?: { venue: Venue; saved?: string }[];
+export default function PlaceMap({ scope, collection, suggestions, guide }: {
+  scope: 'search' | 'list' | 'want'; collection?: Collection; suggestions?: { venue: Venue; saved?: string; dish?: string }[]; guide?: string;
 }) {
   const [params] = useSearchParams();
-  const { state } = useLocation();
+  const { state, hash } = useLocation();
   const term = params.get('q')?.trim() ?? '';
   const area = params.get('area');
   const cuisine = scope === 'search' || collection ? null : params.get('cuisine');
   const list = new URLSearchParams(params);
   list.delete('map');
-  const label = suggestions ? 'Picks' : collection?.name || term || cuisine || (scope === 'list' ? 'Visited' : scope === 'want' ? 'Want to try' : area ? 'Results' : 'My places');
+  const label = guide || (suggestions ? 'Picks' : collection?.name || term || cuisine || (scope === 'list' ? 'Visited' : scope === 'want' ? 'Want to try' : area ? 'Results' : 'My places'));
   return <main className="restaurant-map">
-    <Link className="map-list" aria-label="Show list" state={state} replace to={'?' + list}><i className="ph ph-list" />List <span className="cr-ellipsis">{label}</span></Link>
-    <Load key={String(list)} read={async (): Promise<Pin[]> => suggestions ? suggestions.map(({ venue, saved }) => ({
+    <Link className="map-list" aria-label="Show list" state={state} replace to={'?' + list + (guide ? hash : '')}><i className="ph ph-list" />List <span className="cr-ellipsis">{label}</span></Link>
+    <Load key={String(list)} read={async (): Promise<Pin[]> => suggestions ? suggestions.map(({ venue, saved, dish }) => ({ dish,
       name: venue.name, detail: venue.address, venue: venue.id, at: [venue.location.lon, venue.location.lat], saved, want: !!saved,
     })) : points(scope, term, area, collection, cuisine)}>{pins => pins.length ?
       <Canvas pins={pins} tab={scope === 'search' ? 'search' : 'list'} /> : <p role="status">No places with a location</p>}
@@ -83,7 +84,7 @@ function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
   const drag = useRef<{ start: number; moved: boolean } | null>(null);
   const map = useRef<Map | null>(null);
   const markers = useRef<Marker[]>([]);
-  const { name, venue, saved, rank, detail, want } = pins[index];
+  const { name, venue, saved, rank, detail, want, dish } = pins[index];
   const path = (saved ? '/saved/' : '/venue/') + encodeURIComponent((saved ?? venue)!);
 
   const [address, setAddress] = useState<{ id: string; value: string }>();
@@ -190,7 +191,7 @@ function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
       <button aria-label="Zoom out" onClick={() => map.current?.zoomOut()}><i className="ph ph-minus" /></button>
     </div>
     <section className="map-selection" aria-label="Map selection">
-      <Link aria-label={'Open ' + name} to={path} state={{ returnBack: true, tab: state?.tab ?? tab, previewName: name }}
+      <Link aria-label={'Open ' + name} to={path} state={{ returnBack: true, tab: state?.tab ?? tab, previewName: name, dish }}
         draggable={false}
         onPointerDown={e => {
           drag.current = null;
@@ -216,7 +217,7 @@ function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
         onClick={e => { if (e.detail && drag.current?.moved) e.preventDefault(); drag.current = null; }}>
         <Thumbnail id={venue} name={name} />
         <span key={path} className="cr-col cr-grow" aria-live="polite">
-          <b>{name}</b><span className="cr-t-foot cr-ellipsis">{(address && address.id === venue ? address.value : detail).split(',')[0]}</span>
+          <b>{name}</b><span className="cr-t-foot cr-ellipsis">{(address && address.id === venue ? address.value : detail).split(',')[0]}</span>{dish && <small className="cr-ellipsis">{dish}</small>}
         </span>
         {rank ? <span className="pa-serif">#{rank}</span> : want && <i className="ph-fill ph-bookmark-simple" />}
         <i className="ph ph-caret-right" />
@@ -227,7 +228,7 @@ function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
           <span className="map-count">{index + 1} of {pins.length}</span>
           <button aria-label="Next place" onClick={() => step(1)}><i className="ph ph-caret-right" /></button>
         </>}
-        <Link className="cr-btn cr-grow" state={{ returnBack: true }} to={placeActions(name, venue, saved).plan}>Plan a meal</Link>
+        <Link className="cr-btn cr-grow" state={{ returnBack: true, dish }} to={placeActions(name, venue, saved).plan}>Plan a meal</Link>
       </div>
     </section>
   </>;

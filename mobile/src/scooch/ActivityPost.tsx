@@ -10,18 +10,18 @@ export function FeedHeader({ children }: { children: ReactNode }) {
 }
 
 type Props = {
-  author: string; authorTo?: string; origin?: string; from?: string; avatar?: string; place: ReactNode; to?: string; initial?: string; date: string; detail: string;
+  author: string; dish?: string; authorTo?: string; origin?: string; from?: string; avatar?: string; place: ReactNode; to?: string; initial?: string; date: string; detail: string;
   food?: ReactNode; media: ReactNode; options?: ReactNode; children: ReactNode;
 };
 
-export function ActivityPost({ author, authorTo, origin = 'feed', from, avatar, place, to, initial, date, detail, media, options, food, children }: Props) {
+export function ActivityPost({ dish, author, authorTo, origin = 'feed', from, avatar, place, to, initial, date, detail, media, options, food, children }: Props) {
   const person = <>
     <span aria-hidden="true" className={'cr-avatar cr-avatar--md' + (avatar ? ' cr-avatar--photo' : '')}>
       {avatar ? <img src={avatar} alt="" /> : initial ?? author.replace(/^@/, '')[0]?.toUpperCase()}
     </span>
     <span className="cr-t-foot"><b>{author}</b> {detail}</span>
   </>;
-  const state = { returnBack: true, tab: origin, from: from ?? '/' + origin };
+  const state = { dish, returnBack: true, tab: origin, from: from ?? '/' + origin };
   return <article className={food ? 'activity-post food-post' : 'activity-post'}>
     <div className="post__head">
       {authorTo ? <Link to={authorTo} state={state} className="post-person">{person}</Link> :

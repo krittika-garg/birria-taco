@@ -40,6 +40,9 @@ it('hands a guest reply to the host without sharing the invite token or placing 
   expect(screen.queryByText('Record reply')).toBeNull();
   await user.click(screen.getByText('You’re hosting'));
   expect(screen.getByText(/Going · \+1 requested/)).toBeVisible();
+  await user.click(screen.getByText(/Going · \+1 requested/));
+  await user.click(screen.getByText('Count +1'));
+  expect(screen.getByText(/Going · \+1 included/)).toBeVisible();
   host.unmount();
   renderRoom('alex', '', 1);
   await user.click(screen.getByText('RSVPs · 0 of 1'));

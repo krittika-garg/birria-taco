@@ -11,6 +11,7 @@ import { enableHint, usePosition } from '../location/usePosition';
 import { msLeft, timeLeft } from './groupTime';
 import { CancelMeal, ShareChange } from './GroupDinner';
 import { Guestbook, SavedReplies, forgetReplies } from './GroupLogistics';
+import { GuestReview } from './GroupGuest';
 import { MealAccount } from './JoinGroup';
 import { Invite } from './Groups';
 import { Arrival, Calendar, Composer, type Plan, type Pin, Cover, Faces, defaultCover, forget, mealReference, mealTitle, plans, remember, TableHeading, whenLabel } from './GroupPlan';
@@ -70,7 +71,7 @@ function Itinerary({ plan, destination, venue, past }: { plan: Plan; destination
     <div className="meal-cover">
       <Cover index={plan.cover} venue={venue} priority />
       <div className="meal-choice" role="status">
-        <span>{plan.cancelled ? 'Cancelled' : past ? 'Planned for' : plan.moved ? 'Moved to' : plan.winner ? 'The group picked' : plan.fixed ? 'Meeting at' : 'Suggested'}</span>
+        <span>{plan.cancelled ? 'Cancelled' : past ? 'Planned for' : plan.moved ? 'Moved to' : plan.winner || plan.fixed ? 'Meeting at' : 'Suggested'}</span>
         <strong>{destination}</strong>
       </div>
     </div>
@@ -364,6 +365,21 @@ export function GroupDetail() {
     return <main className="screen meal-room">{back}<p className="meal-loading" aria-live="polite">Loading the group…</p></main>;
   }
 
+  if (hash.startsWith('#reply=~guest&') && (ready || load.state === 'gone') && (ready ? group.host === user : plan?.hosting)) {
+    return <main className="screen meal-room">
+      {back}
+      {details?.hosting ? <>
+        <Itinerary plan={details} destination={details.winner || details.pin.name}
+          venue={details.winningPin?.venue ?? details.pin.venue} />
+        <GuestReview key={hash} plan={details} owner={user} />
+      </> : <>
+        <h1 className="display">Guest reply</h1>
+        <p>Open this link on the device where you created the meal to check the details.</p>
+        <MealAccount />
+      </>}
+    </main>;
+  }
+
   if (reply && (load.state === 'gone' || ended || (ready && group.host !== user))) {
     return <main className="screen meal-room meal-restricted">
       <i className="ph ph-envelope-simple" aria-hidden="true" />
@@ -416,7 +432,7 @@ export function GroupDetail() {
         {!past && load.state === 'error' && <button className="btn" onClick={() => setAttempt(attempt + 1)}>Retry</button>}
         {saved.hosting && !past && <ShareChange plan={saved} />}
         <Arrival name={saved.winner || saved.pin.name} plan={saved} save={save} />
-        {!past && <SavedReplies user={user} id={saved.id} schedule={saved.schedule} />}
+        {!past && <SavedReplies user={user} id={saved.id} schedule={saved.schedule} onChange={saved.hosting ? refreshParty : undefined} />}
         {saved.hosting && Date.parse(saved.when) > now && <CancelMeal plan={saved} save={save} />}
       </> : <h1 className="display small">This group has ended</h1>}
       {!saved && <Link className="btn" to="/groups">Back to groups</Link>}
@@ -479,7 +495,7 @@ export function GroupDetail() {
           <Cover index={plan?.cover ?? defaultCover(id)} venue={coverVenue} dish={decision ? undefined : pin?.dish} priority />
         </div>
         <div className="meal-heading">
-          {destination && <div role="status" className="meal-choice"><span>{plan?.moved ? 'Moved to' : decision ? 'The group picked' : 'Meeting at'}</span><strong>{destination}</strong></div>}
+          {destination && <div role="status" className="meal-choice"><span>{plan?.moved ? 'Moved to' : 'Meeting at'}</span><strong>{destination}</strong></div>}
           {plan ? <>
             <h1 className="display">{mealTitle(plan)}</h1>
             <time dateTime={plan.when}>{whenLabel(plan.when)}</time>
@@ -488,7 +504,7 @@ export function GroupDetail() {
       </section>}
       {state?.storageFailed && <p role="alert">Couldn’t save meal details on this device.</p>}
       {plan?.note && <p className="meal-note">{plan.note}</p>}
-      {plan?.moved && votes.decision && <p className="meal-note">The vote picked {votes.decision.name}. This device has a change of plan.</p>}
+      {plan?.moved && votes.decision && <p className="meal-note">Originally meeting at {votes.decision.name}. You saved a change of plan here.</p>}
       {destination && roster}
       {destination ? <>
         {isHost && !reply && <div className="meal-actions meal-send">

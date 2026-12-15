@@ -111,7 +111,7 @@ it('never loads a ballot for an already decided restaurant', async () => {
     mealId: 'm', restaurantId: 'r', name: 'Cafe', members: group.members, cuisine: 'French', decidedBy: 'ana', decidedAt: '',
   } });
   open();
-  expect(await screen.findByText('The table picked Cafe.')).toBeVisible();
+  expect(await screen.findByText('Meeting at Cafe.')).toBeVisible();
   expect(service.searchVenues).not.toHaveBeenCalled();
 });
 

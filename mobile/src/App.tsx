@@ -52,8 +52,12 @@ function LoggedIn({ live }: Mode) {
 }
 
 function Alias({ to }: { to: string }) {
-  const { search, hash } = useLocation();
-  return <Navigate to={{ pathname: to, search, hash }} replace />;
+  const { search, hash, state } = useLocation();
+  const params = new URLSearchParams(search);
+  if (to === '/feed' && !['saved', 'comments', 'liked', 'item', 'post'].some(key => params.has(key))) {
+    params.set('following', '1');
+  }
+  return <Navigate to={{ pathname: to, search: params.toString(), hash }} state={state} replace />;
 }
 
 export function AppRoutes({ live }: Mode) {
@@ -63,6 +67,7 @@ export function AppRoutes({ live }: Mode) {
       <Route element={<LoggedIn live={live} />}>
         {live && <>
           <Route path="/:page" element={<LiveBoard />} />
+          <Route path="/FeedFollowing" element={<Alias to="/feed" />} />
           <Route path="/following" element={<Alias to="/feed" />} />
           <Route path="/Plan" element={<Alias to="/groups" />} />
         </>}

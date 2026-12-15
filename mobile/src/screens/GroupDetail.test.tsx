@@ -264,6 +264,7 @@ describe('GroupDetail', () => {
       renderDetail();
       await user.click(await screen.findByRole('button', { name: /Lock it in.*Birria Corner/ }));
       expect(await screen.findByRole('status')).toHaveTextContent('Birria Corner');
+      expect(screen.getByRole('status')).toHaveTextContent('Meeting at');
       const calls = mocked.getVotes.mock.calls.length;
       await act(() => vi.advanceTimersByTimeAsync(30_000));
       expect(mocked.getVotes).toHaveBeenCalledTimes(calls);
@@ -286,6 +287,7 @@ describe('GroupDetail', () => {
       await userEvent.click(await screen.findByRole('button', { name: /Lock it in.*Birria Corner/ }));
       expect(mocked.decide).toHaveBeenCalledWith('g1', 'r1');
       expect(await screen.findByRole('status')).toHaveTextContent('Birria Corner');
+      expect(screen.getByRole('status')).toHaveTextContent('Meeting at');
       expect(screen.queryByRole('button', { name: /La Esquinita/ })).toBeNull();
       expect(screen.queryByRole('button', { name: /Lock it in/ })).toBeNull();
     });
@@ -341,6 +343,7 @@ describe('GroupDetail', () => {
       mocked.getVotes.mockResolvedValue(votes({ decision: meal('r1', 'Birria Corner') }));
       renderDetail();
       expect(await screen.findByRole('status')).toHaveTextContent('Birria Corner');
+      expect(screen.getByRole('status')).toHaveTextContent('Meeting at');
       expect(screen.getByRole('link', { name: 'Directions' })).toHaveAttribute('href', 'https://maps.apple.com/?daddr=Birria%20Corner');
       expect(screen.queryByRole('button', { name: /La Esquinita/ })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Share my location' })).toBeNull();

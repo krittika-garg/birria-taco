@@ -20,8 +20,8 @@ async function visited() {
   const [all, ranks] = await Promise.all([listRestaurants(), getRankings().catch(() => [])]);
   const ordered = ranks.map(r => r.restaurant_id);
   return all.filter(row => row.status === 'visited' || ordered.includes(row._id))
-    .sort((a, b) => (ordered.indexOf(a._id) + 1 || Infinity) - (ordered.indexOf(b._id) + 1 || Infinity))
-    .slice(0, 6).map(({ _id, name, venue_id, cuisine, city }) => ({ cuisine, city, saved: _id, name, venue: venue_id ?? undefined, ranked: ordered.includes(_id) }));
+    .reverse().sort((a, b) => ordered.indexOf(a._id) - ordered.indexOf(b._id))
+    .map(({ _id, name, venue_id, cuisine, city }) => ({ cuisine, city, saved: _id, name, venue: venue_id ?? undefined, ranked: ordered.includes(_id) }));
 }
 
 export function PostComposer() {
@@ -77,6 +77,7 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
   const [review, setReview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [allVisits, showVisits] = useState(false);
   const [manual, setManual] = useState<string>();
   const [selecting, setSelecting] = useState(!post.name);
   const discard = useRef<HTMLDialogElement>(null);
@@ -144,7 +145,7 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
       if (post.fromMeal && !post.id) return navigate('/album/' + id, {
         replace: true, state: { tab: state?.tab ?? 'groups', from: '/groups/' + encodeURIComponent(post.fromMeal), returnBack: true },
       });
-      navigate('/feed', { replace: true, state: { postedId: id, posted: post.private ? 'Saved privately' : post.id ? 'Changes saved' : 'Posted' } });
+      navigate('/feed', { replace: true, state: { postedId: id, posted: post.private ? 'Saved privately' : post.id ? 'Changes saved' : 'Visit saved' } });
     } catch {
       setError('Couldn’t save. Check storage and retry.');
       setBusy(false);
@@ -174,12 +175,15 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
         <button className="btn link" type="button" onClick={() => setManual(undefined)}>Search instead</button>
       </form> : <>
         <VenuePicker live onPick={venue => choose(venue.name, venue.id)} onManual={setManual} />
-        <Load read={() => visited().catch(() => [])}>{rows => rows.length > 0 && <div className="post-recent">
+        <Load read={visited} failure="Couldn’t load your visits.">{rows => rows.length > 0 && <div className="post-recent">
           <h2 className="cr-t-headline">From your lists</h2>
-          {rows.map(row => <button key={row.saved} onClick={() => choose(row.name, row.venue, row.saved, row.ranked)}>
+          {(allVisits ? rows : rows.slice(0, 6)).map(row => <button key={row.saved} onClick={() => choose(row.name, row.venue, row.saved, row.ranked)}>
             <Photo id={row.venue ?? row.saved} size={48} />
             <span><b>{row.name}</b><small>{[row.cuisine, row.city].filter(Boolean).join(', ')}</small></span>
             <i className="ph ph-caret-right" /></button>)}
+          {rows.length > 6 && <button onClick={() => showVisits(!allVisits)} aria-expanded={allVisits}>
+            {allVisits ? 'Show less' : 'See all visits'}
+          </button>}
         </div>}</Load>
       </> :
       review ? <DevicePostCard preview={owner} post={{ ...post, dishes }} /> :
@@ -191,6 +195,11 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
           <div className="post-strip">
             {post.photos.map((photo, i) => <div key={i}>
               <PostPhoto photo={photo} alt={'Photo ' + (i + 1)} />
+              {post.photos.length > 1 && (i === 0 ? <span>Cover</span> :
+                <button className="move-photo" aria-label={'Make photo ' + (i + 1) + ' cover'} onClick={() => {
+                  patch({ photos: [photo, ...post.photos.filter((_, j) => i !== j)] });
+                  screen.current?.querySelector('.post-strip')?.scrollTo({ left: 0 });
+                }}>Make cover</button>)}
               <button disabled={busy} onClick={() => {
                 setRemoved([...removed, { photo, index: i }]);
                 patch({ photos: post.photos.filter((_, j) => j !== i) });
@@ -259,7 +268,7 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
             <datalist id="companions">{people.map(name => <option key={name} value={'@' + name} />)}</datalist>}
           </Load>
           <label><i className="ph ph-lock-simple" />Keep private
-            <input type="checkbox" role="switch" checked={post.private} onChange={e => patch({ private: e.target.checked })} />
+            <input type="checkbox" role="switch" aria-describedby="visit-scope" checked={post.private} onChange={e => patch({ private: e.target.checked })} />
           </label>
         </div>
       </>}
@@ -268,10 +277,12 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
       {error || 'Choose today or an earlier date.'}
     </p>}
     {!selecting && <footer>
-      <p className="cr-t-foot">{!hasContent ? 'Add a dish, photo or caption.' :
-        (post.private ? 'Private visit' : 'Your feed') + ', only on this device.'}</p>
-      <button className="btn primary" disabled={busy || !ready} onClick={publish}>
-        {post.id ? 'Save changes' : post.private ? 'Save privately' : 'Post'}
+      <p className="cr-t-foot" id="visit-scope" aria-live="polite">
+        Only on this device. Nobody gets notified.<br />
+        {post.private ? 'In Private visits, hidden from Activity.' : 'Visible in your feed and Activity.'}
+      </p>
+      <button className="btn primary" aria-describedby="visit-scope" disabled={busy || !ready} onClick={publish}>
+        {!hasContent ? 'Add a dish, photo or caption' : post.id ? 'Save changes' : post.private ? 'Save privately' : 'Save visit'}
       </button>
     </footer>}
     <dialog ref={discard} className="post-confirm" aria-label="Discard changes"

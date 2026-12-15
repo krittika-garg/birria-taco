@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { joinGroup } from '../api/endpoints';
 import { dismissPanel } from '../scooch/live/useNavigationMotion';
 import { useAuth } from '../auth/useAuth';
 import { Calendar, Cover, mealTitle, plans, readInvite, remember, useBranch, whenLabel } from './GroupPlan';
+import { GuestReply } from './GroupGuest';
 import './Groups.css';
 
 export function MealAccount({ joining, busy }: { joining?: boolean; busy?: boolean }) {
@@ -42,6 +43,15 @@ export function JoinGroup() {
   const invite = readInvite(hash);
   const change = token === 'update';
   const address = useBranch(user ? invite?.pin : undefined);
+  const [now, setNow] = useState(Date.now);
+  const end = invite && Date.parse(invite.when) + 10800000;
+  const past = end !== undefined && end <= now;
+  useEffect(() => {
+    if (user || !end || past) return;
+    const timer = setTimeout(() => setNow(Date.now()), Math.min(86400000, end - now));
+    return () => clearTimeout(timer);
+  }, [end, now, past, user]);
+  const guest = !user && invite?.handoff && invite.reference && !invite.cancelled && !past;
   const previous = user && invite?.reference ? plans(user).find(p => p.reference === invite.reference) : undefined;
   const priorAddress = useBranch(previous?.winner ? previous.winningPin : previous?.pin);
   const stale = previous && (previous.hosting || (previous.revision ?? 0) >= (invite?.revision ?? 0));
@@ -101,14 +111,17 @@ export function JoinGroup() {
     <span className="meal-kicker">{change ? invite?.cancelled ? 'Cancellation notice' : 'Meal update' : 'Meal invitation'}</span>
     <div className="meal-cover"><Cover index={invite?.cover ?? 0} venue={user && !invite?.cover ? invite?.pin.venue : undefined} /></div>
     <h1 className="display">{invite ? mealTitle(invite) : 'You’re invited'}</h1>
+    {!user && invite?.handoff && <span className="meal-sender">From @{invite.handoff.host}</span>}
     {invite && <time dateTime={invite.when}><i className="ph ph-calendar-blank" />{whenLabel(invite.when)}</time>}
     {invite?.pin.name && <span className="meal-proposal"><i className="ph ph-map-pin" />{invite.cancelled ? 'Was at ' : invite.moved ? 'Moved to ' : invite.fixed ? 'Meeting at ' : 'Suggested · '}{invite.pin.name}</span>}
-    {address && <p className="meal-note">{address}</p>}
+    {(user ? address : invite?.handoff?.address) && <p className="meal-note">{user ? address : invite?.handoff?.address}</p>}
     {change && <p className="meal-preview-source">Check the sender. Saving won’t join a group.</p>}
-    {invite && !change && !expired && <p className="meal-preview-source">From the invitation link. Plans may have changed.</p>}
+    {invite && !change && !expired && (user || !past) && <p className="meal-preview-source">From the invitation link. Plans may have changed.</p>}
     {invite?.note && <p className="meal-note">{invite.note}</p>}
     {!user ? <>
-      <Link className="btn primary" replace to="/login" state={{ from: pathname + search + hash }}>{change ? 'Sign in to review' : 'Sign in to join'}</Link>
+      {past && !invite?.cancelled && <p className="meal-note">This dinner date has passed. Check for updates with the host.</p>}
+      {guest && <GuestReply key={hash} invite={invite} />}
+      <Link className={guest ? 'btn' : 'btn primary'} replace to="/login" state={{ from: pathname + search + hash }}>{change || past ? 'Sign in to review' : 'Sign in to join'}</Link>
       <Link className="btn link" replace to="/login">Not now</Link>
     </> : change && invite ? <>
       <MealAccount />

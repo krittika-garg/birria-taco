@@ -143,3 +143,14 @@ it('drops cleared ranking history from an open Activity tab for this account', a
   expect(await screen.findByText('No activity on this device')).toBeVisible();
   expect(screen.queryByText('Deli')).toBeNull();
 });
+
+it('keeps unfinished conversations ahead of newer likes without leaking draft text', async () => {
+  updateReaction('sam', event, 'Maki', { draft: { text: 'Never on the row' } });
+  updateReaction('sam', { ...event, restaurantId: '2' }, 'Bistro', { liked: true });
+  open();
+  const draft = await screen.findByRole('link', { name: /Maki/ });
+  expect(screen.getByRole('heading', { name: 'Drafts' })).toBeVisible();
+  expect(draft).toHaveTextContent('Continue draft');
+  expect(document.body).not.toHaveTextContent('Never on the row');
+  expect(draft.compareDocumentPosition(screen.getByRole('link', { name: /Bistro/ })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});

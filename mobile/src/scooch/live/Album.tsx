@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { Cover, mealTitle, plans } from '../../screens/GroupPlan';
-import { getVenue } from '../../api/endpoints';
+import { getRankings, getVenue, listRestaurants } from '../../api/endpoints';
 import { useAuth } from '../../auth/useAuth';
 import { getPost, savePost, type DevicePost } from './postStore';
 import { Load } from './Load';
@@ -116,7 +116,13 @@ function Recap({ initial, owner }: { initial: DevicePost; owner: string }) {
         {!post.private && <SharePlace name={name} venue={venue} labeled />}
       </div>
       {fromMeal && (!meal || !!photos.length) && <MealLink to={'/groups/' + encodeURIComponent(meal?.id ?? fromMeal)}>View meal</MealLink>}
-      {!post.ranked && saved && <Link to={'/rank?id=' + encodeURIComponent(saved)} state={back}>Rank it</Link>}
+      {!post.ranked && saved && <Load pending="" read={async () => {
+        try {
+          const [list, ranks] = await Promise.all([listRestaurants(), getRankings()]);
+          return list.some(row => row._id === saved && row.status !== 'want_to_try') &&
+            !ranks.some(row => row.restaurant_id === saved);
+        } catch { return false; }
+      }}>{canRank => canRank && <Link to={'/rank?id=' + encodeURIComponent(saved)} state={back}>Rank it</Link>}</Load>}
     </section>
     {viewing !== undefined && <Viewer photos={photos} start={viewing} close={() => { view(undefined); setError(''); }}
       change={change} busy={busy} error={error} keepLast={!caption && !dishes.length} />}

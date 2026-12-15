@@ -18,7 +18,7 @@ const parents: Record<string, string> = {
 };
 
 export function Tabs() {
-  const { pathname, search, state, key } = useLocation();
+  const { pathname, search, hash, state, key } = useLocation();
   // Search can contain personal comment text. Keep it in the signed-in shell only.
   const archiveSearch = useState({ view: '', text: '' });
   const [filters, setFilters] = useState<Record<string, { to: string; mapKey?: string }>>({});
@@ -37,7 +37,8 @@ export function Tabs() {
   const primary = !thread && !archive && !picks && (section === 'want' || pathname.toLowerCase() === '/' + tabs[index][0]);
   const map = params.has('map');
   params.delete('map');
-  const current = pathname + (params.size ? '?' + params : '');
+  const guide = section === 'list' && params.has('guide') ? hash : '';
+  const current = pathname + (params.size ? '?' + params : '') + guide;
   const { root, remember } = useNavigationMotion(primary, section);
   const pages: Record<string, string> = {
     tonight: 'Tonight', activity: 'Activity', album: 'Meal recap', friends: params.has('user') ? 'Profile' : 'Find friends', settings: 'Settings', privacy: 'Privacy',
@@ -69,7 +70,7 @@ export function Tabs() {
                     if (index !== i) {
                       const tab = tabs[index][0];
                       if (tab === 'list' || tab === 'search' || tab === 'feed') {
-                        const view = { to: pathname + search, mapKey: map ? state?.mapKey ?? key : undefined };
+                        const view = { to: pathname + search + guide, mapKey: map ? state?.mapKey ?? key : undefined };
                         setFilters(old => ({ ...old, [tab]: view }));
                       }
                       return;

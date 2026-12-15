@@ -1,16 +1,25 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { selectCopy } from '../scooch/live/CopyText';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { GroupSheet } from './GroupSheet';
 import type { Group } from '../api/endpoints';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 export function ShareText({ label, text }: { label: string; text: string }) {
-  const [result, setResult] = useState<'copied' | 'manual'>();
+  const [result, setResult] = useState<'copied' | 'manual' | 'retry'>();
+  const copy = useRef<HTMLTextAreaElement>(null);
   async function share() {
+    if (copy.current) {
+      copy.current.focus();
+      copy.current.select();
+      return;
+    }
+    const retry = result === 'retry';
     setResult(undefined);
     try {
-      if (navigator.share) return await navigator.share({ text });
+      if (!retry && navigator.share) return await navigator.share({ text });
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return;
+      return setResult('retry');
     }
     try {
       await navigator.clipboard.writeText(text);
@@ -18,15 +27,17 @@ export function ShareText({ label, text }: { label: string; text: string }) {
     } catch { setResult('manual'); }
   }
   return <>
-    <button type="button" className="meal-more" onClick={share}><i className="ph ph-export" />{label}</button>
+    <button type="button" className="meal-more" onClick={share}><i className="ph ph-export" />{result === 'manual' ? 'Select message' : result === 'retry' ? 'Copy message' : label}</button>
+    {result === 'retry' && <p className="meal-note" role="status">Couldn’t share. Copy and send it yourself.</p>}
     {result === 'copied' && <p className="meal-note" role="status">Copied to clipboard</p>}
-    {result === 'manual' && <textarea className="meal-copy" aria-label="Copy message" readOnly value={text} onFocus={e => e.target.select()} />}
+    {result === 'manual' && <textarea ref={copy} className="meal-copy" aria-label="Copy message" readOnly value={text} onFocus={e => e.target.select()}
+      onClick={e => selectCopy(e.currentTarget)} />}
   </>;
 }
 
 // This account's own records. The server knows only membership and votes.
 const statuses = ['Going', 'Maybe', 'Can’t go'] as const;
-type Answer = { choice: typeof statuses[number]; plus: boolean; schedule: number; source?: string; revision?: number };
+export type Answer = { guest?: string; counted?: boolean; choice: typeof statuses[number]; plus: boolean; schedule: number; source?: string; revision?: number };
 type Book = Record<string, Answer>;
 const storageKey = (user: string) => 'scooch.replies.' + user;
 export function books(user: string): Record<string, Book> {
@@ -34,7 +45,7 @@ export function books(user: string): Record<string, Book> {
   catch { return {}; }
 }
 
-function store(user: string, id: string, book?: Book) {
+export function store(user: string, id: string, book?: Book) {
   const data = books(user);
   delete data[id];
   const kept = Object.entries(data).slice(-19);
@@ -46,14 +57,53 @@ export function forgetReplies(user: string, id: string) {
   try { store(user, id); } catch { /* The server leave already succeeded. */ }
 }
 
-export function SavedReplies({ user, id, schedule = 0 }: { user: string; id: string; schedule?: number }) {
-  const rows = Object.entries(books(user)[id] ?? {});
-  if (!rows.length) return null;
+function HostChoices({ entry, schedule, save }: { entry?: Answer; schedule: number; save: (answer: Answer) => void }) {
+  const reply = entry?.schedule === schedule ? entry : undefined;
+  return <>
+    <Choices host answer={reply} change={choice => save({ ...entry, choice, plus: false, schedule, counted: undefined })} />
+    {reply?.choice === 'Going' && <>
+      <div className="meal-mode" role="group" aria-label="Plus one">
+        {['No +1', 'Requested', 'Count +1'].map((label, i) => <button key={label}
+          aria-pressed={i === (!reply.plus ? 0 : reply.counted ? 2 : 1)}
+          onClick={() => save({ ...reply, plus: i > 0, counted: i === 2 })}>{label}</button>)}
+      </div>
+      {reply.plus && <p className="meal-note">Count an extra seat once agreed. Tell the guest yourself.</p>}
+    </>}
+  </>;
+}
+
+export function SavedReplies({ user, id, schedule = 0, onChange }: {
+  user: string; id: string; schedule?: number; onChange?: () => void;
+}) {
+  const [error, fail] = useState('');
+  const saved = books(user)[id] ?? {};
+  function update(key: string, answer?: Answer) {
+    const current = books(user)[id] ?? {};
+    if (JSON.stringify(current[key]) !== JSON.stringify(saved[key])) {
+      onChange?.();
+      return fail('Replies changed. Review the latest answer first.');
+    }
+    if (answer) current[key] = answer;
+    else delete current[key];
+    try {
+      store(user, id, current);
+      fail('');
+      onChange?.();
+    } catch { fail('Couldn’t save here. Try again.'); }
+  }
+  if (!Object.keys(saved).length) return null;
   return <details className="meal-reply">
     <summary className="meal-more">Saved RSVPs<i className="ph ph-caret-down" /></summary>
-    {rows.map(([name, reply]) => <p key={name} className="meal-note">
-      @{name} · {reply.schedule === schedule ? reply.choice + (reply.plus ? ' · +1 requested' : '') : 'Ask again'}
-    </p>)}
+    {error && <p role="alert">{error}</p>}
+    <div className="meal-response">{Object.entries(saved).map(([key, reply]) => {
+      const label = reply.guest || '@' + key;
+      const status = reply.schedule === schedule ? answerText(reply) : 'Ask again';
+      return onChange ? <details key={key}>
+        <summary className="meal-more">{label}<span>{status}</span><i className="ph ph-caret-down" /></summary>
+        <HostChoices entry={reply} schedule={schedule} save={answer => update(key, answer)} />
+        <button className="btn link" onClick={() => update(key)}>Clear reply</button>
+      </details> : <p key={key} className="meal-note">{label} · {status}</p>;
+    })}</div>
   </details>;
 }
 
@@ -79,38 +129,38 @@ function revisionAfter(previous?: Answer) {
 }
 
 function answerText(answer: Answer) {
-  return answer.choice + (answer.plus ? ' · +1 requested' : '');
+  return answer.choice + (answer.plus ? answer.counted ? ' · +1 included' : ' · +1 requested' : '');
 }
 
-function ReviewReply({ name, incoming, saved, accept }: {
-  name: string; incoming: Answer; saved?: Answer; accept: () => void;
+export function ReviewReply({ name, incoming, saved, accept }: {
+  name: string; incoming: Answer; saved?: Answer; accept: (answer: Answer) => void;
 }) {
   const ordered = !!saved?.source && saved.source === incoming.source;
   const older = ordered && (incoming.revision ?? 0) < (saved.revision ?? 0);
-  const duplicate = saved && answerText(saved) === answerText(incoming);
+  const duplicate = saved && saved.choice === incoming.choice && saved.plus === incoming.plus;
   const renewed = duplicate && ordered && (incoming.revision ?? 0) > (saved.revision ?? 0);
   const conflict = ordered && incoming.revision === saved?.revision && !duplicate;
   return <>
-    <strong>Reply for @{name}</strong>
+    {(!incoming.guest || saved) && <strong>Reply for {incoming.guest || '@' + name}</strong>}
     {saved && <div className="meal-answer"><span>Saved here</span><b>{answerText(saved)}</b></div>}
     {!duplicate && <div className="meal-answer"><span>From link</span><b>{answerText(incoming)}</b></div>}
     <p className="meal-note">{older ? 'You already recorded a newer reply.' :
       renewed ? 'A newer link has the same answer. Confirm to keep it as the latest reply.' :
       duplicate ? 'This reply is already recorded.' :
       conflict ? 'This link conflicts with the saved reply. Check with the guest.' :
-      saved ? 'Check which reply is current before replacing it.' : 'Check who sent this link before saving it here.'}</p>
-    {!older && (!duplicate || renewed) && !conflict && <button className="btn primary" onClick={accept}>
+      saved ? 'Check which reply is current before replacing it.' : incoming.guest ? 'Only saved on this device.' : 'Check who sent this link before saving it here.'}</p>
+    {!older && (!duplicate || renewed) && !conflict && <button className="btn primary" onClick={() => accept(renewed ? { ...incoming, counted: saved?.counted } : incoming)}>
       {renewed ? 'Confirm latest' : saved ? 'Replace reply' : 'Record reply'}
     </button>}
   </>;
 }
 
-function Choices({ answer, change }: { answer?: Answer; change: (choice: Answer['choice'], plus: boolean) => void }) {
+export function Choices({ answer, change, host }: { answer?: Answer; host?: boolean; change: (choice: Answer['choice'], plus: boolean) => void }) {
   return <>
     <div className="meal-mode" role="group" aria-label="Response">
       {statuses.map(value => <button key={value} aria-pressed={answer?.choice === value} onClick={() => { if (answer?.choice !== value) change(value, false); }}>{value}</button>)}
     </div>
-    {answer?.choice === 'Going' && <label className="meal-extra">
+    {!host && answer?.choice === 'Going' && <label className="meal-extra">
       <input type="checkbox" checked={answer.plus} onChange={e => change('Going', e.target.checked)} />Request a plus one
     </label>}
   </>;
@@ -131,7 +181,10 @@ export function Guestbook({ group, user, schedule = 0, title, when, pending, cov
   const [note, setNote] = useState('');
   const imported = host && hash.startsWith('#reply=') ? response(new URLSearchParams(hash.slice(1)), members) : undefined;
   const clear = () => navigate(pathname, { replace: true, state: !title ? { ...state, reviewOnly: true } : state });
-  const [recorded, showRecorded] = useState('');
+  const [recorded, showRecorded] = useState(() => {
+    const row = state?.recordedGuest && book[state.recordedGuest];
+    return row?.guest && row.schedule === schedule ? row.guest + ' · ' + row.choice + ' saved here' : '';
+  });
   useEffect(() => {
     function sync(e: StorageEvent) {
       if (e.key !== null && e.key !== storageKey(user)) return;
@@ -166,7 +219,8 @@ export function Guestbook({ group, user, schedule = 0, title, when, pending, cov
   }
   const mine = book[user];
   const saved = imported && book[imported.name];
-  const current = members.filter(name => book[name]?.schedule === schedule);
+  const guests = Object.keys(book).filter(k => book[k].guest);
+  const current = [...members, ...guests].filter(name => book[name]?.schedule === schedule);
   const counts = statuses.map(choice => current.filter(name => book[name].choice === choice).length);
   const label = mine && mine.schedule === schedule ? mine.choice : mine ? 'Confirm again' : 'Reply to the host';
   const share = mine && new URLSearchParams({ reply: user, answer: mine.choice, plus: mine.plus ? '1' : '0', schedule: String(schedule) });
@@ -182,14 +236,14 @@ export function Guestbook({ group, user, schedule = 0, title, when, pending, cov
     {host && hash.startsWith('#reply=') && <section className="meal-receipt">
       {imported && imported.answer.schedule === schedule ?
         <ReviewReply name={imported.name} incoming={imported.answer} saved={saved?.schedule === schedule ? saved : undefined}
-          accept={() => record(imported.name, imported.answer)} /> : <p>{imported ? 'This reply is for an earlier plan.' : 'No matching guest for this reply.'}</p>}
+          accept={answer => record(imported.name, answer)} /> : <p>{imported ? 'This reply is for an earlier plan.' : 'No matching guest for this reply.'}</p>}
       <button className="btn link" onClick={clear}>Dismiss</button>
     </section>}
     {recorded && !hash && <p className="meal-receipt-note" role="status">{recorded}</p>}
     <button type="button" aria-haspopup="dialog" className="meal-people" onClick={() => { showRecorded(''); setOpen(true); }}>
       {faces}
       <span>{host ? 'You’re hosting' : 'Hosted by @' + group.host}
-        <small>{host ? (members.length ? 'RSVPs · ' + current.length + ' of ' + members.length : 'Guest list') : label}</small>
+        <small>{host ? (members.length + guests.length ? 'RSVPs · ' + current.length + ' of ' + (members.length + guests.length) : 'Guest list') : label}</small>
       </span>
       <i className="ph ph-caret-right" />
     </button>
@@ -204,7 +258,7 @@ export function Guestbook({ group, user, schedule = 0, title, when, pending, cov
         {error && <p role="alert">Couldn’t save the response on this device.</p>}
         {host ? <>
           <div className="meal-stats">{statuses.map((s, i) => <div key={s}><b>{counts[i]}</b>{s}</div>)}</div>
-          <p className="meal-note">Guest replies on this device. Record what people tell you.</p>
+          <p className="meal-note">Guest replies on this device. {guests.length && members.length ? 'If a guest also joined, keep only one reply.' : 'Record what people tell you.'}</p>
         </> : <>
           <div className="meal-response">
             {mine && mine.schedule !== schedule && <p className="meal-note">The plan changed. Can you still make it?</p>}
@@ -224,16 +278,27 @@ export function Guestbook({ group, user, schedule = 0, title, when, pending, cov
             const outdated = reply && reply.schedule !== schedule;
             if (!host) return <p className="meal-more" key={n}>@{n}{user === n && <span>You</span>}</p>;
             return <details key={n}>
-              <summary className="meal-more">@{n}<span>{outdated ? 'Ask again' : reply?.choice ?? 'No reply'}{!outdated && reply?.plus && ' · +1 requested'}</span>
+              <summary className="meal-more">@{n}<span>{outdated ? 'Ask again' : reply ? answerText(reply) : 'No reply'}</span>
                 <i className="ph ph-caret-down" /></summary>
               {outdated && <p className="meal-note">Previously {reply.choice}. The plan changed.</p>}
-              <Choices answer={outdated ? undefined : reply} change={(choice, plus) => record(n, { choice, plus, schedule })} />
+              <HostChoices entry={reply} schedule={schedule} save={answer => record(n, answer)} />
               {(!reply || outdated || reply.choice === 'Maybe') && <ShareText label="Ask about dinner"
                 text={['@' + n + ', can you make it?', title, when].filter(Boolean).join(' · ')} />}
               {reply && <button className="btn link" onClick={() => record(n)}>Clear reply</button>}
             </details>;
           })}
         </div>
+        {host && !!guests.length && <>
+          <h2>Guest replies · {guests.length}</h2>
+          <div className="meal-response">{guests.map(k => {
+            const r = book[k];
+            return <details key={k}><summary className="meal-more">{r.guest}
+              <span>{r.schedule === schedule ? answerText(r) : 'Ask again'}</span><i className="ph ph-caret-down" /></summary>
+              <HostChoices entry={r} schedule={schedule} save={answer => record(k, answer)} />
+              <button className="btn link" onClick={() => record(k)}>Clear reply</button>
+            </details>;
+          })}</div>
+        </>}
         {host && !!pending?.length && <>
           <h2>Private checklist</h2>
           <div className="meal-response">{pending.map(name => <p className="meal-more" key={name}>@{name}</p>)}</div>

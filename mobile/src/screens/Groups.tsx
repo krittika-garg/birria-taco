@@ -1,9 +1,10 @@
+import { selectCopy } from '../scooch/live/CopyText';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useHref } from 'react-router-dom';
 import { createGroup, listGroups, type Group } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import { msLeft, timeLeft } from './groupTime';
-import { Cover, MealCard, PlanMeal, invitePreview, plans, tableLabels, type Plan } from './GroupPlan';
+import { Cover, MealCard, PlanMeal, invitePreview, plans, tableLabels, useBranch, type Plan } from './GroupPlan';
 import { DraftRows } from './GroupDrafts';
 import { SharePreview } from './GroupDinner';
 import './Groups.css';
@@ -157,7 +158,8 @@ export function Invite({ group, compact, plan, updated }: { updated?: boolean; g
   const [review, setReview] = useState(false);
   const [include, setInclude] = useState(false);
   const preview = plan && { ...plan, note: include ? plan.note : undefined };
-  const link = `${window.location.origin}${useHref('/join/' + group.inviteToken)}${preview ? invitePreview(preview) : ''}`;
+  const address = useBranch(review ? plan?.pin : undefined);
+  const link = `${window.location.origin}${useHref('/join/' + group.inviteToken)}${preview ? invitePreview(preview, { room: group.id, host: group.host, address }) : ''}`;
   const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
 
   const input = useRef<HTMLInputElement>(null);
@@ -194,7 +196,7 @@ export function Invite({ group, compact, plan, updated }: { updated?: boolean; g
       {compact ? <button type="button" className="btn" aria-haspopup={preview && "dialog"} onClick={() => preview ? setReview(true) : share()}>
         <i className="ph ph-export" aria-hidden="true" />{updated ? 'Share updated invite' : typeof navigator.share === 'function' ? 'Invite friends' : 'Copy invite link'}
       </button> : <strong>Your group is open. Send this link to everyone coming:</strong>}
-      {review && preview && <SharePreview plan={preview} note={plan?.note} join
+      {review && preview && <SharePreview plan={preview} host={group.host} address={address} note={plan?.note} join
         toggle={value => { setInclude(value); setCopy('idle'); }} close={close}>
         <button className="btn primary" onClick={share}>{typeof navigator.share === 'function' ? 'Share invitation' : 'Copy link'}</button>
         {copy === 'copied' && <p role="status">Copied to clipboard</p>}
@@ -203,7 +205,7 @@ export function Invite({ group, compact, plan, updated }: { updated?: boolean; g
       {compact && !review && copy === 'manual' && <a className="meal-back" href={link}>Hold to copy invitation</a>}
       <label className="field" hidden={compact}>
         Invite link
-        <input ref={input} readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
+        <input ref={input} readOnly value={link} onFocus={e => e.currentTarget.select()} onClick={e => selectCopy(e.currentTarget)} />
       </label>
       {!compact && <div className="row start">
         <button type="button" className="btn small" onClick={copyLink}>Copy</button>

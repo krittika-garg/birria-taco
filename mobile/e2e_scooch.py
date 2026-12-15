@@ -123,7 +123,7 @@ def visit_post(page):
     expect(page.get_by_text('House special')).to_be_visible()
     page.get_by_label('Edit post').click()
     expect(page.get_by_label('Caption')).to_have_value('Order the special')
-    tap('Post')
+    tap('Save visit')
     page.wait_for_url('**/album/*')
     recap = page.url
     expect(page.get_by_label('Open photo 1')).to_be_visible()
@@ -313,7 +313,11 @@ def journey(page, origin):
     page.goto(origin + '/scooch/live/Plan')
     expect(page.get_by_role('button', name='Plan a meal')).to_be_visible()
     expect(page.get_by_text('Sunday dumplings')).to_have_count(0)
-    page.goto(origin + '/scooch/live/following')
+    for alias in ['following', 'FeedFollowing']:
+        page.goto(origin + '/scooch/live/' + alias)
+        page.wait_for_url('**/live/feed?following=1')
+        expect(page.get_by_label('Feed views').get_by_text('Following', exact=True)).to_have_attribute('aria-current', 'page')
+    page.get_by_label('Feed views').get_by_text('For you', exact=True).tap()
     page.wait_for_url('**/live/feed')
     expect(page.get_by_label('Feed views').get_by_role('link', name='Find friends')).to_be_visible()
     expect(page.get_by_text('Friday birria')).to_have_count(0)
@@ -508,7 +512,10 @@ def journey(page, origin):
     comments = page.get_by_label('Comments on Mango Bar').first
     comments.click()
     page.get_by_label('Add a comment').fill('Try the new menu')
+    page.reload()
+    expect(page.get_by_label('Add a comment')).to_have_value('Try the new menu')
     page.get_by_label('Close comments').click()
+    expect(page.get_by_role('dialog', name='Comments')).to_be_hidden()
     page.reload()
     comments.click()
     expect(page.get_by_label('Add a comment')).to_have_value('Try the new menu')

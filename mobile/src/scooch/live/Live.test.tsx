@@ -1,3 +1,4 @@
+import { guideLink } from './Guide';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -85,14 +86,13 @@ it('retries a failed feed without fixtures, loading only visible details on dema
   await userEvent.click(screen.getByText('Retry'));
   await screen.findByText('@alex');
   expect(await screen.findByText('Deli')).toBeVisible();
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual(expect.arrayContaining([
-    '/api/restaurants', '/api/rankings', '/api/taste-profile', '/api/predicted-score?restaurant_id=x',
-  ]));
-  expect(fetch).toHaveBeenCalledTimes(6);
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+    '/api/feed', '/api/feed', '/api/predicted-score?restaurant_id=x',
+  ]);
   await userEvent.click(screen.getByText('Taste match'));
   expect(await screen.findByText(/5 shared places/)).toBeVisible();
   expect(screen.getByText(/8.0\/10/)).toBeVisible();
-  expect(fetch).toHaveBeenCalledTimes(7);
+  expect(fetch).toHaveBeenCalledTimes(4);
 });
 
 it('shows only genuine following activity on a new account', async () => {
@@ -137,7 +137,7 @@ it.each([null, { source_url: 'https://cafe.test', checked_on: '2026-01-01', item
 });
 
 it.each([
-  ['Main', 'Feed'], ['FeedFollowing', 'Feed'], ['Meals', 'Meals'], ['Plan', 'Meals'],
+  ['Main', 'Feed'], ['following', 'Feed'], ['FeedFollowing', 'Feed'], ['Meals', 'Meals'], ['Plan', 'Meals'],
   ['Lists', 'Lists'], ['ListsWant', 'Lists'], ['Profile', 'You'], ['FindFriends', 'You'],
 ])('opens the live tab for the old /%s design link', async (alias, label) => {
   const fetch = open('/' + alias, {
@@ -148,6 +148,7 @@ it.each([
   await screen.findByRole('navigation', { name: 'Main' }, { timeout: 4000 });
   expect(document.querySelectorAll('.cr-tabbar')).toHaveLength(1);
   expect(document.querySelector('.cr-tab[aria-current]')).toHaveAccessibleName(label);
+  if (label === 'Feed') expect(document.querySelector('.feed-sections [aria-current]')).toHaveTextContent(alias === 'Main' ? 'For you' : 'Following');
   expect(fetch).toHaveBeenCalled();
   expect(fetch.mock.calls.every(([, init]) => init.method === 'GET')).toBe(true);
 });
@@ -242,9 +243,10 @@ it('opens the right list after manually saving a place for later', async () => {
   });
   const user = userEvent.setup();
   await user.click(await screen.findByText('Add a place manually'));
-  const name = screen.getByLabelText('Name');
+  const name = await screen.findByLabelText('Name');
   const city = screen.getByLabelText('City');
-  const submit = screen.getByRole('button', { name: 'Save' });
+  const submit = screen.getByRole('button', { name: 'Save as a different place' });
+  expect(screen.getByRole('link', { name: 'Open saved place' })).toHaveAttribute('href', '/scooch/live/saved/r2');
   expect(name).toHaveValue('Cafe');
   await user.clear(name);
   await user.type(name, '  ');
@@ -255,7 +257,7 @@ it('opens the right list after manually saving a place for later', async () => {
   await user.type(city, 'New York');
   expect(submit).toBeEnabled();
   await user.click(screen.getByLabelText('Want to try'));
-  await user.click(screen.getByText('Save'));
+  await user.click(submit);
   expect(await screen.findByRole('tab', { name: /Want to try/, selected: true })).toBeVisible();
   const save = fetch.mock.calls.find(([, request]) => request.method === 'POST')!;
   expect(JSON.parse(String(save[1].body))).toMatchObject({ name: 'Cafe', status: 'want_to_try' });
@@ -273,6 +275,7 @@ it('stays on the selected restaurant if a ranking cannot start', async () => {
   // The loading view also reports the failure. Check the recovered sheet.
   await waitFor(() => {
     expect(screen.getByText('How was it?')).toBeVisible();
+    expect(screen.getByRole('radio', { name: 'Would go back' })).toBeChecked();
     expect(screen.getByRole('alert')).toBeVisible();
     expect(screen.getByText('Cafe')).toBeVisible();
   });
@@ -457,4 +460,38 @@ it('keeps category filters independent of text search and retains overall rank p
   expect(screen.getByText('No matches')).toBeVisible();
   await user.click(screen.getByLabelText('Clear cuisine'));
   expect(screen.getByText('Cafe')).toBeVisible();
+});
+
+it('verifies shared dishes against each menu, tolerates a removed branch and keeps locally before saving to Lists', async () => {
+  const venue = { ...place, name: 'Cafe', _id: 'v2', address: '11 Main', neighborhood: null };
+  const fetch = open(guideLink('Sunday', [['v2', 'Toast'], ['v1', 'Fabricated'], ['removed']]), {
+    'GET /restaurants': { restaurants: [] },
+    'GET /venues/v2': { venue },
+    'GET /venues/v1': { venue: { ...venue, _id: 'v1', address: '1 Pearl' } },
+    'GET /venues/v2/menu': { menu: { items: [{ name: 'Toast' }] } },
+    'GET /venues/v1/menu': { menu: null },
+    'POST /restaurants': { restaurant: place },
+  });
+  await screen.findByText('Toast');
+  expect(screen.queryByText('Fabricated')).toBeNull();
+  expect(screen.getByText('Dish unavailable')).toBeVisible();
+  expect(screen.getByText(/1 unavailable/)).toBeVisible();
+  await userEvent.click(screen.getByText('Keep guide'));
+  await userEvent.click(screen.getByText('Kept on device'));
+  expect(fetch.mock.calls.every(([, init]) => init.method === 'GET')).toBe(true);
+  await userEvent.click(screen.getByLabelText('Save Cafe at 11 Main'));
+  expect(await screen.findByText('In Lists')).toHaveAttribute('href', '/scooch/live/saved/r2');
+  const payload = fetch.mock.calls.find(([, init]) => init.method === 'POST')?.[1].body;
+  expect(JSON.parse(String(payload))).toMatchObject({ venue_id: 'v2' });
+});
+
+it('recovers an incomplete guide from a fresh entry without venue reads or saving', async () => {
+  const fetch = open('/list?guide=1#guide=abc', {
+    'GET /restaurants': { restaurants: [] },
+  });
+  expect(await screen.findByRole('alert')).toHaveTextContent('incomplete');
+  expect(screen.getByLabelText('Custom lists')).toHaveAttribute('href', '/scooch/live/list?custom=all');
+  await userEvent.click(screen.getByRole('link', { name: 'Browse places' }));
+  expect(await screen.findByLabelText('Find the place')).toBeVisible();
+  expect(fetch.mock.calls.every(([url, init]) => !url.includes('/venues/') && init.method === 'GET')).toBe(true);
 });

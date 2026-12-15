@@ -134,7 +134,12 @@
 .rank-sheet .verdicts input { appearance: auto; width: 22px; height: 22px; margin: 0; accent-color: var(--plate-blue); }
 .sc .rank-sheet .duel button { border-radius: 16px; background: var(--surface-2); aspect-ratio: auto; display: flex; flex-direction: column; text-align: left; }
 .sc .rank-sheet .duel .cr-photo { display: none; }
-.sc .rank-sheet .duel .cr-photo:has(img) { display: block; position: relative; width: 100%; height: auto; aspect-ratio: 1; }
+.sc .rank-sheet .duel:has(img) .cr-photo {
+  position: relative; display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 1; background: var(--plate-blue-soft);
+}
+.sc .rank-sheet .duel:has(img) .cr-photo::before {
+  content: attr(data-initial); font: 600 58px/1 var(--font-serif); color: var(--plate-blue);
+}
 .duel-name { padding: 12px; display: grid; gap: 4px; overflow-wrap: anywhere; }
 .duel-name small { color: var(--label-2); }
 .rank-sheet .duel button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--plate-blue); opacity: 1; }
@@ -202,3 +207,5 @@
 .list-cuisine:focus-within { outline: 2px solid var(--plate-blue); border-radius: 10px; }
 .sc .my-lists .ql-search:has(.clear-cuisine) { margin-bottom: 34px; position: relative; }
 .sc .my-lists .clear-cuisine { position: absolute; left: 0; top: 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 16px; font-weight: 600; color: var(--plate-blue); }
+.place-monogram { position: absolute; right: 8px; bottom: -0.22em; font: 600 220px/1 var(--font-serif); color: var(--plate-blue); opacity: .08; }
+.place-cover:has(img[data-loaded]) .place-monogram { display: none; }

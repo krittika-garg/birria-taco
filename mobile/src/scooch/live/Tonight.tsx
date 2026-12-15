@@ -68,7 +68,7 @@ function Composer({ place, cancel, keep }: {
   return <>
     <div className="idea-poster">
       {photo ? <img alt="Your photo" src={photo}/> : <Photo id={place.id} dish={place.dish} link={false} priority />}
-      <div><b>{place.name}</b><small>{place.address}</small></div>
+      <div>{place.dish && <p>{place.dish}</p>}<b>{place.name}</b><small>{place.address}</small></div>
     </div>
     <div className="idea-edit">
       <button onClick={cancel}>Change place</button>
@@ -97,7 +97,7 @@ function Kept({ idea, remove }: { idea: Idea; remove: () => boolean }) {
   const confirm = useRef<HTMLDialogElement>(null);
   const review = useRef<HTMLDialogElement>(null);
   const [notice, say] = useState('');
-  const body = [idea.question, idea.name, idea.address].join('\n');
+  const body = [idea.question, idea.dish, idea.name, idea.address].filter(Boolean).join('\n');
   function active() {
     const valid = getSession()?.username === owner && tonight(owner)?.until === idea.until;
     if (!valid) say('Idea no longer available.');
@@ -124,8 +124,8 @@ function Kept({ idea, remove }: { idea: Idea; remove: () => boolean }) {
       {idea.photo ? <img src={idea.photo} alt="Your photo" /> : <Photo id={idea.id} dish={idea.dish} link={false} priority />}
       <div>
         <b>{idea.question}</b>
-        <Link to={'/venue/' + encodeURIComponent(idea.id)} state={origin}>
-          <i className="ph ph-map-pin" /><span>{idea.name}<small>{idea.address}</small></span>
+        <Link to={'/venue/' + encodeURIComponent(idea.id)} state={{ ...origin, dish: idea.dish }}>
+          <i className="ph ph-map-pin" /><span>{idea.dish && <strong>{idea.dish} · </strong>}{idea.name}<small>{idea.address}</small></span>
         </Link>
       </div>
     </div>

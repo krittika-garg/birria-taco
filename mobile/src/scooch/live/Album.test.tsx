@@ -7,7 +7,7 @@ import { AuthProvider } from '../../auth/AuthContext';
 import { Album } from './Album';
 import { MealAlbumLink } from './MealAlbumLink';
 import { getPost, getPosts, type DevicePost } from './postStore';
-import { getVenue } from '../../api/endpoints';
+import { getRankings, getVenue, listRestaurants } from '../../api/endpoints';
 
 vi.mock('./postStore');
 vi.mock('../../api/endpoints');
@@ -25,6 +25,8 @@ function open(path = '/album/v1', alias?: string) {
 beforeEach(() => {
   vi.resetAllMocks();
   setSession({ username: 'sam', accessToken: 'token', refreshToken: 'token' });
+  vi.mocked(getRankings).mockResolvedValue([]);
+  vi.mocked(listRestaurants).mockResolvedValue([{ _id: 's2', name: 'Cafe', city: 'New York', status: 'visited', cuisine: '', rating: null, notes: '' }]);
   vi.mocked(getVenue).mockRejectedValue(new Error('offline'));
 });
 
@@ -42,7 +44,7 @@ it('uses exact venue and personal saved IDs even when the address is offline', a
   expect(await screen.findByText('Cafe')).toHaveAttribute('href', '/venue/branch2');
   expect(screen.getByText('Plan again')).toHaveAttribute('href', '/groups?plan=1&name=Cafe&venue=branch2&saved=s2');
   expect(screen.getByText('View meal')).toHaveAttribute('href', '/groups/m1');
-  expect(screen.getByText('Rank it')).toHaveAttribute('href', '/rank?id=s2');
+  expect(await screen.findByText('Rank it')).toHaveAttribute('href', '/rank?id=s2');
   expect(screen.queryByText('Private reply')).toBeNull();
   expect(screen.queryByText('Make a card')).toBeNull();
 });
@@ -77,4 +79,13 @@ it('retains a pre-join dinner under its promoted meal ID', async () => {
   open('/groups/m1', 'invite-old');
   expect(await screen.findByRole('link', { name: 'View recap' })).toHaveAttribute('href', '/album/v1');
   expect(screen.queryByText('Log this meal')).toBeNull();
+});
+
+it('keeps the album usable when the restaurant has already been ranked', async () => {
+  vi.mocked(getPost).mockResolvedValue(visit);
+  vi.mocked(getRankings).mockResolvedValue([{ restaurant_id: 's2', bucket: 'liked', score: 8, ranked_at: visit.date }]);
+  open();
+  await screen.findByText('View meal');
+  expect(getRankings).toHaveBeenCalled();
+  expect(screen.queryByText('Rank it')).toBeNull();
 });

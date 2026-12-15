@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { returnTo } from '../../auth/returnTo';
 
 function parent(from: string | null, directory: boolean, feed: boolean) {
+  if (!directory && from?.startsWith('/friends?user=')) return [from, 'Profile'];
   if (directory) return ['/friends', 'Friends'];
   if (from === '/me') return [from, 'You'];
   if (from === '/tonight') return [from, 'Tonight'];

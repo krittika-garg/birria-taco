@@ -14,24 +14,26 @@ export function ShareChange({ plan }: { plan: Plan }) {
   const [include, setInclude] = useState(false);
   const close = useCallback(() => { setOpen(false); setInclude(false); }, []);
   const path = useHref('/join/update');
+  const host = useAuth().session?.username;
   // Never send a private saved ID, the guest checklist or a join token in an itinerary.
   const pin = plan.winner ? plan.winningPin ?? { name: plan.winner } : plan.pin;
   const preview = { ...plan, fixed: !!plan.winner || plan.fixed, pin, note: include ? plan.note : undefined };
-  const link = plan.reference ? location.origin + path + invitePreview(preview) : undefined;
+  const street = useBranch(open ? pin : undefined);
+  const link = plan.reference ? location.origin + path + invitePreview(preview,
+    host && plan.hosting ? { room: plan.id, host, address: street } : undefined) : undefined;
   const label = plan.cancelled ? 'Share cancellation' : 'Share update';
   const text = [(plan.cancelled ? 'Cancelled · ' : 'Updated · ') + mealTitle(plan), whenLabel(plan.when), pin.name, link ?? preview.note];
   return <>
     <button className="meal-more" aria-haspopup="dialog" onClick={() => setOpen(true)}><i className="ph ph-export" />{label}</button>
-    {open && <SharePreview plan={preview} note={plan.note} toggle={setInclude} close={close}>
+    {open && <SharePreview plan={preview} host={host} address={street} note={plan.note} toggle={setInclude} close={close}>
       <ShareText key={link} label={link ? 'Share link' : 'Share message'} text={text.filter(Boolean).join('\n')} />
     </SharePreview>}
   </>;
 }
 
-export function SharePreview({ plan, note, toggle, close, join, children }: {
-  plan: Plan; note?: string; toggle: (include: boolean) => void; close: () => void; join?: boolean; children: React.ReactNode;
+export function SharePreview({ plan, host, address, note, toggle, close, join, children }: {
+  plan: Plan; host?: string; address?: string; note?: string; toggle: (include: boolean) => void; close: () => void; join?: boolean; children: React.ReactNode;
 }) {
-  const address = useBranch(plan.pin);
   return <GroupSheet heading={join ? 'Invite preview' : plan.cancelled ? 'Cancellation' : 'Meal update'} cover={plan.cover} close={close}>
     <div className="meal-scroll meal-tools">
       <h2>{mealTitle(plan)}</h2>
@@ -40,7 +42,7 @@ export function SharePreview({ plan, note, toggle, close, join, children }: {
       {address && <p className="meal-note">{address}</p>}
       {note && <label className="meal-extra"><input type="checkbox" checked={!!plan.note} onChange={e => toggle(e.target.checked)} />
         Include note · {note}</label>}
-      <p className="meal-note">{join ? 'Anyone with this link can see the details and join while it’s open. Your private checklist stays here.' :
+      <p className="meal-note">{host && <>Includes @{host}. </>}{join ? 'Anyone with the link can reply or join while it’s open. Your checklist stays private.' :
         'Anyone can forward these details. They won’t grant group access.'}</p>
       {children}
     </div>
@@ -133,9 +135,10 @@ export function DinnerTools({ plan, name, address, save, members, alternatives }
   const booking = table === 'walk-in' ? 'Walking in' : table ? 'Booked for ' + table : 'Get a table';
   const replies = books(user)[plan.id] ?? {};
   const coming = Object.entries(replies).filter(([guest, reply]) =>
-    (!members || members.includes(guest)) && reply.schedule === (plan.schedule ?? 0) && reply.choice === 'Going');
-  const extras = coming.filter(([, r]) => r.plus).length;
-  const partySize = 1 + coming.length;
+    (reply.guest || !members || members.includes(guest)) && reply.schedule === (plan.schedule ?? 0) && reply.choice === 'Going');
+  const included = coming.filter(([, r]) => r.plus && r.counted).length;
+  const extras = coming.filter(([, r]) => r.plus && !r.counted).length;
+  const partySize = 1 + coming.length + included;
   const query = new URLSearchParams({ q: [name, address, 'reservations'].filter(Boolean).join(' ') });
   function commit(next: Plan) {
     if (save(next)) history.back();
@@ -177,7 +180,7 @@ export function DinnerTools({ plan, name, address, save, members, alternatives }
         <p>{time}{address && <><br />{address}</>}</p>
         {failed && <p role="alert">Couldn’t save here. Try again.</p>}
         {step === 'book' && <>
-          <p className="meal-note">{partySize} going including you{extras ? ' · ' + extras + ' extra ' + (extras === 1 ? 'seat' : 'seats') + ' requested' : ''}. Check access and dietary needs with the restaurant.</p>
+          <p className="meal-note">{partySize} going including you{included ? ' · ' + included + ' guest ' + (included === 1 ? 'seat' : 'seats') + ' included' : ''}{extras ? ' · ' + extras + ' extra ' + (extras === 1 ? 'seat' : 'seats') + ' requested' : ''}. Check access and dietary needs with the restaurant.</p>
           <a className="btn primary" href={'https://www.google.com/search?' + query} target="_blank" rel="noreferrer"
             onClick={() => setStep('return')}>Find booking options<i className="ph ph-arrow-up-right" /></a>
         </>}

@@ -270,6 +270,19 @@ describe('the host’s table', () => {
     localStorage.removeItem('scooch.replies.anu');
   });
 
+  it('counts approved seats for current replies and excludes earlier requests', async () => {
+    const user = userEvent.setup();
+    const choice = { choice: 'Going', plus: true, counted: true, schedule: 0 };
+    localStorage.setItem('scooch.replies.anu', JSON.stringify({
+      g1: { '~guest': { ...choice, guest: 'Sam' }, previous: { ...choice, schedule: 1 } },
+    }));
+    render(<AuthProvider><MemoryRouter><DinnerTools plan={dinner} name="Semma" save={() => true} /></MemoryRouter></AuthProvider>);
+    await user.click(screen.getByText('Get a table'));
+    await user.click(screen.getByText('I booked it'));
+    expect(screen.getByText('3 seats')).toBeVisible();
+    localStorage.removeItem('scooch.replies.anu');
+  });
+
   it('moves to the chosen street and clears a previous booking without mutating a server decision', async () => {
     const user = userEvent.setup();
     const save = vi.fn(() => true);
@@ -349,6 +362,9 @@ it('resumes just this account’s unsent meal with changed guests, selected dish
   await userEvent.click(await screen.findByText('Cafe'));
   expect(await screen.findByText('20 East St')).toBeVisible();
   expect(screen.getByLabelText('Note for guests')).toHaveValue('Window');
+  expect(screen.getByText('Margherita')).toBeVisible();
+  await userEvent.clear(screen.getByLabelText('Where'));
+  expect(screen.queryByText('Margherita')).toBeNull();
   expect(mocked.createGroup).not.toHaveBeenCalled();
   await userEvent.click(screen.getByLabelText('Close'));
   await userEvent.click(screen.getByText('Discard'));

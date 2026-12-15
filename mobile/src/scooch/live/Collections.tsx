@@ -4,17 +4,18 @@ import type { Restaurant } from '../../api/endpoints';
 import { useAuth } from '../../auth/useAuth';
 import { dismissPanel } from './useNavigationMotion';
 import { Branch, ambiguous } from './Branch';
+import { parseGuide, SendGuide } from './Guide';
 import { Photo } from './Photo';
 import { placeActions } from './placeActions';
 
-export type Collection = { id: string; name: string; note?: string; ids: string[] };
+export type Collection = { id: string; name: string; note?: string; guide?: string; ids: string[] };
 const index = '/list?custom=all';
 const url = (id: string) => '/list?custom=' + encodeURIComponent(id);
 
 function read(key: string): Collection[] | null {
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? '[]');
-    if (Array.isArray(data) && data.every(c => typeof c?.id === 'string' && typeof c.name === 'string' &&
+    if (Array.isArray(data) && data.every(c => typeof c?.id === 'string' && typeof c.name === 'string' && (c.guide == null || (typeof c.guide === 'string' && parseGuide(c.guide))) &&
       (c.note == null || typeof c.note === 'string') && Array.isArray(c.ids) && c.ids.every((x: unknown) => typeof x === 'string'))) return data;
   } catch { /* A denied or invalid store must never be overwritten. */ }
   return null;
@@ -42,7 +43,7 @@ function ListEditor({ store, current, places, place, close, start }: {
 }) {
   const navigate = useNavigate();
   const dialog = useRef<HTMLDialogElement>(null);
-  const items = store.items!;
+  const items = store.items!.filter(c => !c.guide);
   const [name, type] = useState(current?.name ?? '');
   const [note, annotate] = useState(current?.note ?? '');
   const [term, search] = useState('');
@@ -87,7 +88,7 @@ function ListEditor({ store, current, places, place, close, start }: {
         path = url(id);
       }
     }
-    const issue = store.save(next);
+    const issue = store.save([...next, ...store.items!.filter(c => c.guide)]);
     confirm.current?.close();
     if (issue) return fail(issue);
     dialog.current?.close();
@@ -170,7 +171,7 @@ export function Collections({ store, places, current }: { store: Store; places: 
       <button onClick={() => edit([])} aria-haspopup="dialog">{current ? 'Edit list' : 'New list'}</button>
     </header>
     {current?.note && <p className="collection-note">{current.note}</p>}
-    {current && <small>Only on this device</small>}
+    {current && rows && <SendGuide rows={rows} />}
     {rows ? <>
       {!rows.length && <p>No places yet. Edit this list to add saved places.</p>}
       {rows.map(r => <div className="cr-row" key={r._id}>
@@ -192,6 +193,14 @@ export function Collections({ store, places, current }: { store: Store; places: 
         </button>)}
       </> : <p>Group saved places and past visits for a night out.</p>)}
       {store.items.map(c => {
+        if (c.guide) {
+          const picks = parseGuide(c.guide)!.items;
+          return <Link key={c.id} className="cr-row guide-link" to={'/list?guide=1' + c.guide}>
+            <span className="list-cover" aria-hidden="true">{picks.slice(0, 2).map(([id, dish]) =>
+              <span key={id} className="spot-thumb" data-letter={c.name[0]}><Photo id={id} dish={dish} link={false} food size={50} /></span>)}</span>
+            <span className="cr-grow">{c.name}<small>Shared guide · {picks.length} {picks.length === 1 ? 'place' : 'places'}</small></span>
+            <i className="ph ph-caret-right" /></Link>;
+        }
         const list = members(c);
         return <Link className="cr-row" to={url(c.id)} key={c.id}>
           <Cover places={list} />

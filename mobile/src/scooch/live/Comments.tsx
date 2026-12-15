@@ -1,3 +1,4 @@
+import { CopyText } from './CopyText';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { flushSync } from 'react-dom';
@@ -9,23 +10,32 @@ import './comments.css';
 type Props = {
   children: ReactNode; owner?: string; subject?: string; initial?: SavedMessage[]; draft?: Draft;
   save?: (change: Change) => Promise<SavedMessage[]>; write?: (draft?: Draft) => void;
-  startOpen?: boolean; target?: string; onDismiss?: () => void; plan?: ReactNode; privateVisit?: boolean;
+  onOpen?: () => void; startOpen?: boolean; target?: string; onDismiss?: () => void; plan?: ReactNode; privateVisit?: boolean;
 };
 
-export function LiveComments(props: Props) {
-  const { state } = useLocation();
+export function LiveComments({ thread, ...props }: Props & { thread: string }) {
+  const { state, pathname, search } = useLocation();
   const navigate = useNavigate();
-  return <Comments {...props} startOpen={state?.comments} target={state?.commentId} onDismiss={() => {
-    props.onDismiss?.();
-    if (state?.comments && state.returnBack) navigate(-1);
-  }} />;
+  // Native dialogs do not consume browser Back on iOS. Retain only the thread
+  // identity in history so returning from planning restores the same discussion.
+  const here = state?.thread === thread && state.owner === props.owner;
+  return <Comments {...props} startOpen={!!state?.comments || here} target={state?.commentId}
+    onOpen={() => navigate({ pathname, search }, { state: { ...state, thread, owner: props.owner }, preventScrollReset: true })}
+    onDismiss={() => {
+      props.onDismiss?.();
+      if (here || (state?.comments && state.returnBack)) navigate(-1);
+    }} />;
 }
 
 // The catalogue uses the same controls in memory, without reading a signed-in account.
 export function Comments(props: Props) {
   const { startOpen, initial, save, subject, onDismiss } = props;
-  const [open, show] = useState<'tap' | 'key' | null>(startOpen ? 'key' : null);
-  const launch = (e: { detail: number }) => show(e.detail ? 'tap' : 'key');
+  const [mode, show] = useState<'tap' | 'key' | null>(null);
+  const open = props.onOpen ? (startOpen ? mode ?? 'key' : null) : mode;
+  function launch(e: { detail: number }) {
+    props.onOpen?.();
+    show(e.detail ? 'tap' : 'key');
+  }
   const [rows, update] = useState(() => messages(initial ?? []));
   const [draft, setDraft] = useState<Draft>(props.draft ?? { text: '' });
   const [blocked, setBlocked] = useState(false);
@@ -181,7 +191,7 @@ function Sheet({ tapped, rows, owner, children, close, update, blocked, privateV
         </button>
         </>}
       </header>
-      <section ref={scroll} hidden={!!menu} aria-live="polite">
+      <section ref={scroll} tabIndex={0} aria-label="Thread" hidden={!!menu} aria-live="polite">
         <div className="thread-context">{children}</div>
         <Conversation rows={rows} active={active} owner={owner ?? 'You'} act={act} disabled={busy || !!draft.edit || !!menu} />
       </section>
@@ -190,7 +200,7 @@ function Sheet({ tapped, rows, owner, children, close, update, blocked, privateV
           {undo && <button disabled={busy} onClick={() => commit({ type: 'restore', row: undo })}>Undo</button>}
         </div>}
       {menu && selected ? <div className="thread-options">
-        {menu.mode === 'copy' ? <textarea readOnly aria-label="Copy this comment" value={selected.text} onFocus={e => e.target.select()} /> :
+        {menu.mode === 'copy' ? <CopyText label="Copy this comment" text={selected.text} /> :
           <blockquote>{selected.text}</blockquote>}
         {menu.mode === 'more' ? <>
           <button onClick={() => act(selected, 'reply')}><i className="ph ph-arrow-bend-up-left" aria-hidden="true" />Reply</button>

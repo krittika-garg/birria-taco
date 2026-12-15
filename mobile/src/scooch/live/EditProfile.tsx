@@ -47,7 +47,14 @@ export function EditProfile({ username, details, onSave }: {
   const close = () => dismissPanel(panel.current);
   const dirty = draft.name.trim() !== details.name || draft.bio.trim() !== details.bio || draft.photo !== details.photo;
   const cancel = () => dirty ? confirm.current?.showModal() : close();
-  const open = () => { set(details); fail(''); panel.current?.showModal(); };
+  const changed = (current: Details) => current.name !== details.name || current.bio !== details.bio || current.photo !== details.photo;
+  const open = () => {
+    const latest = readDetails(username);
+    if (changed(latest)) onSave(latest);
+    set(latest);
+    fail('');
+    panel.current?.showModal();
+  };
   async function choose(file: File) {
     fail('');
     pending(true);
@@ -60,6 +67,10 @@ export function EditProfile({ username, details, onSave }: {
   function save() {
     const next = { ...draft, name: draft.name.trim(), bio: draft.bio.trim() };
     try {
+      if (changed(readDetails(username))) {
+        fail('This profile changed in another tab. Close and reopen to review it.');
+        return;
+      }
       const key = 'scooch.profile.' + username;
       if (next.name || next.bio || next.photo) localStorage.setItem(key, JSON.stringify(next));
       else localStorage.removeItem(key);
@@ -69,7 +80,10 @@ export function EditProfile({ username, details, onSave }: {
   }
   return <>
     <button className="btn edit-profile" aria-haspopup="dialog" onClick={open}>Edit profile</button>
-    <dialog className="venue-panel profile-editor" ref={panel} aria-labelledby="edit-title"
+    <dialog className="venue-panel profile-editor" ref={panel} aria-labelledby="edit-title" closedby="any"
+      onClick={e => {
+        if (!busy && e.target === e.currentTarget && e.clientY < e.currentTarget.getBoundingClientRect().top) cancel();
+      }}
       onCancel={e => { e.preventDefault(); if (!busy) cancel(); }}>
       <form onSubmit={e => { e.preventDefault(); if (!busy && dirty) save(); }}>
         <header>

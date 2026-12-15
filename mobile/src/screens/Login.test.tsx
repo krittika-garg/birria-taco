@@ -205,6 +205,15 @@ describe('live signup', () => {
     expect(mocked.joinGroup).not.toHaveBeenCalled();
   });
 
+  it('returns to a shared guide without revealing its fragment on the login screen', async () => {
+    const from = '/list?guide=1#guide=WyJQaXp6YSIsW1sidjEiXV1d';
+    renderLogin({ from }, true);
+    expect(screen.getByText(/shared dining guide/)).toBeVisible();
+    expect(screen.queryByText(/WyJQaXp6/)).toBeNull();
+    await signUp();
+    expect(await screen.findByTestId('where')).toHaveTextContent(from);
+  });
+
   it('keeps a pending reply while changing accounts without exposing its contents', async () => {
     const from = '/groups/abc#reply=maya&answer=Going&plus=1&schedule=123';
     renderLogin({ from }, true);

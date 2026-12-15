@@ -12,11 +12,12 @@ export function Login({ live }: { live?: boolean }) {
   const { session, logIn, signUp } = useAuth();
   const from = returnTo(useLocation().state);
   const invite = from?.startsWith('/join/') ? from : null;
+  const guide = live && from?.startsWith('/list?guide=1#guide=');
   const reply = live && from?.startsWith('/groups/') && from.includes('#reply=');
   const person = live && from?.startsWith('/friends?') && new URLSearchParams(from.split('?')[1]).get('user');
   const referral = person && /^[a-zA-Z0-9_-]{3,30}$/.test(person) ? person : null;
   const meal = live && invite ? readInvite(new URL(invite, 'https://app.invalid').hash) : undefined;
-  const [welcome, showWelcome] = useState(live && !invite && !reply);
+  const [welcome, showWelcome] = useState(live && !invite && !reply && !guide);
   const [visible, reveal] = useState(false);
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const handle = useRef<HTMLInputElement>(null);
@@ -97,6 +98,7 @@ export function Login({ live }: { live?: boolean }) {
       </> : live ? <button className="cr-icon-btn" aria-label="Back" disabled={busy} onClick={() => { setError(''); setIssue(''); setPassword(''); reveal(false); showWelcome(true); }}>
         <i className="ph ph-caret-left cr-ico" aria-hidden="true" />
       </button> : <p className="muted">Rank where you eat. Leave crumbs for your friends.</p>}
+      {guide && <p className="muted">Open a shared dining guide. You choose what to save.</p>}
       {reply && <p className="muted">Sign in as the host to review this reply.</p>}
       {referral && <p className="muted">Continue to @{referral}’s profile</p>}
       <form onSubmit={submit} className="stack">

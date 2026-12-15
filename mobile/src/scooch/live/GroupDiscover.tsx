@@ -125,7 +125,7 @@ function Discover({ group, initial, user, back }: { group: Group; initial: Votes
       {winner && !plan?.cancelled && <div className="meal-cover">
         <Cover index={plan?.cover ?? defaultCover(id)} venue={plan?.winningPin?.venue ?? votes.decision?.restaurantId} />
       </div>}
-      <h1 role="status">{plan?.cancelled ? 'Meal cancelled.' : winner ? 'The table picked ' + winner + '.' :
+      <h1 role="status">{plan?.cancelled ? 'Meal cancelled.' : winner ? 'Meeting at ' + winner + '.' :
         expired ? 'Voting has closed.' : paused}</h1>
       {plan && winner && !plan.cancelled && <time dateTime={plan.when}>{whenLabel(plan.when)}</time>}
       <button className="cr-btn cr-btn--primary" onClick={back}>Back to meal</button>

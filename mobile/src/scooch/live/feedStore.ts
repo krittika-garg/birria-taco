@@ -3,7 +3,10 @@ import { useEffect } from 'react';
 import type { getFeed } from '../../api/endpoints';
 
 export type RankingEvent = Awaited<ReturnType<typeof getFeed>>[number];
+// Preserve the choice at the time of each action, independent of later carousel positions.
+export type Choice = { dish?: string; venue?: string; address?: string };
 export type Reaction = RankingEvent & {
+  bookmark?: Choice; favorite?: Choice;
   name: string; saved: boolean; liked: boolean; comments: SavedMessage[]; draft?: Draft; updatedAt: number;
 };
 
@@ -14,10 +17,16 @@ export const eventKey = ({ user, restaurantId, rankedAt }: RankingEvent) =>
 export const feedItem = (event: RankingEvent) => '/feed?item=' + encodeURIComponent(eventKey(event));
 const store = (owner: string) => 'scooch:feed:' + owner;
 
+function validChoice(value?: Choice) {
+  return value === undefined || (!!value && typeof value === 'object' &&
+    [value.dish, value.venue, value.address].every(field => field === undefined || typeof field === 'string'));
+}
+
 export function readReactions(owner: string): Reaction[] {
   try {
     const rows = JSON.parse(localStorage.getItem(store(owner)) ?? '[]');
     return Array.isArray(rows) ? rows.filter(r => typeof r?.name === 'string' && typeof r?.user === 'string' &&
+      validChoice(r.bookmark) && validChoice(r.favorite) &&
       Array.isArray(r.comments) && r.comments.every((m: SavedMessage) =>
         typeof m === 'string' || (typeof m?.text === 'string' && typeof m.id === 'string')) &&
       (!r.draft || validDraft(r.draft))) : [];
@@ -25,7 +34,7 @@ export function readReactions(owner: string): Reaction[] {
 }
 
 export function updateReaction(owner: string, event: RankingEvent, name: string,
-  change: Partial<Pick<Reaction, 'saved' | 'liked' | 'comments' | 'draft'>>) {
+  change: Partial<Pick<Reaction, 'saved' | 'liked' | 'comments' | 'draft' | 'bookmark' | 'favorite'>>) {
   const records = readReactions(owner);
   const key = eventKey(event);
   const existing = records.find(row => eventKey(row) === key);

@@ -6,8 +6,8 @@ import { Tabs } from './Tabs';
 import { dismissPanel } from './useNavigationMotion';
 
 function Location() {
-  const { pathname, search, state } = useLocation();
-  return <main>{pathname + search} {state?.mapKey}</main>;
+  const { pathname, search, hash, state } = useLocation();
+  return <main>{pathname + search + hash} {state?.mapKey}</main>;
 }
 
 function open(path: string, tab?: string) {
@@ -98,4 +98,15 @@ it('restores Picks after thumbnails above the tapped row gain height', async () 
   restored.prepend(new Image());
   await waitFor(() => expect(restored.scrollTop).toBe(606));
   expect(screen.getByText('Restaurant')).toHaveFocus();
+});
+
+it('keeps the shared guide fragment through a tab change and map dismissal', async () => {
+  open('/list?guide=1&map=1#guide=sample');
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('link', { name: 'You' }));
+  const lists = screen.getByRole('link', { name: 'Lists' });
+  await user.click(lists);
+  expect(screen.getByRole('main')).toHaveTextContent('/list?guide=1&map=1#guide=sample map1');
+  await user.click(lists);
+  expect(screen.getByRole('main')).toHaveTextContent('/list?guide=1#guide=sample');
 });

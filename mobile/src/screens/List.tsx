@@ -98,7 +98,7 @@ export function List() {
   );
 }
 
-export function AddForm({ onAdded, initial, live }: { live?: boolean; onAdded: (status: Status) => void; initial?: string }) {
+export function AddForm({ onAdded, initial, live, saved }: { saved?: Restaurant[]; live?: boolean; onAdded: (status: Status) => void; initial?: string }) {
   const [name, setName] = useState(initial ?? '');
   const [saving, setSaving] = useState(false);
   const [city, setCity] = useState('New York');
@@ -108,6 +108,9 @@ export function AddForm({ onAdded, initial, live }: { live?: boolean; onAdded: (
   // Search the catalog by default; manual entry is the fallback.
   const [manual, setManual] = useState(initial !== undefined);
   const [venue, setVenue] = useState<Venue | null>(null);
+
+  const duplicate = manual && saved?.find(r => r.name.toLowerCase() === name.trim().toLowerCase() &&
+    r.city.toLowerCase() === city.trim().toLowerCase());
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -150,8 +153,12 @@ export function AddForm({ onAdded, initial, live }: { live?: boolean; onAdded: (
         <label><input type="radio" name="visit-status" checked={status === 'visited'} onChange={() => setStatus('visited')} /> Been there</label>
         <label><input type="radio" name="visit-status" checked={status === 'want_to_try'} onChange={() => setStatus('want_to_try')} /> Want to try</label>
       </fieldset>}
+      {duplicate && <div role="status">
+        You already saved {duplicate.name} in {duplicate.city}.
+        <Link className="cr-btn" state={{ returnBack: true, tab: 'search' }} to={'/saved/' + encodeURIComponent(duplicate._id)}>Open saved place</Link>
+      </div>}
       {error && <p role="alert" className="error">{error}</p>}
-      {(venue || manual) && <button className="btn primary" disabled={saving || (!venue && (!name.trim() || !city.trim()))}>{saving ? 'Saving…' : 'Save'}</button>}
+      {(venue || manual) && <button className="btn primary" disabled={saving || (!venue && (!name.trim() || !city.trim()))}>{saving ? 'Saving…' : duplicate ? 'Save as a different place' : 'Save'}</button>}
     </form>
   );
 }

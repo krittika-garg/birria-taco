@@ -277,6 +277,7 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
 }) {
   const user = useAuth().session!.username;
   const navigate = useNavigate();
+  const [baseline] = useState(() => existing && JSON.stringify(plans(user).find(p => p.id === existing)));
   const draft = edit ?? repeat;
   const [customTitle, setTitle] = useState(resume?.title ?? (draft && mealTitle(draft)));
   const [fixed, setFixed] = useState(resume?.fixed ?? (draft ? !!(draft.winner || draft.fixed) : !!initial.venue));
@@ -313,6 +314,8 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
     if (!(Date.parse(when) > Date.now())) return setError('Choose a future time.');
     const details = { title: title.trim(), when: new Date(when).toISOString(), cover, guests,
       note: note.trim(), fixed: fixed && !!pin.name.trim(), pin: { ...pin, name: pin.name.trim() } };
+    if (existing && baseline !== JSON.stringify(plans(user).find(p => p.id === existing)))
+      return setError('This meal changed elsewhere. Close and reopen it before editing.');
     if (existing && !edit && saved) {
       const added = { ...details, id: existing, hosting: true, reference: mealReference() };
       if (!remember(user, added)) return setError('Couldn’t save changes on this device.');
@@ -322,10 +325,13 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
       return;
     }
     if (edit && saved) {
+      if (!dirty) return dismiss();
+      if (edit.winner) details.fixed = !!edit.fixed;
       const moved = details.when !== edit.when || details.pin.name !== edit.pin.name ||
         edit.pin.venue !== details.pin.venue || !!edit.fixed !== details.fixed;
+      const shared = moved || details.title !== edit.title || cover !== edit.cover || details.note !== (edit.note ?? '');
       const changed = { ...edit, ...details, reference: edit.reference ?? mealReference(),
-        table: moved ? undefined : edit.table, revision: (edit.revision ?? 0) + 1,
+        table: moved ? undefined : edit.table, revision: (edit.revision ?? 0) + Number(shared),
         schedule: (edit.schedule ?? 0) + Number(moved) };
       if (!remember(user, changed)) return setError('Couldn’t save changes on this device.');
       saved(changed);
@@ -384,6 +390,7 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
               <i className="ph ph-bookmark-simple" />Lists
             </button>
           </div>
+          {pin.dish && <p className="meal-intended">{pin.dish}</p>}
           {pin.name.trim() && <button type="button" className="meal-branch" aria-expanded={picker === 'branch'}
             onClick={() => pick(picker === 'branch' ? undefined : 'branch')}>
             <span>{address || 'Choose a street address'}</span><i className="ph ph-caret-down" />
@@ -433,21 +440,25 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
 
 // Supply the share preview without sending draft names to the server. The
 // fragment is user-controlled, never a source of permissions or a decision.
-export function invitePreview(plan: Plan) {
+export function invitePreview(plan: Plan, handoff?: { room: string; host: string; address?: string }) {
   const bytes = new TextEncoder().encode(JSON.stringify([plan.title, plan.when, plan.cover, plan.pin.name, plan.pin.venue,
-    plan.fixed, plan.note, plan.revision, plan.schedule, plan.reference, plan.moved, plan.cancelled]));
+    plan.fixed, plan.note, plan.revision, plan.schedule, plan.reference, plan.moved, plan.cancelled, handoff]));
   return '#meal=' + btoa(String.fromCharCode(...bytes));
 }
 
-export function readInvite(hash: string): Omit<Plan, 'id'> | undefined {
+export type Invitation = Omit<Plan, 'id'> & { handoff?: { room: string; host: string; address?: string } };
+export function readInvite(hash: string): Invitation | undefined {
   if (!hash.startsWith('#meal=') || hash.length > 4096) return;
   try {
     const bytes = Uint8Array.from(atob(hash.slice(6)), c => c.charCodeAt(0));
-    const [title, when, cover, name, venue, fixed, note, revision, schedule, reference, moved, cancelled] = JSON.parse(new TextDecoder().decode(bytes));
+    const [title, when, cover, name, venue, fixed, note, revision, schedule, reference, moved, cancelled, transfer] = JSON.parse(new TextDecoder().decode(bytes));
     if (typeof title !== 'string' || !title.trim() || title.length > 60 || typeof name !== 'string' ||
         name.length > 100 || !Number.isInteger(cover) || !covers[cover] ||
         typeof when !== 'string' || new Date(when).toISOString() !== when) return;
-    return { title, when, cover, fixed: fixed === true && !!name.trim() || undefined,
+    const handoff = typeof transfer?.room === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(transfer.room) &&
+      typeof transfer.host === 'string' && /^[a-zA-Z0-9_-]{3,30}$/.test(transfer.host) ?
+      { room: transfer.room, host: transfer.host, address: typeof transfer.address === 'string' ? transfer.address.slice(0, 160) : undefined } : undefined;
+    return { title, when, cover, handoff, fixed: fixed === true && !!name.trim() || undefined,
       reference: typeof reference === 'string' && /^[0-9a-f]{24}$/.test(reference) ? reference : undefined,
       moved: moved === true && fixed === true && !!name.trim() || undefined, cancelled: cancelled === true || undefined,
       schedule: Number.isSafeInteger(schedule) && schedule > 0 ? schedule : undefined,

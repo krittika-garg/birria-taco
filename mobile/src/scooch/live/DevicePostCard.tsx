@@ -25,11 +25,13 @@ export function PostPhoto({ photo, alt }: { photo: ArrayBuffer; alt: string }) {
 export function DevicePostCard({ post, owner, remove, preview }: { post: DevicePost; owner?: string; preview?: string; remove?: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState('');
+  const gallery = useRef<HTMLDivElement>(null);
+  const [photoIndex, selectPhoto] = useState(0);
   const [showCaption, setShowCaption] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const { name, saved, venue, date, caption, photos, dishes, companions, id } = post;
-  const shortened = owner && !showCaption && (caption.length > 200 || caption.split('\n').length > 5);
+  const lengthy = owner && (caption.length > 200 || caption.split('\n').length > 5);
   const { pathname, search } = useLocation();
   const origin = pathname === '/me' ? 'me' : 'feed';
   const guests = companions.split(',').map(v => v.trim()).filter(v => /^@[a-z0-9_.-]+$/i.test(v));
@@ -49,17 +51,28 @@ export function DevicePostCard({ post, owner, remove, preview }: { post: DeviceP
   return <ActivityPost author="You" origin={origin} from={pathname + search} authorTo={owner && origin !== 'me' ? '/me' : undefined} initial={(owner ?? preview)?.[0]?.toUpperCase()}
     detail={companions ? 'with ' + companions : ''} date={date + 'T12:00:00'}
     place={name} to={owner ? path : undefined}
-    media={photos.length ? <div className="post-gallery" tabIndex={0} aria-label="Visit photos">
-      {photos.map((photo, i) => <PostPhoto key={i} photo={photo} alt={name + ' photo ' + (i + 1)} />)}
+    media={photos.length ? <div className="visit-photos">
+      <div ref={gallery} className="post-gallery" tabIndex={0} aria-label="Visit photos" onScroll={e => {
+        const el = e.currentTarget;
+        const step = (el.scrollWidth - el.clientWidth) / (photos.length - 1);
+        if (step > 0) selectPhoto(Math.round(el.scrollLeft / step));
+      }}>
+        {photos.map((photo, i) => <PostPhoto key={i} photo={photo} alt={name + ' photo ' + (i + 1)} />)}
+      </div>
+      {photos.length > 1 && <button aria-label={'Next visit photo, ' + (photoIndex + 1) + ' of ' + photos.length} onClick={() => {
+        const el = gallery.current!;
+        el.scrollTo({ left: ((photoIndex + 1) % photos.length) * (el.scrollWidth - el.clientWidth) / (photos.length - 1),
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      }}><span>{photoIndex + 1} / {photos.length}</span></button>}
     </div> : null}>
     {dishes.length > 0 && <p className="post-dishes">{dishes.join(', ')}</p>}
-    {caption && <p className="post-caption">{shortened ? <>
+    {caption && <p className="post-caption">{lengthy && !showCaption ? <>
       {[...caption.split('\n').slice(0, 5).join('\n')].slice(0, 180).join('').replace(/\s+\S*$/, '')}…
       <button onClick={() => setShowCaption(true)}>Read more</button>
-    </> : caption}</p>}
+    </> : <>{caption}{lengthy && <button onClick={() => setShowCaption(false)}>Show less</button>}</>}</p>}
     {owner && <>
       <div className="post-tools">
-        <LiveComments owner={owner} initial={post.comments} privateVisit={post.private}
+        <LiveComments thread={id} owner={owner} initial={post.comments} privateVisit={post.private}
           draft={visitDraft(owner, id)} write={draft => writeVisitDraft(owner, id, draft)}
           save={change => changeVisitComment(owner, id, change)}>
           {photos.length > 0 && <PostPhoto photo={photos[0]} alt="" />}
@@ -114,7 +127,8 @@ function Visits({ initial, owner, single, home }: { home?: boolean; initial: Dev
   const [posts, setPosts] = useState(initial);
   const session = useAuth().session!;
   const { state, key } = useLocation();
-  const [expanded, expand] = useState(opened.get(session) === key);
+  const [expanded, expand] = useState(opened.get(session) === key ||
+    initial.some(p => p.id === state?.thread && p.id !== state?.postedId));
   const posted = useNavigationType() === 'REPLACE' && state?.posted;
   const [status, setStatus] = useState(posted);
   useEffect(() => {
@@ -124,7 +138,7 @@ function Visits({ initial, owner, single, home }: { home?: boolean; initial: Dev
   }, [posted]);
   const personal = posts.filter(post => post.private);
   const visible = posts.filter(post => !post.private);
-  const fresh = home && posted ? visible.find(post => post.id === state.postedId) : undefined;
+  const fresh = home && state?.posted ? visible.find(post => post.id === state.postedId) : undefined;
   const older = visible.filter(post => post !== fresh);
   const fold = home && visible.length > 1;
   function card(post: DevicePost) {
