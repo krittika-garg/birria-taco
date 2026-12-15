@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { TabBar } from '../TabBar';
+import { useLayoutEffect, useRef } from 'react';
 import { Link, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 
 import { enter } from '../motion';
@@ -33,16 +34,14 @@ export function Tabs() {
         {!modal && <>
           <div className="sc__fade" />
           <div className="sc__bottom"><div className="cr-tabbar-wrap">
-            <nav className="cr-tabbar cr-glass pl-tabbar" aria-label="Main"
-              style={{ '--n': tabs.length, '--sel': index } as CSSProperties}>
-              <span className="cr-tabbar__lens" />
+            <TabBar selected={index} label="Main">
               {tabs.map(([path, name, icon], i) =>
                 <Link key={path} to={'/' + path} className={'cr-tab cr-tab--' + path}
                   aria-label={name} aria-current={i === index ? 'page' : undefined}>
                   <i className={(i === index ? 'ph-fill' : 'ph') + ' ph-' + icon + ' cr-ico'} aria-hidden="true" />
                   <span>{name}</span>
                 </Link>)}
-            </nav>
+            </TabBar>
           </div></div>
         </>}
       </div>

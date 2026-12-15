@@ -51,6 +51,43 @@ def serve_app(app):
                        DispatcherMiddleware(web, {'/api': app}), threaded=True)
 
 
+def slide_tab(page, start, end, cancel=False):
+    """Drive Chrome touch events and check the lens between tab centers."""
+    cdp = page.context.new_cdp_session(page)
+    bar = page.locator('.cr-tabbar').last
+    tabs = bar.locator('.cr-tab')
+    # Wait for the incoming page transition before measuring tab centers.
+    tabs.nth(start).click(trial=True)
+    first, last = (tabs.nth(i).bounding_box() for i in (start, end))
+    x = first['x'] + first['width'] / 2
+    y = first['y'] + first['height'] / 2
+    dx = last['x'] - first['x']
+    url = page.url
+
+    def touch(kind, position=None):
+        points = [] if position is None else [{'x': position, 'y': y}]
+        cdp.send('Input.dispatchTouchEvent',
+                 {'type': 'touch' + kind, 'touchPoints': points})
+
+    touch('Start', x)
+    page.wait_for_timeout(550)
+    touch('Move', x + dx * .375)
+    page.wait_for_function('''x => {
+        const lens = document.querySelector(
+            '.cr-tabbar[data-pressed] .cr-tabbar__lens');
+        if (!lens) return false;
+        const rect = lens.getBoundingClientRect();
+        return Math.abs(rect.x + rect.width / 2 - x) < 2;
+    }''', arg=x + dx * .375, timeout=1200)
+    touch('Move', x + dx)
+    assert page.url == url
+    touch('Cancel' if cancel else 'End')
+    if cancel:
+        expect(bar).not_to_have_attribute('data-pressed', '')
+        expect(page).to_have_url(url)
+    cdp.detach()
+
+
 def journey(page, origin):
     errors = []
     page.on('pageerror', lambda err: errors.append(str(err)))
@@ -148,6 +185,17 @@ def journey(page, origin):
     assert not writes, writes
     page.goto(origin + '/scooch/live/list')
     find('Mango Cafe')
+    expect(page.get_by_text('Mango salad')).to_be_visible()
+    expect(page.get_by_role('link', name='View menu')).to_have_attribute(
+        'href', 'https://cafe.test/menu')
+    slide_tab(page, 4, 0)
+    page.wait_for_url('**/live/feed')
+    slide_tab(page, 0, 4, cancel=True)
+    slide_tab(page, 0, 4)
+    page.wait_for_url('**/live/search')
+    page.go_back()
+    page.wait_for_url('**/live/feed')
+    page.go_back()
     expect(page.get_by_text('Mango salad')).to_be_visible()
     tap('Save to Want to try')
     page.get_by_label('Private notes').fill('Window seat')

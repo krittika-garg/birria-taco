@@ -1,3 +1,4 @@
+import { TabBar } from '../TabBar';
 import { Slot } from '../Slot';
 import type { CSSProperties } from 'react';
 import { PartSvg, PartScoWmScoScooch } from '../Brand';
@@ -75,14 +76,13 @@ export const PartScScrollMealsNeeds = (<div className="sc__scroll" style={{gap: 
   <div className="sec-h"><b>Past</b></div>
   {PartCrCardPlace}
 </div>);
-export const PartCrTabbarWrapFeedMealsListsYouSearch = (<div className="cr-tabbar-wrap"><nav className="cr-tabbar cr-glass pl-tabbar" style={{"--n":"5","--sel":"1"} as CSSProperties} aria-label="Tabs">
-    <span className="cr-tabbar__lens" />
+export const PartCrTabbarWrapFeedMealsListsYouSearch = (<div className="cr-tabbar-wrap"><TabBar selected={1}>
     <a className="cr-tab" href="/scooch/Main" data-go="Main" aria-selected="false"><i className="ph ph-house cr-ico" aria-hidden="true" /><span>Feed</span></a>
     <a className="cr-tab" href="/scooch/Meals" data-go="Meals" aria-selected="true" aria-current="page"><i className="ph-fill ph-fork-knife cr-ico" aria-hidden="true" /><span>Meals</span></a>
     <a className="cr-tab" href="/scooch/Lists" data-go="Lists" aria-selected="false"><i className="ph ph-list-numbers cr-ico" aria-hidden="true" /><span>Lists</span></a>
     <a className="cr-tab" href="/scooch/Profile" data-go="Profile" aria-selected="false"><i className="ph ph-user-circle cr-ico" aria-hidden="true" /><span>You</span></a>
     <a className="cr-tab cr-tab--search" href="/scooch/Search" data-go="Search" aria-selected="false"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /><span>Search</span></a>
-  </nav></div>);
+  </TabBar></div>);
 export const PartScBottomFeedMealsListsYouSearch = (<div className="sc__bottom">{PartCrTabbarWrapFeedMealsListsYouSearch}</div>);
 export const PartNtIc = (<span className="nt-ic" aria-hidden="true"><span className="app-icon sco-icon" style={{width: "38px",height: "38px",borderRadius: "9px"} as CSSProperties}>{PartSvg}</span></span>);
 export const PartNtBadge = (<span className="nt-badge"><span className="app-icon sco-icon" style={{width: "17px",height: "17px",borderRadius: "4px"} as CSSProperties}>{PartSvg}</span></span>);
@@ -416,14 +416,13 @@ export const PartScBottomFridayBirriaVote2 = (<div className="sc__bottom">
     <span className="cr-col cr-grow"><span className="cr-t-sub-em cr-ellipsis">Friday birria</span><span className="cr-t-cap">Vote closes Fri 5:30 PM</span></span>
     <i className="ph-bold ph-caret-right cr-row-item__chev" aria-hidden="true" />
   </a>
-  <div className="cr-tabbar-wrap"><nav className="cr-tabbar cr-glass pl-tabbar" style={{"--n":"5","--sel":"3"} as CSSProperties} aria-label="Tabs">
-      <span className="cr-tabbar__lens" />
+  <div className="cr-tabbar-wrap"><TabBar selected={3}>
       <a className="cr-tab" href="/scooch/Main" data-go="Main" aria-selected="false"><i className="ph ph-house cr-ico" aria-hidden="true" /><span>Feed</span></a>
       <a className="cr-tab" href="/scooch/Meals" data-go="Meals" aria-selected="false"><i className="ph ph-fork-knife cr-ico" aria-hidden="true" /><span>Meals</span></a>
       <a className="cr-tab" href="/scooch/Lists" data-go="Lists" aria-selected="false"><i className="ph ph-list-numbers cr-ico" aria-hidden="true" /><span>Lists</span></a>
       <a className="cr-tab" href="/scooch/Profile" data-go="Profile" aria-selected="true" aria-current="page"><i className="ph-fill ph-user-circle cr-ico" aria-hidden="true" /><span>You</span></a>
       <a className="cr-tab cr-tab--search" href="/scooch/Search" data-go="Search" aria-selected="false"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /><span>Search</span></a>
-    </nav></div>
+    </TabBar></div>
 </div>);
 export const PartPath4 = (<path d="M490 548 C490 555 490 562 491 568 C491 575 492 582 493 588 C493 595 494 601 495 608 C496 614 496 620 497 626 C498 632 499 638 500 644 C501 650 502 656 503 661 C504 666 506 672 507 677 C508 682 509 687 510 692 C511 696 515 701 514 706 C512 710 507 714 503 719 C498 723 491 727 485 730 C480 734 473 738 467 741 C461 744 454 747 448 749 C441 752 434 754 427 755 C420 757 413 758 406 759 C398 760 391 760 384 760 C377 760 370 759 362 758 C355 758 348 756 341 754 C334 753 328 750 321 748 C314 746 308 743 301 740 C295 737 288 734 282 731 C276 727 270 724 264 720 C259 716 253 712 247 708 C242 704 237 699 231 695 C226 690 221 685 217 680 C212 675 207 670 203 664 C199 658 195 653 192 647 C188 641 185 635 182 628 C180 622 177 616 175 609 C173 602 172 596 170 589 C169 582 168 575 168 568 C168 562 168 555 168 548 C168 541 169 534 170 528 C171 521 172 514 173 508 C175 501 177 495 179 488 C181 482 183 475 186 469 C188 463 191 457 194 451 C198 445 201 439 205 433 C209 427 213 422 217 416 C222 411 226 406 231 401 C236 397 242 392 247 388 C253 384 259 380 265 376 C271 373 277 370 283 367 C290 364 296 361 302 359 C309 357 316 355 322 353 C329 351 336 350 343 348 C349 347 356 346 363 345 C370 344 377 344 384 343 C391 343 398 342 405 343 C412 343 419 343 426 344 C433 344 440 345 448 347 C454 348 462 350 468 352 C475 354 483 357 489 360 C494 363 502 366 504 370 C506 374 502 378 501 383 C500 387 500 392 499 397 C498 402 497 408 496 414 C495 419 495 425 494 431 C493 437 493 443 492 449 C492 456 491 462 491 468 C490 475 490 481 490 488 C489 494 489 501 489 508 C489 514 489 521 489 528 C489 534 489 541 490 548 Z M441 560 C441 557 441 553 441 550 C441 547 441 544 441 541 C441 538 441 534 441 531 C441 528 441 525 440 522 C440 518 440 515 439 512 C439 509 438 506 437 502 C437 499 436 496 434 493 C433 490 432 487 430 484 C429 481 427 478 425 476 C424 473 422 471 419 469 C417 467 415 464 412 463 C410 461 408 459 405 457 C402 456 400 454 397 453 C394 452 392 451 389 450 C386 449 383 448 380 448 C377 447 374 446 371 446 C368 446 366 446 362 446 C360 446 356 446 354 446 C350 447 348 448 345 448 C342 449 339 450 336 452 C333 453 330 455 328 457 C325 458 323 460 320 462 C318 464 316 467 313 469 C311 471 309 474 307 476 C305 479 303 481 301 484 C299 486 298 489 296 492 C294 494 292 497 291 499 C289 502 287 505 286 508 C284 510 283 513 281 516 C280 519 278 522 277 525 C275 528 274 531 273 534 C272 537 271 540 270 544 C270 547 269 550 269 554 C268 557 268 561 268 564 C268 568 269 571 269 574 C270 578 270 581 271 584 C272 587 273 590 274 593 C275 596 277 599 278 602 C279 605 281 608 282 610 C284 613 286 616 287 618 C289 621 291 623 293 626 C295 628 297 630 299 632 C301 635 303 637 305 639 C307 641 310 643 312 645 C314 646 317 648 320 649 C322 651 325 652 328 653 C330 654 333 654 336 655 C339 656 342 656 345 656 C348 656 351 656 354 656 C356 656 360 655 362 655 C365 654 368 654 371 653 C374 652 377 651 380 650 C382 649 385 648 388 647 C391 646 394 644 396 643 C399 641 402 640 404 638 C407 636 409 634 412 632 C414 630 417 627 419 625 C421 622 423 620 425 617 C427 614 428 611 430 608 C432 605 433 602 434 599 C435 596 436 592 437 589 C438 586 438 583 439 579 C440 576 440 573 440 570 C440 566 441 563 441 560 Z" fill="currentColor" fillRule="evenodd" />);
 export const PartPath5 = (<path d="M860 456 C861 463 862 470 862 477 C863 484 863 491 863 498 C862 505 862 512 861 518 C860 525 859 532 857 539 C856 545 854 552 852 558 C850 565 848 572 845 578 C842 584 840 590 836 596 C833 603 830 609 826 614 C823 620 819 626 814 631 C810 636 806 642 801 646 C796 651 791 656 786 660 C781 664 775 668 769 672 C764 675 758 679 752 681 C745 684 739 686 733 688 C726 690 720 692 713 693 C707 694 700 695 694 695 C687 695 680 695 674 695 C668 695 661 694 654 693 C648 692 642 691 635 690 C629 688 623 687 617 685 C610 683 604 681 598 678 C592 676 586 673 581 670 C575 667 569 664 563 661 C558 657 552 654 547 650 C542 646 537 641 532 637 C527 632 521 627 518 622 C515 617 514 612 513 606 C511 601 511 595 511 589 C510 583 510 577 509 571 C509 565 508 558 508 552 C508 545 507 539 507 532 C507 525 507 518 507 512 C507 505 507 498 507 491 C508 484 508 477 508 470 C509 463 509 456 510 449 C511 442 511 435 512 428 C513 422 514 415 515 408 C516 402 517 395 518 389 C519 383 520 376 522 371 C523 365 524 359 525 354 C526 348 528 343 529 338 C530 333 530 329 532 324 C535 320 540 316 545 312 C550 308 556 305 562 301 C567 298 573 295 579 292 C585 289 591 287 597 284 C603 282 609 280 615 278 C622 277 628 275 634 274 C641 273 647 272 654 272 C660 271 667 271 674 272 C680 272 687 272 693 274 C700 275 706 276 713 278 C719 280 725 282 731 285 C737 288 743 291 749 294 C755 297 760 301 766 305 C771 309 777 313 782 317 C787 322 792 326 796 331 C801 336 805 341 810 346 C814 352 818 357 822 362 C826 368 829 374 833 380 C836 385 839 391 842 398 C845 404 848 410 850 416 C852 423 854 430 856 436 C858 443 859 450 860 456 Z M763 448 C762 445 762 441 761 438 C760 435 759 431 758 428 C756 425 755 422 753 419 C751 416 749 413 747 410 C745 408 743 405 741 403 C738 401 736 398 733 397 C731 395 728 393 726 391 C723 390 720 388 717 387 C715 386 712 385 709 384 C706 383 704 382 701 382 C698 381 695 380 692 380 C690 379 687 379 684 379 C681 378 679 378 676 378 C673 378 670 378 668 378 C665 379 662 379 660 380 C657 381 654 381 652 382 C649 383 647 384 644 386 C642 387 640 389 637 390 C635 392 633 394 631 396 C629 398 627 400 625 402 C623 404 621 406 620 409 C618 411 616 413 615 416 C613 418 612 421 610 424 C609 426 608 429 606 432 C605 434 604 437 603 440 C602 443 601 446 600 449 C600 452 599 456 599 459 C598 462 598 466 598 469 C598 472 598 475 599 479 C599 482 600 485 600 489 C601 492 602 495 603 498 C604 501 605 504 607 507 C608 510 609 513 611 516 C612 519 614 522 615 525 C617 527 618 530 620 533 C622 535 624 538 625 541 C627 543 629 546 631 548 C633 551 635 554 637 556 C639 558 641 561 643 563 C646 565 648 567 650 569 C653 571 656 573 658 575 C661 576 664 578 666 579 C669 580 672 581 675 581 C678 582 681 582 684 583 C687 583 690 583 692 582 C695 582 698 582 701 581 C704 580 706 579 709 578 C712 578 714 576 717 575 C719 574 722 572 724 571 C726 569 729 568 731 566 C733 564 735 562 737 560 C740 559 741 556 743 554 C745 552 747 550 748 547 C750 545 752 542 753 540 C754 537 756 534 757 532 C758 529 759 526 760 523 C760 520 761 517 762 514 C762 511 763 508 763 505 C764 502 764 499 764 496 C765 493 765 490 765 487 C765 484 765 480 765 477 C765 474 765 471 765 468 C765 464 765 461 764 458 C764 455 764 451 763 448 Z" fill="currentColor" fillRule="evenodd" />);
@@ -751,14 +750,13 @@ export const PartPostJonahRanked = (<article className="post">
   </span>
   <span className="cr-t-sub" style={{color: "var(--label)",marginTop: "-6px"} as CSSProperties}><b>Jonah</b>{" the mansaf. go hungry, go with 4+"}</span>
 </article>);
-export const PartCrTabbarWrapFeedMealsListsYouSearch2 = (<div className="cr-tabbar-wrap"><nav className="cr-tabbar cr-glass pl-tabbar" style={{"--n":"5","--sel":"0"} as CSSProperties} aria-label="Tabs">
-    <span className="cr-tabbar__lens" />
+export const PartCrTabbarWrapFeedMealsListsYouSearch2 = (<div className="cr-tabbar-wrap"><TabBar selected={0}>
     <a className="cr-tab" href="/scooch/Main" data-go="Main" aria-selected="true" aria-current="page"><i className="ph-fill ph-house cr-ico" aria-hidden="true" /><span>Feed</span></a>
     <a className="cr-tab" href="/scooch/Meals" data-go="Meals" aria-selected="false"><i className="ph ph-fork-knife cr-ico" aria-hidden="true" /><span>Meals</span></a>
     <a className="cr-tab" href="/scooch/Lists" data-go="Lists" aria-selected="false"><i className="ph ph-list-numbers cr-ico" aria-hidden="true" /><span>Lists</span></a>
     <a className="cr-tab" href="/scooch/Profile" data-go="Profile" aria-selected="false"><i className="ph ph-user-circle cr-ico" aria-hidden="true" /><span>You</span></a>
     <a className="cr-tab cr-tab--search" href="/scooch/Search" data-go="Search" aria-selected="false"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /><span>Search</span></a>
-  </nav></div>);
+  </TabBar></div>);
 export const PartScBottomFridayBirriaVote3 = (<div className="sc__bottom">
   <a className="cr-accessory cr-glass" href="/scooch/MealVote" data-go="MealVote" style={{textDecoration: "none",color: "var(--label)"} as CSSProperties}>
     <div className="cr-photo cr-accessory__thumb"><img src="/scooch/birria-overhead.jpg" alt="" /></div>
@@ -866,14 +864,13 @@ export const PartDivMayapostedPM = (<div style={{position: "absolute",top: "54px
     <a className="cr-icon-btn cr-glass cr-glass--clear" href="/scooch/Main" data-go="Main" aria-label="Close" style={{color: "#fff"} as CSSProperties}><i className="ph-bold ph-x cr-ico" aria-hidden="true" /></a>
   </div>
 </div>);
-export const PartCrTabbarWrapFeedMealsListsYouSearch4 = (<div className="cr-tabbar-wrap"><nav className="cr-tabbar cr-glass pl-tabbar" style={{"--n":"5","--sel":"2"} as CSSProperties} aria-label="Tabs">
-    <span className="cr-tabbar__lens" />
+export const PartCrTabbarWrapFeedMealsListsYouSearch4 = (<div className="cr-tabbar-wrap"><TabBar selected={2}>
     <a className="cr-tab" href="/scooch/Main" data-go="Main" aria-selected="false"><i className="ph ph-house cr-ico" aria-hidden="true" /><span>Feed</span></a>
     <a className="cr-tab" href="/scooch/Meals" data-go="Meals" aria-selected="false"><i className="ph ph-fork-knife cr-ico" aria-hidden="true" /><span>Meals</span></a>
     <a className="cr-tab" href="/scooch/Lists" data-go="Lists" aria-selected="true" aria-current="page"><i className="ph-fill ph-list-numbers cr-ico" aria-hidden="true" /><span>Lists</span></a>
     <a className="cr-tab" href="/scooch/Profile" data-go="Profile" aria-selected="false"><i className="ph ph-user-circle cr-ico" aria-hidden="true" /><span>You</span></a>
     <a className="cr-tab cr-tab--search" href="/scooch/Search" data-go="Search" aria-selected="false"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /><span>Search</span></a>
-  </nav></div>);
+  </TabBar></div>);
 export const PartScBottomFridayBirriaVote4 = (<div className="sc__bottom">
   <a className="cr-accessory cr-glass" href="/scooch/MealVote" data-go="MealVote" style={{textDecoration: "none",color: "var(--label)"} as CSSProperties}>
     <div className="cr-photo cr-accessory__thumb"><img src="/scooch/birria-overhead.jpg" alt="" /></div>
