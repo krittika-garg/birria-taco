@@ -65,7 +65,7 @@ export function Groups({ live }: { live?: boolean }) {
       {load.groups.map(g =>
         <article key={g.id} className="cr-card cr-meal cr-press mxc">
           <Link className="mxc__cover" to={'/groups/' + g.id}>
-            <div className="cr-photo cr-meal__cover"><img src="/scooch/friends-overhead.webp" alt="" /></div>
+            <div className="cr-photo cr-meal__cover"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
             <div className="cr-scrim" style={{ zIndex: 2 }} />
             <div className="mxc__over">
               <span className="cr-wordmark" style={{ fontSize: 26 }}>{g.host === session?.username ? 'Your group' : g.host + '’s group'}</span>

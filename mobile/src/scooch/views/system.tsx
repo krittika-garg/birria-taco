@@ -3,9 +3,9 @@ import * as shared from './shared';
 
 const PartNtLaRowPSAt = (<div className="nt-la__row">
   <span className="nt-sq" style={{"--r":"26px"} as CSSProperties} aria-hidden="true">
-    <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span>
-    <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-maya.webp" alt="" /></span>
-    <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-matt.webp" alt="" /></span>
+    <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span>
+    <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-maya.jpg" alt="" /></span>
+    <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-matt.jpg" alt="" /></span>
     <span className="nt-f nt-f--ini" style={{"--r":"26px"} as CSSProperties}>PS</span>
   </span>
   <span className="nt-la__txt">5 at the table</span>
@@ -13,15 +13,15 @@ const PartNtLaRowPSAt = (<div className="nt-la__row">
 </div>);
 const PartNtLaRowYouMaya = (<div className="nt-la__row">
   <span className="nt-sq" style={{"--r":"26px"} as CSSProperties} aria-hidden="true">
-    <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-dani.webp" alt="" /></span>
-    <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-maya.webp" alt="" /></span>
-    <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span>
+    <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-dani.jpg" alt="" /></span>
+    <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-maya.jpg" alt="" /></span>
+    <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span>
   </span>
   <span className="nt-la__txt">You, Maya and Krittika added photos</span>
   <a className="nt-la__btn" href="/scooch/AlbumDrop" data-go="AlbumDrop">Add more</a>
 </div>);
-const PartNtAv2 = (<span className="nt-av" aria-hidden="true"><span className="nt-f" style={{"--r":"38px"} as CSSProperties}><img src="/scooch/a-jonah.webp" alt="" /></span>{shared.PartNtBadge}</span>);
-const PartNtAv3 = (<span className="nt-av" aria-hidden="true"><span className="nt-f" style={{"--r":"38px"} as CSSProperties}><img src="/scooch/a-maya.webp" alt="" /></span>{shared.PartNtBadge}</span>);
+const PartNtAv2 = (<span className="nt-av" aria-hidden="true"><span className="nt-f" style={{"--r":"38px"} as CSSProperties}><img src="/scooch/a-jonah.jpg" alt="" /></span>{shared.PartNtBadge}</span>);
+const PartNtAv3 = (<span className="nt-av" aria-hidden="true"><span className="nt-f" style={{"--r":"38px"} as CSSProperties}><img src="/scooch/a-maya.jpg" alt="" /></span>{shared.PartNtBadge}</span>);
 const PartDivScoochPlanMeals = (<div style={{position: "absolute",top: "0",left: "0",right: "0",zIndex: "30",height: "116px",padding: "56px 12px 0",background: "var(--surface-2)",borderBottom: ".5px solid var(--separator)",display: "flex",alignItems: "center",gap: "10px"} as CSSProperties}>
   <i className="ph ph-x cr-ico--sm" aria-hidden="true" style={{color: "var(--label-3)"} as CSSProperties} />
   <span className="app-icon sco-icon" style={{width: "40px",height: "40px",borderRadius: "9px"} as CSSProperties}>{shared.PartSvg}</span>
@@ -40,7 +40,7 @@ const PartCrColDeleteMy = (<div className="cr-col" style={{gap: "2px",alignItems
   <span style={{fontSize: "12px",color: "var(--label-2)"} as CSSProperties}>scooch is for 18+</span>
 </div>);
 const PartDivFridayBirriaFri = (<div style={{position: "relative",height: "300px",margin: "-128px -16px 0"} as CSSProperties}>
-  <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consomé from above" /></div>
+  <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consomé from above" /></div>
   <span className="cr-scrim" />
   <div className="hero-over">
     <span className="cr-wordmark" style={{fontSize: "30px"} as CSSProperties}>Friday birria</span>
@@ -56,10 +56,10 @@ const PartWebBodyFridayBirriaFri = (<div className="web-body" style={{position: 
   </div>
   <div className="cr-row">
     <span className="cr-pile">
-      <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
-      <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
-      <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
-      <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+      <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
+      <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
+      <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
+      <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
     </span>
     <span className="cr-avatar" style={{background: "var(--fill-2)",color: "var(--label)"} as CSSProperties} aria-hidden="true">PS</span>
     <span className="cr-pile__more">5 going</span>
@@ -67,7 +67,7 @@ const PartWebBodyFridayBirriaFri = (<div className="web-body" style={{position: 
   {PartCrColDeleteMy}
 </div>);
 const PartCrCardCrTaqueriaDiana = (<article className="cr-card cr-place" style={{gridTemplateColumns: "96px 1fr",alignItems: "stretch"} as CSSProperties} aria-label="Taqueria Diana. Mexican. 13 minute walk. Krittika ranks it top 5" role="group">
-  <span style={{position: "relative",display: "flex"} as CSSProperties}><div className="cr-photo cr-place__photo" style={{width: "96px",height: "auto",aspectRatio: "auto",minHeight: "100px"} as CSSProperties}><img src="/scooch/r-diana.webp" alt="Taqueria Diana storefront on 2nd Ave" /></div></span>
+  <span style={{position: "relative",display: "flex"} as CSSProperties}><div className="cr-photo cr-place__photo" style={{width: "96px",height: "auto",aspectRatio: "auto",minHeight: "100px"} as CSSProperties}><img src="/scooch/r-diana.jpg" alt="Taqueria Diana storefront on 2nd Ave" /></div></span>
   <div className="cr-col" style={{gap: "4px",minWidth: "0"} as CSSProperties}>
     <span className="cr-row" style={{gap: "6px"} as CSSProperties}>
       <span className="cr-t-headline cr-ellipsis cr-grow">Taqueria Diana</span>
@@ -99,7 +99,7 @@ export default {
       <span style={{fontSize: "40px",lineHeight: "46px",fontWeight: "700"} as CSSProperties}>Pick a place</span>
       <span style={{fontSize: "24px",lineHeight: "30px",color: "var(--label-2)"} as CSSProperties}>Closes Fri 5:30 PM</span>
       <article className="cr-card" role="group" aria-label="Birria-Landia. Mexican. 13 minute walk. For Maya, you and Matthew" style={{overflow: "hidden"} as CSSProperties}>
-        <div className="cr-photo " style={{aspectRatio: "16/9",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+        <div className="cr-photo " style={{aspectRatio: "16/9",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
         <div style={{padding: "14px",display: "flex",flexDirection: "column",gap: "8px"} as CSSProperties}>
           <span style={{fontSize: "30px",lineHeight: "36px",fontWeight: "700"} as CSSProperties}>Birria-Landia</span>
           <span style={{fontSize: "24px",lineHeight: "30px",color: "var(--label-2)"} as CSSProperties}>Mexican</span>
@@ -125,12 +125,12 @@ export default {
       <span className="cr-t-foot">2 seats left</span>
       <div className="cr-list">
         <div className="cr-row-item">
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
           <span className="cr-grow">Krittika</span>
           <span className="cr-row-item__value">Host</span>
         </div>
         <div className="cr-row-item">
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
           <span className="cr-grow">Sihan</span>
           <span className="cr-row-item__value">Going</span>
         </div>
@@ -152,8 +152,8 @@ export default {
       <div className="nt-lbl2">Compact</div>
       <div className="nt-di nt-di--compact">
         <span className="nt-sq" style={{"--r":"24px"} as CSSProperties} aria-hidden="true">
-          <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span>
-          <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-maya.webp" alt="" /></span>
+          <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span>
+          <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-maya.jpg" alt="" /></span>
         </span>
         <span className="nt-di__v" aria-label="Leave by 7:15 PM">7:15</span>
       </div>
@@ -161,7 +161,7 @@ export default {
       <div className="nt-lbl2">Expanded (touch and hold)</div>
       <div className="nt-di-x">
         <div className="nt-di-x__top">
-          <img src="/scooch/r-birria-landia.webp" alt="" />
+          <img src="/scooch/r-birria-landia.jpg" alt="" />
           <span className="nt-di-x__l"><b>Birria-Landia</b><span>Friday birria, 7:30 PM</span></span>
           <span className="nt-di-x__r"><b>7:15</b><span>Leave by</span></span>
         </div>
@@ -175,15 +175,15 @@ export default {
       <div className="nt-lbl2">Limited width, 28 pt</div>
       <div className="nt-di-lim">
         <div className="nt-di28" aria-label="Leave in 17 minutes"><b>17m</b></div>
-        <div className="nt-di28"><span className="nt-f" style={{"--r":"22px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span></div>
+        <div className="nt-di28"><span className="nt-f" style={{"--r":"22px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span></div>
       </div>
       <div className="nt-lbl2">Compact through the night</div>
       <div className="nt-di-row">
         <span className="nt-di-row__t">6:30</span>
         <div className="nt-di nt-di--compact">
           <span className="nt-sq" style={{"--r":"24px"} as CSSProperties} aria-hidden="true">
-            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span>
-            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-maya.webp" alt="" /></span>
+            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span>
+            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-maya.jpg" alt="" /></span>
           </span>
           <span className="nt-di__v">7:15</span>
         </div>
@@ -193,8 +193,8 @@ export default {
         <span className="nt-di-row__t">7:22</span>
         <div className="nt-di nt-di--compact">
           <span className="nt-sq" style={{"--r":"24px"} as CSSProperties} aria-hidden="true">
-            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span>
-            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-maya.webp" alt="" /></span>
+            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span>
+            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-maya.jpg" alt="" /></span>
           </span>
           <span className="nt-di__v">8m</span>
         </div>
@@ -204,9 +204,9 @@ export default {
         <span className="nt-di-row__t">7:41</span>
         <div className="nt-di nt-di--compact">
           <span className="nt-sq" style={{"--r":"24px"} as CSSProperties} aria-hidden="true">
-            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span>
-            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-maya.webp" alt="" /></span>
-            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-matt.webp" alt="" /></span>
+            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span>
+            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-maya.jpg" alt="" /></span>
+            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-matt.jpg" alt="" /></span>
           </span>
           <span className="nt-di__v">5</span>
         </div>
@@ -216,9 +216,9 @@ export default {
         <span className="nt-di-row__t">9:30</span>
         <div className="nt-di nt-di--compact">
           <span className="nt-sq" style={{"--r":"24px"} as CSSProperties} aria-hidden="true">
-            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-dani.webp" alt="" /></span>
-            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-maya.webp" alt="" /></span>
-            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span>
+            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-dani.jpg" alt="" /></span>
+            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-maya.jpg" alt="" /></span>
+            <span className="nt-f" style={{"--r":"24px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span>
           </span>
           <span className="nt-di__v">5</span>
         </div>
@@ -260,7 +260,7 @@ export default {
 
   LiveActivity: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--system pcz-b--LiveActivity" hidden />
-    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.webp" alt="" /></div>
+    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
     <div className="nt-ldate">Friday, December 12</div>
     <div className="nt-ltime">6:58</div>
     <div className="nt-la" style={{top: "476px"} as CSSProperties}>
@@ -305,8 +305,8 @@ export default {
       </div>
       <div className="nt-la__row">
         <span className="nt-sq" style={{"--r":"26px"} as CSSProperties} aria-hidden="true">
-          <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span>
-          <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-maya.webp" alt="" /></span>
+          <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span>
+          <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-maya.jpg" alt="" /></span>
         </span>
         <span className="nt-la__txt">Krittika and Maya are here</span>
         <a className="nt-la__btn" href="/scooch/MealHappening" data-go="MealHappening">I'm here</a>
@@ -320,9 +320,9 @@ export default {
       </div>
       <div className="nt-la__row">
         <span className="nt-sq" style={{"--r":"26px"} as CSSProperties} aria-hidden="true">
-          <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span>
-          <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-maya.webp" alt="" /></span>
-          <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-matt.webp" alt="" /></span>
+          <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span>
+          <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-maya.jpg" alt="" /></span>
+          <span className="nt-f" style={{"--r":"26px"} as CSSProperties}><img src="/scooch/a-matt.jpg" alt="" /></span>
           <span className="nt-f nt-f--ini" style={{"--r":"26px"} as CSSProperties}>PS</span>
         </span>
         <span className="nt-la__txt">Matthew is running 10 min late</span>
@@ -341,7 +341,7 @@ export default {
 
   LiveWrapUp: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--system pcz-b--LiveWrapUp" hidden />
-    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.webp" alt="" /></div>
+    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
     <div className="nt-ldate">Friday, December 12</div>
     <div className="nt-ltime">9:31</div>
     <div className="nt-la" style={{top: "476px"} as CSSProperties}>
@@ -378,7 +378,7 @@ export default {
 
   LockPush: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--system pcz-b--LockPush" hidden />
-    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.webp" alt="" /></div>
+    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
     <div className="nt-ldate">Friday, December 12</div>
     <div className="nt-ltime">4:30</div>
     <div className="nt-stack" style={{top: "236px"} as CSSProperties}>
@@ -415,7 +415,7 @@ export default {
 
   LockPush2: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--system pcz-b--LockPush2" hidden />
-    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.webp" alt="" /></div>
+    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
     <div className="nt-ldate">Friday, December 12</div>
     <div className="nt-ltime">5:34</div>
     <div className="nt-stack" style={{top: "214px"} as CSSProperties}>
@@ -432,10 +432,10 @@ export default {
           <span className="nt-push__h"><b className="nt-push__t">Friday birria</b><span className="nt-push__time">5:31 PM</span></span>
           <span className="nt-push__x">It's Birria-Landia. Tonight at 7:30 PM, 5 at the table.</span>
         </span>
-        <img className="nt-push__th" src="/scooch/r-birria-landia.webp" alt="" />
+        <img className="nt-push__th" src="/scooch/r-birria-landia.jpg" alt="" />
       </a>
       <a className="nt-push " href="/scooch/Guests" data-go="Guests">
-        <span className="nt-av" aria-hidden="true"><span className="nt-f" style={{"--r":"38px"} as CSSProperties}><img src="/scooch/a-sihan.webp" alt="" /></span>{shared.PartNtBadge}</span>
+        <span className="nt-av" aria-hidden="true"><span className="nt-f" style={{"--r":"38px"} as CSSProperties}><img src="/scooch/a-sihan.jpg" alt="" /></span>{shared.PartNtBadge}</span>
         <span className="nt-push__b">
           <span className="nt-push__h"><b className="nt-push__t">Sihan</b><span className="nt-push__time">2:10 PM</span></span>
           <span className="nt-push__s">Asked to join Friday birria</span>
@@ -472,7 +472,7 @@ export default {
 
   LockPush3: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--system pcz-b--LockPush3" hidden />
-    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.webp" alt="" /></div>
+    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
     <div className="nt-ldate">Saturday, December 13</div>
     <div className="nt-ltime">10:00</div>
     <div className="nt-stack" style={{top: "236px"} as CSSProperties}>
@@ -506,7 +506,7 @@ export default {
 
   LockPush4: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--system pcz-b--LockPush4" hidden />
-    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.webp" alt="" /></div>
+    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
     <div className="nt-ldate">Friday, December 19</div>
     <div className="nt-ltime">5:31</div>
     <div className="nt-stack" style={{top: "236px"} as CSSProperties}>
@@ -545,7 +545,7 @@ export default {
 
   LockPush5: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--system pcz-b--LockPush5" hidden />
-    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.webp" alt="" /></div>
+    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
     <div className="nt-ldate">Saturday, December 13</div>
     <div className="nt-ltime">6:40</div>
     <div className="nt-stack" style={{top: "214px"} as CSSProperties}>
@@ -593,7 +593,7 @@ export default {
 
   LockPush6: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--system pcz-b--LockPush6" hidden />
-    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.webp" alt="" /></div>
+    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
     <div className="nt-ldate">Wednesday, December 10</div>
     <div className="nt-ltime">10:48</div>
     <div className="nt-stack" style={{top: "236px"} as CSSProperties}>
@@ -626,7 +626,7 @@ export default {
 
   LockPushInvite: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--system pcz-b--LockPushInvite" hidden />
-    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.webp" alt="" /></div>
+    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
     <div className="nt-ldate">Thursday, December 11</div>
     <div className="nt-ltime">3:12</div>
     <div className="nt-dim" />
@@ -640,7 +640,7 @@ export default {
           </span>
         </a>
         <div className="nt-inv">
-          <img className="nt-inv__ph" src="/scooch/dumplings.webp" alt="Hands folding dumplings" />
+          <img className="nt-inv__ph" src="/scooch/dumplings.jpg" alt="Hands folding dumplings" />
           <div className="nt-inv__b">
             <span className="nt-inv__t sco-title">Sunday dumplings</span>
             <span className="nt-inv__m">Sun Dec 14, 1 PM<br />Vanessa's Dumpling House</span>
@@ -673,7 +673,7 @@ export default {
                 <g data-person="ren" data-status="going" aria-label="Ren, going.">
                   <circle cx="133.0" cy="31.7" r="20.8" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d652b3)" />
                   <circle cx="133.0" cy="29.7" r="21.5" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c654)"><image href="/scooch/a-ren.webp" x="112.2" y="10.1" width="41.6" height="41.6" preserveAspectRatio="xMidYMid slice" filter="url(#g3d652tone)" transform="rotate(-1.0 133.0 29.7)" /></g>
+                  <g clipPath="url(#g3c654)"><image href="/scooch/a-ren.jpg" x="112.2" y="10.1" width="41.6" height="41.6" preserveAspectRatio="xMidYMid slice" filter="url(#g3d652tone)" transform="rotate(-1.0 133.0 29.7)" /></g>
                 </g>
                 <g data-person="open1" data-status="open" aria-label="Open spot">
                   <circle cx="79.3" cy="42.1" r="16.5" fill="var(--g-ghostbg,#fbf8f4)" />
@@ -683,12 +683,12 @@ export default {
                 <g data-person="sihan" data-status="going" aria-label="Sihan, going.">
                   <circle cx="120.9" cy="58.4" r="21.0" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d652b3)" />
                   <circle cx="120.9" cy="56.4" r="21.7" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c655)"><image href="/scooch/a-sihan.webp" x="99.9" y="36.6" width="42.0" height="42.0" preserveAspectRatio="xMidYMid slice" filter="url(#g3d652tone)" transform="rotate(-3.3 120.9 56.4)" /></g>
+                  <g clipPath="url(#g3c655)"><image href="/scooch/a-sihan.jpg" x="99.9" y="36.6" width="42.0" height="42.0" preserveAspectRatio="xMidYMid slice" filter="url(#g3d652tone)" transform="rotate(-3.3 120.9 56.4)" /></g>
                 </g>
                 <g data-person="krit" data-status="going" aria-label="Krittika, host, going.">
                   <circle cx="93.1" cy="60.4" r="22.3" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d652b3)" />
                   <circle cx="93.1" cy="58.2" r="23.1" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c656)"><image href="/scooch/a-krit.webp" x="70.8" y="37.2" width="44.7" height="44.7" preserveAspectRatio="xMidYMid slice" filter="url(#g3d652tone)" transform="rotate(-5.0 93.1 58.2)" /></g>
+                  <g clipPath="url(#g3c656)"><image href="/scooch/a-krit.jpg" x="70.8" y="37.2" width="44.7" height="44.7" preserveAspectRatio="xMidYMid slice" filter="url(#g3d652tone)" transform="rotate(-5.0 93.1 58.2)" /></g>
                 </g>
               </svg></div>
             <span className="nt-inv__who">Krittika, Sihan and Ren are going</span>
@@ -707,7 +707,7 @@ export default {
 
   LockPushVote: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--system pcz-b--LockPushVote" hidden />
-    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.webp" alt="" /></div>
+    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
     <div className="nt-ldate">Friday, December 12</div>
     <div className="nt-ltime">4:30</div>
     <div className="nt-dim" />
@@ -722,7 +722,7 @@ export default {
           </span>
         </a>
         <div className="nt-vrow">
-          <img src="/scooch/r-birria-landia.webp" alt="" />
+          <img src="/scooch/r-birria-landia.jpg" alt="" />
           <span className="nt-vrow__t">Birria-Landia<small>Food truck, 13 min walk</small></span>
           <span className="nt-yn" role="group" aria-label="Birria-Landia">
             <span className="nt-yn__b is-on" aria-label="Yes, selected"><i className="ph-bold ph-check " aria-hidden="true" /></span>
@@ -730,7 +730,7 @@ export default {
           </span>
         </div>
         <div className="nt-vrow">
-          <img src="/scooch/r-diana.webp" alt="" />
+          <img src="/scooch/r-diana.jpg" alt="" />
           <span className="nt-vrow__t">Taqueria Diana<small>Mexican, 13 min walk</small></span>
           <span className="nt-yn" role="group" aria-label="Taqueria Diana">
             <span className="nt-yn__b" aria-label="Yes"><i className="ph-bold ph-check " aria-hidden="true" /></span>
@@ -738,7 +738,7 @@ export default {
           </span>
         </div>
         <div className="nt-vrow">
-          <img src="/scooch/r-7thst.webp" alt="" />
+          <img src="/scooch/r-7thst.jpg" alt="" />
           <span className="nt-vrow__t">7th Street Burger<small>Burgers, 17 min walk</small></span>
           <span className="nt-yn" role="group" aria-label="7th Street Burger">
             <span className="nt-yn__b" aria-label="Yes"><i className="ph-bold ph-check " aria-hidden="true" /></span>
@@ -747,9 +747,9 @@ export default {
         </div>
         <div className="nt-xfoot">
           <span className="nt-sq" style={{"--r":"22px"} as CSSProperties} role="img" aria-label="Maya, Krittika, Matthew and Priya voted">
-            <span className="nt-f" style={{"--r":"22px"} as CSSProperties}><img src="/scooch/a-maya.webp" alt="" /></span>
-            <span className="nt-f" style={{"--r":"22px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span>
-            <span className="nt-f" style={{"--r":"22px"} as CSSProperties}><img src="/scooch/a-matt.webp" alt="" /></span>
+            <span className="nt-f" style={{"--r":"22px"} as CSSProperties}><img src="/scooch/a-maya.jpg" alt="" /></span>
+            <span className="nt-f" style={{"--r":"22px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span>
+            <span className="nt-f" style={{"--r":"22px"} as CSSProperties}><img src="/scooch/a-matt.jpg" alt="" /></span>
             <span className="nt-f nt-f--ini" style={{"--r":"22px"} as CSSProperties}>PS</span>
           </span>
           Maya, Krittika, Matthew and Priya voted
@@ -780,7 +780,7 @@ export default {
       <span className="cr-t-title1">Your reply was removed</span>
       <span className="cr-t-sub">On Jonah's Ayat post</span>
       <div className="cr-card" style={{padding: "14px",display: "flex",gap: "10px",background: "var(--surface-2)",boxShadow: "none"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-col">
           <b style={{fontSize: "15px"} as CSSProperties}>Dani</b>
           <span className="cr-t-sub" style={{color: "var(--label-2)",textDecoration: "line-through"} as CSSProperties}>[reply text hidden]</span>
@@ -1049,7 +1049,7 @@ export default {
       {shared.PartCrColPickPlaceHow}
       <article className="cr-card " role="group" aria-label="Birria-Landia" aria-roledescription="vote card" data-actions="Approve, Veto, Why" style={{display: "flex",gap: "12px",padding: "10px",alignItems: "stretch"} as CSSProperties}>
         <span className="cr-sr">Birria-Landia. Mexican, 13 min walk. For Maya, you and Matthew. Actions: Approve, Veto, Why.</span>
-        <a href="/scooch/Place" data-go="Place" style={{position: "relative",width: "96px",flex: "none",borderRadius: "14px",overflow: "hidden"} as CSSProperties} aria-hidden="true" tabIndex={-1}><div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div></a>
+        <a href="/scooch/Place" data-go="Place" style={{position: "relative",width: "96px",flex: "none",borderRadius: "14px",overflow: "hidden"} as CSSProperties} aria-hidden="true" tabIndex={-1}><div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div></a>
         <div className="cr-col cr-grow" style={{gap: "4px",minWidth: "0"} as CSSProperties}>
           <div className="cr-row" style={{gap: "6px"} as CSSProperties}>
             <span className="cr-t-headline cr-grow cr-ellipsis">Birria-Landia</span>
@@ -1166,7 +1166,7 @@ export default {
     {PartDivScoochPlanMeals}
     <div className="web-body" style={{position: "absolute",top: "0",left: "0",right: "0",bottom: "0",overflow: "hidden",padding: "128px 16px 110px",display: "flex",flexDirection: "column",gap: "14px"} as CSSProperties}>
       <div style={{position: "relative",height: "330px",margin: "-128px -16px 0"} as CSSProperties}>
-        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
         <span className="cr-scrim" />
         <div className="hero-over">
           <span className="cr-badge cr-badge--over">It's decided</span>
@@ -1176,10 +1176,10 @@ export default {
         </div>
       </div>
       <div className="cr-row"><span className="cr-pile">
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
           <span className="cr-pile__more">5 at the table</span>
         </span></div>
       <div className="mx-allergy" role="group" aria-label="Peanut allergy. No peanuts listed on the menu. Ask when you order. Visible only to you.">
@@ -1264,7 +1264,7 @@ export default {
     {PartDivScoochPlanMeals}
     <div className="web-body" style={{position: "absolute",top: "0",left: "0",right: "0",bottom: "0",overflow: "hidden",padding: "128px 16px 110px",display: "flex",flexDirection: "column",gap: "14px"} as CSSProperties}>
       <div style={{position: "relative",height: "240px",margin: "-128px -16px 0"} as CSSProperties}>
-        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consommé from above" /></div>
+        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consommé from above" /></div>
         <span className="cr-scrim" />
         <div className="hero-over">
           <span className="cr-wordmark" style={{fontSize: "30px"} as CSSProperties}>Friday birria</span>
@@ -1345,11 +1345,11 @@ export default {
       </div>
       <div className="cr-row" style={{gap: "10px"} as CSSProperties}>{shared.PartCrPilePS}<span className="cr-t-sub-em">5 at the table</span></div>
       <div className="fl-grid f3-album" aria-label="Album, 5 photos">
-        <span className="fl-t " aria-label="Photo from you"><div className="cr-photo "><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div></span>
-        <span className="fl-t " aria-label="Photo from you"><div className="cr-photo "><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consomé from above" /></div></span>
-        <span className="fl-t " aria-label="Photo from Maya"><div className="cr-photo "><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consomé" /></div></span>
-        <span className="fl-t " aria-label="Photo from you"><div className="cr-photo "><img src="/scooch/taco-lime.webp" alt="Lime squeezed over tacos" /></div></span>
-        <span className="fl-t " aria-label="Photo from Krittika"><div className="cr-photo "><img src="/scooch/tacos-dark.webp" alt="Crispy tacos with onion and cilantro" /></div></span>
+        <span className="fl-t " aria-label="Photo from you"><div className="cr-photo "><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div></span>
+        <span className="fl-t " aria-label="Photo from you"><div className="cr-photo "><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consomé from above" /></div></span>
+        <span className="fl-t " aria-label="Photo from Maya"><div className="cr-photo "><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consomé" /></div></span>
+        <span className="fl-t " aria-label="Photo from you"><div className="cr-photo "><img src="/scooch/taco-lime.jpg" alt="Lime squeezed over tacos" /></div></span>
+        <span className="fl-t " aria-label="Photo from Krittika"><div className="cr-photo "><img src="/scooch/tacos-dark.jpg" alt="Crispy tacos with onion and cilantro" /></div></span>
       </div>
       <div className="cr-row" style={{gap: "8px"} as CSSProperties}>
         <a className="cr-btn cr-btn--primary" href="/scooch/ClaimRSVPs" data-go="ClaimRSVPs" style={{flex: "1"} as CSSProperties}>Get the app</a>
@@ -1425,10 +1425,10 @@ export default {
     <div className="web-body" style={{position: "absolute",top: "0",left: "0",right: "0",bottom: "0",overflow: "hidden",padding: "128px 16px 110px",display: "flex",flexDirection: "column",gap: "14px"} as CSSProperties}>
       {PartDivFridayBirriaFri}
       <div className="cr-row"><span className="cr-pile">
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
           <span className="cr-pile__more">4 going</span>
         </span></div>
       <span className="cr-t-sub-em">Are you in?</span>
@@ -1462,7 +1462,7 @@ export default {
       <span className="cr-t-foot" style={{display: "inline-flex",alignItems: "center",gap: "5px",marginTop: "-6px",color: "var(--label)"} as CSSProperties}><i className="ph ph-fork-knife cr-ico--sm" aria-hidden="true" />Dani asked for birria</span>
       <div className="cr-col" style={{gap: "6px"} as CSSProperties}>
         <article className="cr-card cr-place" style={{gridTemplateColumns: "96px 1fr",alignItems: "stretch"} as CSSProperties} aria-label="Birria-Landia. Mexican. 13 minute walk. Most of the group likes it" role="group">
-          <span style={{position: "relative",display: "flex"} as CSSProperties}><div className="cr-photo cr-place__photo" style={{width: "96px",height: "auto",aspectRatio: "auto",minHeight: "100px"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div></span>
+          <span style={{position: "relative",display: "flex"} as CSSProperties}><div className="cr-photo cr-place__photo" style={{width: "96px",height: "auto",aspectRatio: "auto",minHeight: "100px"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div></span>
           <div className="cr-col" style={{gap: "4px",minWidth: "0"} as CSSProperties}>
             <span className="cr-row" style={{gap: "6px"} as CSSProperties}>
               <span className="cr-t-headline cr-ellipsis cr-grow">Birria-Landia</span>
@@ -1488,7 +1488,7 @@ export default {
         {PartCrCardCrTaqueriaDiana}
         <article className="cr-card cr-place" style={{gridTemplateColumns: "96px 1fr",alignItems: "stretch"} as CSSProperties} aria-label="7th Street Burger. Burgers. 17 minute walk. Krittika and Matthew love it" role="group">
           <span style={{position: "relative",display: "flex"} as CSSProperties}>
-            <div className="cr-photo cr-place__photo" style={{width: "96px",height: "auto",aspectRatio: "auto",minHeight: "100px"} as CSSProperties}><img src="/scooch/r-7thst.webp" alt="7th Street Burger sign" /></div>
+            <div className="cr-photo cr-place__photo" style={{width: "96px",height: "auto",aspectRatio: "auto",minHeight: "100px"} as CSSProperties}><img src="/scooch/r-7thst.jpg" alt="7th Street Burger sign" /></div>
             <span className="cr-badge cr-badge--over" style={{position: "absolute",top: "6px",left: "6px",zIndex: "5",fontSize: "11px"} as CSSProperties}>Wildcard</span>
           </span>
           <div className="cr-col" style={{gap: "4px",minWidth: "0"} as CSSProperties}>
@@ -1533,7 +1533,7 @@ export default {
       </div>
       <div className="cr-col gb-locked" style={{gap: "6px"} as CSSProperties} aria-disabled="true">
         <article className="cr-card cr-place" style={{gridTemplateColumns: "96px 1fr",alignItems: "stretch"} as CSSProperties} aria-label="Birria-Landia. Mexican. 13 minute walk. Most of the group likes it" role="group">
-          <span style={{position: "relative",display: "flex"} as CSSProperties}><div className="cr-photo cr-place__photo" style={{width: "96px",height: "auto",aspectRatio: "auto",minHeight: "100px"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div></span>
+          <span style={{position: "relative",display: "flex"} as CSSProperties}><div className="cr-photo cr-place__photo" style={{width: "96px",height: "auto",aspectRatio: "auto",minHeight: "100px"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div></span>
           <div className="cr-col" style={{gap: "4px",minWidth: "0"} as CSSProperties}>
             <span className="cr-row" style={{gap: "6px"} as CSSProperties}>
               <span className="cr-t-headline cr-ellipsis cr-grow">Birria-Landia</span>
@@ -1555,7 +1555,7 @@ export default {
         {PartCrCardCrTaqueriaDiana}
         <article className="cr-card cr-place" style={{gridTemplateColumns: "96px 1fr",alignItems: "stretch"} as CSSProperties} aria-label="7th Street Burger. Burgers. 17 minute walk. Krittika and Matthew love it" role="group">
           <span style={{position: "relative",display: "flex"} as CSSProperties}>
-            <div className="cr-photo cr-place__photo" style={{width: "96px",height: "auto",aspectRatio: "auto",minHeight: "100px",filter: "grayscale(1) brightness(.75)"} as CSSProperties}><img src="/scooch/r-7thst.webp" alt="7th Street Burger sign" /></div>
+            <div className="cr-photo cr-place__photo" style={{width: "96px",height: "auto",aspectRatio: "auto",minHeight: "100px",filter: "grayscale(1) brightness(.75)"} as CSSProperties}><img src="/scooch/r-7thst.jpg" alt="7th Street Burger sign" /></div>
             <span className="cr-badge cr-badge--over" style={{position: "absolute",top: "6px",left: "6px",zIndex: "5",fontSize: "11px"} as CSSProperties}>Wildcard</span>
           </span>
           <div className="cr-col" style={{gap: "4px",minWidth: "0"} as CSSProperties}>
@@ -1606,7 +1606,7 @@ export default {
 
   Widgets: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--system pcz-b--Widgets" hidden />
-    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.webp" alt="" /></div>
+    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
     <div className="nt-home-grid">
       <div className="nt-stackw">
         <div className="cr-widget cr-widget--md nt-wmed">
@@ -1634,7 +1634,7 @@ export default {
                   <circle cx="75.0" cy="54.6" r="33.0" fill="var(--g-plate,#ffffff)" stroke="var(--g-pline,rgba(60,45,30,.10))" strokeWidth=".6" />
                   <path d="M47.9 40.7A30.7 30.7 0 0 1 102.1 40.7" fill="none" stroke="var(--g-hl,transparent)" strokeWidth="1.7" strokeLinecap="round" />
                   <g>
-                    <image href="/scooch/tacos-dark.webp" x="34.4" y="11.8" width="81.2" height="81.2" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c672)" />
+                    <image href="/scooch/tacos-dark.jpg" x="34.4" y="11.8" width="81.2" height="81.2" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c672)" />
                     <circle cx="75.0" cy="54.6" r="27.1" fill="none" stroke="rgba(0,0,0,.07)" strokeWidth=".5" />
                   </g>
                 </g>
@@ -1647,22 +1647,22 @@ export default {
                 <g data-person="maya" data-status="going" aria-label="Maya, going.">
                   <circle cx="119.0" cy="50.3" r="12.3" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d671b2)" />
                   <circle cx="119.0" cy="49.1" r="12.8" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c673)"><image href="/scooch/a-maya.webp" x="106.7" y="37.5" width="24.6" height="24.6" preserveAspectRatio="xMidYMid slice" filter="url(#g3d671tone)" transform="rotate(-3.0 119.0 49.1)" /></g>
+                  <g clipPath="url(#g3c673)"><image href="/scooch/a-maya.jpg" x="106.7" y="37.5" width="24.6" height="24.6" preserveAspectRatio="xMidYMid slice" filter="url(#g3d671tone)" transform="rotate(-3.0 119.0 49.1)" /></g>
                 </g>
                 <g data-person="matt" data-status="going" aria-label="Matthew, going.">
                   <circle cx="34.4" cy="51.7" r="11.8" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d671b1)" />
                   <circle cx="34.4" cy="50.5" r="12.3" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c674)"><image href="/scooch/a-matt.webp" x="22.6" y="39.4" width="23.5" height="23.5" preserveAspectRatio="xMidYMid slice" filter="url(#g3d671tone)" transform="rotate(2.8 34.4 50.5)" /></g>
+                  <g clipPath="url(#g3c674)"><image href="/scooch/a-matt.jpg" x="22.6" y="39.4" width="23.5" height="23.5" preserveAspectRatio="xMidYMid slice" filter="url(#g3d671tone)" transform="rotate(2.8 34.4 50.5)" /></g>
                 </g>
                 <g data-person="krit" data-status="going" aria-label="Krittika, going.">
                   <circle cx="101.9" cy="96.8" r="11.9" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d671b1)" />
                   <circle cx="101.9" cy="95.6" r="12.4" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c675)"><image href="/scooch/a-krit.webp" x="90.0" y="84.5" width="23.7" height="23.7" preserveAspectRatio="xMidYMid slice" filter="url(#g3d671tone)" transform="rotate(2.0 101.9 95.6)" /></g>
+                  <g clipPath="url(#g3c675)"><image href="/scooch/a-krit.jpg" x="90.0" y="84.5" width="23.7" height="23.7" preserveAspectRatio="xMidYMid slice" filter="url(#g3d671tone)" transform="rotate(2.0 101.9 95.6)" /></g>
                 </g>
                 <g data-person="dani" data-status="going" aria-label="You, host, going.">
                   <circle cx="53.4" cy="91.9" r="12.6" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d671b2)" />
                   <circle cx="53.4" cy="90.7" r="13.1" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c676)"><image href="/scooch/a-dani.webp" x="40.8" y="78.8" width="25.3" height="25.3" preserveAspectRatio="xMidYMid slice" filter="url(#g3d671tone)" transform="rotate(-4.3 53.4 90.7)" /></g>
+                  <g clipPath="url(#g3c676)"><image href="/scooch/a-dani.jpg" x="40.8" y="78.8" width="25.3" height="25.3" preserveAspectRatio="xMidYMid slice" filter="url(#g3d671tone)" transform="rotate(-4.3 53.4 90.7)" /></g>
                 </g>
               </svg></div></div>
           <div className="nt-wmed__b">
@@ -1677,11 +1677,11 @@ export default {
       </div>
       <div className="cr-row" style={{gap: "24px"} as CSSProperties}>
         <div className="cr-widget">
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-ayat.webp" alt="Ayat's green awning on Avenue C" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-ayat.jpg" alt="Ayat's green awning on Avenue C" /></div>
           <div className="cr-photo__scrim" style={{height: "70%"} as CSSProperties} />
           <div className="cr-photo__over" style={{left: "12px",bottom: "12px",right: "12px",display: "flex",flexDirection: "column",gap: "2px"} as CSSProperties}>
             <span className="cr-row" style={{gap: "6px"} as CSSProperties}>
-              <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span>
+              <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span>
               <b style={{fontSize: "13px"} as CSSProperties}>Jonah</b>
             </span>
             <span style={{fontSize: "13px",fontWeight: "600"} as CSSProperties}>ranked Ayat #3</span>
@@ -1717,7 +1717,7 @@ export default {
           <span style={{alignSelf: "flex-start",fontSize: "12px",fontWeight: "700",padding: "3px 8px",borderRadius: "999px",boxShadow: "inset 0 0 0 1.5px currentColor"} as CSSProperties}>RSVP</span>
         </div>
         <div className="cr-widget">
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0",filter: "grayscale(1) sepia(.3) hue-rotate(180deg) brightness(.8)"} as CSSProperties}><img src="/scooch/r-ayat.webp" alt="Ayat's green awning on Avenue C" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0",filter: "grayscale(1) sepia(.3) hue-rotate(180deg) brightness(.8)"} as CSSProperties}><img src="/scooch/r-ayat.jpg" alt="Ayat's green awning on Avenue C" /></div>
           <span className="cr-scrim" />
           <div className="cr-photo__over" style={{left: "12px",bottom: "12px",right: "12px",display: "flex",flexDirection: "column",gap: "2px",color: "#cfe0ff"} as CSSProperties}><b style={{fontSize: "13px"} as CSSProperties}>Jonah</b><span style={{fontSize: "13px",fontWeight: "600"} as CSSProperties}>ranked Ayat #3</span></div>
         </div>
@@ -1735,7 +1735,7 @@ export default {
 
   WidgetsXL: (<div className="sc sc--ink" data-theme="dark" style={{height: "1010px"} as CSSProperties}>
     <i className="pcz pcz--system pcz-b--WidgetsXL" hidden />
-    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.webp" alt="" /></div>
+    <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
     <div className="nt-xlcol">
       <div className="nt-cap2">6:58 PM</div>
       <div className="cr-widget nt-wxl">
@@ -1768,7 +1768,7 @@ export default {
                 <circle cx="150.0" cy="110.8" r="66.2" fill="var(--g-plate,#ffffff)" stroke="var(--g-pline,rgba(60,45,30,.10))" strokeWidth=".6" />
                 <path d="M95.7 83.0A61.5 61.5 0 0 1 204.3 83.0" fill="none" stroke="var(--g-hl,transparent)" strokeWidth="3.3" strokeLinecap="round" />
                 <g>
-                  <image href="/scooch/tacos-dark.webp" x="68.6" y="25.0" width="162.8" height="162.8" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c678)" />
+                  <image href="/scooch/tacos-dark.jpg" x="68.6" y="25.0" width="162.8" height="162.8" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c678)" />
                   <circle cx="150.0" cy="110.8" r="54.3" fill="none" stroke="rgba(0,0,0,.07)" strokeWidth=".5" />
                 </g>
               </g>
@@ -1783,25 +1783,25 @@ export default {
                 <circle className="hit" cx="239.5" cy="98.9" r="29.4" fill="transparent" />
                 <circle cx="239.5" cy="101.4" r="26.4" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d677b3)" />
                 <circle cx="239.5" cy="98.9" r="27.3" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c679)"><image href="/scooch/a-maya.webp" x="213.1" y="74.0" width="52.9" height="52.9" preserveAspectRatio="xMidYMid slice" filter="url(#g3d677tone)" transform="rotate(-3.0 239.5 98.9)" /></g>
+                <g clipPath="url(#g3c679)"><image href="/scooch/a-maya.jpg" x="213.1" y="74.0" width="52.9" height="52.9" preserveAspectRatio="xMidYMid slice" filter="url(#g3d677tone)" transform="rotate(-3.0 239.5 98.9)" /></g>
               </g>
               <g data-person="matt" data-status="going" aria-label="Matthew, going.">
                 <circle className="hit" cx="67.4" cy="101.7" r="28.3" fill="transparent" />
                 <circle cx="67.4" cy="104.1" r="25.2" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d677b3)" />
                 <circle cx="67.4" cy="101.7" r="26.1" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c680)"><image href="/scooch/a-matt.webp" x="42.1" y="77.9" width="50.6" height="50.6" preserveAspectRatio="xMidYMid slice" filter="url(#g3d677tone)" transform="rotate(2.8 67.4 101.7)" /></g>
+                <g clipPath="url(#g3c680)"><image href="/scooch/a-matt.jpg" x="42.1" y="77.9" width="50.6" height="50.6" preserveAspectRatio="xMidYMid slice" filter="url(#g3d677tone)" transform="rotate(2.8 67.4 101.7)" /></g>
               </g>
               <g data-person="krit" data-status="going" aria-label="Krittika, going.">
                 <circle className="hit" cx="204.6" cy="193.5" r="28.5" fill="transparent" />
                 <circle cx="204.6" cy="195.9" r="25.4" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d677b3)" />
                 <circle cx="204.6" cy="193.5" r="26.3" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c681)"><image href="/scooch/a-krit.webp" x="179.2" y="169.5" width="50.9" height="50.9" preserveAspectRatio="xMidYMid slice" filter="url(#g3d677tone)" transform="rotate(2.0 204.6 193.5)" /></g>
+                <g clipPath="url(#g3c681)"><image href="/scooch/a-krit.jpg" x="179.2" y="169.5" width="50.9" height="50.9" preserveAspectRatio="xMidYMid slice" filter="url(#g3d677tone)" transform="rotate(2.0 204.6 193.5)" /></g>
               </g>
               <g data-person="dani" data-status="going" aria-label="You, host, going.">
                 <circle className="hit" cx="106.1" cy="183.4" r="30.1" fill="transparent" />
                 <circle cx="106.1" cy="186.0" r="27.1" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d677b3)" />
                 <circle cx="106.1" cy="183.4" r="28.0" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c682)"><image href="/scooch/a-dani.webp" x="78.9" y="157.9" width="54.3" height="54.3" preserveAspectRatio="xMidYMid slice" filter="url(#g3d677tone)" transform="rotate(-4.3 106.1 183.4)" /></g>
+                <g clipPath="url(#g3c682)"><image href="/scooch/a-dani.jpg" x="78.9" y="157.9" width="54.3" height="54.3" preserveAspectRatio="xMidYMid slice" filter="url(#g3d677tone)" transform="rotate(-4.3 106.1 183.4)" /></g>
               </g>
             </svg></div></div>
         <div className="nt-wxl__stats"><span><b style={{color: "var(--ink)"} as CSSProperties}>7:15</b>Leave by</span><span><b>13 min</b>Walk</span><span><b>5</b>At the table</span></div>
@@ -1845,7 +1845,7 @@ export default {
                 <circle cx="93.5" cy="33.9" r="19.0" fill="var(--g-plate,#ffffff)" stroke="var(--g-pline,rgba(60,45,30,.10))" strokeWidth=".6" />
                 <path d="M77.9 25.9A17.7 17.7 0 0 1 109.0 25.9" fill="none" stroke="var(--g-hl,transparent)" strokeWidth="1.0" strokeLinecap="round" />
                 <g>
-                  <g clipPath="url(#g3c684)"><image href="/scooch/taco-lime.webp" x="68.5" y="-28.8" width="71.7" height="71.7" preserveAspectRatio="xMidYMid slice" transform="rotate(-14 93.5 33.9)" /></g>
+                  <g clipPath="url(#g3c684)"><image href="/scooch/taco-lime.jpg" x="68.5" y="-28.8" width="71.7" height="71.7" preserveAspectRatio="xMidYMid slice" transform="rotate(-14 93.5 33.9)" /></g>
                   <circle cx="93.5" cy="33.9" r="15.6" fill="none" stroke="rgba(0,0,0,.07)" strokeWidth=".5" />
                 </g>
               </g>
@@ -1854,7 +1854,7 @@ export default {
                 <circle cx="121.0" cy="142.8" r="17.4" fill="var(--g-plate,#ffffff)" stroke="var(--g-pline,rgba(60,45,30,.10))" strokeWidth=".6" />
                 <path d="M106.8 135.5A16.2 16.2 0 0 1 135.3 135.5" fill="none" stroke="var(--g-hl,transparent)" strokeWidth="0.9" strokeLinecap="round" />
                 <g>
-                  <g clipPath="url(#g3c685)"><image href="/scooch/birria-dip.webp" x="88.2" y="106.5" width="60.0" height="60.0" preserveAspectRatio="xMidYMid slice" transform="rotate(18 121.0 142.8)" /></g>
+                  <g clipPath="url(#g3c685)"><image href="/scooch/birria-dip.jpg" x="88.2" y="106.5" width="60.0" height="60.0" preserveAspectRatio="xMidYMid slice" transform="rotate(18 121.0 142.8)" /></g>
                   <circle cx="121.0" cy="142.8" r="14.3" fill="none" stroke="rgba(0,0,0,.07)" strokeWidth=".5" />
                 </g>
               </g>
@@ -1863,7 +1863,7 @@ export default {
                 <circle cx="120.0" cy="85.5" r="48.6" fill="var(--g-plate,#ffffff)" stroke="var(--g-pline,rgba(60,45,30,.10))" strokeWidth=".6" />
                 <path d="M80.2 65.1A45.2 45.2 0 0 1 159.8 65.1" fill="none" stroke="var(--g-hl,transparent)" strokeWidth="2.4" strokeLinecap="round" />
                 <g mask="url(#g3m687)">
-                  <g clipPath="url(#g3c686)"><g filter="url(#g3d683eaten)"><image href="/scooch/tacos-dark.webp" x="60.3" y="22.6" width="119.5" height="119.5" preserveAspectRatio="xMidYMid slice" /></g></g>
+                  <g clipPath="url(#g3c686)"><g filter="url(#g3d683eaten)"><image href="/scooch/tacos-dark.jpg" x="60.3" y="22.6" width="119.5" height="119.5" preserveAspectRatio="xMidYMid slice" /></g></g>
                   <circle cx="120.0" cy="85.5" r="39.8" fill="none" stroke="rgba(0,0,0,.07)" strokeWidth=".5" />
                 </g>
               </g>
@@ -1876,30 +1876,30 @@ export default {
               <g data-person="maya" data-status="going" aria-label="Maya, going.">
                 <circle cx="190.4" cy="78.7" r="19.6" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d683b2)" />
                 <circle cx="190.4" cy="76.8" r="20.4" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c688)"><image href="/scooch/a-maya.webp" x="170.7" y="58.2" width="39.4" height="39.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d683tone)" transform="rotate(-3.0 190.4 76.8)" /></g>
+                <g clipPath="url(#g3c688)"><image href="/scooch/a-maya.jpg" x="170.7" y="58.2" width="39.4" height="39.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d683tone)" transform="rotate(-3.0 190.4 76.8)" /></g>
               </g>
               <g data-person="matt" data-status="going" aria-label="Matthew, going.">
                 <circle cx="55.0" cy="80.8" r="18.8" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d683b2)" />
                 <circle cx="55.0" cy="79.0" r="19.5" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c689)"><image href="/scooch/a-matt.webp" x="36.2" y="61.3" width="37.7" height="37.7" preserveAspectRatio="xMidYMid slice" filter="url(#g3d683tone)" transform="rotate(2.8 55.0 79.0)" /></g>
+                <g clipPath="url(#g3c689)"><image href="/scooch/a-matt.jpg" x="36.2" y="61.3" width="37.7" height="37.7" preserveAspectRatio="xMidYMid slice" filter="url(#g3d683tone)" transform="rotate(2.8 55.0 79.0)" /></g>
               </g>
               <g data-person="krit" data-status="going" aria-label="Krittika, going.">
                 <circle cx="163.0" cy="153.0" r="18.9" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d683b2)" />
                 <circle cx="163.0" cy="151.2" r="19.6" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c690)"><image href="/scooch/a-krit.webp" x="144.0" y="133.3" width="37.9" height="37.9" preserveAspectRatio="xMidYMid slice" filter="url(#g3d683tone)" transform="rotate(2.0 163.0 151.2)" /></g>
+                <g clipPath="url(#g3c690)"><image href="/scooch/a-krit.jpg" x="144.0" y="133.3" width="37.9" height="37.9" preserveAspectRatio="xMidYMid slice" filter="url(#g3d683tone)" transform="rotate(2.0 163.0 151.2)" /></g>
               </g>
               <g data-person="dani" data-status="going" aria-label="You, host, going.">
                 <circle cx="85.4" cy="145.2" r="20.2" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d683b3)" />
                 <circle cx="85.4" cy="143.3" r="20.9" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c691)"><image href="/scooch/a-dani.webp" x="65.2" y="124.3" width="40.4" height="40.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d683tone)" transform="rotate(-4.3 85.4 143.3)" /></g>
+                <g clipPath="url(#g3c691)"><image href="/scooch/a-dani.jpg" x="65.2" y="124.3" width="40.4" height="40.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d683tone)" transform="rotate(-4.3 85.4 143.3)" /></g>
               </g>
             </svg></div></div>
         <div className="nt-wxl__alb">
-          <img src="/scooch/taco-lime.webp" alt="" />
-          <img src="/scooch/birria-dip.webp" alt="" />
-          <img src="/scooch/birria-overhead.webp" alt="" />
-          <img src="/scooch/tacos-dark.webp" alt="" />
-          <img src="/scooch/r-birria-landia.webp" alt="" />
+          <img src="/scooch/taco-lime.jpg" alt="" />
+          <img src="/scooch/birria-dip.jpg" alt="" />
+          <img src="/scooch/birria-overhead.jpg" alt="" />
+          <img src="/scooch/tacos-dark.jpg" alt="" />
+          <img src="/scooch/r-birria-landia.jpg" alt="" />
         </div>
         <span className="nt-wxl__cap">You, Maya and Krittika added 5 photos</span>
       </div>

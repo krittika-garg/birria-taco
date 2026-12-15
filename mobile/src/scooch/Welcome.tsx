@@ -4,7 +4,7 @@ import { PartSvg, PartPath6, PartG } from './Brand';
 export function Welcome({ children }: { children: ReactNode }) {
   return <div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--onboard pcz-b--Welcome" hidden />
-    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consomé" /></div>
+    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consomé" /></div>
     <div style={{position: "absolute",inset: "0",background: "linear-gradient(to top, rgba(0,0,0,.94) 40%, rgba(0,0,0,.6) 62%, rgba(0,0,0,0) 88%)",zIndex: "3"} as CSSProperties} />
     <div style={{position: "absolute",left: "24px",right: "24px",bottom: "288px",zIndex: "5",color: "#fff",display: "flex",flexDirection: "column",gap: "12px"} as CSSProperties}>
       <span className="app-icon sco-icon" style={{width: "56px",height: "56px",borderRadius: "13px"} as CSSProperties}>{PartSvg}</span>

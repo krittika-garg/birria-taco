@@ -20,10 +20,10 @@ const PartQaSecQaNeedsYouFriday = (<section className="qa-sec qa-sec--needs">
         <span className="qa-tx"><b>Friday birria</b>{" vote closes Fri 5:30 PM"}</span>
         <span className="qa-sub">
           <span className="qa-mini" aria-hidden="true">
-            <span className="qa-face qa-face--mini" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
-            <span className="qa-face qa-face--mini" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
-            <span className="qa-face qa-face--mini" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
-            <span className="qa-face qa-face--mini" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span>
+            <span className="qa-face qa-face--mini" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
+            <span className="qa-face qa-face--mini" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
+            <span className="qa-face qa-face--mini" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
+            <span className="qa-face qa-face--mini" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span>
             <span className="qa-face qa-face--mini qa-face--ini" aria-hidden="true">PS</span>
           </span>
           <span>Waiting on you</span>
@@ -34,7 +34,7 @@ const PartQaSecQaNeedsYouFriday = (<section className="qa-sec qa-sec--needs">
     <div className="qa-row is-new">
       <span className="qa-dot" role="img" aria-label="New" />
       <a className="qa-hit" href="/scooch/Guests" data-go="Guests" aria-label="Sihan's ask to join Friday birria" />
-      <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span></span>
+      <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span></span>
       <span className="qa-main">
         <span className="qa-tx"><b>Sihan</b>{" asked to join "}<b>Friday birria</b><time className="qa-time">2h</time></span>
         <span className="qa-q">“down if there's room!”</span>
@@ -46,7 +46,7 @@ const PartQaSecQaNeedsYouFriday = (<section className="qa-sec qa-sec--needs">
     </div>
     <div className="qa-row">
       <a className="qa-hit" href="/scooch/MealInvite" data-go="MealInvite" aria-label="Sunday dumplings invite" />
-      <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span></span>
+      <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span></span>
       <span className="qa-main"><span className="qa-tx"><b>Krittika</b>{" invited you to "}<b>Sunday dumplings</b><time className="qa-time">1d</time></span></span>
       <span className="qa-trail"><span className="qa-chev" aria-hidden="true"><i className="ph-bold ph-caret-right " aria-hidden="true" /></span></span>
     </div>
@@ -56,16 +56,16 @@ const PartQaRowIsRenAnd = (<div className="qa-row is-new">
   <span className="qa-dot" role="img" aria-label="New" />
   <a className="qa-hit" href="/scooch/TonightOwn" data-go="TonightOwn" />
   <span className="qa-lead"><span className="qa-stack" aria-hidden="true">
-      <span className="qa-face qa-face--back" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
-      <span className="qa-face qa-face--front" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+      <span className="qa-face qa-face--back" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
+      <span className="qa-face qa-face--front" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
     </span></span>
   <span className="qa-main"><span className="qa-tx"><b>Ren</b>{" and "}<b>Maya</b>{" said mmm to your Tonight "}<time className="qa-time">20m</time></span></span>
-  <span className="qa-trail"><span className="qa-thumb qa-thumb--story" aria-hidden="true"><img src="/scooch/taco-lime.webp" alt="" /></span></span>
+  <span className="qa-trail"><span className="qa-thumb qa-thumb--story" aria-hidden="true"><img src="/scooch/taco-lime.jpg" alt="" /></span></span>
 </div>);
 const PartQaRowIsKrittikaMoved = (<div className="qa-row is-new">
   <span className="qa-dot" role="img" aria-label="New" />
   <a className="qa-hit" href="/scooch/MealMoved" data-go="MealMoved" />
-  <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span></span>
+  <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span></span>
   <span className="qa-main">
     <span className="qa-tx"><b>Krittika</b>{" moved "}<b>Thursday tacos</b>{" to "}<b>Taqueria Ramírez</b><time className="qa-time">1h</time></span>
     <span className="qa-q">“change of plans, ramírez it is. same time”</span>
@@ -78,16 +78,16 @@ const PartQaSecYesterdayKrittikaMatthew = (<section className="qa-sec">
     <div className="qa-row">
       <a className="qa-hit" href="/scooch/Guests" data-go="Guests" />
       <span className="qa-lead"><span className="qa-stack" aria-hidden="true">
-          <span className="qa-face qa-face--back" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
-          <span className="qa-face qa-face--front" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+          <span className="qa-face qa-face--back" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
+          <span className="qa-face qa-face--front" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
         </span></span>
       <span className="qa-main"><span className="qa-tx"><b>Krittika</b>{", "}<b>Matthew</b>{" and 2 others are in for "}<b>Friday birria</b><time className="qa-time">1d</time></span></span>
     </div>
     <div className="qa-row">
       <a className="qa-hit" href="/scooch/Place" data-go="Place" />
-      <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span></span>
+      <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span></span>
       <span className="qa-main"><span className="qa-tx"><b>Matthew</b>{" saved "}<b>Birria‑Landia</b>{" to Want to try from your post "}<time className="qa-time">1d</time></span></span>
-      <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/r-birria-landia.webp" alt="" /></span></span>
+      <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/r-birria-landia.jpg" alt="" /></span></span>
     </div>
   </div>
 </section>);
@@ -97,26 +97,26 @@ const PartQaSecThisWeekKrittika = (<section className="qa-sec">
     <div className="qa-row">
       <a className="qa-hit" href="/scooch/ActivityReactions" data-go="ActivityReactions" aria-label="See who said mmm" />
       <span className="qa-lead"><span className="qa-stack" aria-hidden="true">
-          <span className="qa-face qa-face--back" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
-          <span className="qa-face qa-face--front" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+          <span className="qa-face qa-face--back" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
+          <span className="qa-face qa-face--front" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
         </span></span>
       <span className="qa-main"><span className="qa-tx"><b>Krittika</b>{", "}<b>Maya</b>{" and 3 others said mmm to your "}<b>Birria‑Landia</b>{" rank "}<time className="qa-time">Sat</time></span></span>
-      <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/r-birria-landia.webp" alt="" /></span></span>
+      <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/r-birria-landia.jpg" alt="" /></span></span>
     </div>
     <div className="qa-row">
       <a className="qa-hit" href="/scooch/PostOwn" data-go="PostOwn" />
-      <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span></span>
+      <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span></span>
       <span className="qa-main">
         <span className="qa-tx"><b>Krittika</b>{" replied to your "}<b>Birria‑Landia</b>{" post "}<time className="qa-time">Sat</time></span>
         <span className="qa-q">“the mulitas were the move”</span>
       </span>
-      <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/r-birria-landia.webp" alt="" /></span></span>
+      <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/r-birria-landia.jpg" alt="" /></span></span>
     </div>
     <div className="qa-row">
       <a className="qa-hit" href="/scooch/FeedFollowing" data-go="FeedFollowing" />
-      <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span></span>
+      <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span></span>
       <span className="qa-main"><span className="qa-tx"><b>Jonah</b>{" tagged you in the "}<b>Ramen night</b>{" album "}<time className="qa-time">Thu</time></span></span>
-      <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/ramen-lift.webp" alt="" /></span></span>
+      <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/ramen-lift.jpg" alt="" /></span></span>
     </div>
   </div>
 </section>);
@@ -124,7 +124,7 @@ const PartQaSecEarlierRenFollowed = (<section className="qa-sec">
   <h2 className="qa-h">Earlier</h2>
   <div className="qa-list">
     <div className="qa-row">
-      <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span></span>
+      <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span></span>
       <span className="qa-main"><span className="qa-tx"><b>Ren</b>{" followed you back "}<time className="qa-time">Dec 2</time></span></span>
       <span className="qa-trail"><button className="qa-btn qa-btn--line">Following</button></span>
     </div>
@@ -132,7 +132,7 @@ const PartQaSecEarlierRenFollowed = (<section className="qa-sec">
       <a className="qa-hit" href="/scooch/Meals" data-go="Meals" />
       <span className="qa-lead"><span className="qa-glyph" aria-hidden="true"><i className="ph ph-fork-knife " aria-hidden="true" /></span></span>
       <span className="qa-main"><span className="qa-tx"><b>Ramen night</b>{" is set: "}<b>Ippudo</b>{", Thu Dec 4 "}<time className="qa-time">Dec 1</time></span></span>
-      <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/ramen-lift.webp" alt="" /></span></span>
+      <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/ramen-lift.jpg" alt="" /></span></span>
     </div>
   </div>
 </section>);
@@ -167,7 +167,7 @@ const PartQaRowFridayBirria = (<div className="qa-row">
   <a className="qa-hit" href="/scooch/MealDecided" data-go="MealDecided" />
   <span className="qa-lead"><span className="qa-glyph" aria-hidden="true"><i className="ph ph-fork-knife " aria-hidden="true" /></span></span>
   <span className="qa-main"><span className="qa-tx"><b>Friday birria</b>{" is set: "}<b>Birria‑Landia</b>{", Fri Dec 12, 7:30 PM "}<time className="qa-time">1d</time></span></span>
-  <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/r-birria-landia.webp" alt="" /></span></span>
+  <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/r-birria-landia.jpg" alt="" /></span></span>
 </div>);
 const PartScScrollQaTodayMayaReplied = (<div className="sc__scroll qa-scroll">
   <section className="qa-sec">
@@ -176,31 +176,31 @@ const PartScScrollQaTodayMayaReplied = (<div className="sc__scroll qa-scroll">
       <div className="qa-row is-new">
         <span className="qa-dot" role="img" aria-label="New" />
         <a className="qa-hit" href="/scooch/RecapPost" data-go="RecapPost" />
-        <a className="qa-lead qa-lead--link" href="/scooch/FriendProfile" data-go="FriendProfile" aria-label="Open profile"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span></a>
+        <a className="qa-lead qa-lead--link" href="/scooch/FriendProfile" data-go="FriendProfile" aria-label="Open profile"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span></a>
         <span className="qa-main">
           <span className="qa-tx"><b>Maya</b>{" replied to your "}<b>Friday birria</b>{" recap "}<time className="qa-time">40m</time></span>
           <span className="qa-q">“the third consomé refill was the move”</span>
         </span>
-        <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/taco-lime.webp" alt="" /></span></span>
+        <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/taco-lime.jpg" alt="" /></span></span>
       </div>
       <div className="qa-row is-new">
         <span className="qa-dot" role="img" aria-label="New" />
         <a className="qa-hit" href="/scooch/RecapPost" data-go="RecapPost" />
-        <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span></span>
+        <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span></span>
         <span className="qa-main">
           <span className="qa-tx"><b>Ren</b>{" replied to your "}<b>Friday birria</b>{" recap "}<time className="qa-time">1h</time></span>
           <span className="qa-q">“ok next time i'm coming”</span>
         </span>
-        <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/taco-lime.webp" alt="" /></span></span>
+        <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/taco-lime.jpg" alt="" /></span></span>
       </div>
       <div className="qa-row">
         <a className="qa-hit" href="/scooch/ActivityRecapReactions" data-go="ActivityRecapReactions" aria-label="See who said mmm" />
         <span className="qa-lead"><span className="qa-stack" aria-hidden="true">
-            <span className="qa-face qa-face--back" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
-            <span className="qa-face qa-face--front" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+            <span className="qa-face qa-face--back" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
+            <span className="qa-face qa-face--front" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
           </span></span>
         <span className="qa-main"><span className="qa-tx"><b>Ren</b>{", "}<b>Sihan</b>{" and 4 others said mmm to your "}<b>Friday birria</b>{" recap "}<time className="qa-time">2h</time></span></span>
-        <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/taco-lime.webp" alt="" /></span></span>
+        <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/taco-lime.jpg" alt="" /></span></span>
       </div>
     </div>
   </section>
@@ -210,7 +210,7 @@ const PartScScrollQaTodayMayaReplied = (<div className="sc__scroll qa-scroll">
       {PartQaRowFridayBirria}
       <div className="qa-row">
         <a className="qa-hit" href="/scooch/Guests" data-go="Guests" />
-        <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span></span>
+        <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span></span>
         <span className="qa-main">
           <span className="qa-tx"><b>Jonah</b>{" can't make "}<b>Friday birria</b><time className="qa-time">1d</time></span>
           <span className="qa-q">“family thing, next one for sure”</span>
@@ -241,7 +241,7 @@ const PartScScrollForYouFollowing = (<div className="sc__scroll" style={{gap: "1
   {PartQpFeedendYouRe}
 </div>);
 const PartCrRowQpRenOk = (<div className="cr-row qp-reply" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
   <span className="cr-col cr-grow">
     <a className="cr-t-sub" href="/scooch/ReplyLongPress" data-go="ReplyLongPress" style={{color: "var(--label)"} as CSSProperties}><b>Ren</b>{" ok this consomé pic is unfair"}</a>
     <span className="cr-t-cap cp-acts"><span>1 h</span><a href="/scooch/ReplyingTo" data-go="ReplyingTo">Reply</a></span>
@@ -249,7 +249,7 @@ const PartCrRowQpRenOk = (<div className="cr-row qp-reply" style={{alignItems: "
   <button className="qp-reply__mmm" aria-label="Mmm, react"><i className="ph ph-fork-knife cr-ico--sm" aria-hidden="true" style={{color: "var(--label-3)"} as CSSProperties} /></button>
 </div>);
 const PartCrRowQpMayaYes = (<div className="cr-row qp-reply" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
   <span className="cr-col cr-grow">
     <a className="cr-t-sub" href="/scooch/ReplyLongPressMaya" data-go="ReplyLongPressMaya" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" yes. next week?"}</a>
     <span className="cr-t-cap cp-acts"><span>48 min</span><span>Reply</span></span>
@@ -257,7 +257,7 @@ const PartCrRowQpMayaYes = (<div className="cr-row qp-reply" style={{alignItems:
   <button className="qp-reply__mmm" aria-label="Mmm, react"><i className="ph-fill ph-fork-knife cr-ico--sm" aria-hidden="true" /></button>
 </div>);
 const PartCrRowQpKrittikaThe = (<div className="cr-row qp-reply" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
   <span className="cr-col cr-grow">
     <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Krittika</b>{" the mulitas are the move. trust"}</span>
     <span className="cr-t-cap cp-acts"><span>40 min</span><span>Reply</span></span>
@@ -265,7 +265,7 @@ const PartCrRowQpKrittikaThe = (<div className="cr-row qp-reply" style={{alignIt
   <button className="qp-reply__mmm" aria-label="Mmm, react"><i className="ph ph-fork-knife cr-ico--sm" aria-hidden="true" style={{color: "var(--label-3)"} as CSSProperties} /></button>
 </div>);
 const PartCrRowQpSihanAdding = (<div className="cr-row qp-reply" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
   <span className="cr-col cr-grow">
     <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Sihan</b>{" adding it to my list rn"}</span>
     <span className="cr-t-cap cp-acts"><span>22 min</span><span>Reply</span></span>
@@ -273,7 +273,7 @@ const PartCrRowQpSihanAdding = (<div className="cr-row qp-reply" style={{alignIt
   <button className="qp-reply__mmm" aria-label="Mmm, react"><i className="ph ph-fork-knife cr-ico--sm" aria-hidden="true" style={{color: "var(--label-3)"} as CSSProperties} /></button>
 </div>);
 const PartCrRowQpJonahGo = (<div className="cr-row qp-reply" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span>
+  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span>
   <span className="cr-col cr-grow">
     <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Jonah</b>{" go before 9 or the line wraps the block"}</span>
     <span className="cr-t-cap cp-acts"><span>5 min</span><span>Reply</span></span>
@@ -300,8 +300,8 @@ const PartS2GCLuiseatsWith = (<span className="s2-g__c">
   <span className="s2-g__n" style={{fontSize: "16px"} as CSSProperties}>Luis</span>
   <span className="s2-mut" style={{margin: "0"} as CSSProperties}>
     <span className="cr-pile s2-pile" style={{"--s":"20px"} as CSSProperties}>
-      <span className="cr-avatar s2-face  cr-avatar--photo" aria-hidden="true" style={{width: "20px",height: "20px",fontSize: "7px",flex: "none"} as CSSProperties}><img src="/scooch/a-jonah.webp" alt="" /></span>
-      <span className="cr-avatar s2-face  cr-avatar--photo" aria-hidden="true" style={{width: "20px",height: "20px",fontSize: "7px",flex: "none"} as CSSProperties}><img src="/scooch/a-ren.webp" alt="" /></span>
+      <span className="cr-avatar s2-face  cr-avatar--photo" aria-hidden="true" style={{width: "20px",height: "20px",fontSize: "7px",flex: "none"} as CSSProperties}><img src="/scooch/a-jonah.jpg" alt="" /></span>
+      <span className="cr-avatar s2-face  cr-avatar--photo" aria-hidden="true" style={{width: "20px",height: "20px",fontSize: "7px",flex: "none"} as CSSProperties}><img src="/scooch/a-ren.jpg" alt="" /></span>
     </span>
     <span>eats with Jonah and Ren</span>
   </span>
@@ -322,63 +322,63 @@ const PartPostMayaRanked2 = (<article className="post">
 </article>);
 const PartMiniGridRkBirriaLandia = (<div className="mini-grid rk-grid" style={{margin: "0 -16px",borderRadius: "0"} as CSSProperties}>
   <a href="/scooch/PostOwn" data-go="PostOwn" style={{position: "relative",display: "block"} as CSSProperties}>
-    <div className="cr-photo "><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+    <div className="cr-photo "><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
     <span className="rk-cap">
       <span className="rk rk--tile" role="img" aria-label="Ranked 2"><span className="rk__n" aria-hidden="true">2</span></span>
       <span className="rk-cap__name">Birria-Landia</span>
     </span>
   </a>
   <a href="/scooch/Post" data-go="Post" style={{position: "relative",display: "block"} as CSSProperties}>
-    <div className="cr-photo "><img src="/scooch/ramen-lift.webp" alt="Ramen noodles lifted from a bowl" /></div>
+    <div className="cr-photo "><img src="/scooch/ramen-lift.jpg" alt="Ramen noodles lifted from a bowl" /></div>
     <span className="rk-cap">
       <span className="rk rk--tile" role="img" aria-label="Ranked 4"><span className="rk__n" aria-hidden="true">4</span></span>
       <span className="rk-cap__name">Ippudo</span>
     </span>
   </a>
   <a href="/scooch/Post" data-go="Post" style={{position: "relative",display: "block"} as CSSProperties}>
-    <div className="cr-photo "><img src="/scooch/r-vanessas.webp" alt="Cooks at the Vanessa's Dumpling House stoves" /></div>
+    <div className="cr-photo "><img src="/scooch/r-vanessas.jpg" alt="Cooks at the Vanessa's Dumpling House stoves" /></div>
     <span className="rk-cap">
       <span className="rk rk--tile" role="img" aria-label="Ranked 3"><span className="rk__n" aria-hidden="true">3</span></span>
       <span className="rk-cap__name">Vanessa's</span>
     </span>
   </a>
   <a href="/scooch/Post" data-go="Post" style={{position: "relative",display: "block"} as CSSProperties}>
-    <div className="cr-photo "><img src="/scooch/r-joes.webp" alt="A cheese slice at Joe's Pizza" /></div>
+    <div className="cr-photo "><img src="/scooch/r-joes.jpg" alt="A cheese slice at Joe's Pizza" /></div>
     <span className="rk-cap">
       <span className="rk rk--tile" role="img" aria-label="Ranked 8"><span className="rk__n" aria-hidden="true">8</span></span>
       <span className="rk-cap__name">Joe's Pizza</span>
     </span>
   </a>
   <a href="/scooch/Post" data-go="Post" style={{position: "relative",display: "block"} as CSSProperties}>
-    <div className="cr-photo "><img src="/scooch/r-tacombi.webp" alt="Tacombi dining room lit up at night" /></div>
+    <div className="cr-photo "><img src="/scooch/r-tacombi.jpg" alt="Tacombi dining room lit up at night" /></div>
     <span className="rk-cap">
       <span className="rk rk--tile" role="img" aria-label="Ranked 1"><span className="rk__n" aria-hidden="true">1</span></span>
       <span className="rk-cap__name">Tacombi</span>
     </span>
   </a>
   <a href="/scooch/Post" data-go="Post" style={{position: "relative",display: "block"} as CSSProperties}>
-    <div className="cr-photo "><img src="/scooch/r-prince.webp" alt="Prince Street Pizza square slice" /></div>
+    <div className="cr-photo "><img src="/scooch/r-prince.jpg" alt="Prince Street Pizza square slice" /></div>
     <span className="rk-cap">
       <span className="rk rk--tile" role="img" aria-label="Ranked 7"><span className="rk__n" aria-hidden="true">7</span></span>
       <span className="rk-cap__name">Prince Street Pizza</span>
     </span>
   </a>
   <a href="/scooch/Post" data-go="Post" style={{position: "relative",display: "block"} as CSSProperties}>
-    <div className="cr-photo "><img src="/scooch/r-jongro.webp" alt="Pork belly on a Korean barbecue grill" /></div>
+    <div className="cr-photo "><img src="/scooch/r-jongro.jpg" alt="Pork belly on a Korean barbecue grill" /></div>
     <span className="rk-cap">
       <span className="rk rk--tile" role="img" aria-label="Ranked 5"><span className="rk__n" aria-hidden="true">5</span></span>
       <span className="rk-cap__name">Jongro BBQ</span>
     </span>
   </a>
   <a href="/scooch/Post" data-go="Post" style={{position: "relative",display: "block"} as CSSProperties}>
-    <div className="cr-photo "><img src="/scooch/r-tompkins.webp" alt="Tompkins Square Bagels counter" /></div>
+    <div className="cr-photo "><img src="/scooch/r-tompkins.jpg" alt="Tompkins Square Bagels counter" /></div>
     <span className="rk-cap">
       <span className="rk rk--tile" role="img" aria-label="Ranked 14"><span className="rk__n" aria-hidden="true">14</span></span>
       <span className="rk-cap__name">Tompkins Square Bagels</span>
     </span>
   </a>
   <a href="/scooch/Post" data-go="Post" style={{position: "relative",display: "block"} as CSSProperties}>
-    <div className="cr-photo "><img src="/scooch/r-halal.webp" alt="Halal Guys cooks at the grill" /></div>
+    <div className="cr-photo "><img src="/scooch/r-halal.jpg" alt="Halal Guys cooks at the grill" /></div>
     <span className="rk-cap">
       <span className="rk rk--tile" role="img" aria-label="Ranked 6"><span className="rk__n" aria-hidden="true">6</span></span>
       <span className="rk-cap__name">The Halal Guys</span>
@@ -388,7 +388,7 @@ const PartMiniGridRkBirriaLandia = (<div className="mini-grid rk-grid" style={{m
 const PartScScrollDaniDani = (<div className="sc__scroll" style={{gap: "14px"} as CSSProperties}>
   {shared.PartScTopDani}
   <div className="cr-row" style={{gap: "16px",marginTop: "-6px"} as CSSProperties}>
-    <span className="cr-avatar cr-avatar--lg cr-avatar--photo" aria-hidden="true" style={{width: "84px",height: "84px"} as CSSProperties}><img src="/scooch/a-dani.webp" alt="" /></span>
+    <span className="cr-avatar cr-avatar--lg cr-avatar--photo" aria-hidden="true" style={{width: "84px",height: "84px"} as CSSProperties}><img src="/scooch/a-dani.jpg" alt="" /></span>
     <span className="cr-col cr-grow" style={{gap: "3px"} as CSSProperties}>
       <span className="sco-title f2-pname">Dani Reyes</span>
       <span className="cr-t-sub-em">42 ranked</span>
@@ -419,17 +419,17 @@ const PartTtTcardFallThe = (<div className="tt-tcard"><div className="tt-tcard__
         <g>
           <path className="bn-rim" d="M51.4 34.0 C51.4 35.1 51.4 36.2 51.5 37.3 C51.5 38.4 51.6 39.6 51.7 40.7 C51.8 41.8 52.0 42.9 52.1 43.9 C52.3 45.0 52.5 46.1 52.6 47.1 C52.8 48.1 53.1 49.1 53.3 50.1 C53.5 51.0 53.7 52.0 54.0 52.8 C54.2 53.7 54.9 54.5 54.7 55.3 C54.5 56.1 53.6 56.8 52.8 57.5 C52.0 58.2 50.9 58.9 50.0 59.4 C49.0 60.0 48.0 60.6 47.0 61.1 C46.0 61.6 45.0 62.0 43.9 62.4 C42.9 62.8 41.8 63.1 40.7 63.4 C39.6 63.6 38.5 63.8 37.4 64.0 C36.3 64.1 35.1 64.2 34.0 64.2 C32.9 64.2 31.7 64.2 30.6 64.0 C29.5 63.9 28.4 63.7 27.3 63.4 C26.2 63.1 25.1 62.8 24.1 62.4 C23.0 62.0 22.0 61.6 21.0 61.0 C20.0 60.5 19.0 60.0 18.1 59.4 C17.1 58.8 16.2 58.1 15.3 57.4 C14.5 56.7 13.6 56.0 12.8 55.2 C12.0 54.4 11.3 53.6 10.5 52.7 C9.8 51.8 9.1 50.9 8.5 50.0 C7.9 49.1 7.3 48.1 6.8 47.1 C6.3 46.1 5.9 45.0 5.5 44.0 C5.1 42.9 4.8 41.8 4.6 40.7 C4.4 39.6 4.2 38.5 4.2 37.4 C4.1 36.2 4.1 35.1 4.1 34.0 C4.2 32.9 4.3 31.8 4.5 30.7 C4.7 29.6 4.9 28.5 5.2 27.4 C5.5 26.4 5.8 25.3 6.2 24.3 C6.6 23.2 7.0 22.2 7.5 21.2 C8.0 20.2 8.5 19.3 9.0 18.3 C9.6 17.4 10.2 16.4 10.8 15.5 C11.5 14.6 12.2 13.8 12.9 12.9 C13.7 12.1 14.5 11.3 15.3 10.5 C16.1 9.8 17.0 9.1 17.9 8.5 C18.9 7.8 19.9 7.2 20.9 6.7 C21.9 6.2 22.9 5.7 24.0 5.3 C25.0 4.9 26.1 4.6 27.2 4.4 C28.3 4.1 29.5 3.9 30.6 3.8 C31.7 3.7 32.9 3.6 34.0 3.6 C35.1 3.6 36.3 3.7 37.4 3.8 C38.5 4.0 39.7 4.1 40.8 4.4 C41.9 4.7 43.0 5.0 44.0 5.3 C45.1 5.7 46.2 6.1 47.2 6.6 C48.2 7.1 49.2 7.7 50.1 8.3 C51.1 8.9 52.1 9.6 52.8 10.4 C53.6 11.1 54.5 11.9 54.7 12.7 C54.9 13.6 54.2 14.4 53.9 15.4 C53.7 16.3 53.4 17.2 53.2 18.2 C53.0 19.2 52.8 20.2 52.6 21.2 C52.4 22.2 52.2 23.2 52.1 24.3 C51.9 25.3 51.8 26.4 51.7 27.5 C51.6 28.5 51.5 29.6 51.5 30.7 C51.4 31.8 51.4 32.9 51.4 34.0 Z" strokeWidth="1.35" />
           <clipPath id="bnc1"><path d="M46.6 34.0 C46.6 34.9 46.6 35.9 46.7 36.8 C46.7 37.8 46.8 38.7 46.8 39.6 C46.9 40.5 47.0 41.4 47.1 42.3 C47.2 43.2 47.3 44.1 47.5 44.9 C47.6 45.7 47.7 46.5 47.9 47.3 C48.0 48.0 48.2 48.8 48.3 49.5 C48.5 50.2 48.7 50.9 48.8 51.5 C49.0 52.2 49.6 52.8 49.3 53.3 C49.0 53.9 47.9 54.5 47.2 55.0 C46.4 55.5 45.6 56.0 44.8 56.4 C44.0 56.8 43.1 57.2 42.3 57.6 C41.4 57.9 40.5 58.2 39.6 58.5 C38.7 58.8 37.8 59.0 36.8 59.1 C35.9 59.2 34.9 59.3 34.0 59.4 C33.1 59.4 32.1 59.4 31.2 59.3 C30.2 59.2 29.3 59.0 28.3 58.8 C27.4 58.6 26.5 58.3 25.6 58.0 C24.7 57.7 23.8 57.3 23.0 56.9 C22.1 56.5 21.3 56.0 20.5 55.5 C19.7 55.0 18.9 54.4 18.2 53.8 C17.4 53.2 16.7 52.6 16.1 51.9 C15.4 51.3 14.7 50.6 14.2 49.8 C13.6 49.1 13.0 48.3 12.5 47.5 C12.0 46.7 11.6 45.9 11.2 45.0 C10.7 44.1 10.4 43.3 10.1 42.4 C9.8 41.5 9.6 40.5 9.4 39.6 C9.2 38.7 9.1 37.8 9.0 36.8 C8.9 35.9 8.9 34.9 8.9 34.0 C8.9 33.1 9.0 32.1 9.1 31.2 C9.3 30.3 9.4 29.3 9.6 28.4 C9.9 27.5 10.1 26.6 10.4 25.7 C10.7 24.9 11.1 24.0 11.5 23.1 C11.9 22.3 12.3 21.5 12.8 20.7 C13.2 19.9 13.8 19.1 14.3 18.3 C14.9 17.6 15.5 16.9 16.2 16.2 C16.8 15.5 17.5 14.9 18.3 14.3 C19.0 13.7 19.8 13.1 20.6 12.6 C21.4 12.1 22.2 11.7 23.1 11.3 C23.9 10.9 24.8 10.6 25.7 10.3 C26.6 10.0 27.5 9.8 28.4 9.6 C29.3 9.4 30.3 9.2 31.2 9.1 C32.1 9.0 33.1 9.0 34.0 9.0 C34.9 9.0 35.9 9.0 36.8 9.1 C37.7 9.2 38.7 9.3 39.6 9.5 C40.5 9.7 41.4 9.9 42.3 10.2 C43.2 10.5 44.1 10.8 45.0 11.2 C45.8 11.6 46.7 12.0 47.5 12.5 C48.2 13.0 49.2 13.5 49.5 14.1 C49.7 14.7 49.1 15.3 48.9 16.0 C48.8 16.7 48.6 17.4 48.4 18.1 C48.3 18.9 48.1 19.7 47.9 20.5 C47.8 21.3 47.6 22.1 47.5 23.0 C47.3 23.8 47.2 24.7 47.1 25.6 C47.0 26.5 46.9 27.4 46.8 28.4 C46.8 29.3 46.7 30.2 46.7 31.2 C46.6 32.1 46.6 33.1 46.6 34.0 Z" /></clipPath>
-          <image href="/scooch/taco-lime.webp" x="4.0" y="4.0" width="60.0" height="60.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc1)" />
+          <image href="/scooch/taco-lime.jpg" x="4.0" y="4.0" width="60.0" height="60.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc1)" />
         </g>
         <g>
           <path className="bn-rim" d="M103.0 34.0 C103.0 35.1 103.0 36.2 103.1 37.4 C103.1 38.5 103.2 39.6 103.3 40.7 C103.4 41.7 103.6 42.8 103.7 43.9 C103.9 44.9 104.0 45.9 104.2 46.9 C104.4 47.9 104.6 48.9 104.8 49.9 C105.0 50.8 105.3 51.7 105.5 52.6 C105.7 53.5 106.4 54.3 106.2 55.1 C106.0 55.9 105.0 56.6 104.2 57.3 C103.4 58.1 102.4 58.7 101.5 59.3 C100.6 59.9 99.6 60.5 98.6 61.0 C97.6 61.4 96.5 61.9 95.5 62.3 C94.4 62.6 93.4 62.9 92.3 63.2 C91.2 63.4 90.1 63.6 89.0 63.8 C87.8 63.9 86.7 64.0 85.6 64.0 C84.5 64.0 83.4 64.0 82.2 63.9 C81.1 63.8 80.0 63.6 78.9 63.4 C77.8 63.2 76.7 62.9 75.6 62.6 C74.5 62.2 73.5 61.8 72.4 61.4 C71.4 60.9 70.4 60.4 69.4 59.8 C68.4 59.2 67.5 58.6 66.6 57.8 C65.7 57.1 64.8 56.4 64.0 55.6 C63.3 54.7 62.5 53.9 61.8 52.9 C61.2 52.0 60.5 51.1 60.0 50.1 C59.4 49.1 58.9 48.1 58.5 47.0 C58.1 46.0 57.7 44.9 57.4 43.9 C57.1 42.8 56.8 41.7 56.6 40.6 C56.4 39.5 56.3 38.4 56.2 37.3 C56.1 36.2 56.1 35.1 56.1 34.0 C56.1 32.9 56.2 31.8 56.3 30.7 C56.4 29.6 56.6 28.5 56.8 27.4 C57.0 26.3 57.3 25.3 57.7 24.2 C58.0 23.2 58.4 22.1 58.9 21.1 C59.3 20.1 59.8 19.1 60.4 18.2 C61.0 17.2 61.6 16.3 62.3 15.4 C63.0 14.5 63.7 13.7 64.5 12.9 C65.2 12.1 66.1 11.3 66.9 10.6 C67.8 9.9 68.7 9.2 69.6 8.6 C70.6 7.9 71.5 7.4 72.5 6.9 C73.5 6.3 74.6 5.9 75.6 5.5 C76.7 5.1 77.8 4.7 78.9 4.4 C79.9 4.2 81.1 3.9 82.2 3.8 C83.3 3.6 84.5 3.6 85.6 3.6 C86.7 3.6 87.9 3.6 89.0 3.8 C90.1 3.9 91.3 4.1 92.4 4.4 C93.5 4.7 94.5 5.0 95.6 5.4 C96.6 5.9 97.7 6.3 98.7 6.9 C99.7 7.4 100.6 8.0 101.6 8.6 C102.5 9.2 103.4 9.9 104.2 10.6 C105.0 11.4 106.0 12.1 106.2 12.9 C106.4 13.7 105.7 14.6 105.5 15.4 C105.3 16.3 105.0 17.2 104.8 18.1 C104.6 19.1 104.4 20.0 104.2 21.0 C104.0 22.0 103.9 23.1 103.7 24.1 C103.6 25.2 103.4 26.2 103.3 27.3 C103.2 28.4 103.1 29.5 103.1 30.6 C103.0 31.7 103.0 32.9 103.0 34.0 Z" strokeWidth="1.35" />
           <clipPath id="bnc2"><path d="M98.2 34.0 C98.2 34.9 98.2 35.9 98.3 36.8 C98.3 37.8 98.4 38.7 98.4 39.6 C98.5 40.5 98.6 41.4 98.7 42.3 C98.8 43.2 98.9 44.0 99.1 44.9 C99.2 45.7 99.3 46.6 99.5 47.4 C99.7 48.2 99.8 49.0 100.0 49.7 C100.2 50.5 100.4 51.2 100.5 51.9 C100.7 52.6 101.3 53.3 101.1 53.9 C100.9 54.5 99.9 55.1 99.2 55.6 C98.5 56.2 97.6 56.6 96.7 57.0 C95.8 57.5 94.9 57.8 94.0 58.1 C93.1 58.4 92.2 58.6 91.3 58.8 C90.3 59.0 89.4 59.1 88.4 59.1 C87.5 59.2 86.5 59.2 85.6 59.2 C84.7 59.1 83.7 59.0 82.8 58.9 C81.9 58.8 80.9 58.6 80.0 58.4 C79.1 58.1 78.2 57.9 77.4 57.6 C76.5 57.3 75.6 56.9 74.8 56.5 C73.9 56.1 73.1 55.7 72.3 55.2 C71.5 54.7 70.8 54.1 70.0 53.5 C69.3 52.9 68.6 52.3 68.0 51.6 C67.3 51.0 66.7 50.2 66.2 49.5 C65.6 48.8 65.1 48.0 64.6 47.2 C64.1 46.4 63.7 45.6 63.3 44.7 C62.9 43.9 62.6 43.0 62.2 42.2 C61.9 41.3 61.6 40.4 61.4 39.5 C61.2 38.6 60.9 37.7 60.8 36.8 C60.6 35.9 60.5 34.9 60.4 34.0 C60.3 33.1 60.3 32.1 60.3 31.2 C60.4 30.2 60.4 29.2 60.6 28.3 C60.7 27.3 60.9 26.4 61.2 25.5 C61.5 24.5 61.8 23.6 62.3 22.8 C62.7 21.9 63.1 21.0 63.7 20.2 C64.2 19.4 64.8 18.6 65.4 17.9 C66.1 17.2 66.7 16.5 67.5 15.9 C68.2 15.2 68.9 14.6 69.7 14.1 C70.5 13.5 71.3 13.0 72.1 12.6 C73.0 12.1 73.8 11.7 74.7 11.3 C75.5 10.9 76.4 10.6 77.3 10.3 C78.2 10.0 79.1 9.8 80.0 9.6 C80.9 9.4 81.9 9.2 82.8 9.1 C83.7 9.0 84.7 9.0 85.6 9.0 C86.5 9.0 87.5 9.0 88.4 9.2 C89.3 9.3 90.2 9.5 91.1 9.7 C92.1 9.9 92.9 10.2 93.8 10.5 C94.7 10.9 95.5 11.2 96.4 11.7 C97.2 12.1 98.0 12.5 98.8 13.0 C99.5 13.5 100.6 14.1 100.9 14.6 C101.2 15.2 100.6 15.8 100.4 16.4 C100.3 17.1 100.1 17.7 100.0 18.4 C99.8 19.1 99.6 19.9 99.5 20.6 C99.4 21.4 99.2 22.2 99.1 23.0 C98.9 23.8 98.8 24.7 98.7 25.6 C98.6 26.5 98.5 27.4 98.4 28.3 C98.4 29.2 98.3 30.2 98.3 31.1 C98.2 32.1 98.2 33.1 98.2 34.0 Z" /></clipPath>
-          <image href="/scooch/tacos-dark.webp" x="55.6" y="4.0" width="60.0" height="60.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc2)" />
+          <image href="/scooch/tacos-dark.jpg" x="55.6" y="4.0" width="60.0" height="60.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc2)" />
         </g>
         <g>
           <path className="bn-rim" d="M166.9 34.0 C166.9 35.1 166.8 36.2 166.7 37.3 C166.6 38.4 166.4 39.5 166.2 40.6 C166.0 41.7 165.7 42.8 165.3 43.8 C164.9 44.9 164.5 45.9 164.0 46.9 C163.5 47.9 163.0 48.9 162.4 49.8 C161.8 50.8 161.2 51.7 160.5 52.6 C159.8 53.4 159.1 54.3 158.3 55.1 C157.5 55.9 156.7 56.7 155.8 57.4 C155.0 58.1 154.1 58.8 153.2 59.4 C152.3 60.1 151.3 60.7 150.3 61.2 C149.3 61.8 148.3 62.2 147.2 62.7 C146.2 63.1 145.1 63.5 144.0 63.8 C142.9 64.1 141.8 64.3 140.6 64.4 C139.5 64.6 138.3 64.7 137.2 64.6 C136.1 64.6 134.9 64.6 133.8 64.4 C132.6 64.2 131.5 64.0 130.4 63.7 C129.3 63.4 128.2 63.0 127.2 62.6 C126.2 62.1 125.1 61.6 124.2 61.1 C123.2 60.6 122.2 60.0 121.3 59.3 C120.4 58.7 119.5 58.0 118.6 57.3 C117.8 56.5 117.0 55.8 116.2 55.0 C115.4 54.2 114.7 53.3 114.0 52.5 C113.3 51.6 112.7 50.7 112.1 49.8 C111.5 48.8 111.0 47.9 110.5 46.9 C110.0 45.9 109.5 44.9 109.2 43.8 C108.8 42.8 108.5 41.7 108.2 40.6 C108.0 39.5 107.8 38.4 107.7 37.3 C107.5 36.2 107.5 35.1 107.5 34.0 C107.5 32.9 107.5 31.8 107.6 30.7 C107.8 29.6 107.9 28.5 108.2 27.4 C108.4 26.3 108.7 25.2 109.0 24.1 C109.4 23.1 109.8 22.0 110.2 21.0 C110.7 20.0 111.2 19.0 111.7 18.0 C112.3 17.0 112.9 16.1 113.6 15.2 C114.3 14.3 115.0 13.4 115.8 12.6 C116.6 11.8 117.4 11.0 118.3 10.3 C119.2 9.6 120.1 8.9 121.1 8.3 C122.0 7.7 123.0 7.2 124.1 6.7 C125.1 6.3 126.2 5.9 127.2 5.5 C128.3 5.2 129.4 4.9 130.5 4.7 C131.6 4.5 132.7 4.3 133.8 4.2 C135.0 4.1 136.1 4.1 137.2 4.1 C138.3 4.1 139.4 4.1 140.6 4.2 C141.7 4.3 142.8 4.5 143.9 4.7 C145.0 5.0 146.1 5.2 147.1 5.6 C148.2 5.9 149.3 6.3 150.3 6.8 C151.3 7.3 152.3 7.8 153.3 8.4 C154.2 9.0 155.2 9.6 156.1 10.4 C156.9 11.1 157.8 11.8 158.6 12.6 C159.3 13.5 160.1 14.3 160.7 15.2 C161.4 16.1 162.0 17.1 162.6 18.0 C163.1 19.0 163.7 20.0 164.1 21.0 C164.6 22.1 164.9 23.1 165.3 24.2 C165.6 25.2 165.9 26.3 166.2 27.4 C166.4 28.5 166.6 29.6 166.7 30.7 C166.8 31.8 166.9 32.9 166.9 34.0 Z" strokeWidth="1.35" />
           <clipPath id="bnc3"><path d="M162.2 34.0 C162.2 34.9 162.2 35.9 162.2 36.8 C162.1 37.7 162.0 38.7 161.8 39.6 C161.7 40.6 161.5 41.5 161.2 42.4 C161.0 43.3 160.7 44.2 160.3 45.1 C159.9 46.0 159.5 46.9 159.0 47.7 C158.5 48.5 157.9 49.3 157.3 50.1 C156.7 50.8 156.1 51.5 155.4 52.2 C154.7 52.8 153.9 53.4 153.1 54.0 C152.4 54.5 151.5 55.0 150.7 55.5 C149.9 55.9 149.0 56.3 148.1 56.7 C147.3 57.1 146.4 57.4 145.5 57.6 C144.6 57.9 143.7 58.1 142.8 58.3 C141.8 58.5 140.9 58.7 140.0 58.8 C139.1 58.9 138.1 59.0 137.2 59.0 C136.3 59.0 135.3 59.0 134.4 58.9 C133.5 58.8 132.5 58.7 131.6 58.5 C130.7 58.3 129.8 58.1 128.9 57.8 C128.0 57.5 127.1 57.2 126.2 56.7 C125.4 56.3 124.6 55.9 123.8 55.4 C123.0 54.9 122.2 54.3 121.5 53.7 C120.8 53.1 120.1 52.4 119.4 51.8 C118.8 51.1 118.2 50.4 117.6 49.6 C117.0 48.9 116.5 48.1 116.0 47.3 C115.5 46.5 115.0 45.7 114.6 44.9 C114.2 44.1 113.8 43.2 113.5 42.3 C113.1 41.4 112.8 40.5 112.6 39.6 C112.4 38.7 112.2 37.8 112.1 36.8 C112.0 35.9 111.9 34.9 111.9 34.0 C112.0 33.1 112.0 32.1 112.1 31.2 C112.3 30.2 112.5 29.3 112.7 28.4 C112.9 27.5 113.2 26.6 113.6 25.7 C113.9 24.9 114.3 24.0 114.7 23.2 C115.1 22.3 115.6 21.5 116.1 20.7 C116.6 19.9 117.1 19.2 117.7 18.4 C118.2 17.7 118.8 17.0 119.5 16.3 C120.1 15.6 120.8 14.9 121.5 14.3 C122.2 13.6 122.9 13.0 123.7 12.5 C124.4 11.9 125.3 11.4 126.1 10.9 C126.9 10.5 127.8 10.1 128.7 9.7 C129.6 9.4 130.5 9.1 131.5 8.9 C132.4 8.7 133.4 8.5 134.3 8.5 C135.3 8.4 136.2 8.4 137.2 8.4 C138.2 8.5 139.1 8.6 140.0 8.8 C141.0 8.9 141.9 9.1 142.8 9.4 C143.7 9.7 144.6 10.0 145.5 10.3 C146.4 10.7 147.2 11.1 148.0 11.5 C148.9 11.9 149.7 12.4 150.5 12.9 C151.2 13.4 152.0 14.0 152.7 14.5 C153.4 15.1 154.2 15.7 154.8 16.4 C155.5 17.0 156.1 17.7 156.7 18.5 C157.3 19.2 157.8 20.0 158.3 20.7 C158.8 21.5 159.2 22.4 159.6 23.2 C160.0 24.0 160.4 24.9 160.7 25.8 C161.0 26.7 161.2 27.6 161.5 28.5 C161.7 29.4 161.8 30.3 161.9 31.2 C162.1 32.1 162.1 33.1 162.2 34.0 Z" /></clipPath>
-          <image href="/scooch/dumplings.webp" x="107.2" y="4.0" width="60.0" height="60.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc3)" />
+          <image href="/scooch/dumplings.jpg" x="107.2" y="4.0" width="60.0" height="60.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc3)" />
         </g>
       </svg></div>
     <span className="tt-tcard__type">The regular</span>
@@ -450,7 +450,7 @@ const PartCrNav3 = (<div className="cr-nav" style={{position: "absolute",top: "5
   <a className="cr-icon-btn cr-glass cr-lens" href="/scooch/PostMenuOwn" data-go="PostMenuOwn" aria-label="Post options"><i className="ph-bold ph-dots-three cr-ico" aria-hidden="true" /></a>
 </div>);
 const PartCrRowKrittikaThe = (<div className="cr-row" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
   <span className="cr-col cr-grow">
     <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Krittika</b>{" the mulitas were the move"}</span>
     <span className="cr-t-cap cp-acts"><span>Sat</span><span>Reply</span></span>
@@ -459,14 +459,14 @@ const PartCrRowKrittikaThe = (<div className="cr-row" style={{alignItems: "flex-
 </div>);
 const PartScScrollDaniRanked = (<div className="sc__scroll" style={{paddingTop: "104px",gap: "12px"} as CSSProperties}>
   <div className="post__head">
-    <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+    <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
     <span className="cr-col cr-grow">
       <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Dani</b>{" ranked "}<a className="qp-placelink" href="/scooch/Place" data-go="Place">Birria-Landia</a></span>
       <span className="cr-t-foot">Sat</span>
     </span>
   </div>
   <div className="post__media" style={{aspectRatio: "9 / 8"} as CSSProperties}>
-    <div className="cr-photo "><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consomé from above" /></div>
+    <div className="cr-photo "><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consomé from above" /></div>
     <div className="cr-scrim cr-scrim--top" />
     <div className="hero-over"><span className="cp-pills">
         <span className="cr-verdict cr-verdict--back cr-verdict--over">Would go back</span>
@@ -489,7 +489,7 @@ const PartScScrollForYouFollowing2 = (<div className="sc__scroll" style={{gap: "
   {shared.PartPostMayaRanked}
 </div>);
 const PartPostHeadMayaRanked2 = (<div className="post__head">
-  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
   <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-t-sub cr-ellipsis" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" ranked "}<b>Tacombi</b></span></span>
   <span className="cr-t-foot" style={{flex: "none"} as CSSProperties}>1 h</span>
   <a className="cr-icon-btn" href="/scooch/PostMenu" data-go="PostMenu" aria-label="Post options"><i className="ph-bold ph-dots-three cr-ico" aria-hidden="true" /></a>
@@ -503,7 +503,7 @@ const PartPostActionsOfOn2 = (<div className="post__actions">
   <button aria-label="Want to try"><i className="ph ph-bookmark-simple cr-ico" aria-hidden="true" /></button>
 </div>);
 const PartPostMediaPost2 = (<a className="post__media" href="/scooch/Post" data-go="Post" style={{aspectRatio: "4 / 3"} as CSSProperties}>
-  <div className="cr-photo "><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consomé from above" /></div>
+  <div className="cr-photo "><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consomé from above" /></div>
   <div className="cr-scrim cr-scrim--top" />
   <div className="hero-over"><span className="cp-pills">
       <span className="cr-verdict cr-verdict--back cr-verdict--over">Would go back</span>
@@ -522,7 +522,7 @@ const PartScBottomFeedMealsListsYouSearch2 = (<div className="sc__bottom">{share
 const PartScScrollDaniDani2 = (<div className="sc__scroll" style={{gap: "14px"} as CSSProperties}>
   {shared.PartScTopDani}
   <div className="cr-row" style={{gap: "16px",marginTop: "-6px"} as CSSProperties}>
-    <span className="cr-avatar cr-avatar--lg cr-avatar--photo" aria-hidden="true" style={{width: "84px",height: "84px"} as CSSProperties}><img src="/scooch/a-dani.webp" alt="" /></span>
+    <span className="cr-avatar cr-avatar--lg cr-avatar--photo" aria-hidden="true" style={{width: "84px",height: "84px"} as CSSProperties}><img src="/scooch/a-dani.jpg" alt="" /></span>
     <span className="cr-col cr-grow" style={{gap: "3px"} as CSSProperties}>
       <span className="sco-title f2-pname">Dani Reyes</span>
       <span className="cr-t-sub-em">42 ranked</span>
@@ -546,14 +546,14 @@ const PartScScrollDaniDani2 = (<div className="sc__scroll" style={{gap: "14px"} 
 </div>);
 const PartScScrollMayaRanked2 = (<div className="sc__scroll" style={{paddingTop: "104px",gap: "12px"} as CSSProperties}>
   <div className="post__head">
-    <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+    <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
     <span className="cr-col cr-grow">
       <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" ranked "}<a className="qp-placelink" href="/scooch/Place" data-go="Place">Birria-Landia</a></span>
       <span className="cr-t-foot">2 h</span>
     </span>
   </div>
   <div className="post__media" style={{aspectRatio: "9 / 8"} as CSSProperties}>
-    <div className="cr-photo "><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consomé, from Birria-Landia" /></div>
+    <div className="cr-photo "><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consomé, from Birria-Landia" /></div>
     <div className="cr-scrim cr-scrim--top" />
     <div className="hero-over"><span className="cp-pills">
         <span className="cr-verdict cr-verdict--back cr-verdict--over">Would go back</span>
@@ -570,7 +570,7 @@ const PartScScrollMayaRanked2 = (<div className="sc__scroll" style={{paddingTop:
   <hr className="cr-hr" />
   {shared.PartCrRowRenOk}
   <div className="cr-row" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-    <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+    <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
     <span className="cr-col cr-grow">
       <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" yes. next week?"}</span>
       <span className="cr-t-cap cp-acts"><span>48 min</span><span>Reply</span></span>
@@ -600,15 +600,15 @@ const PartCrNav4 = (<div className="cr-nav" style={{position: "absolute",top: "5
 </div>);
 const PartPostHeadFridayBirriaBirria = (<div className="post__head">
   <span className="cr-pile">
-    <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
-    <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
-    <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
-    <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+    <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
+    <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
+    <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
+    <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
   </span>
   <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-t-sub-em cr-ellipsis">Friday birria</span><a className="cr-t-foot" href="/scooch/Place" data-go="Place">Birria-Landia</a></span>
 </div>);
 const PartCrRowRenOk2 = (<div className="cr-row" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
   <span className="cr-col cr-grow">
     <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Ren</b>{" ok next time i'm coming"}</span>
     <span className="cr-t-cap cp-acts"><span>1 h</span><a href="/scooch/ReplyingTo" data-go="ReplyingTo">Reply</a></span>
@@ -616,7 +616,7 @@ const PartCrRowRenOk2 = (<div className="cr-row" style={{alignItems: "flex-start
   <i className="ph ph-fork-knife cr-ico--sm" aria-hidden="true" style={{color: "var(--label-3)"} as CSSProperties} />
 </div>);
 const PartCrRowMayaThe = (<div className="cr-row" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
   <span className="cr-col cr-grow">
     <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" the third consomé refill was the move"}</span>
     <span className="cr-t-cap cp-acts"><span>40 min</span><span>Reply</span></span>
@@ -624,7 +624,7 @@ const PartCrRowMayaThe = (<div className="cr-row" style={{alignItems: "flex-star
   <i className="ph-fill ph-fork-knife cr-ico--sm" aria-hidden="true" />
 </div>);
 const PartCrRowQpKrittikaSame = (<div className="cr-row qp-reply" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
   <span className="cr-col cr-grow">
     <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Krittika</b>{" same time next month?"}</span>
     <span className="cr-t-cap cp-acts"><span>32 min</span><span>Reply</span></span>
@@ -632,7 +632,7 @@ const PartCrRowQpKrittikaSame = (<div className="cr-row qp-reply" style={{alignI
   <button className="qp-reply__mmm" aria-label="Mmm, react"><i className="ph-fill ph-fork-knife cr-ico--sm" aria-hidden="true" /></button>
 </div>);
 const PartCrRowQpSihanSave = (<div className="cr-row qp-reply" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+  <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
   <span className="cr-col cr-grow">
     <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Sihan</b>{" save me a seat next time"}</span>
     <span className="cr-t-cap cp-acts"><span>12 min</span><span>Reply</span></span>
@@ -640,7 +640,7 @@ const PartCrRowQpSihanSave = (<div className="cr-row qp-reply" style={{alignItem
   <button className="qp-reply__mmm" aria-label="Mmm, react"><i className="ph ph-fork-knife cr-ico--sm" aria-hidden="true" style={{color: "var(--label-3)"} as CSSProperties} /></button>
 </div>);
 const PartCrRowGaDaniIt = (<div className="cr-row ga-thread" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-  <span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "28px",height: "28px"} as CSSProperties}><img src="/scooch/a-dani.webp" alt="" /></span>
+  <span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "28px",height: "28px"} as CSSProperties}><img src="/scooch/a-dani.jpg" alt="" /></span>
   <span className="cr-col cr-grow">
     <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Dani</b>{" it's worse in person"}</span>
     <span className="cr-t-cap cp-acts"><span>Now</span><span>Reply</span></span>
@@ -660,7 +660,7 @@ const PartDivReplyTo = (<div style={{position: "absolute",left: "12px",right: "1
 const PartDivYourTable = (<div style={{position: "absolute",top: "54px",left: "12px",right: "12px",zIndex: "6",display: "flex",flexDirection: "column",gap: "10px"} as CSSProperties}>
   <div style={{display: "flex",gap: "4px"} as CSSProperties}><i style={{flex: "1",height: "2.5px",borderRadius: "2px",background: "#fff"} as CSSProperties} /></div>
   <div className="cr-row" style={{color: "#fff"} as CSSProperties}>
-    <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+    <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
     <span className="cr-col cr-grow">
       <b style={{fontSize: "15px"} as CSSProperties}>Your table</b>
       <span className="ga-left"><i className="ph ph-clock cr-ico--sm" aria-hidden="true" />23 h left</span>
@@ -679,8 +679,8 @@ const PartDivFirstBite = (<div style={{position: "absolute",left: "16px",right: 
 const PartDivRenAnd = (<div style={{position: "absolute",left: "12px",right: "12px",bottom: "34px",zIndex: "6",display: "flex",gap: "8px",alignItems: "center"} as CSSProperties}>
   <span className="cr-glass cr-glass--clear ga-mmm">
     <span className="cr-pile">
-      <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
-      <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+      <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
+      <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
     </span>
     <i className="ph-fill ph-fork-knife cr-ico--sm" aria-hidden="true" />
     Ren and Maya
@@ -742,34 +742,34 @@ export default {
           <a className="qa-nb" href="/scooch/Activity" data-go="Activity" aria-label="Close"><i className="ph ph-x " aria-hidden="true" /></a>
         </div>
         <div className="qa-sh__ctx">
-          <span className="qa-thumb" aria-hidden="true"><img src="/scooch/r-birria-landia.webp" alt="" /></span>
+          <span className="qa-thumb" aria-hidden="true"><img src="/scooch/r-birria-landia.jpg" alt="" /></span>
           <span className="qa-sh__ctxt">{"Your "}<b>Birria-Landia</b>{" rank"}</span>
           <span className="qa-sh__n">5</span>
         </div>
         <div className="qa-plist">
           <div className="qa-pr">
-            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
             <span className="qa-pr__c"><span className="qa-pr__n">Krittika</span><span className="qa-pr__s">7 meals with you</span></span>
             <span className="qa-trail"><button className="qa-btn qa-btn--line">Following</button></span>
           </div>
           <div className="qa-pr">
             <a className="qa-hit" href="/scooch/FriendProfile" data-go="FriendProfile" aria-label="Maya" />
-            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
             <span className="qa-pr__c"><span className="qa-pr__n">Maya</span><span className="qa-pr__s">9 meals with you</span></span>
             <span className="qa-trail"><button className="qa-btn qa-btn--line">Following</button></span>
           </div>
           <div className="qa-pr">
-            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
             <span className="qa-pr__c"><span className="qa-pr__n">Matthew</span><span className="qa-pr__s">Friday birria with you</span></span>
             <span className="qa-trail"><button className="qa-btn qa-btn--line">Following</button></span>
           </div>
           <div className="qa-pr">
-            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span>
+            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span>
             <span className="qa-pr__c"><span className="qa-pr__n">Jonah</span><span className="qa-pr__s">Hosted Ramen night</span></span>
             <span className="qa-trail"><button className="qa-btn qa-btn--line">Following</button></span>
           </div>
           <div className="qa-pr">
-            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
             <span className="qa-pr__c"><span className="qa-pr__n">Ren</span><span className="qa-pr__s">Ramen night with you</span></span>
             <span className="qa-trail"><button className="qa-btn qa-btn--line">Following</button></span>
           </div>
@@ -791,39 +791,39 @@ export default {
           <a className="qa-nb" href="/scooch/ActivityRecap" data-go="ActivityRecap" aria-label="Close"><i className="ph ph-x " aria-hidden="true" /></a>
         </div>
         <div className="qa-sh__ctx">
-          <span className="qa-thumb" aria-hidden="true"><img src="/scooch/taco-lime.webp" alt="" /></span>
+          <span className="qa-thumb" aria-hidden="true"><img src="/scooch/taco-lime.jpg" alt="" /></span>
           <span className="qa-sh__ctxt">{"Your "}<b>Friday birria</b>{" recap"}</span>
           <span className="qa-sh__n">6</span>
         </div>
         <div className="qa-plist">
           <div className="qa-pr">
-            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
             <span className="qa-pr__c"><span className="qa-pr__n">Ren</span><span className="qa-pr__s">Ramen night with you</span></span>
             <span className="qa-trail"><button className="qa-btn qa-btn--line">Following</button></span>
           </div>
           <div className="qa-pr">
-            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
             <span className="qa-pr__c"><span className="qa-pr__n">Sihan</span><span className="qa-pr__s">Asked to join Friday birria</span></span>
             <span className="qa-trail"><button className="qa-btn qa-btn--line">Following</button></span>
           </div>
           <div className="qa-pr">
             <a className="qa-hit" href="/scooch/FriendProfile" data-go="FriendProfile" aria-label="Maya" />
-            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
             <span className="qa-pr__c"><span className="qa-pr__n">Maya</span><span className="qa-pr__s">At Friday birria</span></span>
             <span className="qa-trail"><button className="qa-btn qa-btn--line">Following</button></span>
           </div>
           <div className="qa-pr">
-            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
             <span className="qa-pr__c"><span className="qa-pr__n">Krittika</span><span className="qa-pr__s">At Friday birria</span></span>
             <span className="qa-trail"><button className="qa-btn qa-btn--line">Following</button></span>
           </div>
           <div className="qa-pr">
-            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
             <span className="qa-pr__c"><span className="qa-pr__n">Matthew</span><span className="qa-pr__s">At Friday birria</span></span>
             <span className="qa-trail"><button className="qa-btn qa-btn--line">Following</button></span>
           </div>
           <div className="qa-pr">
-            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span>
+            <span className="qa-face" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span>
             <span className="qa-pr__c"><span className="qa-pr__n">Jonah</span><span className="qa-pr__s">Hosted Ramen night</span></span>
             <span className="qa-trail"><button className="qa-btn qa-btn--line">Following</button></span>
           </div>
@@ -839,7 +839,7 @@ export default {
         <div className="qa-list"><div className="qa-row is-new">
             <span className="qa-dot" role="img" aria-label="New" />
             <a className="qa-hit" href="/scooch/LogVisit" data-go="LogVisit" aria-label="Rank Birria-Landia" />
-            <a className="qa-lead qa-lead--link" href="/scooch/Profile" data-go="Profile" aria-label="Open profile"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span></a>
+            <a className="qa-lead qa-lead--link" href="/scooch/Profile" data-go="Profile" aria-label="Open profile"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span></a>
             <span className="qa-main"><span className="qa-tx"><b>Dani</b>{" tagged you at "}<b>Birria‑Landia</b>{". Rank it "}<time className="qa-time">32m</time></span></span>
             <span className="qa-trail"><span className="qa-chev" aria-hidden="true"><i className="ph-bold ph-caret-right " aria-hidden="true" /></span></span>
           </div></div>
@@ -849,9 +849,9 @@ export default {
         <div className="qa-list"><div className="qa-row is-new">
             <span className="qa-dot" role="img" aria-label="New" />
             <a className="qa-hit" href="/scooch/Post" data-go="Post" />
-            <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span></span>
+            <span className="qa-lead"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span></span>
             <span className="qa-main"><span className="qa-tx"><b>Krittika</b>{" said mmm to your "}<b>Dolar Shop</b>{" rank "}<time className="qa-time">1h</time></span></span>
-            <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/r-dolar.webp" alt="" /></span></span>
+            <span className="qa-trail"><span className="qa-thumb" aria-hidden="true"><img src="/scooch/r-dolar.jpg" alt="" /></span></span>
           </div></div>
       </section>
       <section className="qa-sec">
@@ -860,7 +860,7 @@ export default {
           {PartQaRowFridayBirria}
           <div className="qa-row">
             <a className="qa-hit" href="/scooch/MealDecided" data-go="MealDecided" />
-            <a className="qa-lead qa-lead--link" href="/scooch/Profile" data-go="Profile" aria-label="Open profile"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span></a>
+            <a className="qa-lead qa-lead--link" href="/scooch/Profile" data-go="Profile" aria-label="Open profile"><span className="qa-face" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span></a>
             <span className="qa-main">
               <span className="qa-tx"><b>Dani</b>{" posted in "}<b>Friday birria</b><time className="qa-time">1d</time></span>
               <span className="qa-q">“street parking is rough, take the F to 2nd Ave”</span>
@@ -883,7 +883,7 @@ export default {
   BlockConfirmKrit: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--social pcz-b--BlockConfirmKrit" hidden />
     <div style={{position: "absolute",inset: "0",background: "#000"} as CSSProperties} />
-    <div className="cr-photo " style={{position: "absolute",left: "0",right: "0",top: "150px",height: "520px",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/tacos-dark.webp" alt="Crispy tacos with onion and cilantro" /></div>
+    <div className="cr-photo " style={{position: "absolute",left: "0",right: "0",top: "150px",height: "520px",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/tacos-dark.jpg" alt="Crispy tacos with onion and cilantro" /></div>
     {PartDivKrittikaPM}
     <div className="sc__dim" />
     <div role="dialog" aria-label="Block Krittika" style={{position: "absolute",left: "8px",right: "8px",bottom: "30px",zIndex: "31",display: "flex",flexDirection: "column",gap: "8px"} as CSSProperties}>
@@ -900,7 +900,7 @@ export default {
     {shared.PartCrNav2}
     {shared.PartScScrollMayaRanked}
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Reply to Maya</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -934,7 +934,7 @@ export default {
         <div className="qp-csheet__composer">
           <div className="qp-csheet__quick" aria-label="Quick replies"><button>mmm</button><button>need this</button><button>when are we going</button><button>saving it</button></div>
           <div className="cr-composer__field qp-field">
-            <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+            <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
             <span className="cr-grow">Add a comment for Maya</span>
             <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
           </div>
@@ -963,17 +963,17 @@ export default {
       <div className="sec-h"><b>People at NYU you may know</b></div>
       <div className="cr-list">
         <div className="cr-row-item">
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
           <span className="cr-col cr-grow"><span>Maya</span><span className="cr-t-foot">In your contacts</span></span>
           <button className="cr-btn cr-press" style={{height: "32px",fontSize: "15px",padding: "0 14px",background: "var(--label)",color: "var(--bg)"} as CSSProperties}>Follow</button>
         </div>
         <div className="cr-row-item">
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span>
           <span className="cr-col cr-grow"><span>Jonah</span><span className="cr-t-foot">2 mutual friends</span></span>
           <button className="cr-btn cr-press" style={{height: "32px",fontSize: "15px",padding: "0 14px",background: "var(--label)",color: "var(--bg)"} as CSSProperties}>Follow</button>
         </div>
         <div className="cr-row-item">
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
           <span className="cr-col cr-grow"><span>Ren</span><span className="cr-t-foot">eats with Maya and Krittika</span></span>
           <button className="cr-btn cr-press" style={{height: "32px",fontSize: "15px",padding: "0 14px",background: "var(--label)",color: "var(--bg)"} as CSSProperties}>Follow</button>
         </div>
@@ -1039,7 +1039,7 @@ export default {
       <article className="post">
         {shared.PartPostHeadMayaRanked}
         <a className="post__media" href="/scooch/Post" data-go="Post" style={{aspectRatio: "4 / 3"} as CSSProperties}>
-          <div className="cr-photo "><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consomé, from Birria-Landia" /></div>
+          <div className="cr-photo "><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consomé, from Birria-Landia" /></div>
           <div className="cr-scrim cr-scrim--top" />
           <span className="react-burst" aria-hidden="true"><i className="ph-fill ph-fork-knife " aria-hidden="true" /></span>
           <div className="hero-over"><span className="cp-pills">
@@ -1050,8 +1050,8 @@ export default {
         {shared.PartPostActionsOfOn}
         <span className="cr-t-foot pc-mmm-line" style={{color: "var(--label)",marginTop: "-6px"} as CSSProperties}>
           <span className="pc-mmm-faces" aria-hidden="true">
-            <span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "18px",height: "18px"} as CSSProperties}><img src="/scooch/a-ren.webp" alt="" /></span>
-            <span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "18px",height: "18px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span>
+            <span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "18px",height: "18px"} as CSSProperties}><img src="/scooch/a-ren.jpg" alt="" /></span>
+            <span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "18px",height: "18px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span>
           </span>
           <span><b>You</b>{", "}<b>Ren</b>{", "}<b>Krittika</b>{" and 6 others said mmm"}</span>
         </span>
@@ -1062,8 +1062,8 @@ export default {
     <a className="cr-glass feed-newpill" href="/scooch/Main" data-go="Main" aria-label="New posts, scroll to top">
       <i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" />
       <span className="cr-pile">
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
       </span>
       New posts
     </a>
@@ -1141,7 +1141,7 @@ export default {
             <g data-person="dani" data-status="going" aria-label="You, host, going.">
               <circle cx="38.9" cy="35.0" r="15.2" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d633b2)" />
               <circle cx="38.9" cy="33.5" r="15.7" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c634)"><image href="/scooch/a-dani.webp" x="23.7" y="19.2" width="30.4" height="30.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d633tone)" transform="rotate(3.4 38.9 33.5)" /></g>
+              <g clipPath="url(#g3c634)"><image href="/scooch/a-dani.jpg" x="23.7" y="19.2" width="30.4" height="30.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d633tone)" transform="rotate(3.4 38.9 33.5)" /></g>
             </g>
           </svg></div>
         <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="ct-card__title s2-icard__t">Save someone a seat</span><span className="s2-icard__u">scooch.club/@dani</span></span>
@@ -1170,7 +1170,7 @@ export default {
             <span className="s2-g__c">
               <span className="s2-g__n" style={{fontSize: "16px"} as CSSProperties}>Jae</span>
               <span className="s2-mut" style={{margin: "0"} as CSSProperties}>
-                <span className="cr-pile s2-pile" style={{"--s":"20px"} as CSSProperties}><span className="cr-avatar s2-face  cr-avatar--photo" aria-hidden="true" style={{width: "20px",height: "20px",fontSize: "7px",flex: "none"} as CSSProperties}><img src="/scooch/a-sihan.webp" alt="" /></span></span>
+                <span className="cr-pile s2-pile" style={{"--s":"20px"} as CSSProperties}><span className="cr-avatar s2-face  cr-avatar--photo" aria-hidden="true" style={{width: "20px",height: "20px",fontSize: "7px",flex: "none"} as CSSProperties}><img src="/scooch/a-sihan.jpg" alt="" /></span></span>
                 <span>eats with Sihan</span>
               </span>
             </span>
@@ -1230,8 +1230,8 @@ export default {
       <span className="cr-t-sub" style={{color: "var(--label)",marginTop: "-4px"} as CSSProperties}>dumpling census, block by block</span>
       <div className="cr-row" style={{gap: "10px"} as CSSProperties}>
         <span className="cr-pile">
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
         </span>
         <span className="cr-t-foot cr-grow">Followed by Maya and Krittika</span>
       </div>
@@ -1298,7 +1298,7 @@ export default {
       <article className="post">
         {shared.PartPostHeadMayaRanked}
         <a className="post__media qp-has-savebar" href="/scooch/Post" data-go="Post" style={{aspectRatio: "4 / 3"} as CSSProperties}>
-          <div className="cr-photo "><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consomé, from Birria-Landia" /></div>
+          <div className="cr-photo "><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consomé, from Birria-Landia" /></div>
           <div className="cr-scrim cr-scrim--top" />
           <div className="hero-over"><span className="cp-pills">
               <span className="cr-verdict cr-verdict--back cr-verdict--over">Would go back</span>
@@ -1338,8 +1338,8 @@ export default {
       <div className="tonight" aria-label="Out eating tonight">
         <a className="tonight__i" href="/scooch/TonightOwn" data-go="TonightOwn" aria-label="Your Tonight post">
           <span className="ring" style={{position: "relative"} as CSSProperties}>
-            <div className="cr-photo "><img src="/scooch/taco-lime.webp" alt="Lime squeezed over tacos" /></div>
-            <span style={{position: "absolute",right: "-3px",bottom: "-3px",display: "flex"} as CSSProperties}><span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "26px",height: "26px",boxShadow: "0 0 0 2px var(--bg-grouped)"} as CSSProperties}><img src="/scooch/a-dani.webp" alt="" /></span></span>
+            <div className="cr-photo "><img src="/scooch/taco-lime.jpg" alt="Lime squeezed over tacos" /></div>
+            <span style={{position: "absolute",right: "-3px",bottom: "-3px",display: "flex"} as CSSProperties}><span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "26px",height: "26px",boxShadow: "0 0 0 2px var(--bg-grouped)"} as CSSProperties}><img src="/scooch/a-dani.jpg" alt="" /></span></span>
           </span>
           <span>Your table</span>
         </a>
@@ -1392,14 +1392,14 @@ export default {
     {shared.PartCrNav2}
     <div className="sc__scroll" style={{paddingTop: "104px",gap: "12px"} as CSSProperties}>
       <div className="post__head">
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
         <span className="cr-col cr-grow">
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" ranked "}<a className="qp-placelink" href="/scooch/Place" data-go="Place">Birria-Landia</a></span>
           <span className="cr-t-foot">2 h</span>
         </span>
       </div>
       <div className="post__media" style={{aspectRatio: "9 / 8"} as CSSProperties}>
-        <div className="cr-photo "><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consomé, from Birria-Landia" /></div>
+        <div className="cr-photo "><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consomé, from Birria-Landia" /></div>
         <div className="cr-scrim cr-scrim--top" />
         <div className="hero-over"><span className="cp-pills">
             <span className="cr-verdict cr-verdict--back cr-verdict--over">Would go back</span>
@@ -1424,7 +1424,7 @@ export default {
       </div>
     </div>
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Reply to Maya</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -1435,7 +1435,7 @@ export default {
     {PartCrNav3}
     {PartScScrollDaniRanked}
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Add a reply</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -1467,7 +1467,7 @@ export default {
     {PartCrNav3}
     {PartScScrollDaniRanked}
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Add a reply</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -1486,7 +1486,7 @@ export default {
     {PartCrNav3}
     {PartScScrollDaniRanked}
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Add a reply</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -1499,7 +1499,7 @@ export default {
           <a className="cr-icon-btn cr-glass cr-lens" href="/scooch/PostOwn" data-go="PostOwn" aria-label="Done" style={{background: "var(--ink)",color: "var(--on-ink)"} as CSSProperties}><i className="ph-bold ph-check " aria-hidden="true" /></a>
         </div>
         <div className="cr-row" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "64px",height: "64px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consomé from above" /></div>
+          <div className="cr-photo " style={{width: "64px",height: "64px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consomé from above" /></div>
           <div className="ga-field cr-grow">get the mulitas and a large consomé<i className="ga-caret" /></div>
         </div>
       </div></div>
@@ -1527,7 +1527,7 @@ export default {
     {PartCrNav3}
     {PartScScrollDaniRanked}
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Add a reply</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -1555,7 +1555,7 @@ export default {
       <article className="post">
         {PartPostHeadMayaRanked2}
         <a className="post__media" href="/scooch/Post" data-go="Post" style={{aspectRatio: "4 / 3"} as CSSProperties}>
-          <div className="cr-photo "><img src="/scooch/r-tacombi.webp" alt="Tacombi dining room lit up at night" /></div>
+          <div className="cr-photo "><img src="/scooch/r-tacombi.jpg" alt="Tacombi dining room lit up at night" /></div>
           <div className="cr-scrim cr-scrim--top" />
           <div className="hero-over"><span className="cp-pills">
               <span className="cr-verdict cr-verdict--back cr-verdict--over">Would go back</span>
@@ -1564,7 +1564,7 @@ export default {
         </a>
         {PartPostActionsOfOn2}
         <span className="cr-t-foot pc-mmm-line" style={{color: "var(--label)",marginTop: "-6px"} as CSSProperties}>
-          <span className="pc-mmm-faces" aria-hidden="true"><span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "18px",height: "18px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span></span>
+          <span className="pc-mmm-faces" aria-hidden="true"><span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "18px",height: "18px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span></span>
           <span><b>Krittika</b>{" said mmm"}</span>
         </span>
         <span className="cr-t-sub" style={{color: "var(--label)",marginTop: "-6px"} as CSSProperties}><b>Maya</b>{" still the one. al pastor, always"}</span>
@@ -1589,14 +1589,14 @@ export default {
     {PartCrNav3}
     <div className="sc__scroll" style={{paddingTop: "104px",gap: "12px"} as CSSProperties}>
       <div className="post__head">
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-col cr-grow">
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Dani</b>{" ranked "}<a className="qp-placelink" href="/scooch/Place" data-go="Place">Birria-Landia</a></span>
           <span className="cr-t-foot">Sat</span>
         </span>
       </div>
       <div className="post__media" style={{aspectRatio: "9 / 8"} as CSSProperties}>
-        <div className="cr-photo "><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consomé from above" /></div>
+        <div className="cr-photo "><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consomé from above" /></div>
         <div className="cr-scrim cr-scrim--top" />
         <div className="hero-over"><span className="cp-pills">
             <span className="cr-verdict cr-verdict--back cr-verdict--over">Would go back</span>
@@ -1609,7 +1609,7 @@ export default {
       <hr className="cr-hr" />
       {PartCrRowKrittikaThe}
       <div className="cr-row qp-reply" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
         <span className="cr-col cr-grow">
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" the consomé refill policy there is unreal"}</span>
           <span className="cr-t-cap cp-acts"><span>Sat</span><span>Reply</span></span>
@@ -1617,7 +1617,7 @@ export default {
         <button className="qp-reply__mmm" aria-label="Mmm, react"><i className="ph-fill ph-fork-knife cr-ico--sm" aria-hidden="true" /></button>
       </div>
       <div className="cr-row qp-reply" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
         <span className="cr-col cr-grow">
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Matthew</b>{" next time i'm getting the mulitas too"}</span>
           <span className="cr-t-cap cp-acts"><span>Sun</span><span>Reply</span></span>
@@ -1627,7 +1627,7 @@ export default {
       <p className="qp-end">That's every comment</p>
     </div>
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Add a reply</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -1643,7 +1643,7 @@ export default {
       </nav>
       <article className="post">
         <div className="post__head">
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-t-sub cr-ellipsis" style={{color: "var(--label)"} as CSSProperties}><b>Dani</b>{" ranked "}<b>Birria-Landia</b></span></span>
           <span className="cr-t-foot" style={{flex: "none"} as CSSProperties}>Just now</span>
           <a className="cr-icon-btn" href="/scooch/PostMenu" data-go="PostMenu" aria-label="Post options"><i className="ph-bold ph-dots-three cr-ico" aria-hidden="true" /></a>
@@ -1678,7 +1678,7 @@ export default {
       <article className="post">
         {PartPostHeadMayaRanked2}
         <a className="post__media" href="/scooch/Post" data-go="Post" style={{aspectRatio: "4 / 3"} as CSSProperties}>
-          <div className="cr-photo "><img src="/scooch/r-tacombi.webp" alt="Tacombi dining room lit up at night" /></div>
+          <div className="cr-photo "><img src="/scooch/r-tacombi.jpg" alt="Tacombi dining room lit up at night" /></div>
           <div className="cr-scrim cr-scrim--top" />
           <div className="hero-over"><span className="cp-pills">
               <span className="cr-verdict cr-verdict--back cr-verdict--over">Would go back</span>
@@ -1687,7 +1687,7 @@ export default {
         </a>
         {PartPostActionsOfOn2}
         <span className="cr-t-foot pc-mmm-line" style={{color: "var(--label)",marginTop: "-6px"} as CSSProperties}>
-          <span className="pc-mmm-faces" aria-hidden="true"><span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "18px",height: "18px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span></span>
+          <span className="pc-mmm-faces" aria-hidden="true"><span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "18px",height: "18px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span></span>
           <span><b>Krittika</b>{" said mmm"}</span>
         </span>
         <span className="cr-t-sub" style={{color: "var(--label)",marginTop: "-6px"} as CSSProperties}><b>Maya</b>{" still the one. al pastor, always"}</span>
@@ -1715,7 +1715,7 @@ export default {
           <span style={{width: "44px"} as CSSProperties} />
         </div>
         <div className="cr-row" style={{gap: "12px"} as CSSProperties}>
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
           <span className="cr-t-headline cr-grow">Maya ranked Birria-Landia</span>
         </div>
         <div className="cr-list" style={{background: "var(--surface-2)"} as CSSProperties}>
@@ -1748,7 +1748,7 @@ export default {
     <div className="sc__scroll" style={{gap: "14px"} as CSSProperties}>
       {shared.PartScTopDani}
       <div className="cr-row" style={{gap: "16px",marginTop: "-6px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--lg cr-avatar--photo" aria-hidden="true" style={{width: "84px",height: "84px"} as CSSProperties}><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--lg cr-avatar--photo" aria-hidden="true" style={{width: "84px",height: "84px"} as CSSProperties}><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-col cr-grow" style={{gap: "3px"} as CSSProperties}>
           <span className="sco-title f2-pname">Dani Reyes</span>
           <span className="cr-t-sub-em">42 ranked</span>
@@ -1782,7 +1782,7 @@ export default {
     <div className="sc__scroll" style={{gap: "14px"} as CSSProperties}>
       {shared.PartScTopDani}
       <div className="cr-row" style={{gap: "16px",marginTop: "-6px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--lg cr-avatar--photo" aria-hidden="true" style={{width: "84px",height: "84px"} as CSSProperties}><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--lg cr-avatar--photo" aria-hidden="true" style={{width: "84px",height: "84px"} as CSSProperties}><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-col cr-grow" style={{gap: "3px"} as CSSProperties}>
           <span className="sco-title f2-pname">Dani Reyes</span>
           <span className="cr-t-sub-em">42 ranked</span>
@@ -1824,7 +1824,7 @@ export default {
     {shared.PartCrNav2}
     {PartScScrollMayaRanked2}
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Reply to Maya</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -1841,7 +1841,7 @@ export default {
             <div className="s2-h">At your tables</div>
             <div className="s2-list">
               <div className="s2-g s2-p">
-                <span className="cr-avatar s2-face  cr-avatar--photo" aria-hidden="true" style={{width: "40px",height: "40px",fontSize: "14px",flex: "none"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span>
+                <span className="cr-avatar s2-face  cr-avatar--photo" aria-hidden="true" style={{width: "40px",height: "40px",fontSize: "14px",flex: "none"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span>
                 <span className="s2-g__c">
                   <span className="s2-g__n" style={{fontSize: "16px"} as CSSProperties}>Krittika</span>
                   <span className="s2-mut" style={{margin: "0"} as CSSProperties}><span>7 meals with you</span></span>
@@ -1849,7 +1849,7 @@ export default {
                 <button className="cr-btn cr-press s2-follow">Following</button>
               </div>
               <div className="s2-g s2-p">
-                <span className="cr-avatar s2-face  cr-avatar--photo" aria-hidden="true" style={{width: "40px",height: "40px",fontSize: "14px",flex: "none"} as CSSProperties}><img src="/scooch/a-jonah.webp" alt="" /></span>
+                <span className="cr-avatar s2-face  cr-avatar--photo" aria-hidden="true" style={{width: "40px",height: "40px",fontSize: "14px",flex: "none"} as CSSProperties}><img src="/scooch/a-jonah.jpg" alt="" /></span>
                 <span className="s2-g__c">
                   <span className="s2-g__n" style={{fontSize: "16px"} as CSSProperties}>Jonah</span>
                   <span className="s2-mut" style={{margin: "0"} as CSSProperties}><span>hosted Ramen night</span></span>
@@ -1857,7 +1857,7 @@ export default {
                 <button className="cr-btn cr-press s2-follow">Following</button>
               </div>
               <div className="s2-g s2-p">
-                <span className="cr-avatar s2-face  cr-avatar--photo" aria-hidden="true" style={{width: "40px",height: "40px",fontSize: "14px",flex: "none"} as CSSProperties}><img src="/scooch/a-ren.webp" alt="" /></span>
+                <span className="cr-avatar s2-face  cr-avatar--photo" aria-hidden="true" style={{width: "40px",height: "40px",fontSize: "14px",flex: "none"} as CSSProperties}><img src="/scooch/a-ren.jpg" alt="" /></span>
                 <span className="s2-g__c">
                   <span className="s2-g__n" style={{fontSize: "16px"} as CSSProperties}>Ren</span>
                   <span className="s2-mut" style={{margin: "0"} as CSSProperties}><span>Ramen night with you</span></span>
@@ -1865,7 +1865,7 @@ export default {
                 <button className="cr-btn cr-press s2-follow">Following</button>
               </div>
               <div className="s2-g s2-p">
-                <span className="cr-avatar s2-face  cr-avatar--photo" aria-hidden="true" style={{width: "40px",height: "40px",fontSize: "14px",flex: "none"} as CSSProperties}><img src="/scooch/a-sihan.webp" alt="" /></span>
+                <span className="cr-avatar s2-face  cr-avatar--photo" aria-hidden="true" style={{width: "40px",height: "40px",fontSize: "14px",flex: "none"} as CSSProperties}><img src="/scooch/a-sihan.jpg" alt="" /></span>
                 <span className="s2-g__c">
                   <span className="s2-g__n" style={{fontSize: "16px"} as CSSProperties}>Sihan</span>
                   <span className="s2-mut" style={{margin: "0"} as CSSProperties}><span>Ramen night with you</span></span>
@@ -1927,14 +1927,14 @@ export default {
       <div className="cr-wordmark" style={{fontSize: "40px",lineHeight: "1.05",textShadow: "none",marginTop: "10px",textTransform: "none",letterSpacing: "0"} as CSSProperties}>23 places<br />this semester,<br />1 taco spot<br />you can't quit.</div>
     </div>
     <div style={{position: "absolute",left: "24px",right: "24px",top: "346px",display: "grid",gridTemplateColumns: "repeat(3,minmax(0,1fr))",gap: "8px",zIndex: "6"} as CSSProperties}>
-      <div className="cr-photo " style={{aspectRatio: "4/5"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
-      <div className="cr-photo " style={{aspectRatio: "4/5"} as CSSProperties}><img src="/scooch/ramen-lift.webp" alt="Ramen noodles lifted from a bowl" /></div>
-      <div className="cr-photo " style={{aspectRatio: "4/5"} as CSSProperties}><img src="/scooch/r-vanessas.webp" alt="Cooks at the Vanessa's Dumpling House stoves" /></div>
+      <div className="cr-photo " style={{aspectRatio: "4/5"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
+      <div className="cr-photo " style={{aspectRatio: "4/5"} as CSSProperties}><img src="/scooch/ramen-lift.jpg" alt="Ramen noodles lifted from a bowl" /></div>
+      <div className="cr-photo " style={{aspectRatio: "4/5"} as CSSProperties}><img src="/scooch/r-vanessas.jpg" alt="Cooks at the Vanessa's Dumpling House stoves" /></div>
     </div>
     <div style={{position: "absolute",left: "24px",right: "24px",top: "518px",zIndex: "6",display: "flex",flexDirection: "column",gap: "14px",color: "var(--crema)"} as CSSProperties}>
       <div className="cr-row" style={{gap: "12px"} as CSSProperties}>
         <span className="cr-pile">
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
           <span className="cr-avatar cr-avatar--md" style={{background: "rgba(255,248,235,.16)",color: "var(--crema)",boxShadow: "0 0 0 2px var(--ember)"} as CSSProperties}>+3</span>
         </span>
         <span className="cr-col">
@@ -1943,7 +1943,7 @@ export default {
         </span>
       </div>
       <div className="cr-row" style={{gap: "12px"} as CSSProperties}>
-        <div className="cr-photo " style={{width: "40px",height: "40px",aspectRatio: "1",borderRadius: "50%"} as CSSProperties}><img src="/scooch/r-tacombi.webp" alt="Tacombi dining room lit up at night" /></div>
+        <div className="cr-photo " style={{width: "40px",height: "40px",aspectRatio: "1",borderRadius: "50%"} as CSSProperties}><img src="/scooch/r-tacombi.jpg" alt="Tacombi dining room lit up at night" /></div>
         <span className="cr-col">
           <b style={{fontSize: "15px"} as CSSProperties}>#1 all semester: tacombi</b>
           <span style={{fontSize: "13px",opacity: ".8"} as CSSProperties}>never knocked off the top</span>
@@ -2006,10 +2006,10 @@ export default {
     <div className="sc__scroll" style={{paddingTop: "104px",gap: "12px"} as CSSProperties}>
       {PartPostHeadFridayBirriaBirria}
       <a className="fl-collage" href="/scooch/MealAlbum" data-go="MealAlbum">
-        <span><div className="cr-photo "><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consomé" /></div></span>
-        <span><div className="cr-photo "><img src="/scooch/tacos-dark.webp" alt="Crispy tacos with onion and cilantro" /></div></span>
-        <span><div className="cr-photo "><img src="/scooch/taco-lime.webp" alt="Lime squeezed over tacos" /></div></span>
-        <span><div className="cr-photo "><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consomé from above" /></div></span>
+        <span><div className="cr-photo "><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consomé" /></div></span>
+        <span><div className="cr-photo "><img src="/scooch/tacos-dark.jpg" alt="Crispy tacos with onion and cilantro" /></div></span>
+        <span><div className="cr-photo "><img src="/scooch/taco-lime.jpg" alt="Lime squeezed over tacos" /></div></span>
+        <span><div className="cr-photo "><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consomé from above" /></div></span>
       </a>
       <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Dani</b>{" one truck, five of us, too much consomé"}</span>
       <div className="cr-row" style={{flexWrap: "wrap"} as CSSProperties}>
@@ -2024,7 +2024,7 @@ export default {
       <p className="qp-end">That's every comment</p>
     </div>
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Reply</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -2036,10 +2036,10 @@ export default {
     <div className="sc__scroll" style={{paddingTop: "104px",gap: "12px"} as CSSProperties}>
       {PartPostHeadFridayBirriaBirria}
       <a className="fl-collage" href="/scooch/Place" data-go="Place">
-        <span><div className="cr-photo "><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consomé" /></div></span>
-        <span><div className="cr-photo "><img src="/scooch/tacos-dark.webp" alt="Crispy tacos with onion and cilantro" /></div></span>
-        <span><div className="cr-photo "><img src="/scooch/taco-lime.webp" alt="Lime squeezed over tacos" /></div></span>
-        <span><div className="cr-photo "><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consomé from above" /></div></span>
+        <span><div className="cr-photo "><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consomé" /></div></span>
+        <span><div className="cr-photo "><img src="/scooch/tacos-dark.jpg" alt="Crispy tacos with onion and cilantro" /></div></span>
+        <span><div className="cr-photo "><img src="/scooch/taco-lime.jpg" alt="Lime squeezed over tacos" /></div></span>
+        <span><div className="cr-photo "><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consomé from above" /></div></span>
       </a>
       <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Dani</b>{" one truck, five of us, too much consomé"}</span>
       <div className="qp-acts">
@@ -2055,7 +2055,7 @@ export default {
       <p className="qp-end">That's every comment</p>
     </div>
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
         <span className="cr-grow">Reply to Dani</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -2072,10 +2072,10 @@ export default {
       <article className="post">
         <div className="post__head">
           <span className="cr-pile">
-            <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
-            <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
-            <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
-            <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+            <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
+            <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
+            <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
+            <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
           </span>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
             <span className="cr-t-sub cr-ellipsis" style={{color: "var(--label)"} as CSSProperties}><b>Friday birria</b>{" at Birria-Landia"}</span>
@@ -2084,10 +2084,10 @@ export default {
           <a className="cr-icon-btn" href="/scooch/PostMenu" data-go="PostMenu" aria-label="Post options"><i className="ph-bold ph-dots-three cr-ico" aria-hidden="true" /></a>
         </div>
         <a className="fl-collage" href="/scooch/RecapPost" data-go="RecapPost">
-          <span><div className="cr-photo "><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consomé" /></div></span>
-          <span><div className="cr-photo "><img src="/scooch/tacos-dark.webp" alt="Crispy tacos with onion and cilantro" /></div></span>
-          <span><div className="cr-photo "><img src="/scooch/taco-lime.webp" alt="Lime squeezed over tacos" /></div></span>
-          <span><div className="cr-photo "><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consomé from above" /></div></span>
+          <span><div className="cr-photo "><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consomé" /></div></span>
+          <span><div className="cr-photo "><img src="/scooch/tacos-dark.jpg" alt="Crispy tacos with onion and cilantro" /></div></span>
+          <span><div className="cr-photo "><img src="/scooch/taco-lime.jpg" alt="Lime squeezed over tacos" /></div></span>
+          <span><div className="cr-photo "><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consomé from above" /></div></span>
         </a>
         <div className="cr-row">
           <span className="react"><i className="ph ph-fork-knife cr-ico--sm" aria-hidden="true" />{" 0"}</span>
@@ -2097,7 +2097,7 @@ export default {
       </article>
       <article className="post">
         <div className="post__head">
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-t-sub cr-ellipsis" style={{color: "var(--label)"} as CSSProperties}><b>Dani</b>{" ranked "}<b>Birria-Landia</b></span></span>
           <span className="cr-t-foot" style={{flex: "none"} as CSSProperties}>2 h</span>
           <a className="cr-icon-btn" href="/scooch/PostMenu" data-go="PostMenu" aria-label="Post options"><i className="ph-bold ph-dots-three cr-ico" aria-hidden="true" /></a>
@@ -2117,7 +2117,7 @@ export default {
     {shared.PartCrNav2}
     {PartScScrollMayaRanked2}
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Reply to Maya</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -2130,7 +2130,7 @@ export default {
         <a role="menuitem" className="is-danger" href="/scooch/ReportReply" data-go="ReportReply">Report<i className="ph ph-flag cr-ico" aria-hidden="true" /></a>
       </div>
       <div className="cr-card ga-lift"><div className="cr-row" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
           <span className="cr-col cr-grow">
             <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Ren</b>{" ok this consomé pic is unfair"}</span>
             <span className="cr-t-cap">1 h</span>
@@ -2144,7 +2144,7 @@ export default {
     {shared.PartCrNav2}
     {PartScScrollMayaRanked2}
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Reply to Maya</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -2157,7 +2157,7 @@ export default {
         <a role="menuitem" className="is-danger" href="/scooch/ReportReplyMaya" data-go="ReportReplyMaya">Report<i className="ph ph-flag cr-ico" aria-hidden="true" /></a>
       </div>
       <div className="cr-card ga-lift"><div className="cr-row" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
           <span className="cr-col cr-grow">
             <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" yes. next week?"}</span>
             <span className="cr-t-cap">48 min</span>
@@ -2171,14 +2171,14 @@ export default {
     {shared.PartCrNav2}
     <div className="sc__scroll" style={{paddingTop: "104px",gap: "12px"} as CSSProperties}>
       <div className="post__head">
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
         <span className="cr-col cr-grow">
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" ranked "}<a className="qp-placelink" href="/scooch/Place" data-go="Place">Birria-Landia</a></span>
           <span className="cr-t-foot">2 h</span>
         </span>
       </div>
       <div className="post__media" style={{aspectRatio: "9 / 8"} as CSSProperties}>
-        <div className="cr-photo "><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consomé, from Birria-Landia" /></div>
+        <div className="cr-photo "><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consomé, from Birria-Landia" /></div>
         <div className="cr-scrim cr-scrim--top" />
         <div className="hero-over"><span className="cp-pills">
             <span className="cr-verdict cr-verdict--back cr-verdict--over">Would go back</span>
@@ -2196,7 +2196,7 @@ export default {
       {shared.PartCrRowRenOk}
       {PartCrRowGaDaniIt}
       <div className="cr-row" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
         <span className="cr-col cr-grow">
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" yes. next week?"}</span>
           <span className="cr-t-cap cp-acts"><span>48 min</span><span>Reply</span></span>
@@ -2205,7 +2205,7 @@ export default {
       </div>
     </div>
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Reply to Maya</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -2217,7 +2217,7 @@ export default {
         <a role="menuitem" className="is-danger" href="/scooch/Post" data-go="Post">Delete<i className="ph ph-trash cr-ico" aria-hidden="true" /></a>
       </div>
       <div className="cr-card ga-lift"><div className="cr-row" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
           <span className="cr-col cr-grow">
             <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Dani</b>{" it's worse in person"}</span>
             <span className="cr-t-cap">Now</span>
@@ -2232,14 +2232,14 @@ export default {
     <div className="mxc-topedge f2-topedge" />
     <div className="sc__scroll" style={{paddingTop: "104px",gap: "12px",top: "-150px",paddingBottom: "200px"} as CSSProperties}>
       <div className="post__head">
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
         <span className="cr-col cr-grow">
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" ranked "}<a className="qp-placelink" href="/scooch/Place" data-go="Place">Birria-Landia</a></span>
           <span className="cr-t-foot">2 h</span>
         </span>
       </div>
       <div className="post__media" style={{aspectRatio: "9 / 8"} as CSSProperties}>
-        <div className="cr-photo "><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consomé, from Birria-Landia" /></div>
+        <div className="cr-photo "><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consomé, from Birria-Landia" /></div>
         <div className="cr-scrim cr-scrim--top" />
         <div className="hero-over"><span className="cp-pills">
             <span className="cr-verdict cr-verdict--back cr-verdict--over">Would go back</span>
@@ -2257,7 +2257,7 @@ export default {
       {shared.PartCrRowRenOk}
       <a href="/scooch/ReplyLongPressOwn" data-go="ReplyLongPressOwn" style={{display: "block",color: "inherit"} as CSSProperties}>{PartCrRowGaDaniIt}</a>
       <div className="cr-row" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
         <span className="cr-col cr-grow">
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" yes. next week?"}</span>
           <span className="cr-t-cap cp-acts"><span>48 min</span><span>Reply</span></span>
@@ -2269,7 +2269,7 @@ export default {
       {PartCrRowQpJonahGo}
     </div>
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Reply to Maya</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -2281,14 +2281,14 @@ export default {
     <div className="mxc-topedge f2-topedge" />
     <div className="sc__scroll" style={{paddingTop: "104px",gap: "12px",top: "-150px",paddingBottom: "200px"} as CSSProperties}>
       <div className="post__head">
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
         <span className="cr-col cr-grow">
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" ranked "}<a className="qp-placelink" href="/scooch/Place" data-go="Place">Birria-Landia</a></span>
           <span className="cr-t-foot">2 h</span>
         </span>
       </div>
       <div className="post__media" style={{aspectRatio: "9 / 8"} as CSSProperties}>
-        <div className="cr-photo "><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consomé, from Birria-Landia" /></div>
+        <div className="cr-photo "><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consomé, from Birria-Landia" /></div>
         <div className="cr-scrim cr-scrim--top" />
         <div className="hero-over"><span className="cp-pills">
             <span className="cr-verdict cr-verdict--back cr-verdict--over">Would go back</span>
@@ -2304,7 +2304,7 @@ export default {
       <a className="react qp-react" href="/scooch/ReactionsList" data-go="ReactionsList"><i className="ph-fill ph-fork-knife cr-ico--sm" aria-hidden="true" />{" Ren, Krittika and 6 others said mmm"}</a>
       <hr className="cr-hr" />
       <div className="cr-row ga-target" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
         <span className="cr-col cr-grow">
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Ren</b>{" ok this consomé pic is unfair"}</span>
           <span className="cr-t-cap cp-acts"><span>1 h</span><a href="/scooch/ReplyingTo" data-go="ReplyingTo">Reply</a></span>
@@ -2312,7 +2312,7 @@ export default {
         <i className="ph ph-fork-knife cr-ico--sm" aria-hidden="true" style={{color: "var(--label-3)"} as CSSProperties} />
       </div>
       <div className="cr-row" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
         <span className="cr-col cr-grow">
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" yes. next week?"}</span>
           <span className="cr-t-cap cp-acts"><span>48 min</span><span>Reply</span></span>
@@ -2326,7 +2326,7 @@ export default {
         <a href="/scooch/Post" data-go="Post" aria-label="Cancel reply to Ren"><i className="ph-bold ph-x cr-ico--sm" aria-hidden="true" /></a>
       </div>
       <div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow" style={{color: "var(--label)"} as CSSProperties}>it's worse in person<i className="ga-caret" /></span>
         <a className="cr-composer__send" href="/scooch/ReplyThreaded" data-go="ReplyThreaded" aria-label="Send reply" style={{background: "var(--label)",color: "var(--bg)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></a>
       </div>
@@ -2336,7 +2336,7 @@ export default {
   ReportMeal: (<div className="sc f5-report" data-theme="light">
     <i className="pcz pcz--social pcz-b--ReportMeal" hidden />
     <div style={{position: "absolute",inset: "0",background: "#000"} as CSSProperties} />
-    <div className="cr-photo " style={{position: "absolute",left: "0",right: "0",top: "150px",height: "520px",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/tacos-dark.webp" alt="Crispy tacos with onion and cilantro" /></div>
+    <div className="cr-photo " style={{position: "absolute",left: "0",right: "0",top: "150px",height: "520px",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/tacos-dark.jpg" alt="Crispy tacos with onion and cilantro" /></div>
     {PartDivKrittikaPM}
     <div className="sc__dim" />
     <div className="sc__sheet"><div className="cr-sheet">
@@ -2391,7 +2391,7 @@ export default {
     {shared.PartCrNav2}
     {shared.PartScScrollMayaRanked}
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Reply to Maya</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -2423,7 +2423,7 @@ export default {
     {shared.PartCrNav2}
     {shared.PartScScrollMayaRanked}
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Reply to Maya</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -2469,7 +2469,7 @@ export default {
   ReportSentPhoto: (<div className="sc sc--plain f5-report" data-theme="light">
     <i className="pcz pcz--social pcz-b--ReportSentPhoto" hidden />
     <div style={{position: "absolute",inset: "0",background: "#000"} as CSSProperties} />
-    <div className="cr-photo " style={{position: "absolute",left: "0",right: "0",top: "150px",height: "520px",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/tacos-dark.webp" alt="Crispy tacos with onion and cilantro" /></div>
+    <div className="cr-photo " style={{position: "absolute",left: "0",right: "0",top: "150px",height: "520px",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/tacos-dark.jpg" alt="Crispy tacos with onion and cilantro" /></div>
     {PartDivKrittikaPM}
     <div className="sc__dim" />
     <div className="sc__sheet"><div className="cr-sheet">
@@ -2488,7 +2488,7 @@ export default {
     {shared.PartCrNav2}
     {shared.PartScScrollMayaRanked}
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Reply to Maya</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -2509,7 +2509,7 @@ export default {
     {shared.PartCrNav2}
     {shared.PartScScrollMayaRanked}
     <div className="sc__bottom"><div className="cr-composer__field cr-glass" style={{background: "var(--glass-bg)"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-grow">Reply to Maya</span>
         <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
       </div></div>
@@ -2531,7 +2531,7 @@ export default {
 
   Story: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--social pcz-b--Story" hidden />
-    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consommé" /></div>
+    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consommé" /></div>
     <div className="cr-scrim cr-scrim--top" style={{zIndex: "5"} as CSSProperties} />
     <div style={{position: "absolute",top: "54px",left: "12px",right: "12px",zIndex: "6",display: "flex",flexDirection: "column",gap: "10px"} as CSSProperties}>
       <div style={{display: "flex",gap: "4px"} as CSSProperties}>
@@ -2540,7 +2540,7 @@ export default {
         <i style={{flex: "1",height: "2.5px",borderRadius: "2px",background: "rgba(255,255,255,.4)"} as CSSProperties} />
       </div>
       <div className="cr-row" style={{color: "#fff"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
         <span className="cr-col cr-grow"><b style={{fontSize: "15px"} as CSSProperties}>Maya</b><span style={{fontSize: "13px",opacity: ".9"} as CSSProperties}>posted 9:40 PM</span></span>
         <span className="cr-nav__group cr-glass cr-glass--clear" style={{color: "#fff"} as CSSProperties}>
           <button className="cr-icon-btn" aria-label="Pause" style={{color: "#fff"} as CSSProperties}><i className="ph-fill ph-pause cr-ico" aria-hidden="true" /></button>
@@ -2560,7 +2560,7 @@ export default {
 
   StoryMenu: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--social pcz-b--StoryMenu" hidden />
-    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consommé" /></div>
+    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consommé" /></div>
     <div className="cr-scrim cr-scrim--top" style={{zIndex: "5"} as CSSProperties} />
     {shared.PartDivMayapostedPM}
     {shared.PartDivRoundTwo}
@@ -2584,55 +2584,55 @@ export default {
     <div className="sc__scroll" style={{paddingTop: "104px",gap: "2px"} as CSSProperties}>
       <div className="cr-list__head" style={{padding: "4px 0"} as CSSProperties}>Today</div>
       <a className="cr-row" href="/scooch/Story" data-go="Story" style={{gap: "12px",padding: "8px 0"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Dani</b>{" replied to your Tonight post: “save me a seat next time”"}</span>
           <span className="cr-t-cap"><span className="ga-priv" aria-label="Visible only to you"><i className="ph-fill ph-lock-simple cr-ico--sm" aria-hidden="true" />9:52 PM</span></span>
         </span>
-        <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consomé from above" /></div>
+        <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consomé from above" /></div>
       </a>
       <a className="cr-row" href="/scooch/Post" data-go="Post" style={{gap: "12px",padding: "8px 0"} as CSSProperties}>
         <span className="cr-pile">
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
         </span>
         <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Ren, Krittika and 6 others</b>{" said mmm to your Birria-Landia rank"}</span>
           <span className="cr-t-cap" />
         </span>
-        <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+        <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
       </a>
       <a className="cr-row" href="/scooch/Post" data-go="Post" style={{gap: "12px",padding: "8px 0"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
         <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Ren</b>{" replied: “ok this consomé pic is unfair”"}</span>
           <span className="cr-t-cap">1 h</span>
         </span>
-        <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+        <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
       </a>
       <div className="cr-list__head" style={{padding: "10px 0 4px"} as CSSProperties}>This week</div>
       <a className="cr-row" href="/scooch/MealInvite" data-go="MealInvite" style={{gap: "12px",padding: "8px 0"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Dani</b>{" invited you to Friday birria"}</span>
           <span className="cr-t-cap">Fri 7:30 PM</span>
         </span>
-        <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consomé from above" /></div>
+        <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consomé from above" /></div>
       </a>
       <a className="cr-row" href="/scooch/Post" data-go="Post" style={{gap: "12px",padding: "8px 0"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
         <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Krittika</b>{" said mmm to your Tacombi rank"}</span>
           <span className="cr-t-cap">Mon</span>
         </span>
-        <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/r-tacombi.webp" alt="Tacombi dining room lit up at night" /></div>
+        <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/r-tacombi.jpg" alt="Tacombi dining room lit up at night" /></div>
       </a>
     </div>
   </div>),
 
   StoryReplySent: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--social pcz-b--StoryReplySent" hidden />
-    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consommé" /></div>
+    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consommé" /></div>
     <div className="cr-scrim cr-scrim--top" style={{zIndex: "5"} as CSSProperties} />
     {shared.PartDivMayapostedPM}
     {shared.PartDivRoundTwo}
@@ -2643,7 +2643,7 @@ export default {
 
   TonightCompose: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--social pcz-b--TonightCompose" hidden />
-    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/taco-lime.webp" alt="Lime squeezed over tacos" /></div>
+    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/taco-lime.jpg" alt="Lime squeezed over tacos" /></div>
     <div className="cr-scrim cr-scrim--top" />
     <div style={{position: "absolute",top: "54px",left: "16px",right: "16px",zIndex: "6",display: "flex",alignItems: "center",gap: "10px"} as CSSProperties}>
       <a className="cr-icon-btn cr-glass cr-lens" href="/scooch/Main" data-go="Main" aria-label="Discard"><i className="ph-bold ph-x cr-ico" aria-hidden="true" /></a>
@@ -2671,7 +2671,7 @@ export default {
 
   TonightDeleteConfirm: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--social pcz-b--TonightDeleteConfirm" hidden />
-    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/taco-lime.webp" alt="Lime squeezed over tacos" /></div>
+    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/taco-lime.jpg" alt="Lime squeezed over tacos" /></div>
     <div className="cr-scrim cr-scrim--top" style={{zIndex: "5"} as CSSProperties} />
     {PartDivYourTable}
     {PartDivFirstBite}
@@ -2689,7 +2689,7 @@ export default {
 
   TonightOwn: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--social pcz-b--TonightOwn" hidden />
-    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/taco-lime.webp" alt="Lime squeezed over tacos" /></div>
+    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/taco-lime.jpg" alt="Lime squeezed over tacos" /></div>
     <div className="cr-scrim cr-scrim--top" style={{zIndex: "5"} as CSSProperties} />
     {PartDivYourTable}
     {PartDivFirstBite}
@@ -2699,7 +2699,7 @@ export default {
 
   TonightOwnMenu: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--social pcz-b--TonightOwnMenu" hidden />
-    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/taco-lime.webp" alt="Lime squeezed over tacos" /></div>
+    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/taco-lime.jpg" alt="Lime squeezed over tacos" /></div>
     <div className="cr-scrim cr-scrim--top" style={{zIndex: "5"} as CSSProperties} />
     {PartDivYourTable}
     {PartDivFirstBite}

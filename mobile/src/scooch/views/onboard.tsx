@@ -82,12 +82,12 @@ export default {
       <span className="cr-t-sub">From your web RSVPs</span>
       <div className="cr-list">
         <div className="cr-row-item">
-          <div className="cr-photo " style={{width: "52px",height: "52px",aspectRatio: "1",borderRadius: "12px"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+          <div className="cr-photo " style={{width: "52px",height: "52px",aspectRatio: "1",borderRadius: "12px"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
           <span className="cr-col cr-grow"><span className="cr-t-sub-em">Friday birria</span><span className="cr-t-foot">Fri Dec 12</span></span>
           <i className="ph-fill ph-check-circle cr-ico" aria-hidden="true" style={{color: "var(--label)"} as CSSProperties} />
         </div>
         <div className="cr-row-item">
-          <div className="cr-photo " style={{width: "52px",height: "52px",aspectRatio: "1",borderRadius: "12px"} as CSSProperties}><img src="/scooch/ramen-lift.webp" alt="Ramen noodles lifted from a bowl" /></div>
+          <div className="cr-photo " style={{width: "52px",height: "52px",aspectRatio: "1",borderRadius: "12px"} as CSSProperties}><img src="/scooch/ramen-lift.jpg" alt="Ramen noodles lifted from a bowl" /></div>
           <span className="cr-col cr-grow"><span className="cr-t-sub-em">Ramen night</span><span className="cr-t-foot">Thu Dec 4</span></span>
           <i className="ph-fill ph-check-circle cr-ico" aria-hidden="true" style={{color: "var(--label)"} as CSSProperties} />
         </div>
@@ -116,7 +116,7 @@ export default {
     </div>
     <div className="sc__scroll" style={{paddingTop: "0",gap: "14px"} as CSSProperties}>
       <div style={{position: "relative",height: "280px",margin: "0 -16px",flex: "none"} as CSSProperties}>
-        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consomé from above" /></div>
+        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consomé from above" /></div>
         <div className="cr-scrim cr-scrim--top" style={{zIndex: "2"} as CSSProperties} />
         <div className="cr-photo__over" style={{left: "16px",right: "16px",bottom: "16px",display: "flex",flexDirection: "column",alignItems: "flex-start",gap: "6px"} as CSSProperties}>
           <span className="cr-badge cr-badge--soon">Vote open</span>
@@ -132,17 +132,17 @@ export default {
       <div className="cr-card" style={{padding: "12px",display: "flex",flexDirection: "column",gap: "10px"} as CSSProperties}>
         <span className="cr-t-sub-em">Your votes</span>
         <div className="cr-row" style={{gap: "10px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "40px",height: "40px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+          <div className="cr-photo " style={{width: "40px",height: "40px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
           <span className="cr-grow">Birria-Landia</span>
           <span className="cr-t-foot" style={{display: "inline-flex",alignItems: "center",gap: "4px",color: "var(--label)"} as CSSProperties}><i className="ph-bold ph-check cr-ico--sm" aria-hidden="true" />Approved</span>
         </div>
         <div className="cr-row" style={{gap: "10px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "40px",height: "40px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-diana.webp" alt="Taqueria Diana storefront on 2nd Ave" /></div>
+          <div className="cr-photo " style={{width: "40px",height: "40px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-diana.jpg" alt="Taqueria Diana storefront on 2nd Ave" /></div>
           <span className="cr-grow">Taqueria Diana</span>
           <span className="cr-t-foot" style={{display: "inline-flex",alignItems: "center",gap: "4px",color: "var(--label-2)"} as CSSProperties}>No vote</span>
         </div>
         <div className="cr-row" style={{gap: "10px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "40px",height: "40px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-7thst.webp" alt="7th Street Burger sign" /></div>
+          <div className="cr-photo " style={{width: "40px",height: "40px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-7thst.jpg" alt="7th Street Burger sign" /></div>
           <span className="cr-grow">7th Street Burger</span>
           <span className="cr-t-foot" style={{display: "inline-flex",alignItems: "center",gap: "4px",color: "var(--label)"} as CSSProperties}><i className="ph-bold ph-x cr-ico--sm" aria-hidden="true" />Vetoed</span>
         </div>
@@ -175,7 +175,7 @@ export default {
               <circle cx="98.0" cy="78.1" r="27.2" fill="var(--g-plate,#ffffff)" stroke="var(--g-pline,rgba(60,45,30,.10))" strokeWidth=".6" />
               <path d="M75.7 66.7A25.3 25.3 0 0 1 120.2 66.7" fill="none" stroke="var(--g-hl,transparent)" strokeWidth="1.4" strokeLinecap="round" />
               <g>
-                <image href="/scooch/tacos-dark.webp" x="64.5" y="42.9" width="66.8" height="66.8" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c455)" />
+                <image href="/scooch/tacos-dark.jpg" x="64.5" y="42.9" width="66.8" height="66.8" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c455)" />
                 <circle cx="98.0" cy="78.1" r="22.3" fill="none" stroke="rgba(0,0,0,.07)" strokeWidth=".5" />
               </g>
             </g>
@@ -184,7 +184,7 @@ export default {
               <circle cx="150.7" cy="81.4" r="27.2" fill="var(--g-plate,#ffffff)" stroke="var(--g-pline,rgba(60,45,30,.10))" strokeWidth=".6" />
               <path d="M128.4 70.0A25.3 25.3 0 0 1 172.9 70.0" fill="none" stroke="var(--g-hl,transparent)" strokeWidth="1.4" strokeLinecap="round" />
               <g>
-                <image href="/scooch/birria-dip.webp" x="117.3" y="49.7" width="66.8" height="66.8" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c456)" />
+                <image href="/scooch/birria-dip.jpg" x="117.3" y="49.7" width="66.8" height="66.8" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c456)" />
                 <circle cx="150.7" cy="81.4" r="22.3" fill="none" stroke="rgba(0,0,0,.07)" strokeWidth=".5" />
               </g>
             </g>
@@ -193,14 +193,14 @@ export default {
               <circle cx="124.6" cy="115.1" r="27.2" fill="var(--g-plate,#ffffff)" stroke="var(--g-pline,rgba(60,45,30,.10))" strokeWidth=".6" />
               <path d="M102.3 103.7A25.3 25.3 0 0 1 146.9 103.7" fill="none" stroke="var(--g-hl,transparent)" strokeWidth="1.4" strokeLinecap="round" />
               <g>
-                <image href="/scooch/burger2.webp" x="95.6" y="86.1" width="57.9" height="57.9" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c457)" />
+                <image href="/scooch/burger2.jpg" x="95.6" y="86.1" width="57.9" height="57.9" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c457)" />
                 <circle cx="124.6" cy="115.1" r="22.3" fill="none" stroke="rgba(0,0,0,.07)" strokeWidth=".5" />
               </g>
             </g>
             <g data-person="jonah" data-status="going" aria-label="Jonah, going.">
               <circle cx="96.0" cy="30.6" r="19.8" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d454b2)" />
               <circle cx="96.0" cy="28.7" r="20.5" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c458)"><image href="/scooch/a-jonah.webp" x="76.1" y="10.0" width="39.7" height="39.7" preserveAspectRatio="xMidYMid slice" filter="url(#g3d454tone)" transform="rotate(2.6 96.0 28.7)" /></g>
+              <g clipPath="url(#g3c458)"><image href="/scooch/a-jonah.jpg" x="76.1" y="10.0" width="39.7" height="39.7" preserveAspectRatio="xMidYMid slice" filter="url(#g3d454tone)" transform="rotate(2.6 96.0 28.7)" /></g>
             </g>
             <g data-person="priya" data-status="going" aria-label="Priya, going.">
               <circle cx="154.4" cy="31.9" r="20.1" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d454b3)" />
@@ -211,22 +211,22 @@ export default {
             <g data-person="maya" data-status="going" aria-label="Maya, going.">
               <circle cx="196.0" cy="82.0" r="20.2" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d454b3)" />
               <circle cx="196.0" cy="80.0" r="20.9" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c459)"><image href="/scooch/a-maya.webp" x="175.7" y="60.9" width="40.5" height="40.5" preserveAspectRatio="xMidYMid slice" filter="url(#g3d454tone)" transform="rotate(-3.0 196.0 80.0)" /></g>
+              <g clipPath="url(#g3c459)"><image href="/scooch/a-maya.jpg" x="175.7" y="60.9" width="40.5" height="40.5" preserveAspectRatio="xMidYMid slice" filter="url(#g3d454tone)" transform="rotate(-3.0 196.0 80.0)" /></g>
             </g>
             <g data-person="matt" data-status="going" aria-label="Matthew, going.">
               <circle cx="56.6" cy="84.2" r="19.3" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d454b2)" />
               <circle cx="56.6" cy="82.3" r="20.0" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c460)"><image href="/scooch/a-matt.webp" x="37.3" y="64.1" width="38.7" height="38.7" preserveAspectRatio="xMidYMid slice" filter="url(#g3d454tone)" transform="rotate(2.8 56.6 82.3)" /></g>
+              <g clipPath="url(#g3c460)"><image href="/scooch/a-matt.jpg" x="37.3" y="64.1" width="38.7" height="38.7" preserveAspectRatio="xMidYMid slice" filter="url(#g3d454tone)" transform="rotate(2.8 56.6 82.3)" /></g>
             </g>
             <g data-person="krit" data-status="going" aria-label="Krittika, going.">
               <circle cx="167.7" cy="158.4" r="19.5" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d454b2)" />
               <circle cx="167.7" cy="156.6" r="20.2" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c461)"><image href="/scooch/a-krit.webp" x="148.2" y="138.2" width="39.0" height="39.0" preserveAspectRatio="xMidYMid slice" filter="url(#g3d454tone)" transform="rotate(2.0 167.7 156.6)" /></g>
+              <g clipPath="url(#g3c461)"><image href="/scooch/a-krit.jpg" x="148.2" y="138.2" width="39.0" height="39.0" preserveAspectRatio="xMidYMid slice" filter="url(#g3d454tone)" transform="rotate(2.0 167.7 156.6)" /></g>
             </g>
             <g data-person="dani" data-status="going" aria-label="You, host, going.">
               <circle cx="87.9" cy="150.4" r="20.7" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d454b3)" />
               <circle cx="87.9" cy="148.4" r="21.5" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c462)"><image href="/scooch/a-dani.webp" x="67.1" y="128.8" width="41.6" height="41.6" preserveAspectRatio="xMidYMid slice" filter="url(#g3d454tone)" transform="rotate(-4.3 87.9 148.4)" /></g>
+              <g clipPath="url(#g3c462)"><image href="/scooch/a-dani.jpg" x="67.1" y="128.8" width="41.6" height="41.6" preserveAspectRatio="xMidYMid slice" filter="url(#g3d454tone)" transform="rotate(-4.3 87.9 148.4)" /></g>
             </g>
           </svg></div>
         <span className="cr-row" style={{gap: "8px",width: "100%"} as CSSProperties}><span className="cr-t-sub-em cr-grow">6 invited</span><i className="ph-bold ph-caret-right cr-row-item__chev" aria-hidden="true" /></span>
@@ -238,19 +238,19 @@ export default {
             <i className="mxv__b mxv__b--yes" aria-hidden="true"><i className="ph-bold ph-check " aria-hidden="true" /></i>
           </span>
           <span className="mxv">
-            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
             <i className="mxv__b mxv__b--yes" aria-hidden="true"><i className="ph-bold ph-check " aria-hidden="true" /></i>
           </span>
           <span className="mxv">
-            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
             <i className="mxv__b mxv__b--yes" aria-hidden="true"><i className="ph-bold ph-check " aria-hidden="true" /></i>
           </span>
           <span className="mxv">
-            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
             <i className="mxv__b mxv__b--yes" aria-hidden="true"><i className="ph-bold ph-check " aria-hidden="true" /></i>
           </span>
-          <span className="mxv"><span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span></span>
-          <span className="mxv"><span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span></span>
+          <span className="mxv"><span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span></span>
+          <span className="mxv"><span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span></span>
         </span>
         <span className="cr-t-sub-em cr-grow">Waiting on Dani and Jonah</span>
       </div>
@@ -437,7 +437,7 @@ export default {
       <div className="cr-search"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /><span>Search a place you love</span></div>
       <div className="cr-list">
         <div className="cr-row-item">
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/r-tacombi.webp" alt="Tacombi dining room lit up at night" /></div>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/r-tacombi.jpg" alt="Tacombi dining room lit up at night" /></div>
           <span className="cr-col cr-grow"><span>Tacombi</span><span className="cr-t-foot">Mexican</span></span>
           <span className="cr-row" style={{gap: "6px"} as CSSProperties}>
             <button className="cr-icon-btn" style={{width: "36px",height: "36px",background: "var(--label)",color: "var(--bg)"} as CSSProperties} aria-label="Would go back" aria-pressed="true"><i className="ph-fill ph-thumbs-up cr-ico--sm" aria-hidden="true" /></button>
@@ -446,7 +446,7 @@ export default {
           </span>
         </div>
         <div className="cr-row-item">
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/ramen-lift.webp" alt="Ramen noodles lifted from a bowl" /></div>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/ramen-lift.jpg" alt="Ramen noodles lifted from a bowl" /></div>
           <span className="cr-col cr-grow"><span>Ippudo</span><span className="cr-t-foot">Ramen</span></span>
           <span className="cr-row" style={{gap: "6px"} as CSSProperties}>
             <button className="cr-icon-btn" style={{width: "36px",height: "36px",background: "var(--fill-2)"} as CSSProperties} aria-label="Would go back" aria-pressed="false"><i className="ph ph-thumbs-up cr-ico--sm" aria-hidden="true" /></button>
@@ -455,12 +455,12 @@ export default {
           </span>
         </div>
         <div className="cr-row-item">
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/r-joes.webp" alt="A cheese slice at Joe's Pizza" /></div>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/r-joes.jpg" alt="A cheese slice at Joe's Pizza" /></div>
           <span className="cr-col cr-grow"><span>Joe's Pizza</span><span className="cr-t-foot">Pizza</span></span>
           {PartCrRow2}
         </div>
         <div className="cr-row-item">
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/r-vanessas.webp" alt="Cooks at the Vanessa's Dumpling House stoves" /></div>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px"} as CSSProperties}><img src="/scooch/r-vanessas.jpg" alt="Cooks at the Vanessa's Dumpling House stoves" /></div>
           <span className="cr-col cr-grow"><span>Vanessa's</span><span className="cr-t-foot">Dumplings</span></span>
           {PartCrRow2}
         </div>
@@ -481,23 +481,23 @@ export default {
       <span className="cr-t-sub">Per person, before tip.</span>
       <div className="pl-buds" role="radiogroup" aria-label="Usual max">
         <button className="pl-bud cr-press" role="radio" aria-checked="false">
-          <span className="pl-bud__plate"><div className="cr-photo "><img src="/scooch/r-joes.webp" alt="A cheese slice at Joe's Pizza" /></div></span>
+          <span className="pl-bud__plate"><div className="cr-photo "><img src="/scooch/r-joes.jpg" alt="A cheese slice at Joe's Pizza" /></div></span>
           <span className="pl-bud__a">Under $15</span>
           <span className="pl-bud__b">Joe's slices and a soda</span>
         </button>
         <button className="pl-bud cr-press" role="radio" aria-checked="true">
-          <span className="pl-bud__plate"><div className="cr-photo "><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consommé from above" /></div></span>
+          <span className="pl-bud__plate"><div className="cr-photo "><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consommé from above" /></div></span>
           <span className="pl-bud__chk"><i className="ph-bold ph-check cr-ico--sm" aria-hidden="true" /></span>
           <span className="pl-bud__a">Up to $25</span>
           <span className="pl-bud__b">birria tacos and consomé</span>
         </button>
         <button className="pl-bud cr-press" role="radio" aria-checked="false">
-          <span className="pl-bud__plate"><div className="cr-photo "><img src="/scooch/kbbq.webp" alt="Meat on a Korean barbecue grill" /></div></span>
+          <span className="pl-bud__plate"><div className="cr-photo "><img src="/scooch/kbbq.jpg" alt="Meat on a Korean barbecue grill" /></div></span>
           <span className="pl-bud__a">Up to $40</span>
           <span className="pl-bud__b">KBBQ, split four ways</span>
         </button>
         <button className="pl-bud cr-press" role="radio" aria-checked="false">
-          <span className="pl-bud__plate"><div className="cr-photo "><img src="/scooch/sushi.webp" alt="Nigiri on a wooden board" /></div></span>
+          <span className="pl-bud__plate"><div className="cr-photo "><img src="/scooch/sushi.jpg" alt="Nigiri on a wooden board" /></div></span>
           <span className="pl-bud__a">No limit</span>
           <span className="pl-bud__b">omakase, tasting menus</span>
         </button>
@@ -517,85 +517,85 @@ export default {
       <span className="cr-t-title1">What do you crave?</span>
       <div className="pl-grid">
         <button className="pl-tile cr-press" aria-pressed="true" aria-label="Mexican">
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/taco-lime.webp" alt="Lime squeezed over tacos" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/taco-lime.jpg" alt="Lime squeezed over tacos" /></div>
           <span className="cr-scrim" />
           <span className="pl-tile__chk"><i className="ph-bold ph-check cr-ico--sm" aria-hidden="true" /></span>
           <span className="pl-tile__l">Mexican</span>
         </button>
         <button className="pl-tile cr-press" aria-pressed="true" aria-label="Ramen, Krittika ranks it top 5">
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/ramen-lift.webp" alt="Ramen noodles lifted from a bowl" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/ramen-lift.jpg" alt="Ramen noodles lifted from a bowl" /></div>
           <span className="cr-scrim" />
-          <span className="pl-tile__face" title="Krittika ranks a ramen place top 5"><span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "24px",height: "24px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span></span>
+          <span className="pl-tile__face" title="Krittika ranks a ramen place top 5"><span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "24px",height: "24px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span></span>
           <span className="pl-tile__chk"><i className="ph-bold ph-check cr-ico--sm" aria-hidden="true" /></span>
           <span className="pl-tile__l">Ramen</span>
         </button>
         <button className="pl-tile cr-press" aria-pressed="true" aria-label="Dumplings, Krittika ranks it top 5">
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/dumplings.webp" alt="Hands folding dumplings" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/dumplings.jpg" alt="Hands folding dumplings" /></div>
           <span className="cr-scrim" />
-          <span className="pl-tile__face" title="Krittika ranks a dumplings place top 5"><span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "24px",height: "24px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span></span>
+          <span className="pl-tile__face" title="Krittika ranks a dumplings place top 5"><span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "24px",height: "24px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span></span>
           <span className="pl-tile__chk"><i className="ph-bold ph-check cr-ico--sm" aria-hidden="true" /></span>
           <span className="pl-tile__l">Dumplings</span>
         </button>
         <button className="pl-tile cr-press" aria-pressed="false" aria-label="Pizza">
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/pizza-pull.webp" alt="Pizza slice with a cheese pull" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/pizza-pull.jpg" alt="Pizza slice with a cheese pull" /></div>
           <span className="cr-scrim" />
           <span className="pl-tile__l">Pizza</span>
         </button>
         <button className="pl-tile cr-press" aria-pressed="true" aria-label="Korean BBQ">
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/kbbq.webp" alt="Meat on a Korean barbecue grill" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/kbbq.jpg" alt="Meat on a Korean barbecue grill" /></div>
           <span className="cr-scrim" />
           <span className="pl-tile__chk"><i className="ph-bold ph-check cr-ico--sm" aria-hidden="true" /></span>
           <span className="pl-tile__l">Korean BBQ</span>
         </button>
         <button className="pl-tile cr-press" aria-pressed="true" aria-label="Pho">
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/pho.webp" alt="Bowl of pho with herbs" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/pho.jpg" alt="Bowl of pho with herbs" /></div>
           <span className="cr-scrim" />
           <span className="pl-tile__chk"><i className="ph-bold ph-check cr-ico--sm" aria-hidden="true" /></span>
           <span className="pl-tile__l">Pho</span>
         </button>
         <button className="pl-tile cr-press" aria-pressed="false" aria-label="Sushi">
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/sushi.webp" alt="Nigiri on a wooden board" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/sushi.jpg" alt="Nigiri on a wooden board" /></div>
           <span className="cr-scrim" />
           <span className="pl-tile__l">Sushi</span>
         </button>
         <button className="pl-tile cr-press" aria-pressed="false" aria-label="Halal carts">
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/halal.webp" alt="Chicken over rice from a halal cart" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/halal.jpg" alt="Chicken over rice from a halal cart" /></div>
           <span className="cr-scrim" />
           <span className="pl-tile__l">Halal carts</span>
         </button>
         <button className="pl-tile cr-press" aria-pressed="false" aria-label="Late-night">
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
           <span className="cr-scrim" />
           <span className="pl-tile__l">Late-night</span>
         </button>
         <button className="pl-tile cr-press" aria-pressed="false" aria-label="Bagels">
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-tompkins.webp" alt="Tompkins Square Bagels counter" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-tompkins.jpg" alt="Tompkins Square Bagels counter" /></div>
           <span className="cr-scrim" />
           <span className="pl-tile__l">Bagels</span>
         </button>
         <button className="pl-tile cr-press" aria-pressed="false" aria-label="Boba">
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/boba.webp" alt="Brown sugar boba tea" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/boba.jpg" alt="Brown sugar boba tea" /></div>
           <span className="cr-scrim" />
           <span className="pl-tile__l">Boba</span>
         </button>
         <button className="pl-tile cr-press" aria-pressed="false" aria-label="Hot pot, Krittika ranks it top 5">
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/noodle-lift.webp" alt="Noodles lifted from a hot pot" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/noodle-lift.jpg" alt="Noodles lifted from a hot pot" /></div>
           <span className="cr-scrim" />
-          <span className="pl-tile__face" title="Krittika ranks a hot pot place top 5"><span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "24px",height: "24px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span></span>
+          <span className="pl-tile__face" title="Krittika ranks a hot pot place top 5"><span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "24px",height: "24px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span></span>
           <span className="pl-tile__l">Hot pot</span>
         </button>
       </div>
     </div>
     <div className="sc__bottom pl-czbot">
       <div className="pl-tray" role="img" aria-label="5 of 5 picked: Mexican, ramen, dumplings, Korean BBQ and pho">
-        <span className="pl-plate" style={{zIndex: "9"} as CSSProperties}><div className="cr-photo "><img src="/scooch/taco-lime.webp" alt="Lime squeezed over tacos" /></div></span>
-        <span className="pl-plate" style={{zIndex: "8"} as CSSProperties}><div className="cr-photo "><img src="/scooch/ramen-lift.webp" alt="Ramen noodles lifted from a bowl" /></div></span>
-        <span className="pl-plate" style={{zIndex: "7"} as CSSProperties}><div className="cr-photo "><img src="/scooch/dumplings.webp" alt="Hands folding dumplings" /></div></span>
-        <span className="pl-plate" style={{zIndex: "6"} as CSSProperties}><div className="cr-photo "><img src="/scooch/kbbq.webp" alt="Meat on a Korean barbecue grill" /></div></span>
-        <span className="pl-plate" style={{zIndex: "5"} as CSSProperties}><div className="cr-photo "><img src="/scooch/pho.webp" alt="Bowl of pho with herbs" /></div></span>
+        <span className="pl-plate" style={{zIndex: "9"} as CSSProperties}><div className="cr-photo "><img src="/scooch/taco-lime.jpg" alt="Lime squeezed over tacos" /></div></span>
+        <span className="pl-plate" style={{zIndex: "8"} as CSSProperties}><div className="cr-photo "><img src="/scooch/ramen-lift.jpg" alt="Ramen noodles lifted from a bowl" /></div></span>
+        <span className="pl-plate" style={{zIndex: "7"} as CSSProperties}><div className="cr-photo "><img src="/scooch/dumplings.jpg" alt="Hands folding dumplings" /></div></span>
+        <span className="pl-plate" style={{zIndex: "6"} as CSSProperties}><div className="cr-photo "><img src="/scooch/kbbq.jpg" alt="Meat on a Korean barbecue grill" /></div></span>
+        <span className="pl-plate" style={{zIndex: "5"} as CSSProperties}><div className="cr-photo "><img src="/scooch/pho.jpg" alt="Bowl of pho with herbs" /></div></span>
       </div>
       <span className="pl-overlap">
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "20px",height: "20px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "20px",height: "20px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span>
         <span>Krittika ranks ramen and dumplings high too</span>
       </span>
       <a className="cr-btn cr-press cr-btn--primary cr-btn--lg" href="/scooch/OnbBeen" data-go="OnbBeen">Next</a>
@@ -613,7 +613,7 @@ export default {
       <span className="cr-t-title1">Know when your table needs you</span>
       <span className="cr-t-sub" style={{color: "var(--label-2)"} as CSSProperties}>You're going to Sunday dumplings. This is what we'd send.</span>
       <div className="nt-mini" role="img" aria-label="What you'd get: Krittika's invites, and a reminder an hour before a vote closes">
-        <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.webp" alt="" /></div>
+        <div className="nt-wall" aria-hidden="true"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
         <div className="nt-mini__in">
           <div className="nt-push ">
             {shared.PartNtAv}
@@ -644,7 +644,7 @@ export default {
     <i className="pcz pcz--onboard pcz-b--OnbReadyClaim" hidden />
     <div className="sc__scroll" style={{paddingTop: "120px",gap: "18px",alignItems: "center",textAlign: "center"} as CSSProperties}>
       <div style={{position: "relative",width: "220px"} as CSSProperties}>
-        <div className="cr-photo " style={{aspectRatio: "4/5",borderRadius: "26px",boxShadow: "var(--shadow-lift)"} as CSSProperties}><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consomé from above" /></div>
+        <div className="cr-photo " style={{aspectRatio: "4/5",borderRadius: "26px",boxShadow: "var(--shadow-lift)"} as CSSProperties}><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consomé from above" /></div>
         <span className="cr-scrim" style={{borderRadius: "26px"} as CSSProperties} />
         <div className="hero-over" style={{textAlign: "left"} as CSSProperties}>
           <span className="cr-wordmark" style={{fontSize: "22px"} as CSSProperties}>Friday birria</span>
@@ -671,11 +671,11 @@ export default {
       <span className="cr-t-sub">Long-press your Home Screen, then tap Edit.</span>
       <div className="cr-row" style={{gap: "16px",justifyContent: "center",padding: "12px 0"} as CSSProperties}>
         <div className="cr-widget" style={{boxShadow: "var(--shadow-lift)"} as CSSProperties}>
-          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+          <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
           <span className="cr-scrim" />
           <div className="cr-photo__over" style={{left: "12px",bottom: "12px",right: "12px",display: "flex",flexDirection: "column",gap: "2px"} as CSSProperties}>
             <span className="cr-row" style={{gap: "6px"} as CSSProperties}>
-              <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+              <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
               <b style={{fontSize: "13px"} as CSSProperties}>Maya</b>
             </span>
             <span style={{fontSize: "13px",fontWeight: "600"} as CSSProperties}>ranked Birria-Landia #2</span>
@@ -705,11 +705,11 @@ export default {
                   <clipPath id="g3c300"><circle cx="11.5" cy="12.0" r="10.0" /></clipPath>
                 </defs>
                 <circle cx="41.5" cy="12" r="11.5" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c298)"><image href="/scooch/a-matt.webp" x="31.1" y="2.2" width="20.8" height="20.8" preserveAspectRatio="xMidYMid slice" filter="url(#g3d297tone)" /></g>
+                <g clipPath="url(#g3c298)"><image href="/scooch/a-matt.jpg" x="31.1" y="2.2" width="20.8" height="20.8" preserveAspectRatio="xMidYMid slice" filter="url(#g3d297tone)" /></g>
                 <circle cx="26.5" cy="12" r="11.5" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c299)"><image href="/scooch/a-maya.webp" x="16.1" y="2.2" width="20.8" height="20.8" preserveAspectRatio="xMidYMid slice" filter="url(#g3d297tone)" /></g>
+                <g clipPath="url(#g3c299)"><image href="/scooch/a-maya.jpg" x="16.1" y="2.2" width="20.8" height="20.8" preserveAspectRatio="xMidYMid slice" filter="url(#g3d297tone)" /></g>
                 <circle cx="11.5" cy="12" r="11.5" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c300)"><image href="/scooch/a-krit.webp" x="1.1" y="2.2" width="20.8" height="20.8" preserveAspectRatio="xMidYMid slice" filter="url(#g3d297tone)" /></g>
+                <g clipPath="url(#g3c300)"><image href="/scooch/a-krit.jpg" x="1.1" y="2.2" width="20.8" height="20.8" preserveAspectRatio="xMidYMid slice" filter="url(#g3d297tone)" /></g>
               </svg></div>
             <span className="cr-pile__more" style={{margin: "0",whiteSpace: "nowrap"} as CSSProperties}>+2</span>
           </span>
@@ -727,19 +727,19 @@ export default {
 
   WelcomeInvite: (<div className="sc sc--ink" data-theme="dark">
     <i className="pcz pcz--onboard pcz-b--WelcomeInvite" hidden />
-    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/dumplings.webp" alt="Hands folding dumplings" /></div>
+    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/dumplings.jpg" alt="Hands folding dumplings" /></div>
     <div style={{position: "absolute",inset: "0",background: "linear-gradient(to top, rgba(0,0,0,.94) 44%, rgba(0,0,0,.6) 64%, rgba(0,0,0,.15) 90%)",zIndex: "3"} as CSSProperties} />
     <div style={{position: "absolute",left: "24px",right: "24px",bottom: "262px",zIndex: "5",color: "#fff",display: "flex",flexDirection: "column",gap: "12px"} as CSSProperties}>
       <span className="cr-row" style={{gap: "10px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
         <span style={{fontSize: "15px",fontWeight: "600"} as CSSProperties}>Krittika invited you</span>
       </span>
       <span className="cr-wordmark" style={{fontSize: "40px"} as CSSProperties}>Sunday dumplings</span>
       <span style={{fontSize: "17px",lineHeight: "22px",fontWeight: "600"} as CSSProperties}>Sun Dec 14, 1 PM</span>
       <span className="cr-row" style={{gap: "8px"} as CSSProperties}>
         <span className="cr-pile">
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
         </span>
         <span style={{fontSize: "13px",opacity: ".85"} as CSSProperties}>2 seats left</span>
       </span>

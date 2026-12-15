@@ -21,17 +21,17 @@ const PartCrCardF5ProfileLists = (<a className="cr-card f5-yourlists" href="/sco
       <g>
         <path className="bn-rim" d="M26.7 18.0 C26.7 18.6 26.7 19.2 26.8 19.8 C26.8 20.4 26.8 21.0 26.9 21.6 C26.9 22.1 27.0 22.7 27.1 23.3 C27.2 23.9 27.3 24.4 27.4 25.0 C27.5 25.5 27.6 26.1 27.7 26.6 C27.8 27.1 28.0 27.6 28.1 28.0 C28.2 28.5 28.5 29.0 28.5 29.4 C28.5 29.8 28.3 30.2 28.0 30.5 C27.7 30.9 27.0 31.3 26.5 31.6 C26.0 31.9 25.5 32.2 25.0 32.4 C24.4 32.7 23.9 32.9 23.3 33.1 C22.7 33.3 22.2 33.5 21.6 33.7 C21.0 33.8 20.4 33.9 19.8 34.0 C19.2 34.1 18.6 34.1 18.0 34.1 C17.4 34.1 16.8 34.1 16.2 34.0 C15.6 33.9 15.0 33.8 14.4 33.7 C13.8 33.5 13.3 33.4 12.7 33.2 C12.1 32.9 11.6 32.7 11.1 32.4 C10.5 32.2 10.0 31.9 9.5 31.5 C9.0 31.2 8.5 30.9 8.0 30.5 C7.6 30.1 7.1 29.7 6.7 29.3 C6.3 28.9 5.9 28.4 5.5 28.0 C5.1 27.5 4.7 27.0 4.4 26.5 C4.1 26.0 3.8 25.5 3.5 25.0 C3.2 24.4 3.0 23.9 2.8 23.3 C2.6 22.7 2.4 22.2 2.3 21.6 C2.2 21.0 2.1 20.4 2.1 19.8 C2.0 19.2 2.0 18.6 2.1 18.0 C2.1 17.4 2.2 16.8 2.3 16.2 C2.4 15.6 2.5 15.1 2.6 14.5 C2.8 13.9 3.0 13.4 3.2 12.8 C3.4 12.3 3.6 11.7 3.9 11.2 C4.1 10.7 4.4 10.1 4.7 9.6 C5.0 9.1 5.3 8.6 5.6 8.1 C6.0 7.7 6.4 7.2 6.8 6.8 C7.2 6.3 7.6 5.9 8.0 5.5 C8.5 5.1 8.9 4.7 9.4 4.4 C9.9 4.0 10.5 3.7 11.0 3.4 C11.5 3.2 12.1 2.9 12.7 2.7 C13.2 2.5 13.8 2.3 14.4 2.2 C15.0 2.1 15.6 2.0 16.2 1.9 C16.8 1.8 17.4 1.8 18.0 1.8 C18.6 1.8 19.2 1.8 19.8 1.9 C20.4 2.0 21.0 2.1 21.6 2.2 C22.2 2.3 22.8 2.5 23.3 2.7 C23.9 2.9 24.5 3.1 25.0 3.4 C25.6 3.7 26.1 4.0 26.6 4.3 C27.1 4.6 27.7 5.0 28.1 5.4 C28.4 5.8 28.5 6.2 28.5 6.7 C28.5 7.1 28.2 7.6 28.1 8.1 C27.9 8.5 27.8 9.1 27.7 9.6 C27.6 10.1 27.5 10.6 27.4 11.2 C27.3 11.7 27.2 12.3 27.1 12.8 C27.0 13.4 26.9 13.9 26.9 14.5 C26.8 15.1 26.8 15.7 26.8 16.2 C26.7 16.8 26.7 17.4 26.7 18.0 Z" strokeWidth="0.80" />
         <clipPath id="bnc180"><path d="M24.2 18.0 C24.2 18.5 24.2 19.0 24.2 19.5 C24.2 20.0 24.2 20.5 24.3 21.0 C24.3 21.5 24.4 22.0 24.4 22.4 C24.5 22.9 24.5 23.4 24.6 23.8 C24.7 24.2 24.8 24.7 24.8 25.1 C24.9 25.5 25.0 25.9 25.1 26.3 C25.2 26.6 25.3 27.0 25.3 27.3 C25.4 27.7 25.7 28.0 25.6 28.3 C25.6 28.6 25.3 28.9 25.0 29.2 C24.7 29.5 24.2 29.7 23.8 29.9 C23.3 30.2 22.9 30.4 22.4 30.6 C21.9 30.8 21.5 30.9 21.0 31.1 C20.5 31.2 20.0 31.3 19.5 31.4 C19.0 31.5 18.5 31.5 18.0 31.5 C17.5 31.5 17.0 31.5 16.5 31.5 C16.0 31.4 15.5 31.3 15.0 31.2 C14.5 31.1 14.0 31.0 13.5 30.8 C13.0 30.6 12.6 30.4 12.1 30.2 C11.7 30.0 11.2 29.7 10.8 29.5 C10.4 29.2 10.0 28.9 9.6 28.6 C9.2 28.3 8.8 27.9 8.4 27.6 C8.1 27.2 7.7 26.8 7.4 26.4 C7.1 26.0 6.8 25.6 6.5 25.2 C6.3 24.8 6.0 24.3 5.8 23.9 C5.6 23.4 5.4 22.9 5.3 22.5 C5.1 22.0 5.0 21.5 4.9 21.0 C4.8 20.5 4.7 20.0 4.7 19.5 C4.6 19.0 4.6 18.5 4.6 18.0 C4.6 17.5 4.7 17.0 4.7 16.5 C4.8 16.0 4.9 15.5 5.0 15.0 C5.1 14.6 5.3 14.1 5.4 13.6 C5.6 13.1 5.8 12.7 6.0 12.2 C6.2 11.8 6.4 11.3 6.7 10.9 C6.9 10.5 7.2 10.0 7.5 9.6 C7.8 9.2 8.1 8.9 8.5 8.5 C8.8 8.1 9.2 7.8 9.6 7.5 C10.0 7.2 10.4 6.9 10.8 6.6 C11.3 6.3 11.7 6.1 12.2 5.9 C12.6 5.7 13.1 5.5 13.6 5.4 C14.1 5.2 14.5 5.1 15.0 5.0 C15.5 4.9 16.0 4.8 16.5 4.7 C17.0 4.7 17.5 4.7 18.0 4.7 C18.5 4.7 19.0 4.7 19.5 4.7 C20.0 4.8 20.5 4.8 21.0 4.9 C21.5 5.0 22.0 5.2 22.4 5.3 C22.9 5.5 23.4 5.6 23.9 5.8 C24.3 6.1 24.9 6.3 25.2 6.5 C25.5 6.8 25.7 7.1 25.7 7.4 C25.7 7.7 25.5 8.0 25.4 8.4 C25.3 8.8 25.2 9.1 25.1 9.5 C25.0 9.9 25.0 10.4 24.9 10.8 C24.8 11.2 24.7 11.7 24.6 12.1 C24.6 12.6 24.5 13.1 24.4 13.5 C24.4 14.0 24.3 14.5 24.3 15.0 C24.2 15.5 24.2 16.0 24.2 16.5 C24.2 17.0 24.2 17.5 24.2 18.0 Z" /></clipPath>
-        <image href="/scooch/r-birria-landia.webp" x="2.0" y="2.0" width="32.0" height="32.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc180)" />
+        <image href="/scooch/r-birria-landia.jpg" x="2.0" y="2.0" width="32.0" height="32.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc180)" />
       </g>
       <g>
         <path className="bn-rim" d="M54.2 18.0 C54.2 18.6 54.3 19.2 54.3 19.8 C54.3 20.4 54.4 21.0 54.4 21.6 C54.5 22.1 54.5 22.7 54.6 23.3 C54.7 23.8 54.8 24.4 54.9 24.9 C55.0 25.4 55.1 26.0 55.2 26.5 C55.3 27.0 55.5 27.4 55.6 27.9 C55.7 28.4 56.0 28.8 56.0 29.2 C55.9 29.7 55.8 30.1 55.5 30.5 C55.1 30.8 54.5 31.2 54.0 31.5 C53.5 31.8 53.0 32.1 52.4 32.4 C51.9 32.6 51.4 32.9 50.8 33.1 C50.2 33.3 49.7 33.4 49.1 33.6 C48.5 33.7 47.9 33.8 47.3 33.9 C46.7 34.0 46.1 34.0 45.5 34.0 C44.9 34.0 44.3 34.0 43.7 33.9 C43.1 33.9 42.5 33.8 41.9 33.7 C41.4 33.6 40.8 33.4 40.2 33.2 C39.6 33.1 39.0 32.8 38.5 32.6 C37.9 32.4 37.4 32.1 36.9 31.8 C36.4 31.4 35.9 31.1 35.4 30.7 C34.9 30.3 34.4 29.9 34.0 29.5 C33.6 29.1 33.2 28.6 32.8 28.1 C32.5 27.6 32.2 27.1 31.9 26.6 C31.6 26.1 31.3 25.5 31.1 25.0 C30.8 24.4 30.6 23.8 30.5 23.3 C30.3 22.7 30.2 22.1 30.1 21.5 C30.0 20.9 29.9 20.4 29.8 19.8 C29.8 19.2 29.8 18.6 29.8 18.0 C29.8 17.4 29.8 16.8 29.9 16.2 C29.9 15.7 30.0 15.1 30.2 14.5 C30.3 13.9 30.4 13.3 30.6 12.8 C30.8 12.2 31.0 11.7 31.3 11.1 C31.5 10.6 31.8 10.1 32.1 9.6 C32.4 9.1 32.7 8.6 33.1 8.1 C33.4 7.6 33.8 7.2 34.3 6.7 C34.7 6.3 35.1 5.9 35.6 5.5 C36.0 5.1 36.5 4.8 37.0 4.4 C37.5 4.1 38.0 3.8 38.5 3.5 C39.1 3.2 39.6 3.0 40.2 2.8 C40.8 2.6 41.3 2.4 41.9 2.2 C42.5 2.1 43.1 2.0 43.7 1.9 C44.3 1.8 44.9 1.8 45.5 1.8 C46.1 1.8 46.7 1.8 47.3 1.9 C47.9 2.0 48.5 2.1 49.1 2.2 C49.7 2.4 50.3 2.6 50.8 2.8 C51.4 3.0 52.0 3.2 52.5 3.5 C53.0 3.8 53.5 4.1 54.0 4.5 C54.5 4.8 55.1 5.2 55.5 5.5 C55.8 5.9 55.9 6.3 56.0 6.8 C56.0 7.2 55.7 7.6 55.6 8.1 C55.5 8.6 55.3 9.0 55.2 9.5 C55.1 10.0 55.0 10.6 54.9 11.1 C54.8 11.6 54.7 12.2 54.6 12.7 C54.5 13.3 54.5 13.9 54.4 14.4 C54.4 15.0 54.3 15.6 54.3 16.2 C54.3 16.8 54.2 17.4 54.2 18.0 Z" strokeWidth="0.80" />
         <clipPath id="bnc181"><path d="M51.7 18.0 C51.7 18.5 51.7 19.0 51.7 19.5 C51.7 20.0 51.8 20.5 51.8 21.0 C51.8 21.5 51.9 22.0 51.9 22.4 C52.0 22.9 52.1 23.4 52.1 23.8 C52.2 24.3 52.3 24.7 52.4 25.1 C52.5 25.6 52.5 26.0 52.6 26.4 C52.7 26.8 52.8 27.2 52.9 27.6 C53.0 27.9 53.2 28.3 53.2 28.6 C53.2 29.0 53.1 29.3 52.8 29.5 C52.5 29.8 51.9 30.1 51.4 30.3 C51.0 30.5 50.5 30.7 50.0 30.9 C49.5 31.0 49.0 31.1 48.5 31.2 C48.0 31.3 47.5 31.4 47.0 31.4 C46.5 31.4 46.0 31.4 45.5 31.4 C45.0 31.4 44.5 31.3 44.0 31.3 C43.5 31.2 43.0 31.1 42.6 31.0 C42.1 30.9 41.6 30.7 41.1 30.6 C40.7 30.4 40.2 30.2 39.7 30.0 C39.3 29.8 38.9 29.5 38.4 29.3 C38.0 29.0 37.6 28.7 37.2 28.4 C36.8 28.1 36.5 27.8 36.1 27.4 C35.8 27.0 35.5 26.7 35.2 26.3 C34.9 25.9 34.6 25.5 34.3 25.0 C34.1 24.6 33.8 24.2 33.6 23.7 C33.4 23.3 33.2 22.8 33.1 22.4 C32.9 21.9 32.7 21.4 32.6 20.9 C32.5 20.5 32.4 20.0 32.3 19.5 C32.2 19.0 32.1 18.5 32.1 18.0 C32.0 17.5 32.0 17.0 32.0 16.5 C32.1 16.0 32.1 15.5 32.2 15.0 C32.3 14.5 32.4 13.9 32.5 13.5 C32.7 13.0 32.9 12.5 33.1 12.0 C33.3 11.5 33.5 11.1 33.8 10.7 C34.1 10.2 34.4 9.8 34.8 9.4 C35.1 9.0 35.5 8.7 35.8 8.3 C36.2 8.0 36.6 7.7 37.1 7.4 C37.5 7.1 37.9 6.8 38.3 6.6 C38.8 6.3 39.2 6.1 39.7 5.9 C40.2 5.7 40.6 5.5 41.1 5.4 C41.6 5.2 42.1 5.1 42.5 5.0 C43.0 4.9 43.5 4.8 44.0 4.7 C44.5 4.7 45.0 4.7 45.5 4.7 C46.0 4.7 46.5 4.7 47.0 4.8 C47.5 4.8 48.0 4.9 48.5 5.0 C49.0 5.2 49.4 5.3 49.9 5.5 C50.4 5.7 50.8 5.9 51.3 6.1 C51.7 6.3 52.2 6.6 52.5 6.8 C52.9 7.1 53.1 7.4 53.1 7.7 C53.2 8.0 53.0 8.3 52.9 8.6 C52.8 9.0 52.7 9.3 52.6 9.7 C52.5 10.1 52.5 10.5 52.4 10.9 C52.3 11.3 52.2 11.7 52.1 12.1 C52.1 12.6 52.0 13.0 52.0 13.5 C51.9 14.0 51.8 14.5 51.8 15.0 C51.8 15.5 51.7 16.0 51.7 16.5 C51.7 17.0 51.7 17.5 51.7 18.0 Z" /></clipPath>
-        <image href="/scooch/r-diana.webp" x="29.5" y="2.0" width="32.0" height="32.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc181)" />
+        <image href="/scooch/r-diana.jpg" x="29.5" y="2.0" width="32.0" height="32.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc181)" />
       </g>
       <g>
         <path className="bn-rim" d="M88.9 18.0 C88.9 18.6 88.9 19.2 88.8 19.8 C88.7 20.4 88.6 21.0 88.5 21.5 C88.4 22.1 88.2 22.7 88.0 23.2 C87.8 23.8 87.6 24.4 87.3 24.9 C87.1 25.4 86.8 25.9 86.5 26.4 C86.2 27.0 85.8 27.4 85.5 27.9 C85.1 28.4 84.7 28.8 84.3 29.2 C83.9 29.7 83.4 30.1 83.0 30.5 C82.5 30.9 82.1 31.2 81.6 31.6 C81.1 31.9 80.6 32.2 80.0 32.5 C79.5 32.8 79.0 33.1 78.4 33.3 C77.8 33.5 77.2 33.7 76.7 33.9 C76.1 34.0 75.5 34.2 74.9 34.2 C74.3 34.3 73.6 34.3 73.0 34.3 C72.4 34.3 71.8 34.3 71.2 34.2 C70.6 34.1 70.0 34.0 69.4 33.8 C68.8 33.7 68.3 33.5 67.7 33.2 C67.1 33.0 66.6 32.7 66.1 32.5 C65.6 32.2 65.0 31.8 64.6 31.5 C64.1 31.2 63.6 30.8 63.1 30.4 C62.7 30.0 62.3 29.6 61.9 29.2 C61.4 28.8 61.0 28.3 60.7 27.9 C60.3 27.4 60.0 26.9 59.7 26.4 C59.3 25.9 59.0 25.4 58.8 24.9 C58.5 24.3 58.3 23.8 58.1 23.2 C57.9 22.7 57.7 22.1 57.6 21.5 C57.5 21.0 57.4 20.4 57.3 19.8 C57.2 19.2 57.2 18.6 57.2 18.0 C57.2 17.4 57.2 16.8 57.3 16.2 C57.3 15.6 57.4 15.0 57.6 14.5 C57.7 13.9 57.8 13.3 58.0 12.7 C58.2 12.2 58.4 11.6 58.6 11.1 C58.9 10.5 59.2 10.0 59.5 9.5 C59.8 8.9 60.1 8.4 60.4 8.0 C60.8 7.5 61.2 7.0 61.6 6.6 C62.0 6.1 62.5 5.7 62.9 5.3 C63.4 5.0 63.9 4.6 64.4 4.3 C64.9 4.0 65.5 3.7 66.0 3.5 C66.6 3.2 67.2 3.0 67.7 2.8 C68.3 2.6 68.9 2.5 69.5 2.4 C70.1 2.3 70.7 2.2 71.3 2.1 C71.8 2.1 72.4 2.0 73.0 2.0 C73.6 2.0 74.2 2.1 74.8 2.1 C75.4 2.2 76.0 2.3 76.6 2.4 C77.2 2.5 77.8 2.7 78.3 2.8 C78.9 3.0 79.5 3.2 80.0 3.5 C80.6 3.7 81.1 4.0 81.6 4.3 C82.1 4.7 82.6 5.0 83.1 5.4 C83.6 5.8 84.0 6.2 84.4 6.6 C84.8 7.0 85.2 7.5 85.6 8.0 C86.0 8.5 86.3 9.0 86.6 9.5 C86.9 10.0 87.1 10.5 87.4 11.1 C87.6 11.6 87.8 12.2 88.0 12.8 C88.2 13.3 88.4 13.9 88.5 14.5 C88.6 15.1 88.7 15.6 88.8 16.2 C88.8 16.8 88.9 17.4 88.9 18.0 Z" strokeWidth="0.80" />
         <clipPath id="bnc182"><path d="M86.4 18.0 C86.4 18.5 86.4 19.0 86.3 19.5 C86.3 20.0 86.3 20.5 86.2 21.0 C86.1 21.5 86.0 22.0 85.9 22.5 C85.7 23.0 85.6 23.5 85.4 23.9 C85.2 24.4 84.9 24.9 84.7 25.3 C84.4 25.7 84.1 26.2 83.8 26.6 C83.5 27.0 83.1 27.3 82.7 27.7 C82.4 28.0 82.0 28.4 81.5 28.7 C81.1 29.0 80.7 29.2 80.2 29.5 C79.8 29.7 79.3 29.9 78.9 30.1 C78.4 30.3 77.9 30.5 77.5 30.6 C77.0 30.8 76.5 30.9 76.0 31.0 C75.5 31.1 75.0 31.2 74.5 31.2 C74.0 31.3 73.5 31.3 73.0 31.3 C72.5 31.3 72.0 31.3 71.5 31.3 C71.0 31.2 70.5 31.2 70.1 31.1 C69.6 31.0 69.1 30.9 68.6 30.7 C68.1 30.5 67.7 30.3 67.2 30.1 C66.7 29.9 66.3 29.7 65.9 29.4 C65.5 29.1 65.1 28.8 64.7 28.5 C64.3 28.2 63.9 27.8 63.6 27.5 C63.2 27.1 62.9 26.7 62.6 26.3 C62.3 25.9 62.0 25.5 61.7 25.1 C61.4 24.7 61.2 24.3 61.0 23.8 C60.8 23.4 60.6 22.9 60.4 22.4 C60.2 22.0 60.1 21.5 59.9 21.0 C59.8 20.5 59.7 20.0 59.7 19.5 C59.6 19.0 59.6 18.5 59.6 18.0 C59.6 17.5 59.6 17.0 59.7 16.5 C59.7 16.0 59.8 15.5 60.0 15.0 C60.1 14.5 60.3 14.1 60.4 13.6 C60.6 13.1 60.8 12.7 61.0 12.2 C61.3 11.8 61.5 11.3 61.8 10.9 C62.0 10.5 62.3 10.1 62.6 9.7 C62.9 9.3 63.2 8.9 63.6 8.5 C63.9 8.2 64.3 7.8 64.6 7.5 C65.0 7.1 65.4 6.8 65.8 6.5 C66.2 6.2 66.7 5.9 67.1 5.7 C67.6 5.5 68.0 5.2 68.5 5.1 C69.0 4.9 69.5 4.7 70.0 4.6 C70.5 4.5 71.0 4.4 71.5 4.4 C72.0 4.3 72.5 4.3 73.0 4.4 C73.5 4.4 74.1 4.4 74.6 4.5 C75.1 4.6 75.6 4.7 76.0 4.9 C76.5 5.0 77.0 5.2 77.5 5.4 C77.9 5.6 78.4 5.8 78.8 6.0 C79.3 6.2 79.7 6.5 80.1 6.8 C80.5 7.0 80.9 7.3 81.3 7.6 C81.7 7.9 82.1 8.3 82.4 8.6 C82.8 9.0 83.1 9.3 83.4 9.7 C83.7 10.1 84.0 10.5 84.3 10.9 C84.6 11.3 84.8 11.8 85.0 12.2 C85.2 12.7 85.4 13.1 85.6 13.6 C85.7 14.1 85.9 14.6 86.0 15.0 C86.1 15.5 86.2 16.0 86.2 16.5 C86.3 17.0 86.3 17.5 86.4 18.0 Z" /></clipPath>
-        <image href="/scooch/r-mamouns.webp" x="57.0" y="2.0" width="32.0" height="32.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc182)" />
+        <image href="/scooch/r-mamouns.jpg" x="57.0" y="2.0" width="32.0" height="32.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc182)" />
       </g>
     </svg></span>
   <span className="cr-col cr-grow" style={{minWidth: "0",gap: "1px"} as CSSProperties}><span className="cr-t-sub-em">Your lists</span><span className="cr-t-foot cr-ellipsis">Late night, Between classes</span></span>
@@ -49,19 +49,19 @@ const PartCrRowItemPlace = (<a className="cr-row-item f5-rrow" href="/scooch/Pla
   <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
         {PartBnRim4}
         {PartClipPath}
-        <image href="/scooch/r-tacombi.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc6)" />
+        <image href="/scooch/r-tacombi.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc6)" />
       </g></svg></span>
   <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Tacombi</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
   <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
       <g>
         {PartBnRim5}
         <clipPath id="bnc4">{PartPath8}</clipPath>
-        <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc4)" />
+        <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc4)" />
       </g>
       <g>
         {PartBnRim6}
         <clipPath id="bnc5">{PartPath9}</clipPath>
-        <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc5)" />
+        <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc5)" />
       </g>
     </svg></span>
 </a>);
@@ -74,24 +74,24 @@ const PartCrRowItemPlace2 = (<a className="cr-row-item f5-rrow" href="/scooch/Pl
   <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
         {PartBnRim4}
         <clipPath id="bnc10">{PartPath7}</clipPath>
-        <image href="/scooch/r-birria-landia.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc10)" />
+        <image href="/scooch/r-birria-landia.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc10)" />
       </g></svg></span>
   <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Birria-Landia</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
   <span className="bn f5-plates f5-ate" role="img" aria-label="With Krittika, Matthew, Maya"><svg viewBox="0 0 69 28" width="69" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
       <g>
         {PartBnRim5}
         <clipPath id="bnc7">{PartPath8}</clipPath>
-        <image href="/scooch/a-krit.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc7)" />
+        <image href="/scooch/a-krit.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc7)" />
       </g>
       <g>
         {PartBnRim7}
         <clipPath id="bnc8">{PartPath10}</clipPath>
-        <image href="/scooch/a-matt.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc8)" />
+        <image href="/scooch/a-matt.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc8)" />
       </g>
       <g>
         {PartBnRim8}
         <clipPath id="bnc9">{PartPath11}</clipPath>
-        <image href="/scooch/a-maya.webp" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc9)" />
+        <image href="/scooch/a-maya.jpg" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc9)" />
       </g>
     </svg></span>
 </a>);
@@ -100,24 +100,24 @@ const PartCrRowItemPlace3 = (<a className="cr-row-item f5-rrow" href="/scooch/Pl
   <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
         {PartBnRim4}
         <clipPath id="bnc14">{PartPath7}</clipPath>
-        <image href="/scooch/r-vanessas.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc14)" />
+        <image href="/scooch/r-vanessas.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc14)" />
       </g></svg></span>
   <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Vanessa's</span><span className="cr-t-foot cr-ellipsis">Dumplings</span></span>
   <span className="bn f5-plates f5-ate" role="img" aria-label="With Krittika, Sihan, Ren"><svg viewBox="0 0 69 28" width="69" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
       <g>
         {PartBnRim5}
         <clipPath id="bnc11">{PartPath8}</clipPath>
-        <image href="/scooch/a-krit.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc11)" />
+        <image href="/scooch/a-krit.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc11)" />
       </g>
       <g>
         {PartBnRim7}
         <clipPath id="bnc12">{PartPath10}</clipPath>
-        <image href="/scooch/a-sihan.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc12)" />
+        <image href="/scooch/a-sihan.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc12)" />
       </g>
       <g>
         {PartBnRim8}
         <clipPath id="bnc13">{PartPath11}</clipPath>
-        <image href="/scooch/a-ren.webp" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc13)" />
+        <image href="/scooch/a-ren.jpg" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc13)" />
       </g>
     </svg></span>
 </a>);
@@ -128,13 +128,13 @@ const PartCrRowItemPlace4 = (<a className="cr-row-item f5-rrow" href="/scooch/Pl
   <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
         {PartBnRim4}
         <clipPath id="bnc16">{PartPath7}</clipPath>
-        <image href="/scooch/ramen-lift.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc16)" />
+        <image href="/scooch/ramen-lift.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc16)" />
       </g></svg></span>
   <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Ippudo</span><span className="cr-t-foot cr-ellipsis">Ramen</span></span>
   <span className="bn f5-plates f5-ate" role="img" aria-label="With Jonah"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
         {PartBnRim9}
         <clipPath id="bnc15">{PartPath12}</clipPath>
-        <image href="/scooch/a-jonah.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc15)" />
+        <image href="/scooch/a-jonah.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc15)" />
       </g></svg></span>
 </a>);
 const PartCrRowItemPlace5 = (<a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="7">
@@ -142,19 +142,19 @@ const PartCrRowItemPlace5 = (<a className="cr-row-item f5-rrow" href="/scooch/Pl
   <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
         {PartBnRim4}
         <clipPath id="bnc24">{PartPath7}</clipPath>
-        <image href="/scooch/r-prince.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc24)" />
+        <image href="/scooch/r-prince.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc24)" />
       </g></svg></span>
   <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Prince Street Pizza</span><span className="cr-t-foot cr-ellipsis">Pizza</span></span>
   <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Ren"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
       <g>
         {PartBnRim5}
         <clipPath id="bnc22">{PartPath8}</clipPath>
-        <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc22)" />
+        <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc22)" />
       </g>
       <g>
         {PartBnRim6}
         <clipPath id="bnc23">{PartPath9}</clipPath>
-        <image href="/scooch/a-ren.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc23)" />
+        <image href="/scooch/a-ren.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc23)" />
       </g>
     </svg></span>
 </a>);
@@ -163,7 +163,7 @@ const PartCrRowItemPlace6 = (<a className="cr-row-item f5-rrow" href="/scooch/Pl
   <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
         {PartBnRim4}
         <clipPath id="bnc26">{PartPath7}</clipPath>
-        <image href="/scooch/r-joes.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc26)" />
+        <image href="/scooch/r-joes.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc26)" />
       </g></svg></span>
   <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}>
     <span className="cr-t-headline cr-ellipsis">Joe's Pizza</span>
@@ -173,7 +173,7 @@ const PartCrRowItemPlace6 = (<a className="cr-row-item f5-rrow" href="/scooch/Pl
   <span className="bn f5-plates f5-ate" role="img" aria-label="With Sihan"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
         {PartBnRim9}
         <clipPath id="bnc25">{PartPath12}</clipPath>
-        <image href="/scooch/a-sihan.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc25)" />
+        <image href="/scooch/a-sihan.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc25)" />
       </g></svg></span>
 </a>);
 const PartScScrollListsSearch = (<div className="sc__scroll" style={{paddingBottom: "190px"} as CSSProperties}>
@@ -200,19 +200,19 @@ const PartScScrollListsSearch = (<div className="sc__scroll" style={{paddingBott
       <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
             {PartBnRim4}
             <clipPath id="bnc19">{PartPath7}</clipPath>
-            <image href="/scooch/r-jongro.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc19)" />
+            <image href="/scooch/r-jongro.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc19)" />
           </g></svg></span>
       <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Jongro BBQ</span><span className="cr-t-foot cr-ellipsis">Korean BBQ</span></span>
       <span className="bn f5-plates f5-ate" role="img" aria-label="With Matthew, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
           <g>
             {PartBnRim5}
             <clipPath id="bnc17">{PartPath8}</clipPath>
-            <image href="/scooch/a-matt.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc17)" />
+            <image href="/scooch/a-matt.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc17)" />
           </g>
           <g>
             {PartBnRim6}
             <clipPath id="bnc18">{PartPath9}</clipPath>
-            <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc18)" />
+            <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc18)" />
           </g>
         </svg></span>
     </a>
@@ -221,13 +221,13 @@ const PartScScrollListsSearch = (<div className="sc__scroll" style={{paddingBott
       <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
             {PartBnRim4}
             <clipPath id="bnc21">{PartPath7}</clipPath>
-            <image href="/scooch/r-halal.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc21)" />
+            <image href="/scooch/r-halal.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc21)" />
           </g></svg></span>
       <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">The Halal Guys</span><span className="cr-t-foot cr-ellipsis">Halal</span></span>
       <span className="bn f5-plates f5-ate" role="img" aria-label="With Ren"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
             {PartBnRim9}
             <clipPath id="bnc20">{PartPath12}</clipPath>
-            <image href="/scooch/a-ren.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc20)" />
+            <image href="/scooch/a-ren.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc20)" />
           </g></svg></span>
     </a>
     {PartCrRowItemPlace5}
@@ -271,19 +271,19 @@ const PartCrCardCpShellfishAllergy = (<div className="cr-card cp-allergy" role="
 </div>);
 const PartMiniGrid = (<div className="mini-grid">
   <a href="/scooch/Post" data-go="Post" style={{position: "relative",display: "block"} as CSSProperties} aria-label="Maya ranked it #2">
-    <div className="cr-photo " style={{aspectRatio: "4/5"} as CSSProperties}><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consomé" /></div>
+    <div className="cr-photo " style={{aspectRatio: "4/5"} as CSSProperties}><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consomé" /></div>
     <span style={{position: "absolute",left: "6px",top: "6px"} as CSSProperties}><span className="rk rk--sm" role="img" aria-label="Ranked 2"><span className="rk__n" aria-hidden="true">2</span></span></span>
-    <span style={{position: "absolute",left: "6px",bottom: "6px"} as CSSProperties}><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span></span>
+    <span style={{position: "absolute",left: "6px",bottom: "6px"} as CSSProperties}><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span></span>
   </a>
   <a href="/scooch/Post" data-go="Post" style={{position: "relative",display: "block"} as CSSProperties} aria-label="Ren ranked it #3">
-    <div className="cr-photo " style={{aspectRatio: "4/5"} as CSSProperties}><img src="/scooch/birria-overhead.webp" alt="Birria tacos and consomé from above" /></div>
+    <div className="cr-photo " style={{aspectRatio: "4/5"} as CSSProperties}><img src="/scooch/birria-overhead.jpg" alt="Birria tacos and consomé from above" /></div>
     <span style={{position: "absolute",left: "6px",top: "6px"} as CSSProperties}><span className="rk rk--sm" role="img" aria-label="Ranked 3"><span className="rk__n" aria-hidden="true">3</span></span></span>
-    <span style={{position: "absolute",left: "6px",bottom: "6px"} as CSSProperties}><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span></span>
+    <span style={{position: "absolute",left: "6px",bottom: "6px"} as CSSProperties}><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span></span>
   </a>
   <a href="/scooch/Post" data-go="Post" style={{position: "relative",display: "block"} as CSSProperties} aria-label="Krittika ranked it #5">
-    <div className="cr-photo " style={{aspectRatio: "4/5"} as CSSProperties}><img src="/scooch/friends-overhead.webp" alt="Friends sharing dishes at a table" /></div>
+    <div className="cr-photo " style={{aspectRatio: "4/5"} as CSSProperties}><img src="/scooch/friends-overhead.jpg" alt="Friends sharing dishes at a table" /></div>
     <span style={{position: "absolute",left: "6px",top: "6px"} as CSSProperties}><span className="rk rk--sm" role="img" aria-label="Ranked 5"><span className="rk__n" aria-hidden="true">5</span></span></span>
-    <span style={{position: "absolute",left: "6px",bottom: "6px"} as CSSProperties}><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span></span>
+    <span style={{position: "absolute",left: "6px",bottom: "6px"} as CSSProperties}><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span></span>
   </a>
 </div>);
 const PartBnRim15 = (<path className="bn-rim" d="M69.5 36.0 C69.5 37.3 69.5 38.5 69.5 39.8 C69.4 41.0 69.3 42.3 69.1 43.5 C68.8 44.8 68.6 46.0 68.2 47.3 C67.8 48.5 67.4 49.7 66.8 50.8 C66.3 52.0 65.7 53.1 65.0 54.2 C64.3 55.3 63.6 56.4 62.8 57.4 C62.0 58.3 61.1 59.3 60.2 60.2 C59.3 61.1 58.3 61.9 57.3 62.7 C56.3 63.4 55.2 64.2 54.1 64.8 C53.0 65.5 51.9 66.1 50.8 66.7 C49.6 67.2 48.4 67.7 47.3 68.2 C46.1 68.6 44.8 69.0 43.6 69.3 C42.4 69.6 41.1 69.8 39.8 70.0 C38.6 70.1 37.3 70.2 36.0 70.2 C34.7 70.2 33.4 70.2 32.2 70.0 C30.9 69.9 29.6 69.6 28.4 69.3 C27.2 69.0 25.9 68.6 24.7 68.2 C23.5 67.8 22.4 67.2 21.2 66.7 C20.1 66.1 19.0 65.4 17.9 64.7 C16.9 64.1 15.8 63.3 14.9 62.5 C13.9 61.7 12.9 60.9 12.0 60.0 C11.1 59.1 10.2 58.2 9.4 57.2 C8.6 56.2 7.8 55.2 7.1 54.1 C6.4 53.1 5.8 52.0 5.2 50.8 C4.6 49.7 4.1 48.5 3.7 47.3 C3.3 46.1 3.0 44.8 2.7 43.6 C2.4 42.4 2.3 41.1 2.2 39.8 C2.1 38.5 2.1 37.3 2.1 36.0 C2.2 34.7 2.3 33.5 2.5 32.2 C2.7 31.0 3.0 29.8 3.3 28.5 C3.7 27.3 4.1 26.1 4.5 25.0 C4.9 23.8 5.4 22.7 6.0 21.5 C6.5 20.4 7.1 19.3 7.7 18.2 C8.3 17.1 9.0 16.1 9.8 15.1 C10.5 14.0 11.3 13.1 12.1 12.1 C13.0 11.2 13.8 10.3 14.8 9.4 C15.7 8.6 16.8 7.8 17.8 7.0 C18.9 6.3 20.0 5.7 21.1 5.1 C22.2 4.5 23.4 4.0 24.6 3.5 C25.8 3.1 27.1 2.7 28.3 2.4 C29.6 2.1 30.9 1.9 32.1 1.8 C33.4 1.6 34.7 1.6 36.0 1.6 C37.3 1.6 38.6 1.7 39.9 1.8 C41.1 2.0 42.4 2.2 43.7 2.5 C44.9 2.7 46.2 3.1 47.4 3.5 C48.6 3.9 49.8 4.4 50.9 5.0 C52.1 5.6 53.2 6.2 54.3 6.9 C55.4 7.6 56.4 8.4 57.4 9.2 C58.3 10.0 59.3 10.9 60.1 11.9 C61.0 12.8 61.8 13.8 62.5 14.9 C63.2 15.9 63.9 17.0 64.5 18.1 C65.1 19.2 65.6 20.3 66.1 21.5 C66.6 22.6 67.1 23.8 67.4 25.0 C67.8 26.2 68.2 27.4 68.4 28.6 C68.7 29.8 68.9 31.0 69.1 32.3 C69.3 33.5 69.4 34.7 69.5 36.0 Z" strokeWidth="1.53" />);
@@ -299,7 +299,7 @@ const PartPath19 = (<path d="M108.9 36.0 C108.9 37.1 108.9 38.2 109.0 39.2 C109.
 const PartBnRim18 = (<path className="bn-rim" d="M186.6 36.0 C186.6 37.3 186.6 38.5 186.4 39.8 C186.3 41.0 186.1 42.3 185.8 43.5 C185.6 44.7 185.2 46.0 184.8 47.1 C184.4 48.3 183.9 49.5 183.4 50.6 C182.8 51.8 182.2 52.9 181.5 54.0 C180.9 55.0 180.1 56.1 179.4 57.0 C178.6 58.0 177.7 59.0 176.9 59.9 C176.0 60.8 175.1 61.7 174.1 62.5 C173.1 63.3 172.1 64.1 171.1 64.8 C170.0 65.6 168.9 66.2 167.8 66.8 C166.7 67.5 165.5 68.0 164.3 68.5 C163.1 69.0 161.9 69.4 160.7 69.7 C159.4 70.1 158.1 70.3 156.8 70.5 C155.6 70.7 154.3 70.7 153.0 70.7 C151.7 70.7 150.4 70.6 149.1 70.4 C147.8 70.3 146.5 70.0 145.3 69.7 C144.0 69.3 142.8 68.9 141.6 68.4 C140.4 67.9 139.3 67.3 138.2 66.7 C137.1 66.1 136.0 65.4 134.9 64.7 C133.9 64.0 132.9 63.2 131.9 62.4 C131.0 61.5 130.1 60.7 129.2 59.8 C128.3 58.9 127.5 57.9 126.7 56.9 C125.9 56.0 125.2 54.9 124.5 53.9 C123.8 52.8 123.2 51.7 122.7 50.6 C122.1 49.5 121.6 48.3 121.2 47.1 C120.8 45.9 120.4 44.7 120.1 43.5 C119.8 42.3 119.6 41.0 119.5 39.8 C119.3 38.5 119.3 37.3 119.3 36.0 C119.3 34.7 119.3 33.5 119.5 32.2 C119.6 31.0 119.8 29.7 120.1 28.5 C120.3 27.3 120.6 26.0 121.0 24.8 C121.4 23.6 121.9 22.4 122.4 21.3 C122.9 20.1 123.4 19.0 124.1 17.9 C124.7 16.8 125.4 15.7 126.2 14.7 C127.0 13.6 127.8 12.6 128.7 11.7 C129.6 10.8 130.5 9.9 131.5 9.1 C132.5 8.3 133.6 7.6 134.7 6.9 C135.8 6.2 136.9 5.6 138.1 5.1 C139.2 4.6 140.5 4.1 141.7 3.7 C142.9 3.4 144.1 3.0 145.4 2.8 C146.6 2.5 147.9 2.4 149.2 2.2 C150.4 2.1 151.7 2.1 153.0 2.1 C154.2 2.1 155.5 2.1 156.8 2.3 C158.0 2.4 159.3 2.6 160.5 2.8 C161.8 3.1 163.0 3.4 164.2 3.8 C165.4 4.2 166.6 4.6 167.8 5.2 C169.0 5.7 170.1 6.3 171.2 7.0 C172.3 7.7 173.3 8.4 174.3 9.2 C175.3 10.0 176.3 10.9 177.2 11.8 C178.0 12.7 178.9 13.7 179.6 14.7 C180.4 15.7 181.1 16.8 181.7 17.9 C182.4 19.0 182.9 20.2 183.5 21.3 C184.0 22.5 184.4 23.7 184.8 24.9 C185.2 26.1 185.5 27.3 185.8 28.5 C186.0 29.7 186.2 31.0 186.4 32.2 C186.5 33.5 186.6 34.7 186.6 36.0 Z" strokeWidth="1.53" />);
 const PartPath20 = (<path d="M181.3 36.0 C181.3 37.1 181.3 38.1 181.2 39.2 C181.2 40.2 181.1 41.3 180.9 42.4 C180.7 43.4 180.5 44.5 180.2 45.5 C179.9 46.6 179.5 47.6 179.1 48.6 C178.7 49.6 178.2 50.6 177.6 51.5 C177.1 52.4 176.5 53.3 175.8 54.2 C175.1 55.0 174.3 55.8 173.5 56.6 C172.8 57.3 171.9 58.0 171.0 58.6 C170.1 59.3 169.2 59.8 168.3 60.4 C167.3 60.9 166.3 61.3 165.3 61.7 C164.4 62.1 163.4 62.5 162.3 62.8 C161.3 63.1 160.3 63.4 159.3 63.6 C158.2 63.8 157.2 64.0 156.1 64.1 C155.1 64.2 154.0 64.3 153.0 64.3 C151.9 64.3 150.8 64.3 149.8 64.2 C148.7 64.2 147.7 64.0 146.6 63.8 C145.6 63.6 144.5 63.3 143.5 63.0 C142.5 62.6 141.5 62.2 140.5 61.8 C139.6 61.3 138.6 60.8 137.7 60.2 C136.9 59.6 136.0 59.0 135.2 58.3 C134.3 57.6 133.6 56.9 132.8 56.1 C132.1 55.4 131.4 54.6 130.7 53.7 C130.1 52.9 129.5 52.0 128.9 51.1 C128.3 50.2 127.8 49.3 127.3 48.3 C126.9 47.4 126.4 46.4 126.1 45.4 C125.7 44.4 125.4 43.4 125.1 42.4 C124.8 41.3 124.6 40.3 124.5 39.2 C124.4 38.1 124.3 37.1 124.3 36.0 C124.3 34.9 124.4 33.9 124.6 32.8 C124.7 31.7 124.9 30.7 125.2 29.7 C125.5 28.6 125.8 27.6 126.2 26.6 C126.6 25.6 127.0 24.7 127.5 23.7 C127.9 22.8 128.5 21.9 129.0 21.0 C129.6 20.1 130.2 19.2 130.8 18.4 C131.5 17.5 132.1 16.7 132.9 15.9 C133.6 15.1 134.3 14.3 135.1 13.6 C135.9 12.9 136.8 12.2 137.6 11.6 C138.5 11.0 139.4 10.4 140.4 9.9 C141.3 9.3 142.3 8.9 143.3 8.5 C144.4 8.1 145.4 7.8 146.5 7.6 C147.5 7.3 148.6 7.1 149.7 7.1 C150.8 7.0 151.9 7.0 153.0 7.0 C154.0 7.1 155.1 7.2 156.2 7.4 C157.2 7.6 158.3 7.8 159.3 8.1 C160.3 8.4 161.4 8.8 162.3 9.2 C163.3 9.6 164.3 10.0 165.2 10.5 C166.2 11.0 167.1 11.5 168.0 12.1 C168.9 12.7 169.7 13.3 170.6 13.9 C171.4 14.6 172.2 15.3 172.9 16.0 C173.7 16.8 174.4 17.6 175.0 18.4 C175.7 19.2 176.3 20.1 176.9 21.0 C177.4 21.9 177.9 22.8 178.4 23.8 C178.8 24.7 179.2 25.7 179.6 26.7 C179.9 27.7 180.2 28.7 180.4 29.7 C180.7 30.8 180.9 31.8 181.0 32.8 C181.1 33.9 181.2 34.9 181.3 36.0 Z" />);
 const PartCrRowItemPlace7 = (<a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-  <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-diana.webp" alt="Taqueria Diana storefront on 2nd Ave" /></div>
+  <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-diana.jpg" alt="Taqueria Diana storefront on 2nd Ave" /></div>
   <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
     <span className="cr-t-headline cr-ellipsis">Taqueria Diana</span>
     <span className="cp-ivs cr-t-foot">Mexican<span className="cp-iv"><i className="ph ph-person-simple-walk cr-ico--sm" aria-hidden="true" />13 min</span></span>
@@ -308,7 +308,7 @@ const PartCrRowItemPlace7 = (<a className="cr-row-item" href="/scooch/Place" dat
 </a>);
 const PartCrListSaigonShackVietnamese = (<div className="cr-list">
   <a className="cr-row-item" href="/scooch/PlaceSaigon" data-go="PlaceSaigon" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-    <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-saigon.webp" alt="Bowl of beef pho" /></div>
+    <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-saigon.jpg" alt="Bowl of beef pho" /></div>
     <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
       <span className="cr-t-headline cr-ellipsis">Saigon Shack</span>
       <span className="cp-ivs cr-t-foot">Vietnamese<span className="cp-iv"><i className="ph ph-person-simple-walk cr-ico--sm" aria-hidden="true" />4 min</span></span>
@@ -316,14 +316,14 @@ const PartCrListSaigonShackVietnamese = (<div className="cr-list">
     <span className="ga-saved" aria-label="On your Want to try"><i className="ph-fill ph-bookmark-simple cr-ico--sm" aria-hidden="true" /></span>
   </a>
   <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-    <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-mamouns.webp" alt="Mamoun's Falafel storefront on MacDougal St" /></div>
+    <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-mamouns.jpg" alt="Mamoun's Falafel storefront on MacDougal St" /></div>
     <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
       <span className="cr-t-headline cr-ellipsis">Mamoun's</span>
       <span className="cp-ivs cr-t-foot">Falafel<span className="cp-iv"><i className="ph ph-person-simple-walk cr-ico--sm" aria-hidden="true" />4 min</span></span>
     </span>
   </a>
   <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-    <span className="f5-thumb"><div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-joes.webp" alt="A cheese slice at Joe's Pizza" /></div></span>
+    <span className="f5-thumb"><div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-joes.jpg" alt="A cheese slice at Joe's Pizza" /></div></span>
     <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
       <span className="cr-t-headline cr-ellipsis">Joe's Pizza</span>
       <span className="cp-ivs cr-t-foot">
@@ -334,7 +334,7 @@ const PartCrListSaigonShackVietnamese = (<div className="cr-list">
     </span>
   </a>
   <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-    <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-kazunori.webp" alt="Hand roll held over a dish of soy" /></div>
+    <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-kazunori.jpg" alt="Hand roll held over a dish of soy" /></div>
     <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
       <span className="cr-t-headline cr-ellipsis">KazuNori</span>
       <span className="cp-ivs cr-t-foot">Hand rolls<span className="cp-iv"><i className="ph ph-person-simple-walk cr-ico--sm" aria-hidden="true" />6 min</span></span>
@@ -342,7 +342,7 @@ const PartCrListSaigonShackVietnamese = (<div className="cr-list">
     <span className="ga-saved" aria-label="On your Want to try"><i className="ph-fill ph-bookmark-simple cr-ico--sm" aria-hidden="true" /></span>
   </a>
   <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-    <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-hamburger.webp" alt="Double onion burger with fries at Hamburger America" /></div>
+    <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-hamburger.jpg" alt="Double onion burger with fries at Hamburger America" /></div>
     <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
       <span className="cr-t-headline cr-ellipsis">Hamburger America</span>
       <span className="cp-ivs cr-t-foot">Burgers<span className="cp-iv"><i className="ph ph-person-simple-walk cr-ico--sm" aria-hidden="true" />8 min</span></span>
@@ -351,14 +351,14 @@ const PartCrListSaigonShackVietnamese = (<div className="cr-list">
   </a>
   {PartCrRowItemPlace7}
   <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-    <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-xingfu.webp" alt="Xing Fu Tang boba cup" /></div>
+    <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-xingfu.jpg" alt="Xing Fu Tang boba cup" /></div>
     <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
       <span className="cr-t-headline cr-ellipsis">Xing Fu Tang</span>
       <span className="cp-ivs cr-t-foot">Boba<span className="cp-iv"><i className="ph ph-person-simple-walk cr-ico--sm" aria-hidden="true" />13 min</span></span>
     </span>
   </a>
   <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-    <span className="f5-thumb"><div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-prince.webp" alt="Prince Street Pizza square slice" /></div></span>
+    <span className="f5-thumb"><div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-prince.jpg" alt="Prince Street Pizza square slice" /></div></span>
     <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
       <span className="cr-t-headline cr-ellipsis">Prince Street Pizza</span>
       <span className="cp-ivs cr-t-foot">
@@ -377,8 +377,8 @@ const PartPaSegPaLists3 = (<div className="pa-seg pa-seg--tabs" role="tablist" a
 </div>);
 const PartCrChipsCrAllMexicanRamen = (<div className="cr-chips cr-chips--scroll pa-chips" style={{margin: "0 -16px",padding: "0 16px"} as CSSProperties}>
   <button className="cr-chip pa-chip" aria-pressed="true" aria-label="All, 41 places">All 41</button>
-  <button className="cr-chip pa-chip"><img className="pa-chip__ph" src="/scooch/taco-lime.webp" alt="" aria-hidden="true" />Mexican</button>
-  <button className="cr-chip pa-chip"><img className="pa-chip__ph" src="/scooch/ramen-chopsticks.webp" alt="" aria-hidden="true" />Ramen</button>
+  <button className="cr-chip pa-chip"><img className="pa-chip__ph" src="/scooch/taco-lime.jpg" alt="" aria-hidden="true" />Mexican</button>
+  <button className="cr-chip pa-chip"><img className="pa-chip__ph" src="/scooch/ramen-chopsticks.jpg" alt="" aria-hidden="true" />Ramen</button>
   <button className="cr-chip pa-chip"><span className="pa-chip__glyph" aria-hidden="true">$</span>Under $15</button>
   <a className="cr-chip pa-chip pa-filter" href="/scooch/ListsFilter" data-go="ListsFilter" aria-label="Filter"><i className="ph-bold ph-funnel-simple cr-ico--sm" aria-hidden="true" /></a>
 </div>);
@@ -392,7 +392,7 @@ const PartDivMineFriendsPicks = (<div style={{position: "absolute",top: "56px",l
 </div>);
 const PartScScrollBirriaLandiaMexican = (<div className="sc__scroll" style={{paddingTop: "0",gap: "14px"} as CSSProperties}>
   <div style={{position: "relative",height: "300px",margin: "0 -16px"} as CSSProperties}>
-    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+    <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
     <div className="cr-scrim cr-scrim--top" />
     <div className="hero-over">
       <span className="cr-wordmark" style={{fontSize: "32px"} as CSSProperties}>Birria-Landia</span>
@@ -419,27 +419,27 @@ const PartScScrollBirriaLandiaMexican = (<div className="sc__scroll" style={{pad
             <g>
               {PartBnRim10}
               <clipPath id="bnc234">{PartPath13}</clipPath>
-              <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc234)" />
+              <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc234)" />
             </g>
             <g>
               {PartBnRim11}
               <clipPath id="bnc235">{PartPath14}</clipPath>
-              <image href="/scooch/a-ren.webp" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc235)" />
+              <image href="/scooch/a-ren.jpg" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc235)" />
             </g>
             <g>
               {PartBnRim12}
               <clipPath id="bnc236">{PartPath15}</clipPath>
-              <image href="/scooch/a-krit.webp" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc236)" />
+              <image href="/scooch/a-krit.jpg" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc236)" />
             </g>
             <g>
               {PartBnRim13}
               <clipPath id="bnc237">{PartPath16}</clipPath>
-              <image href="/scooch/a-jonah.webp" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc237)" />
+              <image href="/scooch/a-jonah.jpg" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc237)" />
             </g>
             <g>
               {PartBnRim14}
               <clipPath id="bnc238">{PartPath17}</clipPath>
-              <image href="/scooch/a-sihan.webp" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc238)" />
+              <image href="/scooch/a-sihan.jpg" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc238)" />
             </g>
             {PartG2}
           </svg>
@@ -461,7 +461,7 @@ const PartScScrollBirriaLandiaMexican = (<div className="sc__scroll" style={{pad
   {PartMiniGrid}
 </div>);
 const PartCrRowItemPlace13 = (<a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-  <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-diana.webp" alt="Taqueria Diana storefront on 2nd Ave" /></div>
+  <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-diana.jpg" alt="Taqueria Diana storefront on 2nd Ave" /></div>
   <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
     <span className="cr-ellipsis">Taqueria Diana</span>
     <span className="cp-ivs cr-t-foot">Mexican<span className="cp-iv"><i className="ph ph-person-simple-walk cr-ico--sm" aria-hidden="true" />13 min</span></span>
@@ -548,13 +548,13 @@ const PartScSheetMexicanLessAs = (<div className="sc__sheet"><div className="cr-
       <div className="cr-list" style={{background: "var(--surface-2)"} as CSSProperties}>
         <div className="cr-row-item" style={{gap: "12px"} as CSSProperties}>
           <span className="rk rk--col" role="img" aria-label="Ranked 1"><span className="rk__n" aria-hidden="true">1</span></span>
-          <div className="cr-photo " style={{width: "40px",height: "40px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-tacombi.webp" alt="Tacombi dining room lit up at night" /></div>
+          <div className="cr-photo " style={{width: "40px",height: "40px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-tacombi.jpg" alt="Tacombi dining room lit up at night" /></div>
           <span className="cr-grow cr-ellipsis">Tacombi</span>
           <a className="cr-icon-btn tt-dots" href="/scooch/TasteCuisineMenu" data-go="TasteCuisineMenu" aria-label="More for Tacombi"><i className="ph-bold ph-dots-three " aria-hidden="true" /></a>
         </div>
         <div className="cr-row-item" style={{gap: "12px"} as CSSProperties}>
           <span className="rk rk--col" role="img" aria-label="Ranked 2"><span className="rk__n" aria-hidden="true">2</span></span>
-          <div className="cr-photo " style={{width: "40px",height: "40px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+          <div className="cr-photo " style={{width: "40px",height: "40px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
           <span className="cr-grow cr-ellipsis">Birria-Landia</span>
           <a className="cr-icon-btn tt-dots" href="/scooch/TasteCuisineMenu" data-go="TasteCuisineMenu" aria-label="More for Birria-Landia"><i className="ph-bold ph-dots-three " aria-hidden="true" /></a>
         </div>
@@ -599,7 +599,7 @@ export default {
     <div className="sc__fade" />
     {shared.PartScBottomFridayBirriaVote4}
     <a className="nt-banner cr-glass" href="/scooch/Guests" data-go="Guests" role="status">
-      <span className="nt-f" style={{"--r":"40px"} as CSSProperties}><img src="/scooch/a-sihan.webp" alt="" /></span>
+      <span className="nt-f" style={{"--r":"40px"} as CSSProperties}><img src="/scooch/a-sihan.jpg" alt="" /></span>
       <span className="nt-banner__t"><span><b>Sihan</b>{" asked to join Friday birria"}</span><span className="nt-banner__q">“down if there's room!”</span></span>
       <span className="nt-b nt-b--ink">Review</span>
       <span className="nt-grab" aria-hidden="true" />
@@ -610,7 +610,7 @@ export default {
     {PartCrNav5}
     <div className="sc__scroll" style={{paddingTop: "0",gap: "14px"} as CSSProperties}>
       <div style={{position: "relative",height: "300px",margin: "0 -16px"} as CSSProperties}>
-        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
         <div className="cr-scrim cr-scrim--top" />
         <div className="hero-over">
           <span className="cr-wordmark" style={{fontSize: "32px"} as CSSProperties}>Birria-Landia</span>
@@ -637,27 +637,27 @@ export default {
                 <g>
                   {PartBnRim10}
                   <clipPath id="bnc239">{PartPath13}</clipPath>
-                  <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc239)" />
+                  <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc239)" />
                 </g>
                 <g>
                   {PartBnRim11}
                   <clipPath id="bnc240">{PartPath14}</clipPath>
-                  <image href="/scooch/a-ren.webp" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc240)" />
+                  <image href="/scooch/a-ren.jpg" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc240)" />
                 </g>
                 <g>
                   {PartBnRim12}
                   <clipPath id="bnc241">{PartPath15}</clipPath>
-                  <image href="/scooch/a-krit.webp" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc241)" />
+                  <image href="/scooch/a-krit.jpg" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc241)" />
                 </g>
                 <g>
                   {PartBnRim13}
                   <clipPath id="bnc242">{PartPath16}</clipPath>
-                  <image href="/scooch/a-jonah.webp" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc242)" />
+                  <image href="/scooch/a-jonah.jpg" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc242)" />
                 </g>
                 <g>
                   {PartBnRim14}
                   <clipPath id="bnc243">{PartPath17}</clipPath>
-                  <image href="/scooch/a-sihan.webp" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc243)" />
+                  <image href="/scooch/a-sihan.jpg" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc243)" />
                 </g>
                 {PartG2}
               </svg>
@@ -702,7 +702,7 @@ export default {
         {PartCrNav5}
         <div className="sc__scroll" style={{paddingTop: "0",gap: "14px"} as CSSProperties}>
           <div style={{position: "relative",height: "300px",margin: "0 -16px"} as CSSProperties}>
-            <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+            <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
             <div className="cr-scrim cr-scrim--top" />
             <div className="hero-over">
               <span className="cr-wordmark" style={{fontSize: "32px"} as CSSProperties}>Birria-Landia</span>
@@ -729,27 +729,27 @@ export default {
                     <g>
                       {PartBnRim10}
                       <clipPath id="bnc269">{PartPath13}</clipPath>
-                      <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc269)" />
+                      <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc269)" />
                     </g>
                     <g>
                       {PartBnRim11}
                       <clipPath id="bnc270">{PartPath14}</clipPath>
-                      <image href="/scooch/a-ren.webp" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc270)" />
+                      <image href="/scooch/a-ren.jpg" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc270)" />
                     </g>
                     <g>
                       {PartBnRim12}
                       <clipPath id="bnc271">{PartPath15}</clipPath>
-                      <image href="/scooch/a-krit.webp" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc271)" />
+                      <image href="/scooch/a-krit.jpg" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc271)" />
                     </g>
                     <g>
                       {PartBnRim13}
                       <clipPath id="bnc272">{PartPath16}</clipPath>
-                      <image href="/scooch/a-jonah.webp" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc272)" />
+                      <image href="/scooch/a-jonah.jpg" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc272)" />
                     </g>
                     <g>
                       {PartBnRim14}
                       <clipPath id="bnc273">{PartPath17}</clipPath>
-                      <image href="/scooch/a-sihan.webp" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc273)" />
+                      <image href="/scooch/a-sihan.jpg" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc273)" />
                     </g>
                     {PartG2}
                   </svg>
@@ -781,27 +781,27 @@ export default {
         </div>
         <div className="cr-list">
           <a className="cr-row-item" href="/scooch/FriendProfile" data-go="FriendProfile" style={{gap: "12px"} as CSSProperties}>
-            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
             <span className="cr-col cr-grow" style={{minWidth: "0",gap: "4px",alignItems: "flex-start"} as CSSProperties}><span>Maya</span><span className="cr-verdict cr-verdict--back">Would go back</span></span>
             <span className="rk rk--sm" role="img" aria-label="Ranked 2"><span className="rk__n" aria-hidden="true">2</span></span>
           </a>
           <a className="cr-row-item" href="/scooch/Post" data-go="Post" style={{gap: "12px"} as CSSProperties}>
-            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
             <span className="cr-col cr-grow" style={{minWidth: "0",gap: "4px",alignItems: "flex-start"} as CSSProperties}><span>Ren</span><span className="cr-verdict cr-verdict--back">Would go back</span></span>
             <span className="rk rk--sm" role="img" aria-label="Ranked 3"><span className="rk__n" aria-hidden="true">3</span></span>
           </a>
           <a className="cr-row-item" href="/scooch/Post" data-go="Post" style={{gap: "12px"} as CSSProperties}>
-            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
             <span className="cr-col cr-grow" style={{minWidth: "0",gap: "4px",alignItems: "flex-start"} as CSSProperties}><span>Krittika</span><span className="cr-verdict cr-verdict--back">Would go back</span></span>
             <span className="rk rk--sm" role="img" aria-label="Ranked 5"><span className="rk__n" aria-hidden="true">5</span></span>
           </a>
           <a className="cr-row-item" href="/scooch/Post" data-go="Post" style={{gap: "12px"} as CSSProperties}>
-            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span>
+            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span>
             <span className="cr-col cr-grow" style={{minWidth: "0",gap: "4px",alignItems: "flex-start"} as CSSProperties}><span>Jonah</span><span className="cr-verdict cr-verdict--back">Would go back</span></span>
             <span className="rk rk--sm" role="img" aria-label="Ranked 7"><span className="rk__n" aria-hidden="true">7</span></span>
           </a>
           <a className="cr-row-item" href="/scooch/Post" data-go="Post" style={{gap: "12px"} as CSSProperties}>
-            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
             <span className="cr-col cr-grow" style={{minWidth: "0",gap: "4px",alignItems: "flex-start"} as CSSProperties}><span>Sihan</span><span className="cr-verdict cr-verdict--once">Once was enough</span></span>
             <span className="rk rk--sm" role="img" aria-label="Ranked 11"><span className="rk__n" aria-hidden="true">11</span></span>
           </a>
@@ -818,7 +818,7 @@ export default {
         {PartCrNav5}
         <div className="sc__scroll" style={{paddingTop: "0",gap: "14px"} as CSSProperties}>
           <div style={{position: "relative",height: "300px",margin: "0 -16px"} as CSSProperties}>
-            <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+            <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
             <div className="cr-scrim cr-scrim--top" />
             <div className="hero-over">
               <span className="cr-wordmark" style={{fontSize: "32px"} as CSSProperties}>Birria-Landia</span>
@@ -845,27 +845,27 @@ export default {
                     <g>
                       {PartBnRim10}
                       <clipPath id="bnc264">{PartPath13}</clipPath>
-                      <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc264)" />
+                      <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc264)" />
                     </g>
                     <g>
                       {PartBnRim11}
                       <clipPath id="bnc265">{PartPath14}</clipPath>
-                      <image href="/scooch/a-ren.webp" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc265)" />
+                      <image href="/scooch/a-ren.jpg" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc265)" />
                     </g>
                     <g>
                       {PartBnRim12}
                       <clipPath id="bnc266">{PartPath15}</clipPath>
-                      <image href="/scooch/a-krit.webp" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc266)" />
+                      <image href="/scooch/a-krit.jpg" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc266)" />
                     </g>
                     <g>
                       {PartBnRim13}
                       <clipPath id="bnc267">{PartPath16}</clipPath>
-                      <image href="/scooch/a-jonah.webp" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc267)" />
+                      <image href="/scooch/a-jonah.jpg" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc267)" />
                     </g>
                     <g>
                       {PartBnRim14}
                       <clipPath id="bnc268">{PartPath17}</clipPath>
-                      <image href="/scooch/a-sihan.webp" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc268)" />
+                      <image href="/scooch/a-sihan.jpg" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc268)" />
                     </g>
                     {PartG2}
                   </svg>
@@ -907,7 +907,7 @@ export default {
           <div>
             <div className="cr-list__head">Starts with</div>
             <div className="cr-list"><div className="cr-row-item" style={{gap: "12px"} as CSSProperties}>
-                <div className="cr-photo " style={{width: "40px",height: "40px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+                <div className="cr-photo " style={{width: "40px",height: "40px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
                 <span className="cr-col cr-grow">
                   <span>Birria-Landia</span>
                   <span className="cp-ivs cr-t-foot">Mexican<span className="cp-iv"><i className="ph ph-person-simple-walk cr-ico--sm" aria-hidden="true" />13 min</span></span>
@@ -929,18 +929,18 @@ export default {
         <span className="bn f5-plates f5-cover" aria-hidden="true"><svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
               {PartBnRim15}
               <clipPath id="bnc196"><path d="M64.7 36.0 C64.7 37.1 64.6 38.2 64.5 39.2 C64.4 40.3 64.2 41.3 63.9 42.4 C63.7 43.4 63.3 44.4 62.9 45.4 C62.6 46.4 62.1 47.4 61.6 48.3 C61.1 49.3 60.5 50.2 59.9 51.0 C59.4 51.9 58.7 52.8 58.0 53.6 C57.3 54.4 56.6 55.1 55.9 55.9 C55.1 56.6 54.3 57.3 53.5 57.9 C52.7 58.6 51.8 59.2 50.9 59.8 C50.1 60.4 49.2 60.9 48.2 61.4 C47.3 61.9 46.3 62.3 45.4 62.7 C44.4 63.1 43.4 63.5 42.3 63.8 C41.3 64.1 40.3 64.3 39.2 64.4 C38.1 64.6 37.1 64.7 36.0 64.7 C34.9 64.8 33.8 64.7 32.8 64.6 C31.7 64.5 30.6 64.4 29.6 64.1 C28.5 63.9 27.5 63.6 26.5 63.2 C25.5 62.9 24.5 62.4 23.5 62.0 C22.5 61.5 21.6 60.9 20.7 60.4 C19.8 59.8 18.9 59.2 18.1 58.5 C17.2 57.8 16.4 57.1 15.7 56.3 C14.9 55.6 14.2 54.8 13.5 53.9 C12.8 53.1 12.2 52.2 11.6 51.3 C11.1 50.4 10.6 49.4 10.1 48.5 C9.6 47.5 9.2 46.5 8.9 45.5 C8.6 44.5 8.3 43.4 8.1 42.4 C7.9 41.3 7.7 40.3 7.6 39.2 C7.6 38.1 7.5 37.1 7.6 36.0 C7.6 34.9 7.7 33.9 7.8 32.8 C8.0 31.8 8.2 30.7 8.4 29.7 C8.6 28.7 8.9 27.7 9.3 26.6 C9.6 25.6 10.0 24.7 10.5 23.7 C10.9 22.7 11.4 21.8 11.9 20.9 C12.5 20.0 13.1 19.1 13.7 18.2 C14.4 17.4 15.1 16.6 15.8 15.8 C16.5 15.0 17.3 14.3 18.2 13.6 C19.0 13.0 19.9 12.4 20.8 11.8 C21.7 11.2 22.6 10.7 23.6 10.3 C24.6 9.8 25.6 9.5 26.6 9.1 C27.6 8.8 28.6 8.5 29.7 8.3 C30.7 8.1 31.8 7.9 32.8 7.8 C33.9 7.7 34.9 7.7 36.0 7.7 C37.1 7.7 38.1 7.7 39.2 7.8 C40.2 7.9 41.3 8.1 42.3 8.3 C43.4 8.5 44.4 8.7 45.4 9.0 C46.4 9.4 47.5 9.7 48.4 10.2 C49.4 10.6 50.4 11.1 51.3 11.7 C52.2 12.2 53.1 12.8 54.0 13.5 C54.8 14.1 55.6 14.8 56.4 15.6 C57.2 16.4 57.9 17.2 58.5 18.0 C59.2 18.9 59.8 19.8 60.4 20.7 C61.0 21.6 61.5 22.5 61.9 23.5 C62.4 24.5 62.8 25.5 63.1 26.5 C63.5 27.5 63.8 28.6 64.0 29.6 C64.3 30.7 64.4 31.7 64.6 32.8 C64.7 33.8 64.7 34.9 64.7 36.0 Z" /></clipPath>
-              <image href="/scooch/r-birria-landia.webp" x="2.0" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc196)" />
+              <image href="/scooch/r-birria-landia.jpg" x="2.0" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc196)" />
             </g></svg></span>
         <span className="cr-t-title1 ga-listtitle">Late night</span>
         <span className="f5-note"><span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}>after the library closes</span></span>
         <div className="cr-row" style={{gap: "10px"} as CSSProperties}>
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
           <span className="cr-col cr-grow"><span className="cr-t-sub-em">You</span><span className="cr-t-foot">1 place</span></span>
           <a className="cr-btn cr-btn--sm" href="/scooch/Privacy" data-go="Privacy" style={{background: "var(--fill-2)",color: "var(--label)"} as CSSProperties}><i className="ph ph-eye cr-ico--sm" aria-hidden="true" />Followers</a>
         </div>
       </div>
       <div className="cr-list"><a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+          <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
             <span className="cr-t-headline cr-ellipsis">Birria-Landia</span>
             <span className="cp-ivs cr-t-foot">
@@ -953,7 +953,7 @@ export default {
       <div className="sec-h"><b>Open late</b></div>
       <div className="cr-list">
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-diana.webp" alt="Taqueria Diana storefront on 2nd Ave" /></div>
+          <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-diana.jpg" alt="Taqueria Diana storefront on 2nd Ave" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
             <span className="cr-t-headline cr-ellipsis">Taqueria Diana</span>
             <span className="cp-ivs cr-t-foot">
@@ -965,7 +965,7 @@ export default {
           <button className="cr-icon-btn" aria-label="Add Taqueria Diana" style={{width: "32px",height: "32px",background: "var(--fill-2)",color: "var(--label)"} as CSSProperties}><i className="ph-bold ph-plus " aria-hidden="true" /></button>
         </a>
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-mamouns.webp" alt="Mamoun's Falafel storefront on MacDougal St" /></div>
+          <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-mamouns.jpg" alt="Mamoun's Falafel storefront on MacDougal St" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
             <span className="cr-t-headline cr-ellipsis">Mamoun's</span>
             <span className="cp-ivs cr-t-foot">
@@ -977,7 +977,7 @@ export default {
           <button className="cr-icon-btn" aria-label="Add Mamoun's" style={{width: "32px",height: "32px",background: "var(--fill-2)",color: "var(--label)"} as CSSProperties}><i className="ph-bold ph-plus " aria-hidden="true" /></button>
         </a>
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-7thst.webp" alt="7th Street Burger sign" /></div>
+          <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-7thst.jpg" alt="7th Street Burger sign" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
             <span className="cr-t-headline cr-ellipsis">7th Street Burger</span>
             <span className="cp-ivs cr-t-foot">
@@ -1001,22 +1001,22 @@ export default {
             <g>
               {PartBnRim16}
               <clipPath id="bnc190">{PartPath18}</clipPath>
-              <image href="/scooch/r-saigon.webp" x="2.0" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc190)" />
+              <image href="/scooch/r-saigon.jpg" x="2.0" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc190)" />
             </g>
             <g>
               {PartBnRim17}
               <clipPath id="bnc191">{PartPath19}</clipPath>
-              <image href="/scooch/r-mamouns.webp" x="60.5" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc191)" />
+              <image href="/scooch/r-mamouns.jpg" x="60.5" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc191)" />
             </g>
             <g>
               {PartBnRim18}
               <clipPath id="bnc192">{PartPath20}</clipPath>
-              <image href="/scooch/r-joes.webp" x="119.0" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc192)" />
+              <image href="/scooch/r-joes.jpg" x="119.0" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc192)" />
             </g>
           </svg></span>
         <span className="cr-t-title1 ga-listtitle">Between classes</span>
         <div className="cr-row" style={{gap: "10px"} as CSSProperties}>
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
           <span className="cr-col cr-grow"><span className="cr-t-sub-em">Sihan</span><span className="cr-t-foot">8 places</span></span>
           <a className="cr-btn cr-btn--sm cr-btn--primary" href="/scooch/ListDetailSaved" data-go="ListDetailSaved"><i className="ph-bold ph-bookmark-simple cr-ico--sm" aria-hidden="true" />Save</a>
         </div>
@@ -1033,22 +1033,22 @@ export default {
             <g>
               {PartBnRim16}
               <clipPath id="bnc193">{PartPath18}</clipPath>
-              <image href="/scooch/r-saigon.webp" x="2.0" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc193)" />
+              <image href="/scooch/r-saigon.jpg" x="2.0" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc193)" />
             </g>
             <g>
               {PartBnRim17}
               <clipPath id="bnc194">{PartPath19}</clipPath>
-              <image href="/scooch/r-mamouns.webp" x="60.5" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc194)" />
+              <image href="/scooch/r-mamouns.jpg" x="60.5" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc194)" />
             </g>
             <g>
               {PartBnRim18}
               <clipPath id="bnc195">{PartPath20}</clipPath>
-              <image href="/scooch/r-joes.webp" x="119.0" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc195)" />
+              <image href="/scooch/r-joes.jpg" x="119.0" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc195)" />
             </g>
           </svg></span>
         <span className="cr-t-title1 ga-listtitle">Between classes</span>
         <div className="cr-row" style={{gap: "10px"} as CSSProperties}>
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
           <span className="cr-col cr-grow"><span className="cr-t-sub-em">Sihan</span><span className="cr-t-foot">8 places</span></span>
           <a className="cr-btn cr-btn--sm" href="/scooch/ListDetail" data-go="ListDetail" style={{background: "var(--fill-2)",color: "var(--label)"} as CSSProperties}><i className="ph-fill ph-bookmark-simple cr-ico--sm" aria-hidden="true" />Saved</a>
         </div>
@@ -1074,29 +1074,29 @@ export default {
             <g>
               {PartBnRim16}
               <clipPath id="bnc197">{PartPath18}</clipPath>
-              <image href="/scooch/r-tacombi.webp" x="2.0" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc197)" />
+              <image href="/scooch/r-tacombi.jpg" x="2.0" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc197)" />
             </g>
             <g>
               {PartBnRim17}
               <clipPath id="bnc198">{PartPath19}</clipPath>
-              <image href="/scooch/r-birria-landia.webp" x="60.5" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc198)" />
+              <image href="/scooch/r-birria-landia.jpg" x="60.5" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc198)" />
             </g>
             <g>
               {PartBnRim18}
               <clipPath id="bnc199">{PartPath20}</clipPath>
-              <image href="/scooch/r-diana.webp" x="119.0" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc199)" />
+              <image href="/scooch/r-diana.jpg" x="119.0" y="2.0" width="68.0" height="68.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc199)" />
             </g>
           </svg></span>
         <span className="cr-t-title1 ga-listtitle">Taco crawl</span>
         <div className="cr-row" style={{gap: "10px"} as CSSProperties}>
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
           <span className="cr-col cr-grow"><span className="cr-t-sub-em">Maya</span><span className="cr-t-foot">4 places</span></span>
           <a className="cr-btn cr-btn--sm cr-btn--primary" href="/scooch/Activity" data-go="Activity"><i className="ph-bold ph-bookmark-simple cr-ico--sm" aria-hidden="true" />Save</a>
         </div>
       </div>
       <div className="cr-list">
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-          <span className="f5-thumb"><div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-tacombi.webp" alt="Tacombi dining room lit up at night" /></div></span>
+          <span className="f5-thumb"><div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-tacombi.jpg" alt="Tacombi dining room lit up at night" /></div></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
             <span className="cr-t-headline cr-ellipsis">Tacombi</span>
             <span className="cp-ivs cr-t-foot">
@@ -1107,7 +1107,7 @@ export default {
           </span>
         </a>
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-          <span className="f5-thumb"><div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div></span>
+          <span className="f5-thumb"><div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
             <span className="cr-t-headline cr-ellipsis">Birria-Landia</span>
             <span className="cp-ivs cr-t-foot">
@@ -1119,7 +1119,7 @@ export default {
         </a>
         {PartCrRowItemPlace7}
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px",padding: "8px 16px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-ramirez.webp" alt="Suadero tacos" /></div>
+          <div className="cr-photo " style={{width: "48px",height: "48px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-ramirez.jpg" alt="Suadero tacos" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}>
             <span className="cr-t-headline cr-ellipsis">Taqueria Ramírez</span>
             <span className="cp-ivs cr-t-foot">Mexican<span className="cp-iv"><i className="ph ph-train-simple cr-ico--sm" aria-hidden="true" />35 min</span></span>
@@ -1136,7 +1136,7 @@ export default {
         {PartCrNav5}
         <div className="sc__scroll" style={{paddingTop: "0",gap: "14px"} as CSSProperties}>
           <div style={{position: "relative",height: "300px",margin: "0 -16px"} as CSSProperties}>
-            <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+            <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
             <div className="cr-scrim cr-scrim--top" />
             <div className="hero-over">
               <span className="cr-wordmark" style={{fontSize: "32px"} as CSSProperties}>Birria-Landia</span>
@@ -1163,27 +1163,27 @@ export default {
                     <g>
                       {PartBnRim10}
                       <clipPath id="bnc259">{PartPath13}</clipPath>
-                      <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc259)" />
+                      <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc259)" />
                     </g>
                     <g>
                       {PartBnRim11}
                       <clipPath id="bnc260">{PartPath14}</clipPath>
-                      <image href="/scooch/a-ren.webp" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc260)" />
+                      <image href="/scooch/a-ren.jpg" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc260)" />
                     </g>
                     <g>
                       {PartBnRim12}
                       <clipPath id="bnc261">{PartPath15}</clipPath>
-                      <image href="/scooch/a-krit.webp" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc261)" />
+                      <image href="/scooch/a-krit.jpg" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc261)" />
                     </g>
                     <g>
                       {PartBnRim13}
                       <clipPath id="bnc262">{PartPath16}</clipPath>
-                      <image href="/scooch/a-jonah.webp" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc262)" />
+                      <image href="/scooch/a-jonah.jpg" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc262)" />
                     </g>
                     <g>
                       {PartBnRim14}
                       <clipPath id="bnc263">{PartPath17}</clipPath>
-                      <image href="/scooch/a-sihan.webp" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc263)" />
+                      <image href="/scooch/a-sihan.jpg" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc263)" />
                     </g>
                     {PartG2}
                   </svg>
@@ -1215,7 +1215,7 @@ export default {
         </div>
         <div className="cr-col" style={{gap: "14px"} as CSSProperties}>
           <div className="cr-row" style={{gap: "12px",padding: "0 2px 4px"} as CSSProperties}>
-            <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+            <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
             <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-t-sub-em cr-ellipsis">Birria-Landia</span><span className="cr-t-foot">Your #2</span></span>
           </div>
           <div className="cr-list">
@@ -1282,19 +1282,19 @@ export default {
       <div className="sec-h"><b>Friends ranked lately</b></div>
       <div className="cr-list">
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-szechuan.webp" alt="Szechuan Mountain House front windows" /></div>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-szechuan.jpg" alt="Szechuan Mountain House front windows" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-ellipsis">Szechuan Mountain House</span><span className="cr-t-foot cr-ellipsis">Sihan ranked it #1</span></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
         </a>
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-hamburger.webp" alt="Double onion burger with fries at Hamburger America" /></div>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-hamburger.jpg" alt="Double onion burger with fries at Hamburger America" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-ellipsis">Hamburger America</span><span className="cr-t-foot cr-ellipsis">Ren ranked it #2</span></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
         </a>
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-dhamaka.webp" alt="Dhamaka storefront on Delancey St" /></div>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-dhamaka.jpg" alt="Dhamaka storefront on Delancey St" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-ellipsis">Dhamaka</span><span className="cr-t-foot cr-ellipsis">Matthew ranked it #3</span></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
         </a>
       </div>
     </div>
@@ -1322,19 +1322,19 @@ export default {
               <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                     {PartBnRim4}
                     <clipPath id="bnc159">{PartPath7}</clipPath>
-                    <image href="/scooch/r-tacombi.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc159)" />
+                    <image href="/scooch/r-tacombi.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc159)" />
                   </g></svg></span>
               <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Tacombi</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
               <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
                   <g>
                     {PartBnRim5}
                     <clipPath id="bnc157">{PartPath8}</clipPath>
-                    <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc157)" />
+                    <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc157)" />
                   </g>
                   <g>
                     {PartBnRim6}
                     <clipPath id="bnc158">{PartPath9}</clipPath>
-                    <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc158)" />
+                    <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc158)" />
                   </g>
                 </svg></span>
             </a>
@@ -1343,24 +1343,24 @@ export default {
               <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                     {PartBnRim4}
                     <clipPath id="bnc163">{PartPath7}</clipPath>
-                    <image href="/scooch/r-birria-landia.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc163)" />
+                    <image href="/scooch/r-birria-landia.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc163)" />
                   </g></svg></span>
               <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Birria-Landia</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
               <span className="bn f5-plates f5-ate" role="img" aria-label="With Krittika, Matthew, Maya"><svg viewBox="0 0 69 28" width="69" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
                   <g>
                     {PartBnRim5}
                     <clipPath id="bnc160">{PartPath8}</clipPath>
-                    <image href="/scooch/a-krit.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc160)" />
+                    <image href="/scooch/a-krit.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc160)" />
                   </g>
                   <g>
                     {PartBnRim7}
                     <clipPath id="bnc161">{PartPath10}</clipPath>
-                    <image href="/scooch/a-matt.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc161)" />
+                    <image href="/scooch/a-matt.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc161)" />
                   </g>
                   <g>
                     {PartBnRim8}
                     <clipPath id="bnc162">{PartPath11}</clipPath>
-                    <image href="/scooch/a-maya.webp" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc162)" />
+                    <image href="/scooch/a-maya.jpg" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc162)" />
                   </g>
                 </svg></span>
             </a>
@@ -1369,24 +1369,24 @@ export default {
               <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                     {PartBnRim4}
                     <clipPath id="bnc167">{PartPath7}</clipPath>
-                    <image href="/scooch/r-vanessas.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc167)" />
+                    <image href="/scooch/r-vanessas.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc167)" />
                   </g></svg></span>
               <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Vanessa's</span><span className="cr-t-foot cr-ellipsis">Dumplings</span></span>
               <span className="bn f5-plates f5-ate" role="img" aria-label="With Krittika, Sihan, Ren"><svg viewBox="0 0 69 28" width="69" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
                   <g>
                     {PartBnRim5}
                     <clipPath id="bnc164">{PartPath8}</clipPath>
-                    <image href="/scooch/a-krit.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc164)" />
+                    <image href="/scooch/a-krit.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc164)" />
                   </g>
                   <g>
                     {PartBnRim7}
                     <clipPath id="bnc165">{PartPath10}</clipPath>
-                    <image href="/scooch/a-sihan.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc165)" />
+                    <image href="/scooch/a-sihan.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc165)" />
                   </g>
                   <g>
                     {PartBnRim8}
                     <clipPath id="bnc166">{PartPath11}</clipPath>
-                    <image href="/scooch/a-ren.webp" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc166)" />
+                    <image href="/scooch/a-ren.jpg" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc166)" />
                   </g>
                 </svg></span>
             </a>
@@ -1395,13 +1395,13 @@ export default {
               <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                     {PartBnRim4}
                     <clipPath id="bnc169">{PartPath7}</clipPath>
-                    <image href="/scooch/ramen-lift.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc169)" />
+                    <image href="/scooch/ramen-lift.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc169)" />
                   </g></svg></span>
               <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Ippudo</span><span className="cr-t-foot cr-ellipsis">Ramen</span></span>
               <span className="bn f5-plates f5-ate" role="img" aria-label="With Jonah"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                     {PartBnRim9}
                     <clipPath id="bnc168">{PartPath12}</clipPath>
-                    <image href="/scooch/a-jonah.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc168)" />
+                    <image href="/scooch/a-jonah.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc168)" />
                   </g></svg></span>
             </a>
             <a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="5">
@@ -1409,19 +1409,19 @@ export default {
               <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                     {PartBnRim4}
                     <clipPath id="bnc172">{PartPath7}</clipPath>
-                    <image href="/scooch/r-jongro.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc172)" />
+                    <image href="/scooch/r-jongro.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc172)" />
                   </g></svg></span>
               <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Jongro BBQ</span><span className="cr-t-foot cr-ellipsis">Korean BBQ</span></span>
               <span className="bn f5-plates f5-ate" role="img" aria-label="With Matthew, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
                   <g>
                     {PartBnRim5}
                     <clipPath id="bnc170">{PartPath8}</clipPath>
-                    <image href="/scooch/a-matt.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc170)" />
+                    <image href="/scooch/a-matt.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc170)" />
                   </g>
                   <g>
                     {PartBnRim6}
                     <clipPath id="bnc171">{PartPath9}</clipPath>
-                    <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc171)" />
+                    <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc171)" />
                   </g>
                 </svg></span>
             </a>
@@ -1430,13 +1430,13 @@ export default {
               <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                     {PartBnRim4}
                     <clipPath id="bnc174">{PartPath7}</clipPath>
-                    <image href="/scooch/r-halal.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc174)" />
+                    <image href="/scooch/r-halal.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc174)" />
                   </g></svg></span>
               <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">The Halal Guys</span><span className="cr-t-foot cr-ellipsis">Halal</span></span>
               <span className="bn f5-plates f5-ate" role="img" aria-label="With Ren"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                     {PartBnRim9}
                     <clipPath id="bnc173">{PartPath12}</clipPath>
-                    <image href="/scooch/a-ren.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc173)" />
+                    <image href="/scooch/a-ren.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc173)" />
                   </g></svg></span>
             </a>
             <a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="7">
@@ -1444,19 +1444,19 @@ export default {
               <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                     {PartBnRim4}
                     <clipPath id="bnc177">{PartPath7}</clipPath>
-                    <image href="/scooch/r-prince.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc177)" />
+                    <image href="/scooch/r-prince.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc177)" />
                   </g></svg></span>
               <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Prince Street Pizza</span><span className="cr-t-foot cr-ellipsis">Pizza</span></span>
               <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Ren"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
                   <g>
                     {PartBnRim5}
                     <clipPath id="bnc175">{PartPath8}</clipPath>
-                    <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc175)" />
+                    <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc175)" />
                   </g>
                   <g>
                     {PartBnRim6}
                     <clipPath id="bnc176">{PartPath9}</clipPath>
-                    <image href="/scooch/a-ren.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc176)" />
+                    <image href="/scooch/a-ren.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc176)" />
                   </g>
                 </svg></span>
             </a>
@@ -1465,7 +1465,7 @@ export default {
               <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                     {PartBnRim4}
                     <clipPath id="bnc179">{PartPath7}</clipPath>
-                    <image href="/scooch/r-joes.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc179)" />
+                    <image href="/scooch/r-joes.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc179)" />
                   </g></svg></span>
               <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}>
                 <span className="cr-t-headline cr-ellipsis">Joe's Pizza</span>
@@ -1475,7 +1475,7 @@ export default {
               <span className="bn f5-plates f5-ate" role="img" aria-label="With Sihan"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                     {PartBnRim9}
                     <clipPath id="bnc178">{PartPath12}</clipPath>
-                    <image href="/scooch/a-sihan.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc178)" />
+                    <image href="/scooch/a-sihan.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc178)" />
                   </g></svg></span>
             </a>
           </div>
@@ -1554,7 +1554,7 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 {PartClipPath}
-                <image href="/scooch/r-diana.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc6)" />
+                <image href="/scooch/r-diana.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc6)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Taqueria Diana</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
         </a>
@@ -1623,22 +1623,22 @@ export default {
       <div className="sec-h ql-h"><b>Your cuisines</b></div>
       <div className="cr-list ql-plain">
         <a className="cr-row-item ql-crow" href="/scooch/ListsMexican" data-go="ListsMexican">
-          <span className="ql-crow__ph" aria-hidden="true"><img src="/scooch/taco-lime.webp" alt="" /></span>
+          <span className="ql-crow__ph" aria-hidden="true"><img src="/scooch/taco-lime.jpg" alt="" /></span>
           <span className="cr-grow">Mexican</span>
           <span className="ql-crow__n">3</span>
         </a>
         <a className="cr-row-item ql-crow" href="/scooch/ListsPizza" data-go="ListsPizza">
-          <span className="ql-crow__ph" aria-hidden="true"><img src="/scooch/pizza-slice.webp" alt="" /></span>
+          <span className="ql-crow__ph" aria-hidden="true"><img src="/scooch/pizza-slice.jpg" alt="" /></span>
           <span className="cr-grow">Pizza</span>
           <span className="ql-crow__n">2</span>
         </a>
         <a className="cr-row-item ql-crow" href="/scooch/ListsDumplings" data-go="ListsDumplings">
-          <span className="ql-crow__ph" aria-hidden="true"><img src="/scooch/dumplings.webp" alt="" /></span>
+          <span className="ql-crow__ph" aria-hidden="true"><img src="/scooch/dumplings.jpg" alt="" /></span>
           <span className="cr-grow">Dumplings</span>
           <span className="ql-crow__n">1</span>
         </a>
         <a className="cr-row-item ql-crow" href="/scooch/ListsRamen" data-go="ListsRamen">
-          <span className="ql-crow__ph" aria-hidden="true"><img src="/scooch/ramen-chopsticks.webp" alt="" /></span>
+          <span className="ql-crow__ph" aria-hidden="true"><img src="/scooch/ramen-chopsticks.jpg" alt="" /></span>
           <span className="cr-grow">Ramen</span>
           <span className="ql-crow__n">1</span>
         </a>
@@ -1704,19 +1704,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc29">{PartPath7}</clipPath>
-                <image href="/scooch/r-tacombi.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc29)" />
+                <image href="/scooch/r-tacombi.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc29)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Tacombi</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc27">{PartPath8}</clipPath>
-                <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc27)" />
+                <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc27)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc28">{PartPath9}</clipPath>
-                <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc28)" />
+                <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc28)" />
               </g>
             </svg></span>
         </a>
@@ -1725,24 +1725,24 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc33">{PartPath7}</clipPath>
-                <image href="/scooch/r-vanessas.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc33)" />
+                <image href="/scooch/r-vanessas.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc33)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Vanessa's</span><span className="cr-t-foot cr-ellipsis">Dumplings</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Krittika, Sihan, Ren"><svg viewBox="0 0 69 28" width="69" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc30">{PartPath8}</clipPath>
-                <image href="/scooch/a-krit.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc30)" />
+                <image href="/scooch/a-krit.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc30)" />
               </g>
               <g>
                 {PartBnRim7}
                 <clipPath id="bnc31">{PartPath10}</clipPath>
-                <image href="/scooch/a-sihan.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc31)" />
+                <image href="/scooch/a-sihan.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc31)" />
               </g>
               <g>
                 {PartBnRim8}
                 <clipPath id="bnc32">{PartPath11}</clipPath>
-                <image href="/scooch/a-ren.webp" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc32)" />
+                <image href="/scooch/a-ren.jpg" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc32)" />
               </g>
             </svg></span>
         </a>
@@ -1751,13 +1751,13 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc35">{PartPath7}</clipPath>
-                <image href="/scooch/ramen-lift.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc35)" />
+                <image href="/scooch/ramen-lift.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc35)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Ippudo</span><span className="cr-t-foot cr-ellipsis">Ramen</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Jonah"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc34">{PartPath12}</clipPath>
-                <image href="/scooch/a-jonah.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc34)" />
+                <image href="/scooch/a-jonah.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc34)" />
               </g></svg></span>
         </a>
         <a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="4">
@@ -1765,19 +1765,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc38">{PartPath7}</clipPath>
-                <image href="/scooch/r-jongro.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc38)" />
+                <image href="/scooch/r-jongro.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc38)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Jongro BBQ</span><span className="cr-t-foot cr-ellipsis">Korean BBQ</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Matthew, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc36">{PartPath8}</clipPath>
-                <image href="/scooch/a-matt.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc36)" />
+                <image href="/scooch/a-matt.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc36)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc37">{PartPath9}</clipPath>
-                <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc37)" />
+                <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc37)" />
               </g>
             </svg></span>
         </a>
@@ -1786,13 +1786,13 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc40">{PartPath7}</clipPath>
-                <image href="/scooch/r-halal.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc40)" />
+                <image href="/scooch/r-halal.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc40)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">The Halal Guys</span><span className="cr-t-foot cr-ellipsis">Halal</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Ren"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc39">{PartPath12}</clipPath>
-                <image href="/scooch/a-ren.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc39)" />
+                <image href="/scooch/a-ren.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc39)" />
               </g></svg></span>
         </a>
         <a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="6">
@@ -1800,19 +1800,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc43">{PartPath7}</clipPath>
-                <image href="/scooch/r-prince.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc43)" />
+                <image href="/scooch/r-prince.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc43)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Prince Street Pizza</span><span className="cr-t-foot cr-ellipsis">Pizza</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Ren"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc41">{PartPath8}</clipPath>
-                <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc41)" />
+                <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc41)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc42">{PartPath9}</clipPath>
-                <image href="/scooch/a-ren.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc42)" />
+                <image href="/scooch/a-ren.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc42)" />
               </g>
             </svg></span>
         </a>
@@ -1821,7 +1821,7 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc45">{PartPath7}</clipPath>
-                <image href="/scooch/r-joes.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc45)" />
+                <image href="/scooch/r-joes.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc45)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}>
             <span className="cr-t-headline cr-ellipsis">Joe's Pizza</span>
@@ -1831,7 +1831,7 @@ export default {
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Sihan"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc44">{PartPath12}</clipPath>
-                <image href="/scooch/a-sihan.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc44)" />
+                <image href="/scooch/a-sihan.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc44)" />
               </g></svg></span>
         </a>
       </div>
@@ -1895,19 +1895,19 @@ export default {
       <div className="sec-h"><b>Friends want to try</b></div>
       <div className="cr-list">
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-saigon.webp" alt="Bowl of beef pho" /></div>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-saigon.jpg" alt="Bowl of beef pho" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-ellipsis">Saigon Shack</span><span className="cr-t-foot cr-ellipsis">Maya saved it</span></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
         </a>
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-dhamaka.webp" alt="Dhamaka storefront on Delancey St" /></div>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-dhamaka.jpg" alt="Dhamaka storefront on Delancey St" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-ellipsis">Dhamaka</span><span className="cr-t-foot cr-ellipsis">Krittika saved it</span></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
         </a>
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-thaidiner.webp" alt="Thai Disco Fries at Thai Diner" /></div>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-thaidiner.jpg" alt="Thai Disco Fries at Thai Diner" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-ellipsis">Thai Diner</span><span className="cr-t-foot cr-ellipsis">Sihan saved it</span></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
         </a>
       </div>
     </div>
@@ -1989,8 +1989,8 @@ export default {
     </a>
     <a className="cr-pin" href="/scooch/MapView" data-go="MapView" aria-label="Ayat, Maya and Ren ate here" style={{position: "absolute",left: "270px",top: "380px",zIndex: "5"} as CSSProperties}>
       <span className="cr-pin__head" style={{padding: "0 4px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
       </span>
       <span className="cr-pin__tail" />
     </a>
@@ -1999,7 +1999,7 @@ export default {
     <div style={{position: "absolute",left: "8px",right: "8px",bottom: "106px",zIndex: "12"} as CSSProperties} className="cr-sheet" role="dialog" aria-label="Birria-Landia">
       <span className="cr-sheet__grabber" />
       <a className="cr-row" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-        <div className="cr-photo " style={{width: "72px",height: "72px",aspectRatio: "1",borderRadius: "14px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+        <div className="cr-photo " style={{width: "72px",height: "72px",aspectRatio: "1",borderRadius: "14px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
         <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
           <span className="cr-t-title3">Birria-Landia</span>
           <span className="cp-ivs cr-t-foot">Mexican<span className="cp-iv"><i className="ph ph-person-simple-walk cr-ico--sm" aria-hidden="true" />13 min</span></span>
@@ -2035,7 +2035,7 @@ export default {
             <span className="cr-col cr-grow"><span className="cr-t-sub-em">Mexican is your top cuisine</span><span className="cr-t-foot">Like Tacombi</span></span>
           </div>
           <div className="cr-row" style={{alignItems: "center",gap: "12px"} as CSSProperties}>
-            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
             <span className="cr-col cr-grow"><span className="cr-t-sub-em">Krittika ranks it top 5</span></span>
           </div>
           <div className="cr-row" style={{alignItems: "center",gap: "12px"} as CSSProperties}>
@@ -2055,7 +2055,7 @@ export default {
     <div className="sc__dim ctx-dim" />
     <div className="ctx" role="dialog" aria-label="Hamburger America preview">
       <a className="ctx__preview cr-card" href="/scooch/Place" data-go="Place">
-        <div className="cr-photo " style={{aspectRatio: "16/10",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-hamburger.webp" alt="Double onion burger with fries at Hamburger America" /></div>
+        <div className="cr-photo " style={{aspectRatio: "16/10",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-hamburger.jpg" alt="Double onion burger with fries at Hamburger America" /></div>
         <span className="cr-col" style={{gap: "3px",padding: "12px 14px 14px"} as CSSProperties}>
           <span className="cr-t-title3">Hamburger America</span>
           <span className="cp-ivs cr-t-foot">Burgers<span className="cp-iv"><i className="ph ph-person-simple-walk cr-ico--sm" aria-hidden="true" />8 min</span></span>
@@ -2106,7 +2106,7 @@ export default {
     {PartCrNav5}
     <div className="sc__scroll" style={{paddingTop: "0",gap: "14px"} as CSSProperties}>
       <div style={{position: "relative",height: "300px",margin: "0 -16px"} as CSSProperties}>
-        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-tompkins.webp" alt="Tompkins Square Bagels counter" /></div>
+        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-tompkins.jpg" alt="Tompkins Square Bagels counter" /></div>
         <div className="cr-scrim cr-scrim--top" />
         <div className="hero-over">
           <span className="cr-wordmark" style={{fontSize: "32px"} as CSSProperties}>Tompkins Square Bagels</span>
@@ -2132,9 +2132,9 @@ export default {
       {shared.PartMxAllergyShellfishAllergy2}
       <div className="sec-h"><b>Friends' posts</b></div>
       <div className="mini-grid"><a href="/scooch/Post" data-go="Post" style={{position: "relative",display: "block"} as CSSProperties} aria-label="Maya ranked it #15">
-          <div className="cr-photo " style={{aspectRatio: "4/5"} as CSSProperties}><img src="/scooch/bagel.webp" alt="Everything bagel with schmear" /></div>
+          <div className="cr-photo " style={{aspectRatio: "4/5"} as CSSProperties}><img src="/scooch/bagel.jpg" alt="Everything bagel with schmear" /></div>
           <span style={{position: "absolute",left: "6px",top: "6px"} as CSSProperties}><span className="rk rk--sm" role="img" aria-label="Ranked 15"><span className="rk__n" aria-hidden="true">15</span></span></span>
-          <span style={{position: "absolute",left: "6px",bottom: "6px"} as CSSProperties}><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span></span>
+          <span style={{position: "absolute",left: "6px",bottom: "6px"} as CSSProperties}><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span></span>
         </a></div>
     </div>
     <div className="cr-toast cr-glass" role="status" style={{position: "absolute",left: "16px",right: "16px",bottom: "120px",zIndex: "40",display: "flex",alignItems: "center",gap: "10px",padding: "12px 16px",borderRadius: "22px"} as CSSProperties}>
@@ -2148,7 +2148,7 @@ export default {
     {PartCrNav5}
     <div className="sc__scroll" style={{paddingTop: "0",gap: "14px"} as CSSProperties}>
       <div style={{position: "relative",height: "300px",margin: "0 -16px"} as CSSProperties}>
-        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
         <div className="cr-scrim cr-scrim--top" />
         <div className="hero-over">
           <span className="cr-wordmark" style={{fontSize: "32px"} as CSSProperties}>Birria-Landia</span>
@@ -2175,27 +2175,27 @@ export default {
                 <g>
                   {PartBnRim10}
                   <clipPath id="bnc254">{PartPath13}</clipPath>
-                  <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc254)" />
+                  <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc254)" />
                 </g>
                 <g>
                   {PartBnRim11}
                   <clipPath id="bnc255">{PartPath14}</clipPath>
-                  <image href="/scooch/a-ren.webp" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc255)" />
+                  <image href="/scooch/a-ren.jpg" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc255)" />
                 </g>
                 <g>
                   {PartBnRim12}
                   <clipPath id="bnc256">{PartPath15}</clipPath>
-                  <image href="/scooch/a-krit.webp" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc256)" />
+                  <image href="/scooch/a-krit.jpg" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc256)" />
                 </g>
                 <g>
                   {PartBnRim13}
                   <clipPath id="bnc257">{PartPath16}</clipPath>
-                  <image href="/scooch/a-jonah.webp" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc257)" />
+                  <image href="/scooch/a-jonah.jpg" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc257)" />
                 </g>
                 <g>
                   {PartBnRim14}
                   <clipPath id="bnc258">{PartPath17}</clipPath>
-                  <image href="/scooch/a-sihan.webp" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc258)" />
+                  <image href="/scooch/a-sihan.jpg" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc258)" />
                 </g>
                 {PartG2}
               </svg>
@@ -2251,19 +2251,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc48">{PartPath7}</clipPath>
-                <image href="/scooch/r-tacombi.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc48)" />
+                <image href="/scooch/r-tacombi.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc48)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Tacombi</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc46">{PartPath8}</clipPath>
-                <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc46)" />
+                <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc46)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc47">{PartPath9}</clipPath>
-                <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc47)" />
+                <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc47)" />
               </g>
             </svg></span>
         </a>
@@ -2272,24 +2272,24 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc52">{PartPath7}</clipPath>
-                <image href="/scooch/r-birria-landia.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc52)" />
+                <image href="/scooch/r-birria-landia.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc52)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Birria-Landia</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Krittika, Matthew, Maya"><svg viewBox="0 0 69 28" width="69" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc49">{PartPath8}</clipPath>
-                <image href="/scooch/a-krit.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc49)" />
+                <image href="/scooch/a-krit.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc49)" />
               </g>
               <g>
                 {PartBnRim7}
                 <clipPath id="bnc50">{PartPath10}</clipPath>
-                <image href="/scooch/a-matt.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc50)" />
+                <image href="/scooch/a-matt.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc50)" />
               </g>
               <g>
                 {PartBnRim8}
                 <clipPath id="bnc51">{PartPath11}</clipPath>
-                <image href="/scooch/a-maya.webp" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc51)" />
+                <image href="/scooch/a-maya.jpg" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc51)" />
               </g>
             </svg></span>
         </a>
@@ -2298,24 +2298,24 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc56">{PartPath7}</clipPath>
-                <image href="/scooch/r-vanessas.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc56)" />
+                <image href="/scooch/r-vanessas.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc56)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Vanessa's</span><span className="cr-t-foot cr-ellipsis">Dumplings</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Krittika, Sihan, Ren"><svg viewBox="0 0 69 28" width="69" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc53">{PartPath8}</clipPath>
-                <image href="/scooch/a-krit.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc53)" />
+                <image href="/scooch/a-krit.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc53)" />
               </g>
               <g>
                 {PartBnRim7}
                 <clipPath id="bnc54">{PartPath10}</clipPath>
-                <image href="/scooch/a-sihan.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc54)" />
+                <image href="/scooch/a-sihan.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc54)" />
               </g>
               <g>
                 {PartBnRim8}
                 <clipPath id="bnc55">{PartPath11}</clipPath>
-                <image href="/scooch/a-ren.webp" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc55)" />
+                <image href="/scooch/a-ren.jpg" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc55)" />
               </g>
             </svg></span>
         </a>
@@ -2324,13 +2324,13 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc58">{PartPath7}</clipPath>
-                <image href="/scooch/ramen-lift.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc58)" />
+                <image href="/scooch/ramen-lift.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc58)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Ippudo</span><span className="cr-t-foot cr-ellipsis">Ramen</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Jonah"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc57">{PartPath12}</clipPath>
-                <image href="/scooch/a-jonah.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc57)" />
+                <image href="/scooch/a-jonah.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc57)" />
               </g></svg></span>
         </a>
         <a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="5">
@@ -2338,19 +2338,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc61">{PartPath7}</clipPath>
-                <image href="/scooch/r-jongro.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc61)" />
+                <image href="/scooch/r-jongro.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc61)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Jongro BBQ</span><span className="cr-t-foot cr-ellipsis">Korean BBQ</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Matthew, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc59">{PartPath8}</clipPath>
-                <image href="/scooch/a-matt.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc59)" />
+                <image href="/scooch/a-matt.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc59)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc60">{PartPath9}</clipPath>
-                <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc60)" />
+                <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc60)" />
               </g>
             </svg></span>
         </a>
@@ -2359,13 +2359,13 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc63">{PartPath7}</clipPath>
-                <image href="/scooch/r-halal.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc63)" />
+                <image href="/scooch/r-halal.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc63)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">The Halal Guys</span><span className="cr-t-foot cr-ellipsis">Halal</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Ren"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc62">{PartPath12}</clipPath>
-                <image href="/scooch/a-ren.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc62)" />
+                <image href="/scooch/a-ren.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc62)" />
               </g></svg></span>
         </a>
         <a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="7">
@@ -2373,19 +2373,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc66">{PartPath7}</clipPath>
-                <image href="/scooch/r-prince.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc66)" />
+                <image href="/scooch/r-prince.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc66)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Prince Street Pizza</span><span className="cr-t-foot cr-ellipsis">Pizza</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Ren"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc64">{PartPath8}</clipPath>
-                <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc64)" />
+                <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc64)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc65">{PartPath9}</clipPath>
-                <image href="/scooch/a-ren.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc65)" />
+                <image href="/scooch/a-ren.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc65)" />
               </g>
             </svg></span>
         </a>
@@ -2394,7 +2394,7 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc68">{PartPath7}</clipPath>
-                <image href="/scooch/r-joes.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc68)" />
+                <image href="/scooch/r-joes.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc68)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}>
             <span className="cr-t-headline cr-ellipsis">Joe's Pizza</span>
@@ -2404,7 +2404,7 @@ export default {
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Sihan"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc67">{PartPath12}</clipPath>
-                <image href="/scooch/a-sihan.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc67)" />
+                <image href="/scooch/a-sihan.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc67)" />
               </g></svg></span>
         </a>
       </div>
@@ -2416,7 +2416,7 @@ export default {
       <div className="ctx__preview cr-card" style={{flexDirection: "row",alignItems: "center",gap: "12px",padding: "12px 14px"} as CSSProperties}>
         <span className="rk rk--sm" role="img" aria-label="Ranked 2"><span className="rk__n" aria-hidden="true">2</span></span>
         <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-t-headline">Birria-Landia</span><span className="cr-t-foot">Mexican</span></span>
-        <div className="cr-photo " style={{width: "56px",height: "56px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+        <div className="cr-photo " style={{width: "56px",height: "56px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
       </div>
       <div className="cr-menu cr-glass" role="menu" style={{boxShadow: "var(--shadow-float)",width: "250px"} as CSSProperties}>
         <a role="menuitem" href="/scooch/LogCompare" data-go="LogCompare">Re-rank<i className="ph ph-arrows-down-up cr-ico" aria-hidden="true" /></a>
@@ -2446,19 +2446,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc117">{PartPath7}</clipPath>
-                <image href="/scooch/r-tacombi.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc117)" />
+                <image href="/scooch/r-tacombi.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc117)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Tacombi</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc115">{PartPath8}</clipPath>
-                <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc115)" />
+                <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc115)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc116">{PartPath9}</clipPath>
-                <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc116)" />
+                <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc116)" />
               </g>
             </svg></span>
         </a>
@@ -2467,24 +2467,24 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc121">{PartPath7}</clipPath>
-                <image href="/scooch/r-birria-landia.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc121)" />
+                <image href="/scooch/r-birria-landia.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc121)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Birria-Landia</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Krittika, Matthew, Maya"><svg viewBox="0 0 69 28" width="69" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc118">{PartPath8}</clipPath>
-                <image href="/scooch/a-krit.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc118)" />
+                <image href="/scooch/a-krit.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc118)" />
               </g>
               <g>
                 {PartBnRim7}
                 <clipPath id="bnc119">{PartPath10}</clipPath>
-                <image href="/scooch/a-matt.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc119)" />
+                <image href="/scooch/a-matt.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc119)" />
               </g>
               <g>
                 {PartBnRim8}
                 <clipPath id="bnc120">{PartPath11}</clipPath>
-                <image href="/scooch/a-maya.webp" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc120)" />
+                <image href="/scooch/a-maya.jpg" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc120)" />
               </g>
             </svg></span>
         </a>
@@ -2493,24 +2493,24 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc125">{PartPath7}</clipPath>
-                <image href="/scooch/r-vanessas.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc125)" />
+                <image href="/scooch/r-vanessas.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc125)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Vanessa's</span><span className="cr-t-foot cr-ellipsis">Dumplings</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Krittika, Sihan, Ren"><svg viewBox="0 0 69 28" width="69" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc122">{PartPath8}</clipPath>
-                <image href="/scooch/a-krit.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc122)" />
+                <image href="/scooch/a-krit.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc122)" />
               </g>
               <g>
                 {PartBnRim7}
                 <clipPath id="bnc123">{PartPath10}</clipPath>
-                <image href="/scooch/a-sihan.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc123)" />
+                <image href="/scooch/a-sihan.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc123)" />
               </g>
               <g>
                 {PartBnRim8}
                 <clipPath id="bnc124">{PartPath11}</clipPath>
-                <image href="/scooch/a-ren.webp" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc124)" />
+                <image href="/scooch/a-ren.jpg" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc124)" />
               </g>
             </svg></span>
         </a>
@@ -2519,13 +2519,13 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc127">{PartPath7}</clipPath>
-                <image href="/scooch/ramen-lift.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc127)" />
+                <image href="/scooch/ramen-lift.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc127)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Ippudo</span><span className="cr-t-foot cr-ellipsis">Ramen</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Jonah"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc126">{PartPath12}</clipPath>
-                <image href="/scooch/a-jonah.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc126)" />
+                <image href="/scooch/a-jonah.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc126)" />
               </g></svg></span>
         </a>
         <a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="5">
@@ -2533,19 +2533,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc130">{PartPath7}</clipPath>
-                <image href="/scooch/r-jongro.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc130)" />
+                <image href="/scooch/r-jongro.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc130)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Jongro BBQ</span><span className="cr-t-foot cr-ellipsis">Korean BBQ</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Matthew, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc128">{PartPath8}</clipPath>
-                <image href="/scooch/a-matt.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc128)" />
+                <image href="/scooch/a-matt.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc128)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc129">{PartPath9}</clipPath>
-                <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc129)" />
+                <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc129)" />
               </g>
             </svg></span>
         </a>
@@ -2554,13 +2554,13 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc132">{PartPath7}</clipPath>
-                <image href="/scooch/r-halal.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc132)" />
+                <image href="/scooch/r-halal.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc132)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">The Halal Guys</span><span className="cr-t-foot cr-ellipsis">Halal</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Ren"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc131">{PartPath12}</clipPath>
-                <image href="/scooch/a-ren.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc131)" />
+                <image href="/scooch/a-ren.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc131)" />
               </g></svg></span>
         </a>
         <a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="7">
@@ -2568,19 +2568,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc135">{PartPath7}</clipPath>
-                <image href="/scooch/r-prince.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc135)" />
+                <image href="/scooch/r-prince.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc135)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Prince Street Pizza</span><span className="cr-t-foot cr-ellipsis">Pizza</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Ren"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc133">{PartPath8}</clipPath>
-                <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc133)" />
+                <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc133)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc134">{PartPath9}</clipPath>
-                <image href="/scooch/a-ren.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc134)" />
+                <image href="/scooch/a-ren.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc134)" />
               </g>
             </svg></span>
         </a>
@@ -2589,7 +2589,7 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc137">{PartPath7}</clipPath>
-                <image href="/scooch/r-joes.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc137)" />
+                <image href="/scooch/r-joes.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc137)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}>
             <span className="cr-t-headline cr-ellipsis">Joe's Pizza</span>
@@ -2599,7 +2599,7 @@ export default {
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Sihan"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc136">{PartPath12}</clipPath>
-                <image href="/scooch/a-sihan.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc136)" />
+                <image href="/scooch/a-sihan.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc136)" />
               </g></svg></span>
         </a>
       </div>
@@ -2635,19 +2635,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc140">{PartPath7}</clipPath>
-                <image href="/scooch/r-tacombi.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc140)" />
+                <image href="/scooch/r-tacombi.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc140)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Tacombi</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc138">{PartPath8}</clipPath>
-                <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc138)" />
+                <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc138)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc139">{PartPath9}</clipPath>
-                <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc139)" />
+                <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc139)" />
               </g>
             </svg></span>
         </a>
@@ -2656,24 +2656,24 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc144">{PartPath7}</clipPath>
-                <image href="/scooch/r-vanessas.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc144)" />
+                <image href="/scooch/r-vanessas.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc144)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Vanessa's</span><span className="cr-t-foot cr-ellipsis">Dumplings</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Krittika, Sihan, Ren"><svg viewBox="0 0 69 28" width="69" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc141">{PartPath8}</clipPath>
-                <image href="/scooch/a-krit.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc141)" />
+                <image href="/scooch/a-krit.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc141)" />
               </g>
               <g>
                 {PartBnRim7}
                 <clipPath id="bnc142">{PartPath10}</clipPath>
-                <image href="/scooch/a-sihan.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc142)" />
+                <image href="/scooch/a-sihan.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc142)" />
               </g>
               <g>
                 {PartBnRim8}
                 <clipPath id="bnc143">{PartPath11}</clipPath>
-                <image href="/scooch/a-ren.webp" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc143)" />
+                <image href="/scooch/a-ren.jpg" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc143)" />
               </g>
             </svg></span>
         </a>
@@ -2682,13 +2682,13 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc146">{PartPath7}</clipPath>
-                <image href="/scooch/ramen-lift.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc146)" />
+                <image href="/scooch/ramen-lift.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc146)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Ippudo</span><span className="cr-t-foot cr-ellipsis">Ramen</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Jonah"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc145">{PartPath12}</clipPath>
-                <image href="/scooch/a-jonah.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc145)" />
+                <image href="/scooch/a-jonah.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc145)" />
               </g></svg></span>
         </a>
         <a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="4">
@@ -2696,19 +2696,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc149">{PartPath7}</clipPath>
-                <image href="/scooch/r-jongro.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc149)" />
+                <image href="/scooch/r-jongro.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc149)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Jongro BBQ</span><span className="cr-t-foot cr-ellipsis">Korean BBQ</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Matthew, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc147">{PartPath8}</clipPath>
-                <image href="/scooch/a-matt.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc147)" />
+                <image href="/scooch/a-matt.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc147)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc148">{PartPath9}</clipPath>
-                <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc148)" />
+                <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc148)" />
               </g>
             </svg></span>
         </a>
@@ -2717,13 +2717,13 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc151">{PartPath7}</clipPath>
-                <image href="/scooch/r-halal.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc151)" />
+                <image href="/scooch/r-halal.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc151)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">The Halal Guys</span><span className="cr-t-foot cr-ellipsis">Halal</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Ren"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc150">{PartPath12}</clipPath>
-                <image href="/scooch/a-ren.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc150)" />
+                <image href="/scooch/a-ren.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc150)" />
               </g></svg></span>
         </a>
         <a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="6">
@@ -2731,19 +2731,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc154">{PartPath7}</clipPath>
-                <image href="/scooch/r-prince.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc154)" />
+                <image href="/scooch/r-prince.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc154)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Prince Street Pizza</span><span className="cr-t-foot cr-ellipsis">Pizza</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Ren"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc152">{PartPath8}</clipPath>
-                <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc152)" />
+                <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc152)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc153">{PartPath9}</clipPath>
-                <image href="/scooch/a-ren.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc153)" />
+                <image href="/scooch/a-ren.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc153)" />
               </g>
             </svg></span>
         </a>
@@ -2752,7 +2752,7 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc156">{PartPath7}</clipPath>
-                <image href="/scooch/r-joes.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc156)" />
+                <image href="/scooch/r-joes.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc156)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}>
             <span className="cr-t-headline cr-ellipsis">Joe's Pizza</span>
@@ -2762,7 +2762,7 @@ export default {
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Sihan"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc155">{PartPath12}</clipPath>
-                <image href="/scooch/a-sihan.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc155)" />
+                <image href="/scooch/a-sihan.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc155)" />
               </g></svg></span>
         </a>
       </div>
@@ -2790,19 +2790,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc71">{PartPath7}</clipPath>
-                <image href="/scooch/r-tacombi.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc71)" />
+                <image href="/scooch/r-tacombi.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc71)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Tacombi</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc69">{PartPath8}</clipPath>
-                <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc69)" />
+                <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc69)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc70">{PartPath9}</clipPath>
-                <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc70)" />
+                <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc70)" />
               </g>
             </svg></span>
         </a>
@@ -2816,24 +2816,24 @@ export default {
               <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                     {PartBnRim4}
                     <clipPath id="bnc75">{PartPath7}</clipPath>
-                    <image href="/scooch/r-birria-landia.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc75)" />
+                    <image href="/scooch/r-birria-landia.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc75)" />
                   </g></svg></span>
               <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Birria-Landia</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
               <span className="bn f5-plates f5-ate" role="img" aria-label="With Krittika, Matthew, Maya"><svg viewBox="0 0 69 28" width="69" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
                   <g>
                     {PartBnRim5}
                     <clipPath id="bnc72">{PartPath8}</clipPath>
-                    <image href="/scooch/a-krit.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc72)" />
+                    <image href="/scooch/a-krit.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc72)" />
                   </g>
                   <g>
                     {PartBnRim7}
                     <clipPath id="bnc73">{PartPath10}</clipPath>
-                    <image href="/scooch/a-matt.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc73)" />
+                    <image href="/scooch/a-matt.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc73)" />
                   </g>
                   <g>
                     {PartBnRim8}
                     <clipPath id="bnc74">{PartPath11}</clipPath>
-                    <image href="/scooch/a-maya.webp" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc74)" />
+                    <image href="/scooch/a-maya.jpg" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc74)" />
                   </g>
                 </svg></span>
             </a></div>
@@ -2843,24 +2843,24 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc79">{PartPath7}</clipPath>
-                <image href="/scooch/r-vanessas.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc79)" />
+                <image href="/scooch/r-vanessas.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc79)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Vanessa's</span><span className="cr-t-foot cr-ellipsis">Dumplings</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Krittika, Sihan, Ren"><svg viewBox="0 0 69 28" width="69" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc76">{PartPath8}</clipPath>
-                <image href="/scooch/a-krit.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc76)" />
+                <image href="/scooch/a-krit.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc76)" />
               </g>
               <g>
                 {PartBnRim7}
                 <clipPath id="bnc77">{PartPath10}</clipPath>
-                <image href="/scooch/a-sihan.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc77)" />
+                <image href="/scooch/a-sihan.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc77)" />
               </g>
               <g>
                 {PartBnRim8}
                 <clipPath id="bnc78">{PartPath11}</clipPath>
-                <image href="/scooch/a-ren.webp" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc78)" />
+                <image href="/scooch/a-ren.jpg" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc78)" />
               </g>
             </svg></span>
         </a>
@@ -2869,13 +2869,13 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc81">{PartPath7}</clipPath>
-                <image href="/scooch/ramen-lift.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc81)" />
+                <image href="/scooch/ramen-lift.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc81)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Ippudo</span><span className="cr-t-foot cr-ellipsis">Ramen</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Jonah"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc80">{PartPath12}</clipPath>
-                <image href="/scooch/a-jonah.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc80)" />
+                <image href="/scooch/a-jonah.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc80)" />
               </g></svg></span>
         </a>
         <a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="5">
@@ -2883,19 +2883,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc84">{PartPath7}</clipPath>
-                <image href="/scooch/r-jongro.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc84)" />
+                <image href="/scooch/r-jongro.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc84)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Jongro BBQ</span><span className="cr-t-foot cr-ellipsis">Korean BBQ</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Matthew, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc82">{PartPath8}</clipPath>
-                <image href="/scooch/a-matt.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc82)" />
+                <image href="/scooch/a-matt.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc82)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc83">{PartPath9}</clipPath>
-                <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc83)" />
+                <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc83)" />
               </g>
             </svg></span>
         </a>
@@ -2904,13 +2904,13 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc86">{PartPath7}</clipPath>
-                <image href="/scooch/r-halal.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc86)" />
+                <image href="/scooch/r-halal.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc86)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">The Halal Guys</span><span className="cr-t-foot cr-ellipsis">Halal</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Ren"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc85">{PartPath12}</clipPath>
-                <image href="/scooch/a-ren.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc85)" />
+                <image href="/scooch/a-ren.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc85)" />
               </g></svg></span>
         </a>
         <a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="7">
@@ -2918,19 +2918,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc89">{PartPath7}</clipPath>
-                <image href="/scooch/r-prince.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc89)" />
+                <image href="/scooch/r-prince.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc89)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Prince Street Pizza</span><span className="cr-t-foot cr-ellipsis">Pizza</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Ren"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc87">{PartPath8}</clipPath>
-                <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc87)" />
+                <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc87)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc88">{PartPath9}</clipPath>
-                <image href="/scooch/a-ren.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc88)" />
+                <image href="/scooch/a-ren.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc88)" />
               </g>
             </svg></span>
         </a>
@@ -2939,7 +2939,7 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc91">{PartPath7}</clipPath>
-                <image href="/scooch/r-joes.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc91)" />
+                <image href="/scooch/r-joes.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc91)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}>
             <span className="cr-t-headline cr-ellipsis">Joe's Pizza</span>
@@ -2949,7 +2949,7 @@ export default {
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Sihan"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc90">{PartPath12}</clipPath>
-                <image href="/scooch/a-sihan.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc90)" />
+                <image href="/scooch/a-sihan.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc90)" />
               </g></svg></span>
         </a>
       </div>
@@ -2976,19 +2976,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc94">{PartPath7}</clipPath>
-                <image href="/scooch/r-tacombi.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc94)" />
+                <image href="/scooch/r-tacombi.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc94)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Tacombi</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc92">{PartPath8}</clipPath>
-                <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc92)" />
+                <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc92)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc93">{PartPath9}</clipPath>
-                <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc93)" />
+                <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc93)" />
               </g>
             </svg></span>
         </a>
@@ -2997,24 +2997,24 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc98">{PartPath7}</clipPath>
-                <image href="/scooch/r-birria-landia.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc98)" />
+                <image href="/scooch/r-birria-landia.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc98)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Birria-Landia</span><span className="cr-t-foot cr-ellipsis">Mexican</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Krittika, Matthew, Maya"><svg viewBox="0 0 69 28" width="69" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc95">{PartPath8}</clipPath>
-                <image href="/scooch/a-krit.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc95)" />
+                <image href="/scooch/a-krit.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc95)" />
               </g>
               <g>
                 {PartBnRim7}
                 <clipPath id="bnc96">{PartPath10}</clipPath>
-                <image href="/scooch/a-matt.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc96)" />
+                <image href="/scooch/a-matt.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc96)" />
               </g>
               <g>
                 {PartBnRim8}
                 <clipPath id="bnc97">{PartPath11}</clipPath>
-                <image href="/scooch/a-maya.webp" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc97)" />
+                <image href="/scooch/a-maya.jpg" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc97)" />
               </g>
             </svg></span>
         </a>
@@ -3023,24 +3023,24 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc102">{PartPath7}</clipPath>
-                <image href="/scooch/r-vanessas.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc102)" />
+                <image href="/scooch/r-vanessas.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc102)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Vanessa's</span><span className="cr-t-foot cr-ellipsis">Dumplings</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Krittika, Sihan, Ren"><svg viewBox="0 0 69 28" width="69" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc99">{PartPath8}</clipPath>
-                <image href="/scooch/a-krit.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc99)" />
+                <image href="/scooch/a-krit.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc99)" />
               </g>
               <g>
                 {PartBnRim7}
                 <clipPath id="bnc100">{PartPath10}</clipPath>
-                <image href="/scooch/a-sihan.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc100)" />
+                <image href="/scooch/a-sihan.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc100)" />
               </g>
               <g>
                 {PartBnRim8}
                 <clipPath id="bnc101">{PartPath11}</clipPath>
-                <image href="/scooch/a-ren.webp" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc101)" />
+                <image href="/scooch/a-ren.jpg" x="43.3" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc101)" />
               </g>
             </svg></span>
         </a>
@@ -3049,13 +3049,13 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc104">{PartPath7}</clipPath>
-                <image href="/scooch/ramen-lift.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc104)" />
+                <image href="/scooch/ramen-lift.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc104)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Ippudo</span><span className="cr-t-foot cr-ellipsis">Ramen</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Jonah"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc103">{PartPath12}</clipPath>
-                <image href="/scooch/a-jonah.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc103)" />
+                <image href="/scooch/a-jonah.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc103)" />
               </g></svg></span>
         </a>
         <a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="5">
@@ -3063,19 +3063,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc107">{PartPath7}</clipPath>
-                <image href="/scooch/r-jongro.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc107)" />
+                <image href="/scooch/r-jongro.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc107)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Jongro BBQ</span><span className="cr-t-foot cr-ellipsis">Korean BBQ</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Matthew, Krittika"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc105">{PartPath8}</clipPath>
-                <image href="/scooch/a-matt.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc105)" />
+                <image href="/scooch/a-matt.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc105)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc106">{PartPath9}</clipPath>
-                <image href="/scooch/a-krit.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc106)" />
+                <image href="/scooch/a-krit.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc106)" />
               </g>
             </svg></span>
         </a>
@@ -3084,13 +3084,13 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc109">{PartPath7}</clipPath>
-                <image href="/scooch/r-halal.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc109)" />
+                <image href="/scooch/r-halal.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc109)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">The Halal Guys</span><span className="cr-t-foot cr-ellipsis">Halal</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Ren"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc108">{PartPath12}</clipPath>
-                <image href="/scooch/a-ren.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc108)" />
+                <image href="/scooch/a-ren.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc108)" />
               </g></svg></span>
         </a>
         <a className="cr-row-item f5-rrow" href="/scooch/Place" data-go="Place" data-rank="7">
@@ -3098,19 +3098,19 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc112">{PartPath7}</clipPath>
-                <image href="/scooch/r-prince.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc112)" />
+                <image href="/scooch/r-prince.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc112)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}><span className="cr-t-headline cr-ellipsis">Prince Street Pizza</span><span className="cr-t-foot cr-ellipsis">Pizza</span></span>
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Maya, Ren"><svg viewBox="0 0 49 28" width="49" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
               <g>
                 {PartBnRim5}
                 <clipPath id="bnc110">{PartPath8}</clipPath>
-                <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc110)" />
+                <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc110)" />
               </g>
               <g>
                 {PartBnRim6}
                 <clipPath id="bnc111">{PartPath9}</clipPath>
-                <image href="/scooch/a-ren.webp" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc111)" />
+                <image href="/scooch/a-ren.jpg" x="22.6" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc111)" />
               </g>
             </svg></span>
         </a>
@@ -3119,7 +3119,7 @@ export default {
           <span className="f5-thumb f5-thumb--plate bn"><svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim4}
                 <clipPath id="bnc114">{PartPath7}</clipPath>
-                <image href="/scooch/r-joes.webp" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc114)" />
+                <image href="/scooch/r-joes.jpg" x="2.0" y="2.0" width="50.0" height="50.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc114)" />
               </g></svg></span>
           <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px",alignItems: "flex-start"} as CSSProperties}>
             <span className="cr-t-headline cr-ellipsis">Joe's Pizza</span>
@@ -3129,7 +3129,7 @@ export default {
           <span className="bn f5-plates f5-ate" role="img" aria-label="With Sihan"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>
                 {PartBnRim9}
                 <clipPath id="bnc113">{PartPath12}</clipPath>
-                <image href="/scooch/a-sihan.webp" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc113)" />
+                <image href="/scooch/a-sihan.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc113)" />
               </g></svg></span>
         </a>
       </div>
@@ -3145,7 +3145,7 @@ export default {
           <a className="cr-icon-btn cr-glass cr-lens" href="/scooch/Lists" data-go="Lists" aria-label="Done" style={{background: "var(--ink)",color: "var(--on-ink)"} as CSSProperties}><i className="ph-bold ph-check " aria-hidden="true" /></a>
         </div>
         <div className="cr-row" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "56px",height: "56px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+          <div className="cr-photo " style={{width: "56px",height: "56px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
           <span className="cr-col"><span className="cr-t-title3">Birria-Landia</span><span className="cr-t-foot">Your #2</span></span>
         </div>
         <div className="cr-col" role="radiogroup" aria-label="Verdict" style={{gap: "10px"} as CSSProperties}>
@@ -3170,7 +3170,7 @@ export default {
     {PartCrNav5}
     <div className="sc__scroll" style={{paddingTop: "0",gap: "14px"} as CSSProperties}>
       <div style={{position: "relative",height: "300px",margin: "0 -16px"} as CSSProperties}>
-        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
         <div className="cr-scrim cr-scrim--top" />
         <div className="hero-over">
           <span className="cr-wordmark" style={{fontSize: "32px"} as CSSProperties}>Birria-Landia</span>
@@ -3197,27 +3197,27 @@ export default {
                 <g>
                   {PartBnRim10}
                   <clipPath id="bnc244">{PartPath13}</clipPath>
-                  <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc244)" />
+                  <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc244)" />
                 </g>
                 <g>
                   {PartBnRim11}
                   <clipPath id="bnc245">{PartPath14}</clipPath>
-                  <image href="/scooch/a-ren.webp" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc245)" />
+                  <image href="/scooch/a-ren.jpg" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc245)" />
                 </g>
                 <g>
                   {PartBnRim12}
                   <clipPath id="bnc246">{PartPath15}</clipPath>
-                  <image href="/scooch/a-krit.webp" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc246)" />
+                  <image href="/scooch/a-krit.jpg" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc246)" />
                 </g>
                 <g>
                   {PartBnRim13}
                   <clipPath id="bnc247">{PartPath16}</clipPath>
-                  <image href="/scooch/a-jonah.webp" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc247)" />
+                  <image href="/scooch/a-jonah.jpg" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc247)" />
                 </g>
                 <g>
                   {PartBnRim14}
                   <clipPath id="bnc248">{PartPath17}</clipPath>
-                  <image href="/scooch/a-sihan.webp" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc248)" />
+                  <image href="/scooch/a-sihan.jpg" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc248)" />
                 </g>
                 {PartG2}
               </svg>
@@ -3260,7 +3260,7 @@ export default {
     {PartCrNav5}
     <div className="sc__scroll" style={{paddingTop: "0",gap: "14px"} as CSSProperties}>
       <div style={{position: "relative",height: "300px",margin: "0 -16px"} as CSSProperties}>
-        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+        <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
         <div className="cr-scrim cr-scrim--top" />
         <div className="hero-over">
           <span className="cr-wordmark" style={{fontSize: "32px"} as CSSProperties}>Birria-Landia</span>
@@ -3287,27 +3287,27 @@ export default {
                 <g>
                   {PartBnRim10}
                   <clipPath id="bnc249">{PartPath13}</clipPath>
-                  <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc249)" />
+                  <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc249)" />
                 </g>
                 <g>
                   {PartBnRim11}
                   <clipPath id="bnc250">{PartPath14}</clipPath>
-                  <image href="/scooch/a-ren.webp" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc250)" />
+                  <image href="/scooch/a-ren.jpg" x="31.2" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc250)" />
                 </g>
                 <g>
                   {PartBnRim12}
                   <clipPath id="bnc251">{PartPath15}</clipPath>
-                  <image href="/scooch/a-krit.webp" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc251)" />
+                  <image href="/scooch/a-krit.jpg" x="60.5" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc251)" />
                 </g>
                 <g>
                   {PartBnRim13}
                   <clipPath id="bnc252">{PartPath16}</clipPath>
-                  <image href="/scooch/a-jonah.webp" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc252)" />
+                  <image href="/scooch/a-jonah.jpg" x="89.7" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc252)" />
                 </g>
                 <g>
                   {PartBnRim14}
                   <clipPath id="bnc253">{PartPath17}</clipPath>
-                  <image href="/scooch/a-sihan.webp" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc253)" />
+                  <image href="/scooch/a-sihan.jpg" x="119.0" y="2.0" width="34.0" height="34.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc253)" />
                 </g>
                 {PartG2}
               </svg>
@@ -3348,7 +3348,7 @@ export default {
       </div>
       <div className="cr-list" style={{background: "none",borderRadius: "0",margin: "0 -16px"} as CSSProperties}>
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-tacombi.webp" alt="Tacombi dining room lit up at night" /></div>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-tacombi.jpg" alt="Tacombi dining room lit up at night" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
             <span className="cr-ellipsis">Tacombi</span>
             <span className="cp-ivs cr-t-foot">
@@ -3359,7 +3359,7 @@ export default {
           </span>
         </a>
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <span className="f5-thumb"><div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div></span>
+          <span className="f5-thumb"><div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div></span>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
             <span className="cr-ellipsis">Birria-Landia</span>
             <span className="cp-ivs cr-t-foot">
@@ -3370,7 +3370,7 @@ export default {
           </span>
         </a>
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-ramirez.webp" alt="Suadero tacos" /></div>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-ramirez.jpg" alt="Suadero tacos" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
             <span className="cr-ellipsis">Taqueria Ramírez</span>
             <span className="cp-ivs cr-t-foot">Mexican<span className="cp-iv"><i className="ph ph-train-simple cr-ico--sm" aria-hidden="true" />35 min</span></span>
@@ -3385,16 +3385,16 @@ export default {
       </a>
       <div className="sec-h"><b>People</b><span>See all</span></div>
       <a className="cr-row" href="/scooch/FriendProfile" data-go="FriendProfile" style={{gap: "12px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "44px",height: "44px"} as CSSProperties}><img src="/scooch/a-maya.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "44px",height: "44px"} as CSSProperties}><img src="/scooch/a-maya.jpg" alt="" /></span>
         <span className="cr-col cr-grow"><span className="cr-t-sub-em">Maya</span><span className="cr-t-foot">Ranked Birria-Landia #2</span></span>
       </a>
       <div className="cr-row" style={{gap: "12px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "44px",height: "44px"} as CSSProperties}><img src="/scooch/a-krit.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "44px",height: "44px"} as CSSProperties}><img src="/scooch/a-krit.jpg" alt="" /></span>
         <span className="cr-col cr-grow"><span className="cr-t-sub-em">Krittika</span><span className="cr-t-foot">Ranks Taqueria Diana top 5</span></span>
       </div>
       <div className="sec-h"><b>Lists</b></div>
       <a className="cr-row" href="/scooch/ListDetailTaco" data-go="ListDetailTaco" style={{gap: "12px"} as CSSProperties}>
-        <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-tacombi.webp" alt="Tacombi dining room lit up at night" /></div>
+        <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-tacombi.jpg" alt="Tacombi dining room lit up at night" /></div>
         <span className="cr-col cr-grow"><span className="cr-t-sub-em">Taco crawl</span><span className="cr-t-foot">Maya, 4 places</span></span>
         <i className="ph-bold ph-caret-right cr-row-item__chev" aria-hidden="true" />
       </a>
@@ -3442,22 +3442,22 @@ export default {
             <g>
               <path className="bn-rim" d="M42.9 28.0 C42.9 29.0 42.9 29.9 43.0 30.9 C43.0 31.8 43.1 32.8 43.2 33.8 C43.3 34.7 43.4 35.7 43.5 36.6 C43.7 37.5 43.8 38.5 44.0 39.4 C44.2 40.2 44.4 41.1 44.5 41.9 C44.7 42.8 44.9 43.6 45.2 44.3 C45.4 45.1 45.9 45.8 45.8 46.5 C45.6 47.2 44.9 47.8 44.3 48.4 C43.6 49.0 42.7 49.5 41.9 50.1 C41.0 50.6 40.2 51.0 39.3 51.5 C38.4 51.9 37.5 52.3 36.6 52.6 C35.7 52.9 34.8 53.2 33.8 53.4 C32.9 53.7 31.9 53.9 30.9 54.0 C30.0 54.1 29.0 54.2 28.0 54.2 C27.0 54.2 26.0 54.1 25.1 54.0 C24.1 53.9 23.1 53.7 22.2 53.5 C21.2 53.3 20.3 53.0 19.4 52.6 C18.5 52.3 17.6 51.9 16.7 51.4 C15.8 51.0 15.0 50.5 14.2 50.0 C13.4 49.5 12.6 48.9 11.8 48.3 C11.1 47.7 10.3 47.0 9.6 46.4 C9.0 45.7 8.3 45.0 7.7 44.2 C7.0 43.5 6.5 42.7 5.9 41.9 C5.4 41.1 4.9 40.2 4.5 39.3 C4.0 38.5 3.6 37.6 3.3 36.6 C3.0 35.7 2.7 34.8 2.5 33.8 C2.3 32.9 2.2 31.9 2.1 30.9 C2.1 29.9 2.1 29.0 2.1 28.0 C2.1 27.0 2.3 26.1 2.4 25.1 C2.6 24.2 2.8 23.2 3.0 22.3 C3.3 21.4 3.6 20.5 3.9 19.6 C4.2 18.7 4.6 17.8 5.0 16.9 C5.4 16.1 5.9 15.2 6.4 14.4 C6.8 13.6 7.4 12.8 7.9 12.0 C8.5 11.2 9.1 10.5 9.7 9.7 C10.4 9.0 11.1 8.3 11.8 7.7 C12.5 7.0 13.3 6.4 14.1 5.9 C14.9 5.3 15.7 4.8 16.6 4.3 C17.5 3.9 18.4 3.5 19.3 3.2 C20.2 2.8 21.2 2.5 22.1 2.3 C23.1 2.1 24.1 1.9 25.1 1.8 C26.0 1.7 27.0 1.7 28.0 1.7 C29.0 1.7 30.0 1.7 30.9 1.9 C31.9 2.0 32.9 2.1 33.9 2.3 C34.8 2.6 35.8 2.8 36.7 3.2 C37.6 3.5 38.5 3.9 39.4 4.3 C40.3 4.7 41.2 5.2 42.0 5.7 C42.8 6.3 43.7 6.9 44.3 7.5 C45.0 8.2 45.6 8.8 45.8 9.6 C45.9 10.3 45.3 11.1 45.1 11.8 C44.9 12.6 44.7 13.5 44.5 14.3 C44.3 15.2 44.1 16.0 44.0 16.9 C43.8 17.8 43.6 18.7 43.5 19.6 C43.4 20.5 43.3 21.4 43.2 22.3 C43.1 23.3 43.0 24.2 43.0 25.1 C42.9 26.1 42.9 27.0 42.9 28.0 Z" strokeWidth="1.17" />
               <clipPath id="bnc200"><path d="M38.8 28.0 C38.8 28.8 38.8 29.6 38.8 30.5 C38.8 31.3 38.9 32.1 39.0 32.9 C39.0 33.7 39.1 34.4 39.2 35.2 C39.3 36.0 39.4 36.7 39.5 37.4 C39.6 38.1 39.7 38.8 39.9 39.5 C40.0 40.2 40.1 40.8 40.3 41.4 C40.4 42.0 40.5 42.6 40.7 43.2 C40.8 43.7 41.3 44.3 41.1 44.8 C40.9 45.3 40.1 45.7 39.4 46.2 C38.8 46.6 38.1 47.0 37.4 47.4 C36.6 47.8 35.9 48.1 35.2 48.4 C34.4 48.7 33.6 49.0 32.8 49.2 C32.1 49.5 31.3 49.6 30.5 49.8 C29.6 49.9 28.8 50.0 28.0 50.0 C27.2 50.0 26.4 50.0 25.5 49.9 C24.7 49.8 23.9 49.7 23.1 49.5 C22.3 49.3 21.5 49.1 20.7 48.8 C19.9 48.5 19.2 48.2 18.4 47.8 C17.7 47.5 17.0 47.1 16.3 46.6 C15.6 46.2 14.9 45.7 14.3 45.2 C13.6 44.7 13.0 44.1 12.4 43.6 C11.9 43.0 11.3 42.4 10.8 41.7 C10.3 41.1 9.8 40.4 9.4 39.7 C8.9 39.0 8.5 38.3 8.2 37.5 C7.8 36.8 7.5 36.0 7.3 35.2 C7.0 34.5 6.8 33.7 6.7 32.9 C6.5 32.1 6.4 31.3 6.3 30.4 C6.3 29.6 6.2 28.8 6.3 28.0 C6.3 27.2 6.3 26.4 6.5 25.6 C6.6 24.8 6.7 24.0 6.9 23.2 C7.1 22.4 7.3 21.6 7.6 20.8 C7.8 20.1 8.1 19.3 8.5 18.6 C8.8 17.9 9.2 17.1 9.6 16.4 C10.0 15.7 10.5 15.1 11.0 14.4 C11.5 13.8 12.0 13.1 12.6 12.6 C13.1 12.0 13.7 11.4 14.4 10.9 C15.0 10.4 15.7 9.9 16.4 9.5 C17.1 9.1 17.8 8.7 18.5 8.3 C19.3 8.0 20.0 7.7 20.8 7.4 C21.6 7.2 22.4 7.0 23.2 6.8 C24.0 6.7 24.8 6.5 25.6 6.5 C26.4 6.4 27.2 6.3 28.0 6.3 C28.8 6.3 29.6 6.4 30.4 6.4 C31.2 6.5 32.0 6.6 32.8 6.8 C33.6 6.9 34.4 7.1 35.2 7.4 C36.0 7.6 36.8 7.9 37.5 8.3 C38.3 8.6 39.1 9.0 39.7 9.4 C40.3 9.8 41.1 10.3 41.2 10.8 C41.4 11.3 40.9 11.8 40.8 12.4 C40.6 13.0 40.5 13.6 40.3 14.3 C40.2 14.9 40.0 15.6 39.9 16.3 C39.8 17.0 39.6 17.7 39.5 18.5 C39.4 19.2 39.3 20.0 39.2 20.7 C39.1 21.5 39.0 22.3 39.0 23.1 C38.9 23.9 38.8 24.7 38.8 25.5 C38.8 26.4 38.8 27.2 38.8 28.0 Z" /></clipPath>
-              <image href="/scooch/a-maya.webp" x="2.0" y="2.0" width="52.0" height="52.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc200)" />
+              <image href="/scooch/a-maya.jpg" x="2.0" y="2.0" width="52.0" height="52.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc200)" />
             </g>
             <g>
               <path className="bn-rim" d="M87.6 28.0 C87.6 29.0 87.7 29.9 87.7 30.9 C87.8 31.9 87.8 32.8 87.9 33.8 C88.0 34.7 88.1 35.6 88.3 36.6 C88.4 37.5 88.5 38.4 88.7 39.2 C88.9 40.1 89.0 40.9 89.2 41.7 C89.4 42.6 89.6 43.4 89.8 44.1 C90.0 44.9 90.6 45.6 90.4 46.3 C90.3 47.0 89.5 47.6 88.9 48.2 C88.2 48.8 87.3 49.4 86.5 49.9 C85.7 50.5 84.8 50.9 84.0 51.4 C83.1 51.8 82.2 52.2 81.3 52.5 C80.4 52.8 79.4 53.1 78.5 53.3 C77.6 53.5 76.6 53.7 75.6 53.8 C74.7 53.9 73.7 54.0 72.7 54.0 C71.7 54.0 70.8 54.0 69.8 53.9 C68.8 53.8 67.9 53.7 66.9 53.5 C65.9 53.3 65.0 53.1 64.1 52.8 C63.1 52.5 62.2 52.1 61.3 51.7 C60.4 51.3 59.5 50.9 58.7 50.4 C57.8 49.8 57.0 49.3 56.2 48.7 C55.5 48.1 54.7 47.4 54.0 46.7 C53.4 46.0 52.7 45.2 52.1 44.4 C51.5 43.6 51.0 42.8 50.5 41.9 C50.0 41.1 49.6 40.2 49.2 39.3 C48.9 38.4 48.5 37.5 48.3 36.6 C48.0 35.6 47.8 34.7 47.6 33.7 C47.4 32.8 47.3 31.8 47.2 30.9 C47.2 29.9 47.1 29.0 47.1 28.0 C47.1 27.0 47.2 26.1 47.3 25.1 C47.4 24.2 47.6 23.2 47.8 22.3 C48.0 21.4 48.2 20.4 48.5 19.5 C48.8 18.6 49.2 17.7 49.6 16.8 C49.9 16.0 50.4 15.1 50.9 14.3 C51.4 13.5 51.9 12.7 52.5 11.9 C53.1 11.1 53.7 10.4 54.4 9.7 C55.1 9.0 55.8 8.3 56.5 7.7 C57.3 7.1 58.1 6.5 58.9 6.0 C59.7 5.4 60.5 4.9 61.4 4.5 C62.3 4.0 63.2 3.6 64.1 3.3 C65.0 2.9 65.9 2.6 66.9 2.4 C67.8 2.1 68.8 1.9 69.8 1.8 C70.7 1.7 71.7 1.6 72.7 1.6 C73.7 1.6 74.7 1.7 75.7 1.8 C76.6 1.9 77.6 2.1 78.6 2.3 C79.5 2.6 80.5 2.9 81.4 3.3 C82.3 3.6 83.2 4.0 84.0 4.5 C84.9 4.9 85.7 5.5 86.5 6.0 C87.3 6.5 88.2 7.1 88.9 7.8 C89.5 8.4 90.3 9.0 90.4 9.7 C90.6 10.4 90.0 11.1 89.8 11.9 C89.6 12.7 89.4 13.4 89.2 14.2 C89.0 15.1 88.9 15.9 88.7 16.8 C88.5 17.6 88.4 18.5 88.3 19.4 C88.1 20.3 88.0 21.3 87.9 22.2 C87.8 23.2 87.8 24.1 87.7 25.1 C87.7 26.0 87.6 27.0 87.6 28.0 Z" strokeWidth="1.17" />
               <clipPath id="bnc201"><path d="M83.5 28.0 C83.5 28.8 83.5 29.6 83.5 30.5 C83.6 31.3 83.6 32.1 83.7 32.9 C83.7 33.7 83.8 34.4 83.9 35.2 C84.0 36.0 84.1 36.7 84.2 37.4 C84.3 38.2 84.5 38.9 84.6 39.6 C84.7 40.3 84.9 41.0 85.0 41.6 C85.2 42.3 85.3 42.9 85.5 43.5 C85.7 44.2 86.1 44.7 86.0 45.3 C85.8 45.8 85.1 46.3 84.5 46.8 C83.9 47.2 83.1 47.6 82.3 48.0 C81.6 48.3 80.8 48.6 80.0 48.9 C79.2 49.1 78.4 49.3 77.6 49.5 C76.8 49.6 76.0 49.7 75.2 49.8 C74.4 49.8 73.5 49.8 72.7 49.8 C71.9 49.8 71.1 49.7 70.3 49.6 C69.5 49.5 68.7 49.3 67.9 49.1 C67.1 48.9 66.3 48.7 65.6 48.4 C64.8 48.2 64.1 47.9 63.3 47.5 C62.6 47.2 61.9 46.8 61.2 46.3 C60.5 45.9 59.9 45.4 59.2 44.9 C58.6 44.4 58.0 43.9 57.4 43.3 C56.9 42.7 56.4 42.1 55.9 41.4 C55.4 40.8 54.9 40.1 54.5 39.4 C54.1 38.7 53.7 38.0 53.4 37.3 C53.1 36.6 52.7 35.8 52.5 35.1 C52.2 34.3 52.0 33.6 51.7 32.8 C51.5 32.0 51.4 31.2 51.2 30.4 C51.1 29.6 51.0 28.8 50.9 28.0 C50.8 27.2 50.8 26.4 50.8 25.5 C50.8 24.7 50.9 23.9 51.0 23.1 C51.2 22.2 51.4 21.4 51.6 20.6 C51.8 19.8 52.1 19.0 52.5 18.3 C52.8 17.5 53.3 16.8 53.7 16.1 C54.2 15.4 54.7 14.7 55.2 14.1 C55.8 13.4 56.4 12.8 57.0 12.3 C57.6 11.7 58.3 11.2 59.0 10.7 C59.6 10.3 60.3 9.8 61.1 9.4 C61.8 9.0 62.5 8.7 63.3 8.3 C64.0 8.0 64.8 7.7 65.5 7.5 C66.3 7.2 67.1 7.0 67.9 6.8 C68.7 6.7 69.5 6.5 70.3 6.4 C71.1 6.4 71.9 6.3 72.7 6.3 C73.5 6.3 74.3 6.4 75.1 6.5 C75.9 6.6 76.7 6.7 77.5 6.9 C78.3 7.1 79.1 7.4 79.8 7.7 C80.6 7.9 81.3 8.3 82.0 8.6 C82.8 9.0 83.5 9.4 84.1 9.8 C84.8 10.3 85.6 10.7 85.8 11.2 C86.1 11.7 85.6 12.2 85.4 12.8 C85.3 13.3 85.1 13.9 85.0 14.5 C84.9 15.1 84.7 15.7 84.6 16.4 C84.5 17.1 84.4 17.8 84.2 18.5 C84.1 19.2 84.0 20.0 83.9 20.7 C83.8 21.5 83.7 22.3 83.7 23.1 C83.6 23.9 83.6 24.7 83.5 25.5 C83.5 26.3 83.5 27.2 83.5 28.0 Z" /></clipPath>
-              <image href="/scooch/a-jonah.webp" x="46.7" y="2.0" width="52.0" height="52.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc201)" />
+              <image href="/scooch/a-jonah.jpg" x="46.7" y="2.0" width="52.0" height="52.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc201)" />
             </g>
             <g>
               <path className="bn-rim" d="M132.4 28.0 C132.4 29.0 132.4 29.9 132.4 30.9 C132.5 31.8 132.5 32.8 132.6 33.7 C132.7 34.7 132.8 35.6 133.0 36.5 C133.1 37.4 133.2 38.3 133.4 39.2 C133.6 40.1 133.8 40.9 133.9 41.7 C134.1 42.5 134.3 43.3 134.5 44.1 C134.7 44.9 135.3 45.6 135.2 46.3 C135.0 47.0 134.2 47.6 133.6 48.3 C133.0 48.9 132.1 49.5 131.3 50.0 C130.5 50.6 129.7 51.1 128.8 51.6 C127.9 52.1 127.0 52.5 126.1 52.8 C125.2 53.2 124.3 53.5 123.3 53.8 C122.4 54.0 121.4 54.2 120.4 54.4 C119.4 54.5 118.4 54.6 117.4 54.6 C116.5 54.6 115.5 54.5 114.5 54.3 C113.5 54.2 112.5 54.0 111.6 53.7 C110.6 53.5 109.7 53.1 108.8 52.8 C107.9 52.4 107.0 52.0 106.1 51.5 C105.3 51.0 104.5 50.5 103.7 49.9 C102.9 49.4 102.1 48.8 101.4 48.2 C100.6 47.5 99.9 46.9 99.3 46.2 C98.6 45.5 98.0 44.8 97.4 44.0 C96.8 43.3 96.2 42.5 95.7 41.7 C95.2 40.9 94.7 40.0 94.3 39.2 C93.8 38.3 93.5 37.4 93.1 36.5 C92.8 35.6 92.5 34.7 92.3 33.7 C92.1 32.8 91.9 31.8 91.8 30.9 C91.7 29.9 91.7 29.0 91.7 28.0 C91.7 27.0 91.7 26.1 91.8 25.1 C91.9 24.2 92.1 23.2 92.3 22.3 C92.5 21.3 92.7 20.4 93.0 19.5 C93.3 18.5 93.7 17.6 94.0 16.7 C94.4 15.8 94.9 15.0 95.4 14.1 C95.8 13.3 96.4 12.5 97.0 11.7 C97.6 10.9 98.2 10.1 98.9 9.4 C99.5 8.7 100.3 8.1 101.0 7.4 C101.8 6.8 102.6 6.3 103.5 5.7 C104.3 5.2 105.2 4.8 106.1 4.4 C107.0 4.0 107.9 3.6 108.8 3.3 C109.7 3.0 110.7 2.8 111.6 2.6 C112.6 2.4 113.6 2.3 114.5 2.2 C115.5 2.1 116.5 2.1 117.4 2.1 C118.4 2.1 119.4 2.1 120.3 2.2 C121.3 2.3 122.3 2.4 123.2 2.6 C124.2 2.8 125.1 3.1 126.1 3.4 C127.0 3.7 127.9 4.0 128.8 4.4 C129.7 4.8 130.6 5.3 131.4 5.8 C132.2 6.3 133.1 6.9 133.8 7.5 C134.4 8.1 135.1 8.8 135.2 9.5 C135.4 10.2 134.8 11.0 134.6 11.7 C134.4 12.5 134.2 13.3 134.0 14.2 C133.8 15.0 133.6 15.9 133.4 16.8 C133.3 17.7 133.1 18.6 133.0 19.5 C132.8 20.4 132.7 21.3 132.6 22.3 C132.5 23.2 132.5 24.2 132.4 25.1 C132.4 26.1 132.4 27.0 132.4 28.0 Z" strokeWidth="1.17" />
               <clipPath id="bnc202"><path d="M128.2 28.0 C128.2 28.8 128.2 29.6 128.2 30.4 C128.3 31.2 128.3 32.1 128.4 32.9 C128.5 33.7 128.5 34.5 128.6 35.3 C128.7 36.1 128.9 36.9 129.0 37.6 C129.1 38.4 129.2 39.1 129.4 39.9 C129.5 40.6 129.7 41.3 129.8 41.9 C130.0 42.6 130.1 43.2 130.3 43.7 C130.4 44.3 130.9 44.8 130.7 45.3 C130.5 45.8 129.8 46.2 129.1 46.6 C128.5 47.0 127.7 47.4 126.9 47.7 C126.2 48.0 125.4 48.3 124.6 48.5 C123.8 48.7 123.0 48.9 122.3 49.1 C121.5 49.3 120.7 49.4 119.9 49.5 C119.1 49.6 118.2 49.6 117.4 49.7 C116.6 49.7 115.8 49.7 115.0 49.6 C114.2 49.5 113.4 49.4 112.6 49.3 C111.8 49.1 111.0 48.9 110.2 48.6 C109.4 48.4 108.7 48.1 107.9 47.7 C107.2 47.4 106.5 47.0 105.8 46.5 C105.1 46.1 104.5 45.6 103.8 45.1 C103.2 44.5 102.6 44.0 102.0 43.4 C101.5 42.8 100.9 42.2 100.4 41.6 C99.9 40.9 99.5 40.2 99.0 39.6 C98.6 38.9 98.2 38.2 97.8 37.4 C97.5 36.7 97.1 36.0 96.9 35.2 C96.6 34.4 96.3 33.7 96.1 32.9 C95.9 32.1 95.8 31.3 95.7 30.5 C95.6 29.6 95.5 28.8 95.6 28.0 C95.6 27.2 95.6 26.4 95.7 25.6 C95.8 24.7 96.0 23.9 96.2 23.2 C96.4 22.4 96.7 21.6 97.0 20.8 C97.2 20.1 97.6 19.3 97.9 18.6 C98.3 17.9 98.7 17.2 99.1 16.5 C99.6 15.8 100.0 15.2 100.5 14.5 C101.0 13.9 101.5 13.2 102.1 12.6 C102.6 12.0 103.2 11.4 103.8 10.9 C104.4 10.3 105.0 9.8 105.7 9.3 C106.4 8.9 107.1 8.4 107.8 8.0 C108.5 7.6 109.3 7.3 110.1 7.0 C110.9 6.7 111.7 6.4 112.5 6.2 C113.3 6.1 114.1 5.9 114.9 5.9 C115.8 5.8 116.6 5.8 117.4 5.8 C118.3 5.9 119.1 6.0 119.9 6.1 C120.7 6.3 121.5 6.5 122.3 6.7 C123.1 6.9 123.9 7.2 124.6 7.5 C125.4 7.8 126.1 8.1 126.8 8.5 C127.5 8.9 128.3 9.3 128.9 9.7 C129.6 10.2 130.4 10.6 130.6 11.1 C130.8 11.6 130.3 12.2 130.2 12.7 C130.0 13.3 129.9 13.9 129.7 14.5 C129.6 15.2 129.4 15.8 129.3 16.5 C129.2 17.2 129.0 17.9 128.9 18.6 C128.8 19.4 128.7 20.1 128.6 20.9 C128.5 21.6 128.5 22.4 128.4 23.2 C128.3 24.0 128.3 24.8 128.2 25.6 C128.2 26.4 128.2 27.2 128.2 28.0 Z" /></clipPath>
-              <image href="/scooch/a-ren.webp" x="91.4" y="2.0" width="52.0" height="52.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc202)" />
+              <image href="/scooch/a-ren.jpg" x="91.4" y="2.0" width="52.0" height="52.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc202)" />
             </g>
             <g>
               <path className="bn-rim" d="M188.2 28.0 C188.2 29.0 188.2 30.0 188.1 30.9 C188.0 31.9 187.8 32.9 187.6 33.8 C187.4 34.8 187.1 35.7 186.8 36.6 C186.5 37.6 186.1 38.5 185.7 39.3 C185.3 40.2 184.8 41.1 184.3 41.9 C183.8 42.7 183.2 43.5 182.6 44.3 C182.0 45.1 181.3 45.8 180.6 46.5 C179.9 47.1 179.2 47.8 178.4 48.4 C177.6 49.0 176.8 49.5 176.0 50.0 C175.2 50.5 174.3 51.0 173.4 51.4 C172.5 51.8 171.6 52.1 170.7 52.4 C169.8 52.7 168.9 53.0 167.9 53.2 C167.0 53.4 166.0 53.6 165.1 53.7 C164.1 53.8 163.1 53.9 162.2 53.9 C161.2 53.9 160.2 53.8 159.3 53.7 C158.3 53.6 157.3 53.4 156.4 53.2 C155.5 53.0 154.5 52.7 153.6 52.4 C152.7 52.0 151.8 51.7 151.0 51.2 C150.1 50.8 149.3 50.3 148.5 49.8 C147.7 49.3 146.9 48.7 146.1 48.1 C145.4 47.5 144.7 46.8 144.0 46.2 C143.3 45.5 142.6 44.8 142.0 44.1 C141.4 43.3 140.8 42.5 140.3 41.7 C139.7 40.9 139.2 40.1 138.8 39.3 C138.3 38.4 137.9 37.5 137.5 36.6 C137.2 35.7 136.8 34.8 136.6 33.8 C136.3 32.9 136.1 31.9 136.0 31.0 C135.8 30.0 135.7 29.0 135.7 28.0 C135.7 27.0 135.8 26.0 135.9 25.0 C136.0 24.1 136.2 23.1 136.4 22.1 C136.6 21.2 136.9 20.2 137.3 19.3 C137.6 18.4 138.0 17.5 138.5 16.6 C138.9 15.7 139.4 14.9 140.0 14.1 C140.5 13.2 141.1 12.5 141.7 11.7 C142.4 11.0 143.0 10.3 143.7 9.6 C144.4 8.9 145.2 8.3 146.0 7.7 C146.7 7.1 147.5 6.5 148.4 6.0 C149.2 5.5 150.1 5.1 150.9 4.7 C151.8 4.3 152.7 3.9 153.6 3.6 C154.6 3.3 155.5 3.1 156.4 2.9 C157.4 2.7 158.3 2.6 159.3 2.5 C160.2 2.4 161.2 2.4 162.2 2.4 C163.1 2.4 164.1 2.5 165.0 2.6 C166.0 2.7 166.9 2.8 167.9 3.0 C168.8 3.2 169.7 3.5 170.6 3.8 C171.6 4.1 172.5 4.4 173.3 4.8 C174.2 5.2 175.1 5.6 175.9 6.1 C176.8 6.5 177.6 7.1 178.4 7.6 C179.2 8.2 179.9 8.8 180.6 9.5 C181.4 10.2 182.0 10.9 182.7 11.7 C183.3 12.4 183.9 13.2 184.4 14.0 C184.9 14.9 185.4 15.7 185.8 16.6 C186.2 17.5 186.6 18.4 186.9 19.3 C187.2 20.3 187.5 21.2 187.7 22.2 C187.9 23.1 188.0 24.1 188.1 25.1 C188.2 26.0 188.2 27.0 188.2 28.0 Z" strokeWidth="1.17" />
               <clipPath id="bnc203"><path d="M184.0 28.0 C184.0 28.8 184.0 29.6 183.9 30.4 C183.8 31.3 183.6 32.1 183.4 32.9 C183.2 33.6 183.0 34.4 182.7 35.2 C182.4 36.0 182.1 36.7 181.8 37.4 C181.4 38.2 181.0 38.9 180.5 39.5 C180.1 40.2 179.6 40.9 179.1 41.5 C178.6 42.1 178.0 42.7 177.4 43.3 C176.8 43.8 176.2 44.3 175.6 44.8 C175.0 45.3 174.3 45.8 173.6 46.2 C172.9 46.7 172.2 47.1 171.5 47.4 C170.8 47.8 170.1 48.1 169.3 48.4 C168.6 48.7 167.8 49.0 167.0 49.2 C166.2 49.4 165.4 49.6 164.6 49.7 C163.8 49.9 163.0 49.9 162.2 50.0 C161.3 50.0 160.5 50.0 159.7 49.9 C158.9 49.8 158.0 49.7 157.2 49.5 C156.4 49.3 155.6 49.1 154.9 48.8 C154.1 48.5 153.3 48.2 152.6 47.8 C151.9 47.5 151.2 47.0 150.5 46.6 C149.8 46.1 149.2 45.6 148.5 45.1 C147.9 44.6 147.3 44.0 146.7 43.4 C146.2 42.8 145.6 42.2 145.1 41.6 C144.6 41.0 144.1 40.3 143.7 39.6 C143.2 38.9 142.8 38.2 142.5 37.5 C142.1 36.8 141.8 36.0 141.5 35.2 C141.2 34.5 141.0 33.7 140.8 32.9 C140.6 32.1 140.4 31.3 140.4 30.5 C140.3 29.6 140.2 28.8 140.2 28.0 C140.2 27.2 140.3 26.4 140.4 25.5 C140.5 24.7 140.7 23.9 140.9 23.1 C141.0 22.3 141.3 21.6 141.6 20.8 C141.9 20.0 142.2 19.3 142.5 18.5 C142.9 17.8 143.3 17.1 143.7 16.4 C144.2 15.7 144.6 15.1 145.1 14.4 C145.6 13.8 146.2 13.2 146.7 12.6 C147.3 12.0 147.9 11.4 148.5 10.9 C149.2 10.4 149.8 9.9 150.5 9.5 C151.2 9.1 152.0 8.7 152.7 8.3 C153.4 8.0 154.2 7.7 155.0 7.5 C155.7 7.2 156.5 7.0 157.3 6.9 C158.1 6.7 158.9 6.6 159.7 6.5 C160.5 6.4 161.4 6.4 162.2 6.4 C163.0 6.4 163.8 6.5 164.6 6.6 C165.4 6.6 166.2 6.8 167.0 6.9 C167.8 7.1 168.6 7.3 169.3 7.5 C170.1 7.8 170.9 8.0 171.6 8.3 C172.4 8.7 173.1 9.0 173.8 9.4 C174.6 9.8 175.3 10.3 175.9 10.8 C176.6 11.2 177.2 11.8 177.8 12.3 C178.4 12.9 179.0 13.5 179.5 14.2 C180.0 14.8 180.5 15.5 180.9 16.2 C181.4 16.9 181.8 17.6 182.1 18.4 C182.4 19.2 182.7 19.9 183.0 20.7 C183.2 21.5 183.4 22.3 183.6 23.1 C183.8 23.9 183.9 24.7 183.9 25.5 C184.0 26.4 184.0 27.2 184.0 28.0 Z" /></clipPath>
-              <image href="/scooch/a-sihan.webp" x="136.2" y="2.0" width="52.0" height="52.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc203)" />
+              <image href="/scooch/a-sihan.jpg" x="136.2" y="2.0" width="52.0" height="52.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc203)" />
             </g>
           </svg></span>
         <span className="f5-people__n" style={{paddingLeft: "5.6px"} as CSSProperties}>
@@ -3470,7 +3470,7 @@ export default {
       <div className="sec-h"><b>Near you</b></div>
       <div className="cr-list" style={{background: "none",borderRadius: "0",margin: "-6px -16px 0"} as CSSProperties}>
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-kati.webp" alt="Chicken kati roll" /></div>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-kati.jpg" alt="Chicken kati roll" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
             <span className="cr-ellipsis">Kati Roll Company</span>
             <span className="cp-ivs cr-t-foot">Indian<span className="cp-iv"><i className="ph ph-person-simple-walk cr-ico--sm" aria-hidden="true" />4 min</span></span>
@@ -3478,14 +3478,14 @@ export default {
           <span className="cr-t-foot cr-ellipsis f2-why">Maya saved it</span>
         </a>
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-mamouns.webp" alt="Mamoun's Falafel storefront on MacDougal St" /></div>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-mamouns.jpg" alt="Mamoun's Falafel storefront on MacDougal St" /></div>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
             <span className="cr-ellipsis">Mamoun's</span>
             <span className="cp-ivs cr-t-foot">Falafel<span className="cp-iv"><i className="ph ph-person-simple-walk cr-ico--sm" aria-hidden="true" />4 min</span></span>
           </span>
         </a>
         <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <span className="f5-thumb"><div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-joes.webp" alt="A cheese slice at Joe's Pizza" /></div></span>
+          <span className="f5-thumb"><div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-joes.jpg" alt="A cheese slice at Joe's Pizza" /></div></span>
           <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
             <span className="cr-ellipsis">Joe's Pizza</span>
             <span className="cp-ivs cr-t-foot">
