@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { returnTo } from '../auth/returnTo';
 import { useAuth } from '../auth/useAuth';
+import { PartSvg } from '../scooch/Brand';
 import { Welcome } from '../scooch/Welcome';
 import { CookieDot } from '../components/Cookie';
 
@@ -54,10 +55,10 @@ export function Login({ live }: { live?: boolean }) {
   const form = (
     <main className={live ? 'sc screen login pa' : 'screen login'}>
       <div className="logo">
-        {!live && <CookieDot size={56} />}
+        {live ? <span className="app-icon sco-icon" aria-hidden="true">{PartSvg}</span> : <CookieDot size={56} />}
         <h1 className="display">{live ? (mode === 'login' ? 'Welcome back' : 'Create account') : 'Crumb'}</h1>
       </div>
-      {live ? <button className="cr-icon-btn" aria-label="Back" onClick={() => { setError(''); setPassword(''); showWelcome(true); }}>
+      {live ? <button className="cr-icon-btn" aria-label="Back" disabled={busy} onClick={() => { setError(''); setPassword(''); showWelcome(true); }}>
         <i className="ph ph-caret-left cr-ico" aria-hidden="true" />
       </button> : <p className="muted">Rank where you eat. Leave crumbs for your friends.</p>}
       <form onSubmit={submit} className="stack">
@@ -76,7 +77,7 @@ export function Login({ live }: { live?: boolean }) {
           {mode === 'login' ? 'Log in' : 'Sign up'}
         </button>
       </form>
-      <button type="button" className="btn link" onClick={() => { setError(''); setMode(mode === 'login' ? 'signup' : 'login'); }}>
+      <button type="button" className="btn link" disabled={busy} onClick={() => { setError(''); setMode(mode === 'login' ? 'signup' : 'login'); }}>
         {mode === 'login' ? 'New here? Sign up' : 'Have an account? Log in'}
       </button>
       {!live && <a className="btn link" href="/scooch/live">Open Scooch with my account</a>}

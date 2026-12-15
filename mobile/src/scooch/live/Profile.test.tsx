@@ -65,3 +65,12 @@ it('accepts an exact handle, detects duplicate follows and offers undo', async (
   expect(service.follow).toHaveBeenCalledWith('milo');
   expect(await screen.findByText('@milo')).toBeVisible();
 });
+
+it('retains the account destinations when ranking data fails', async () => {
+  service.getRankings.mockRejectedValueOnce(new Error('Offline'));
+  open();
+  await screen.findByText('Offline');
+  expect(screen.getByText('Your taste')).toHaveAttribute('href', '/me/taste');
+  expect(screen.getByText('Your year')).toHaveAttribute('href', '/wrapped');
+  expect(screen.getByText('Want to try')).toHaveAttribute('href', '/want');
+});

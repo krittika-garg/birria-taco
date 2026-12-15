@@ -102,16 +102,38 @@ body { background: #eee7dc; }
   .sc .cr-tabbar { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
-/* A masked blur separates scrolling text from the bar on WebKit. */
-.account-ui .sc:has(> .sc__bottom .cr-tabbar):not(:has(> .restaurant-map)) > .sc__fade {
-  height: calc(122px + env(safe-area-inset-bottom));
-  background: var(--bg); opacity: .97;
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-  mask-image: linear-gradient(transparent, black 39%);
+/* All five destinations share a header baseline, including compact screens. */
+.account-ui { --root-top: 56px; }
+@media (max-height: 740px) { .account-ui { --root-top: 36px; } }
+.account-ui .sc > main:has(> .sc__top) {
+  padding-top: max(var(--root-top), calc(env(safe-area-inset-top) + 8px));
+  padding-inline: 16px;
+}
+.account-ui .sc .sc__top > h1.cr-t-large {
+  font: 700 28px/34px var(--font-sans) !important;
+  min-height: var(--tap-min); align-self: stretch; display: flex; align-items: center;
+  margin-block: 0; overflow-wrap: anywhere;
+}
+.account-ui .sc__top :is(button,a) { min-height: var(--tap-min); }
+.account-ui .cr-list .cr-row-item:focus-visible {
+  outline: 2px solid var(--plate-blue); outline-offset: -3px; border-radius: 12px;
+}
+@media (pointer: coarse) {
+  .account-ui .cr-list .cr-row-item:focus-visible { outline-color: transparent; background: var(--plate-blue-soft); }
 }
 
+/* A masked blur separates scrolling text from the bar on WebKit. */
+.account-ui .sc:has(> .sc__bottom .cr-tabbar):not(:has(> .restaurant-map)) > .sc__fade {
+  height: calc(106px + env(safe-area-inset-bottom));
+  background: var(--bg); opacity: .97;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  mask-image: linear-gradient(transparent, black 28%);
+}
+
+.account-ui .cr-tabbar { --glass-select: color-mix(in srgb, var(--label) 11%, transparent); }
+.account-ui .cr-tabbar .cr-tab:not([aria-current],[data-over]) { color: color-mix(in srgb, var(--label) 84%, transparent); }
 /* Retain a hint of the food photography while shielding menu prices. */
-.account-ui .sc:has(> .activity-feed):has(> .sc__bottom .cr-tabbar) > .sc__fade { opacity: .88; }
+.account-ui .sc:has(> .activity-feed img):has(> .sc__bottom .cr-tabbar) > .sc__fade { opacity: .88; }
 .account-ui .sc:has(> .sc__bottom .cr-tabbar) > main:is(.screen,.sc__scroll) {
   padding-bottom: calc(112px + env(safe-area-inset-bottom));
   scroll-padding-bottom: calc(112px + env(safe-area-inset-bottom));
@@ -136,13 +158,48 @@ body { background: #eee7dc; }
   .account-ui :is(.post-confirm,.venue-panel)[open][inert]::backdrop { animation: panel-exit .18s ease-in forwards; }
 }
 @keyframes panel-enter { from { translate: 0 100%; } }
-.account-ui .venue-panel .cr-btn--danger { color: #a33326; }
-.account-ui .venue-panel button:focus-visible { outline: 2px solid var(--plate-blue); outline-offset: -2px; background: var(--plate-blue-soft); }
+/* One native action sheet for account, visit, venue and meal decisions. */
+.account-ui dialog:is(.venue-panel,.post-confirm) {
+  --destructive: #b3261e;
+  inset: auto 0 max(12px, env(safe-area-inset-bottom));
+  width: min(408px, calc(100% - 24px)); max-width: calc(100% - 24px);
+  margin: 0 auto; padding: 16px; border: 0; border-radius: 24px;
+  background: var(--bg); color: var(--label); text-align: center;
+}
+.account-ui [data-theme=dark] dialog:is(.venue-panel,.post-confirm) { --destructive: #ffa198; }
+.account-ui dialog:is(.venue-panel,.post-confirm)::backdrop { background: #0006; }
+.account-ui dialog:is(.venue-panel,.post-confirm) > h2 {
+  margin: 2px 0 8px; font: 600 17px/22px var(--font-sans); letter-spacing: -.4px; text-wrap: balance;
+}
+.account-ui .venue-panel .cr-col { flex-direction: column-reverse; gap: 0; }
+.account-ui .venue-panel .field { text-align: left; }
+.account-ui .venue-panel .cr-row button { flex: 1; }
+.account-ui .venue-panel .cr-btn, .account-ui .post-confirm > :is(button,a) {
+  display: flex; align-items: center; justify-content: center; min-height: 48px;
+  font: 600 17px/22px var(--font-sans); letter-spacing: -.4px;
+}
+.account-ui .post-confirm > :is(button,a) { width: 100%; border: none; border-radius: 24px; }
+.account-ui .venue-panel .cr-btn--danger, .account-ui .post-confirm > button:first-of-type { color: var(--destructive); }
+.account-ui .sc .venue-panel .cr-col > button.cr-btn:not(:first-child) { background: transparent; }
+.account-ui .venue-panel .cr-col > button:first-child, .account-ui .post-confirm > button:last-child {
+  margin-top: 8px; background: var(--fill-2);
+}
+.account-ui dialog:is(.venue-panel,.post-confirm) :is(a,button):focus-visible {
+  outline: 2px solid var(--plate-blue); outline-offset: -3px;
+}
+@media (pointer: coarse) {
+  .account-ui dialog:is(.venue-panel,.post-confirm) :is(a,button):focus-visible {
+    outline-color: transparent; background: var(--plate-blue-soft);
+  }
+}
 @keyframes panel-exit { to { opacity: 0; } }
 @keyframes panel-shade { from { opacity: 0; } }
 
 /* Preserve the initiating screen until its destination has a real cover. */
-.layer .sc > .nav-previous { z-index: 8; background-color: var(--bg); pointer-events: none; clip-path: inset(0); }
-.layer .sc > .nav-previous.behind-sheet { clip-path: none; scale: .945; transform-origin: 50% 0; top: 10px !important; border-radius: 24px; filter: brightness(.8); }
+.layer .sc > .nav-previous { z-index: 8; background-color: var(--bg); pointer-events: none; }
+.layer .sc > .nav-previous.behind-sheet { scale: .945; transform-origin: 50% 0; top: 10px !important; border-radius: 24px; filter: brightness(.8); }
 .layer .sc:has(.nav-previous.behind-sheet) { background: var(--label); }
 .layer .sc > .post-editor { z-index: 10; }
+
+/* Do not freeze a pending read into the inert scene behind a sheet. */
+.nav-previous.behind-sheet [role=status] { color: transparent; }

@@ -58,11 +58,13 @@ export function Comments({ children, startOpen, initial = [], save }: {
       onKeyDown={e => e.stopPropagation()}
       onClick={e => { if (e.target === e.currentTarget) sheet.current?.close(); }}>
       <div>
-        <header className="cr-sheet__head"><strong className="cr-t-headline">Comments</strong>
+        <header className="comment-heading">
           <button aria-label={save ? 'Close comments' : 'Close'} onClick={() => sheet.current?.close()}><i className="ph ph-x cr-ico" /></button>
+          <strong className="cr-t-headline">Comments</strong>
+          {save && <span className="cr-t-foot">On this device</span>}
         </header>
         <section className="cr-t-sub">
-          {opened && children}
+          {opened && <div className="comment-context">{children}</div>}
           <div aria-live="polite">
             {comments.map((text, i) => <p key={i}><b>You</b> {text}</p>)}
           </div>
@@ -89,7 +91,7 @@ export function Comments({ children, startOpen, initial = [], save }: {
             readOnly={busy} value={draft} onChange={e => setDraft(e.target.value)} />
           <button aria-label={save ? 'Add' : 'Post comment'} disabled={busy || !draft.trim()}><i className="ph-bold ph-arrow-up cr-ico" /></button>
         </form>
-        <small className="cr-t-foot">{save ? 'Comments stay on this device.' : 'Preview only. Comments stay on this screen.'}</small>
+        {!save && <small className="cr-t-foot">Preview only. Comments stay on this screen.</small>}
       </div>
     </dialog>
   </>;

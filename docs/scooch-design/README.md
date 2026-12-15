@@ -1,4 +1,4 @@
-# Scooch live design index · V3 integration
+# Scooch live design index · V4 integration
 
 Start with the task or search this page for the route, file, component or control. Routes are relative to `/scooch/live`. Source paths start at [mobile/src](../../mobile/src). The owner named in each row maintains the screen decisions. [Navigation](navigation.md) owns shared appearance, motion and interruption handling. The flow owner documents exceptions and what each action actually does.
 
@@ -8,8 +8,8 @@ Start with the task or search this page for the route, file, component or contro
 | --- | --- | --- |
 | V1 | **HOLD** after frame review | The reviewed frames showed a blank backdrop on post entry, the wrong background on meal creation, and competing text during a place transition. There is no distinct V1 Git snapshot. Earlier screenshots describe observations only. |
 | V2 | **HOLD** after independent review | Commit `faae27e` is the reproducible checkpoint. The review found that a tab detour dropped the selected map, a shared destination changed the highlighted tab, and some confirmations closed abruptly. |
-| V3 | **Integration in progress** | Restore context across detours, distinguish active-tab reselect from switching tabs, and verify interrupted movement, dismissal, focus and reduced motion. The scoped owner checks below still need independent review on the assembled build. |
-| V4 | Future visual review | Record the V3 commit and outcome. Review each screen's hierarchy, typography, imagery and composition. Keep failing frames and starting state. List changed components and pair before and after captures at matching sizes. Include the build, browser, fixture, motion setting, unresolved issues and reviewer. |
+| V3 | **V2 regression checks passed** | Commit `18eb7cf`. The integrated review verified origin-aware selection, retained map choice, dismissal and draft recovery. Visual review still found uneven header baselines, a clipped focus outline, mismatched confirmation sheets and a loading message behind the visit editor. |
+| V4 | **Visual review in progress** | Review the shared chrome and each screen under real, absent, delayed and failed data. Include narrow and standard sizes, initiation, an intermediate frame, settled state, interruption and return. Each owner lists the comparisons actually performed. The combined revision needs a separate check after integration. |
 
 ## Route and source inventory
 
@@ -17,14 +17,14 @@ Start with the task or search this page for the route, file, component or contro
 | --- | --- | --- | --- |
 | Enter or resume an invite, `/login` | [Account](account.md) | `screens/Login.tsx` Login, `scooch/Welcome.tsx` Welcome | Welcome, sign-in alternatives, credentials, error and return destination |
 | Route and protect account screens, `*` | [Navigation](navigation.md) | `App.tsx` App, AppRoutes, LoggedIn | Redirects, session boundary, fallback, basename |
-| Navigate and return | [Navigation](navigation.md) | `scooch/live/Tabs.tsx` Tabs, `scooch/TabBar.tsx` TabBar, `scooch/live/useNavigationMotion.ts` useNavigationMotion, pullSheet, dismissPanel | Lens, tab links, safe area, scroll, focus, push, pull and dismissal |
+| Navigate and return | [Navigation](navigation.md) | `scooch/live/Tabs.tsx` Tabs, `scooch/TabBar.tsx` TabBar, `scooch/live/useNavigationMotion.ts` useNavigationMotion, pullSheet, dismissPanel | Lens, tab links, safe area, scroll, focus, push, pull and dismissal. [Confirmation and header contract](navigation.md#v4-shared-interface) |
 | Open old links, `/:page`, `/following`, `/Plan` | [Navigation](navigation.md) | `scooch/live/LiveBoard.tsx` LiveBoard, `scooch/live/routes.ts`, `scooch/Slot.tsx` Bindings, Slot, LibrarySlot, `scooch/Scooch.tsx` Scooch, Layer, Catalogue | Alias resolution and explicit account slots. See board boundary below |
 | Shared visual identity | [Navigation](navigation.md) | `scooch/Brand.tsx` PartSvg, PartPath6, PartG, PartScoWmScooch, `components/Cookie.tsx` Cookie, CookieDot | Wordmark, illustration, decorative state |
 | Resolve data and media | [Navigation](navigation.md) | `scooch/live/Load.tsx` Load, `scooch/live/Photo.tsx` Photo, DemoPhoto | Pending, retry, missing image, development sources |
 | Read following activity, `/feed` | [Social](social.md) | `scooch/live/Feed.tsx` Feed, Prediction, Ranking, `scooch/ActivityPost.tsx` FeedHeader, ActivityPost, Comments | Header, plan and log entry, friend discovery, ranking, comments |
 | Review personal visits on Feed and You | [Social](social.md) | `scooch/live/DevicePostCard.tsx` DevicePostCard, MyVisits, Visits, PostPhoto | Visit, media, repeat visit, edit, delete, device storage |
 | Log or edit a visit, `/post` | [Social](social.md) | `scooch/live/PostComposer.tsx` PostComposer, Editor, `scooch/live/postStore.ts` | Venue, date, companions, photo, caption, visibility, discard |
-| Plan, invite or manage meals, `/groups`, `/groups?plan=1` | [Planning](planning.md) | `screens/Groups.tsx` Groups, Invite, StartGroup, `screens/GroupPlan.tsx` Calendar, Cover, Faces, MealCard, PlanMeal, Composer, Arrival | Meal card, date/time, place, participants, invite, submit. Includes shared Feed entry |
+| Plan, invite or manage meals, `/groups`, `/groups?plan=1` | [Planning](planning.md) | `screens/Groups.tsx` Groups, Invite, StartGroup, `screens/GroupPlan.tsx` Calendar, Cover, Faces, TableHeading, MealCard, PlanMeal, Composer, Arrival | Meal card, date/time, place, participants, invite, submit. Includes shared Feed entry |
 | Respond and decide, `/groups/:id`, `/join/:token` | [Planning](planning.md) | `screens/GroupDetail.tsx` GroupDetail, `screens/JoinGroup.tsx` JoinGroup | Room, invitation, votes, location, refresh and errors |
 | Search or add, `/search`, `/browse` | [Places](places.md) | `scooch/live/Places.tsx` Search, AccountSearch, Result, Thumbnail, ManualPlace, `screens/List.tsx` AddForm | Query, neighborhood, results, manual fallback |
 | Pick a location across flows | [Places](places.md) | `components/VenuePicker.tsx` VenuePicker, PickedVenue, `location/NeighborhoodPicker.tsx` NeighborhoodPicker | Suggestions, selection, change place and location permission |

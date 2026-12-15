@@ -22,16 +22,16 @@ export function RankSheet({ phase, busy, begin, answer, error }: Props) {
   return <>
     <div className="sc__stack" aria-hidden="true"><Photo id={place.venue_id} /></div>
     <main className="sc__sheet sc__sheet--large rank-sheet">
-      <div className="cr-sheet" aria-busy={busy}>
+      <div className="cr-sheet" aria-busy={busy} data-phase={phase.kind}>
         <header className="cr-sheet__head">
-          <span className="cr-t-headline cr-grow">{phase.kind === 'done' ? 'Rank saved' : place.name}</span>
           <button className="cr-icon-btn" aria-label="Close" onClick={() => state?.returnBack ? navigate(-1) : navigate('/list', { replace: true })}>
             <i className="ph-bold ph-x cr-ico" />
           </button>
+          <span className="cr-t-headline">{phase.kind === 'done' ? 'Rank saved' : phase.kind === 'compare' ? 'Compare visits' : place.name}</span>
         </header>
         {error && <p role="alert" className="error">{error}</p>}
         {phase.kind === 'bucket' && <>
-          <Photo id={place.venue_id} size={108} />
+          <div className="rank-image"><Photo id={place.venue_id} /></div>
           <h1 className="pa-serif cr-t-title2">How was it?</h1>
           <fieldset className="cr-col verdicts" aria-label="How was it?">
             {(Object.keys(labels) as Bucket[]).map(bucket =>
@@ -49,14 +49,13 @@ export function RankSheet({ phase, busy, begin, answer, error }: Props) {
             {[place, phase.other].map((r, i) =>
               <button key={r._id} className="cr-press" aria-pressed={phase.bitten === (i ? 'old' : 'new')} disabled={busy} onClick={() => answer(i ? 'worse' : 'better')}>
                 <span className="cr-photo"><Photo id={r.venue_id} /></span>
-                <span className="cr-scrim" />
-                <span className="hero-over"><b>{r.name}</b><small>{r.cuisine}</small></span>
+                <span className="duel-name"><b>{r.name}</b><small>{r.cuisine}</small></span>
               </button>)}
           </div>
           <button className="cr-btn cr-btn--lg" disabled={busy} onClick={() => answer('same')}>Too close to call</button>
         </>}
         {phase.kind === 'done' && <>
-          <Photo id={place.venue_id} size={140} />
+          <div className="rank-image"><Photo id={place.venue_id} /></div>
           <h1 className="pa-serif cr-t-title2 rk--moment" role="status">{place.name} lands at #{phase.position + 1}</h1>
           <div className="venue-actions">
             <Link replace to={post} state={{ returnBack: true }}><i className="ph ph-pencil-simple" />Write a post</Link>

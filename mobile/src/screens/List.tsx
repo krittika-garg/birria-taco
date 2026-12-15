@@ -112,11 +112,11 @@ export function AddForm({ onAdded, initial, live }: { live?: boolean; onAdded: (
   async function submit(event: FormEvent) {
     event.preventDefault();
     // Enter in the search box isn't a save.
-    if (saving || (!venue && !manual)) return;
+    if (saving || (!venue && (!manual || !name.trim() || !city.trim()))) return;
     setSaving(true);
     try {
       await addRestaurant(
-        venue ? { name: venue.name, city: 'New York', status, venueId: venue.id } : { name, city, cuisine, status },
+        venue ? { name: venue.name, city: 'New York', status, venueId: venue.id } : { name: name.trim(), city: city.trim(), cuisine: cuisine.trim(), status },
       );
       onAdded(status);
     } catch (err) {
@@ -130,30 +130,9 @@ export function AddForm({ onAdded, initial, live }: { live?: boolean; onAdded: (
     setManual(true);
   }
 
-  if (live) return <form className="cr-col" style={{ gap: 14 }} onSubmit={submit}>
-    <div className="cr-col" style={{ padding: '8px 16px 4px', alignItems: 'center', gap: 6 }}>
-      <span className="sz-moment" aria-hidden="true"><i className="ph ph-map-pin-simple-area" /></span>
-      <span className="cr-t-title3">Add a place to your list</span>
-    </div>
-    <label className="cr-field"><span className="cr-field__label">Name</span>
-      <input className="cr-field__input" required value={name} onChange={e => setName(e.target.value)} /></label>
-    <label className="cr-field"><span className="cr-field__label">City</span>
-      <input className="cr-field__input" required value={city} onChange={e => setCity(e.target.value)} /></label>
-    <div className="cr-field">
-      <span className="cr-field__label">Cuisine</span>
-      <div className="cr-chips">
-        {['Mexican', 'Street food', 'Other'].map(c => <button key={c} type="button" className="cr-chip cr-press"
-          aria-pressed={cuisine === c} onClick={() => setCuisine(cuisine === c ? '' : c)}>
-          <i className="ph-bold ph-check cr-ico--sm" aria-hidden="true" />{c}
-        </button>)}
-      </div>
-    </div>
-    <button className="cr-btn cr-press cr-btn--primary cr-btn--lg" disabled={saving}>Add place</button>
-    {error && <p role="alert">{error}</p>}
-  </form>;
-
   return (
-    <form className="card stack" onSubmit={submit}>
+    <form className="card stack manual-entry" onSubmit={submit}>
+      {live && <h1 className="cr-t-title3">Add a place</h1>}
       {venue ? (
         <PickedVenue venue={venue} onChange={() => setVenue(null)} />
       ) : !manual ? (
@@ -162,17 +141,17 @@ export function AddForm({ onAdded, initial, live }: { live?: boolean; onAdded: (
         <>
           <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
           <label className="field">City<input value={city} onChange={(e) => setCity(e.target.value)} required /></label>
-          <label className="field">Cuisine<input value={cuisine} onChange={(e) => setCuisine(e.target.value)} /></label>
+          <label className="field">Cuisine<input placeholder="Optional" value={cuisine} onChange={(e) => setCuisine(e.target.value)} /></label>
           {initial === undefined && <button type="button" className="btn link" onClick={() => setManual(false)}>Search instead</button>}
         </>
       )}
       {(venue || manual) && <fieldset className="segmented">
         <legend className="sr-only">Have you been?</legend>
-        <label><input type="radio" checked={status === 'visited'} onChange={() => setStatus('visited')} /> Been there</label>
-        <label><input type="radio" checked={status === 'want_to_try'} onChange={() => setStatus('want_to_try')} /> Want to try</label>
+        <label><input type="radio" name="visit-status" checked={status === 'visited'} onChange={() => setStatus('visited')} /> Been there</label>
+        <label><input type="radio" name="visit-status" checked={status === 'want_to_try'} onChange={() => setStatus('want_to_try')} /> Want to try</label>
       </fieldset>}
       {error && <p role="alert" className="error">{error}</p>}
-      {(venue || manual) && <button className="btn primary" disabled={saving}>Save</button>}
+      {(venue || manual) && <button className="btn primary" disabled={saving || (!venue && (!name.trim() || !city.trim()))}>{saving ? 'Saving…' : 'Save'}</button>}
     </form>
   );
 }

@@ -26,7 +26,7 @@ const reactions = { liked: 'would go back', fine: 'would try somewhere else', di
 // Returning from a plan should reopen the specific comparisons the diner was making.
 const comparisons = new WeakMap<Session, Set<string>>();
 
-function Ranking({ event: { restaurantId, user, bucket, rankedAt } }: { event: FeedEvent }) {
+function Ranking({ event: { restaurantId, user, bucket, rankedAt }, continuation }: { event: FeedEvent; continuation: boolean }) {
   const session = useAuth().session!;
   const key = user + ':' + restaurantId;
   const [open, setOpen] = useState<boolean | undefined>(() => comparisons.get(session)?.has(key) || undefined);
@@ -48,7 +48,7 @@ function Ranking({ event: { restaurantId, user, bucket, rankedAt } }: { event: F
     observer.observe(row.current!);
     return () => observer.disconnect();
   }, [visible]);
-  return <div ref={row} className="activity-entry">
+  return <div ref={row} className="activity-entry" data-continuation={continuation || undefined}>
     {visible && <Load read={() => getPrediction(restaurantId)}>{({ name, score, method }) =>
       <ActivityPost author={'@' + user} place={name} to={'/search?q=' + encodeURIComponent(name)}
         date={rankedAt} detail={reactions[bucket]}
@@ -90,12 +90,17 @@ export function Feed() {
       <div className="activity-bar"><h1 className="cr-t-title2">Following</h1>
         <Link to="/friends" state={friendsOrigin} aria-label="Find friends"><i className="ph ph-user-plus cr-ico" aria-hidden="true" /></Link>
       </div>
-      <Load read={getFeed}>{events => events.length ? events.map(event => <Ranking key={event.user + ':' + event.restaurantId} event={event} />) : <div className="activity-empty">
-      <span className="pc-seat">{PartSvg}</span>
-      <h1 className="cr-t-title2">No rankings yet</h1>
-      <p className="cr-t-sub">Follow friends to see where they eat.</p>
-      <Link className="cr-btn cr-press cr-btn--primary" to="/friends" state={friendsOrigin}>Find friends</Link>
-    </div>}</Load>
+      <Load read={getFeed}>{events => events.length ? events.map((event, i) => {
+        const previous = events[i - 1];
+        const continuation = previous?.user === event.user && previous.bucket === event.bucket
+          && new Date(previous.rankedAt).toDateString() === new Date(event.rankedAt).toDateString();
+        return <Ranking key={event.user + ':' + event.restaurantId} event={event} continuation={continuation} />;
+      }) : <div className="activity-empty">
+        <span className="pc-seat">{PartSvg}</span>
+        <h1 className="cr-t-title2">No rankings yet</h1>
+        <p className="cr-t-sub">Follow friends to see where they eat.</p>
+        <Link className="cr-btn cr-press cr-btn--primary" to="/friends" state={friendsOrigin}>Find friends</Link>
+      </div>}</Load>
     </section>
   </main>;
 }

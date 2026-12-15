@@ -6,8 +6,7 @@ import './placeMap.css';
 import { getVenue, searchVenues } from '../../api/endpoints';
 import { Load } from './Load';
 import { useAuth } from '../../auth/useAuth';
-import { Photo } from './Photo';
-import { library } from './Places';
+import { library, Thumbnail } from './Places';
 import { placeActions } from './placeActions';
 
 type Pin = {
@@ -72,7 +71,9 @@ function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
   });
   const [index, select] = useState(() => prior ? Math.max(0, pins.findIndex(p => (p.venue ?? p.saved) === prior.id)) : 0);
   const [failed, fail] = useState(false);
+  const [ready, setReady] = useState(false);
   const node = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ start: number; moved: boolean } | null>(null);
   const map = useRef<Map | null>(null);
   const markers = useRef<Marker[]>([]);
   const { name, venue, saved, rank, detail, want } = pins[index];
@@ -104,7 +105,7 @@ function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
     m.touchZoomRotate.disableRotation();
     if (!prior) fit(m, pins);
     const timeout = setTimeout(() => fail(true), 15000);
-    m.once('load', () => clearTimeout(timeout));
+    m.once('load', () => { clearTimeout(timeout); setReady(true); });
     m.on('error', () => fail(true));
     m.on('style.load', () => {
       for (const [layer, color] of [['water', '#bedde9'], ['park', '#cee4c9'], ['landuse_residential', '#f1ece3']]) {
@@ -169,10 +170,11 @@ function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
 
   if (failed) return <div className="map-error">
     <p role="alert">Map unavailable</p>
-    <button className="cr-btn" onClick={() => fail(false)}>Try again</button>
+    <button className="cr-btn" onClick={() => { setReady(false); fail(false); }}>Try again</button>
   </div>;
   return <>
-    <div className="map-canvas" ref={node} />
+    <div className="map-canvas" aria-busy={!ready} ref={node} />
+    {!ready && <span className="map-progress" role="status">Loading map…</span>}
     <div className="map-tools">
       <button className="map-fit" aria-label="Show all pins" onClick={() => map.current && fit(map.current, pins)}>
         <i className="ph ph-corners-out" /> {pins.length}
@@ -180,19 +182,45 @@ function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
       <button aria-label="Zoom in" onClick={() => map.current?.zoomIn()}><i className="ph ph-plus" /></button>
       <button aria-label="Zoom out" onClick={() => map.current?.zoomOut()}><i className="ph ph-minus" /></button>
     </div>
-    <section className="map-selection">
-      <Link aria-label={'Open ' + name} to={path} state={{ returnBack: true, tab, previewName: name }}>
-        <Photo id={venue} size={52} />
-        <span className="cr-col cr-grow" aria-live="polite">
+    <section className="map-selection" aria-label="Map selection">
+      <Link aria-label={'Open ' + name} to={path} state={{ returnBack: true, tab, previewName: name }}
+        draggable={false}
+        onPointerDown={e => {
+          drag.current = null;
+          if (!e.isPrimary || pins.length < 2 || e.button !== 0) return;
+          drag.current = { start: e.clientX, moved: false };
+          e.currentTarget.dataset.dragging = '';
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={e => {
+          if (!drag.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+          const dx = e.clientX - drag.current.start;
+          if (Math.abs(dx) > 8) drag.current.moved = true;
+          if (drag.current.moved) e.currentTarget.style.translate = Math.max(-60, Math.min(60, dx / 2)) + 'px';
+        }}
+        onPointerCancel={e => { drag.current = null; delete e.currentTarget.dataset.dragging; e.currentTarget.style.translate = ''; }}
+        onPointerUp={e => {
+          delete e.currentTarget.dataset.dragging;
+          if (!drag.current?.moved) return;
+          const dx = e.clientX - drag.current.start;
+          e.currentTarget.style.translate = '';
+          if (Math.abs(dx) >= 42) step(dx < 0 ? 1 : -1);
+        }}
+        onClick={e => { if (e.detail && drag.current?.moved) e.preventDefault(); drag.current = null; }}>
+        <Thumbnail id={venue} name={name} />
+        <span key={path} className="cr-col cr-grow" aria-live="polite">
           <b>{name}</b><span className="cr-t-foot cr-ellipsis">{(address && address.id === venue ? address.value : detail).split(',')[0]}</span>
         </span>
         {rank ? <span className="pa-serif">#{rank}</span> : want && <i className="ph-fill ph-bookmark-simple" />}
         <i className="ph ph-caret-right" />
       </Link>
       <div className="cr-row">
-        {pins.length > 1 && <button aria-label="Previous place" onClick={() => step(-1)}><i className="ph ph-caret-left" /></button>}
-        <Link className="cr-btn cr-btn--primary cr-grow" state={{ returnBack: true }} to={placeActions(name, venue, saved).plan}>Plan a meal</Link>
-        {pins.length > 1 && <button aria-label="Next place" onClick={() => step(1)}><i className="ph ph-caret-right" /></button>}
+        {pins.length > 1 && <>
+          <button aria-label="Previous place" onClick={() => step(-1)}><i className="ph ph-caret-left" /></button>
+          <span className="map-count">{index + 1} of {pins.length}</span>
+          <button aria-label="Next place" onClick={() => step(1)}><i className="ph ph-caret-right" /></button>
+        </>}
+        <Link className="cr-btn cr-grow" state={{ returnBack: true }} to={placeActions(name, venue, saved).plan}>Plan a meal</Link>
       </div>
     </section>
   </>;

@@ -188,8 +188,8 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
               <button disabled={busy} onClick={() => { patch({ photos: post.photos.filter((_, j) => j !== i) }); setError(''); }}
                 aria-label={'Remove photo ' + (i + 1)}><i className="ph-bold ph-x" /></button>
             </div>)}
-            {post.photos.length < 6 && <button onClick={() => file.current?.click()} disabled={busy}>
-              <i className="ph ph-camera" />{busy ? 'Preparing…' : 'Add photos'}
+            {post.photos.length < 6 && <button aria-label={busy ? 'Preparing…' : 'Add photos'} onClick={() => file.current?.click()} disabled={busy}>
+              <i className="ph ph-camera" />{!post.photos.length && (busy ? 'Preparing…' : 'Add photos')}
             </button>}
             <input hidden ref={file} type="file" accept="image/*" multiple onChange={e => {
               const files = Array.from(e.target.files ?? []);
@@ -214,6 +214,7 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
               if (dish.trim()) patch({ dishes });
               setDish('');
             }}>
+              <i className="ph ph-plus" aria-hidden="true" />
               <input value={dish} onChange={e => setDish(e.target.value)} maxLength={100} aria-label="Dish name" placeholder="Add a dish" />
               <button disabled={!dish.trim()}>Add</button>
             </form>
@@ -222,7 +223,12 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
         </Load>
         <div className="post-fields">
           <label><i className="ph ph-calendar-blank" />When
-            <input type="date" aria-label="Visit date" aria-invalid={invalidDate} max={today()} value={post.date} onChange={e => patch({ date: e.target.value })} />
+            <span className="post-date">
+              <time dateTime={post.date}>{post.date ? new Date(post.date + 'T12:00:00').toLocaleDateString(undefined,
+                { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'Choose a date'}</time>
+              <input type="date" aria-label="Visit date" aria-invalid={invalidDate} max={today()} value={post.date}
+                onChange={e => patch({ date: e.target.value })} />
+            </span>
           </label>
           <label><i className="ph ph-users" />With
             <input aria-label="With whom" list="companions" placeholder="Add names" maxLength={180} value={post.companions}

@@ -10,7 +10,7 @@ import { NeighborhoodPicker } from '../location/NeighborhoodPicker';
 import { enableHint, usePosition } from '../location/usePosition';
 import { msLeft, timeLeft } from './groupTime';
 import { Invite } from './Groups';
-import { Arrival, Calendar, Cover, Faces, defaultCover, forget, mealTitle, plans, remember, tableName, whenLabel } from './GroupPlan';
+import { Arrival, Calendar, Cover, Faces, defaultCover, forget, mealTitle, plans, remember, TableHeading, whenLabel } from './GroupPlan';
 import { dismissPanel } from '../scooch/live/useNavigationMotion';
 import { Load } from '../scooch/live/Load';
 import { Photo } from '../scooch/live/Photo';
@@ -262,14 +262,17 @@ export function GroupDetail() {
     }
   }
 
+  const back = <Link to="/groups" className="meal-back"><i className="ph-bold ph-caret-left" aria-hidden="true" />Meals</Link>;
   if (load.state === 'loading') {
-    return <main className="screen"><p className="muted">Loading the group…</p></main>;
+    return <main className="screen meal-room">{back}<p className="meal-loading" aria-live="polite">Loading the group…</p></main>;
   }
 
   if (load.state === 'error') {
     return (
-      <main className="screen">
-        <p role="alert" className="error">{load.message}</p>
+      <main className="screen meal-room">
+        {back}
+        <div className="meal-retry">
+        <p role="alert">{load.message}</p>
         <button
           type="button"
           className="btn small"
@@ -280,6 +283,7 @@ export function GroupDetail() {
         >
           Retry
         </button>
+        </div>
       </main>
     );
   }
@@ -301,7 +305,6 @@ export function GroupDetail() {
 
   const isHost = group.host === session?.username;
   const cards = cardsFrom(places, votes);
-  const title = plan ? mealTitle(plan) : tableName(group, user);
   const leader = votes.tally[0] && votes.tally[0].votes > (votes.tally[1]?.votes ?? 0) ? votes.tally[0] : null;
   const sharedHere = share !== null && share.where === where;
   const pending = plan?.guests.filter(name => !group.members.includes(name));
@@ -314,39 +317,45 @@ export function GroupDetail() {
   return (
     <main className="screen meal-room" ref={room} data-cover={plan?.cover ?? defaultCover(id)}>
       <header className="row">
-        <Link to="/groups" className="meal-back"><i className="ph-bold ph-caret-left" aria-hidden="true" />Meals</Link>
+        {back}
         {!decision && <span className="muted countdown"><i className="ph ph-clock" aria-hidden="true" /> Vote ends in {timeLeft(left)}</span>}
       </header>
 
-      <div className="meal-cover" key={decision?.mealId ?? 'active'}>
-        <Cover index={plan?.cover ?? defaultCover(id)} venue={decision?.restaurantId ?? (!plan?.cover ? pin?.venue : undefined)} />
-        {decision && <div role="status"><span>The group picked</span><strong>{decision.name}</strong></div>}
-      </div>
-      <section className="meal-heading stack tight">
-        <h1 className="display">{title}{!plan && <small> · {id.slice(-5).toUpperCase()}</small>}</h1>
-        {plan && !decision && !isHost && <Calendar plan={plan} />}
-        {plan && <time dateTime={plan.when}>{whenLabel(plan.when)}</time>}
-        {state?.storageFailed && <p role="alert">Couldn’t save meal details on this device.</p>}
+      <section className={decision ? 'meal-result' : 'meal-summary'}>
+        <div className="meal-cover" key={decision?.mealId ?? 'active'}>
+          <Cover index={plan?.cover ?? defaultCover(id)} venue={decision?.restaurantId ?? (!plan?.cover ? pin?.venue : undefined)} />
+        </div>
+        <div className="meal-heading">
+          {decision && <div role="status" className="meal-choice"><span>The group picked</span><strong>{decision.name}</strong></div>}
+          {plan ? <>
+            <h1 className="display">{mealTitle(plan)}</h1>
+            <time dateTime={plan.when}>{whenLabel(plan.when)}</time>
+          </> : <TableHeading group={group} user={user} />}
+          {state?.storageFailed && <p role="alert">Couldn’t save meal details on this device.</p>}
+        </div>
       </section>
 
       {decision ? <Arrival name={decision.name} plan={plan && { ...plan, winner: decision.name }} /> : <>
-        {isHost && <div className="meal-actions">
-          <Invite compact plan={plan} group={group} />
-          {plan && <Calendar plan={plan} />}
-        </div>}
         {pin?.name && <div className="meal-pin">
           <i className="ph ph-map-pin" aria-hidden="true" />
           {venuePath ? <Link to={venuePath} state={{ returnBack: true, tab: 'groups' }}>Suggested · {pin.name} <i className="ph ph-caret-right" /></Link> :
             <span>Suggested · {pin.name}</span>}
           {votePin && <button className="btn" disabled={busy} aria-label={'Vote for ' + pin.name} onClick={() => castVote(votePin)}>Vote</button>}
         </div>}
+        {isHost && <div className="meal-actions">
+          <Invite compact plan={plan} group={group} />
+          {plan && <Calendar plan={plan} />}
+        </div>}
       </>}
 
+      <div className="meal-guests">
       <details className="meal-people">
         <summary><Faces names={group.members} /><span>{isHost ? 'You’re hosting' : 'Hosted by @' + group.host}</span>
           <i className="ph ph-caret-down" aria-hidden="true" /></summary>
         <strong>Joined</strong><p>{group.members.join(', ')}</p>
       </details>
+      {!isHost && plan && !decision && <Calendar plan={plan} />}
+      </div>
       {!!pending?.length && !decision && <p className="meal-pending">Your checklist · {pending.map(n => '@' + n).join(', ')}</p>}
 
       {actionError && !decision && <p role="alert" className="error">{actionError}</p>}
@@ -370,17 +379,17 @@ export function GroupDetail() {
               return <li key={c.restaurantId}>
                 <button className={mine ? 'vote chosen' : 'vote'} aria-pressed={mine} disabled={busy}
                   onClick={() => readyToPick ? choose(c.restaurantId) : !mine && castVote(c.restaurantId)}>
-                  <Photo id={c.restaurantId} size={52} food />
+                  <Photo id={c.restaurantId} size={48} food />
                   <span className="stack tight">
                     <strong>{c.name}</strong>
                     <span className="muted small">
                       {c.cuisine}
                       {c.minutes !== undefined && <span aria-label={c.minutes + ' min average trip'}>{c.cuisine && ' · '}{c.minutes} min</span>}
-                      {(votes.myVote || isHost) && <span aria-label={c.votes + (c.votes === 1 ? ' vote' : ' votes')}>
-                        {(c.cuisine || c.minutes !== undefined) && ' · '}{c.votes} {c.votes === 1 ? 'vote' : 'votes'}
-                      </span>}
                     </span>
                   </span>
+                  {(votes.myVote || isHost) && <span className="meal-count" aria-label={c.votes + (c.votes === 1 ? ' vote' : ' votes')}>
+                    {c.votes} {c.votes === 1 ? 'vote' : 'votes'}
+                  </span>}
                   <i aria-hidden="true" className={mine ? 'ph-fill ph-check-circle' : 'meal-unselected'} />
                 </button>
               </li>;
@@ -401,13 +410,15 @@ export function GroupDetail() {
           {places.radiusKm < 10 && <button className="btn primary" disabled={busy} onClick={widen}>Search within 10 km</button>}
         </>}
         {!readyToPick && <>
-          <button className="btn" aria-expanded={manualVote} onClick={() => showSaved(!manualVote)}>Vote from Lists</button>
+          <button className="meal-more" aria-expanded={manualVote} onClick={() => showSaved(!manualVote)}>
+            <i className="ph ph-bookmark-simple" />Vote from Lists<i className="ph ph-caret-down" />
+          </button>
           {manualVote && <Load read={listRestaurants}>{rows => rows.length ? rows.map(r =>
             <button className="btn" disabled={busy} key={r._id} onClick={() => castVote(r._id)}>{r.name}</button>) :
             <Link className="btn primary" to="/search">Find a place</Link>}</Load>}
-          <section className="stack" aria-label="Your location">
+          <section className="meal-location-tools" aria-label="Your location">
             {!cards.length && !places && <h2 className="display small">Find a meeting point</h2>}
-            <button className="btn" disabled={wantShare && status !== 'needs-pick'} onClick={() => {
+            <button className="meal-more" disabled={wantShare && status !== 'needs-pick'} onClick={() => {
               setManual(false);
               setWantShare(true);
               setShare(null);
@@ -416,7 +427,7 @@ export function GroupDetail() {
               <i className="ph ph-navigation-arrow" aria-hidden="true" />
               {wantShare && status !== 'needs-pick' ? 'Sharing…' : 'Share my location'}
             </button>
-            {!manual && !wantShare && <button className="btn link" onClick={() => setManual(true)}>Choose a neighborhood</button>}
+            {!manual && !wantShare && <button className="meal-more" onClick={() => setManual(true)}><i className="ph ph-map-pin" />Choose a neighborhood</button>}
             {manual && !wantShare && <NeighborhoodPicker label="Share a neighborhood" onPick={n => {
               setWantShare(true);
               setManual(false);
@@ -431,7 +442,7 @@ export function GroupDetail() {
           </section>
         </>}
         {!isHost && <>
-          <button className="btn link" ref={leaveTrigger} disabled={busy} onClick={() => leavePrompt.current?.showModal()}>Leave group</button>
+          <button className="btn link" ref={leaveTrigger} aria-haspopup="dialog" disabled={busy} onClick={() => leavePrompt.current?.showModal()}>Leave group</button>
           <dialog ref={leavePrompt} className="venue-panel" aria-labelledby="leave-title" closedby={busy ? 'none' : 'any'}
             onCancel={event => { event.preventDefault(); if (!busy) dismissPanel(event.currentTarget); }}
             onClick={event => { if (!busy && event.target === event.currentTarget) dismissPanel(event.currentTarget); }}

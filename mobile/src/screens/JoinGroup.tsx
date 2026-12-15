@@ -30,16 +30,16 @@ export function JoinGroup() {
   }
 
   return <main className="screen meal-join" data-cover={invite?.cover}>
-    <span className="muted">Meal invitation</span>
+    <span className="meal-kicker">Meal invitation</span>
     <div className="meal-cover"><Cover index={invite?.cover ?? 0} venue={!invite?.cover ? invite?.pin.venue : undefined} /></div>
     <h1 className="display">{invite ? mealTitle(invite) : 'You’re invited'}</h1>
-    {invite && <time dateTime={invite.when}>{whenLabel(invite.when)}</time>}
-    {invite?.pin.name && <span>Suggested · {invite.pin.name}</span>}
+    {invite && <time dateTime={invite.when}><i className="ph ph-calendar-blank" />{whenLabel(invite.when)}</time>}
+    {invite?.pin.name && <span className="meal-proposal"><i className="ph ph-map-pin" />Suggested · {invite.pin.name}</span>}
     {expired ? <>
       <p role="alert">This invite has expired</p>
       <Link className="btn primary" to="/groups">See your groups</Link>
     </> : <>
-      <p className="muted">Joining as @{user}</p>
+      <p className="meal-account">Joining as @{user}</p>
       {error && <p role="alert" className="error">{error}</p>}
       <button type="button" className="btn primary" disabled={busy} onClick={join}>
         {busy ? 'Joining…' : error ? 'Retry' : 'Join meal'}

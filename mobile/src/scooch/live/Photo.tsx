@@ -33,7 +33,7 @@ function DemoPhoto({ id, dish, food, size, children }: Props) {
   if (!photo || photo[0] === failed) return null;
   const image = <img src={photo[0]} referrerPolicy="no-referrer" onError={() => fail(photo[0])}
     alt={key === 'cover' ? 'Restaurant' : key} loading="lazy" title={new URL(photo[1]).hostname}
-    style={size ? { width: size, height: size, objectFit: 'cover', borderRadius: dish ? 12 : '50%' } : undefined} />;
+    style={size ? { width: size, height: size, objectFit: 'cover', borderRadius: size <= 64 ? 12 : '50%' } : undefined} />;
   return dish ? <a href={photo[1]} target="_blank" rel="noreferrer" style={{ display: 'flex' }}>{image}</a> : image;
 }
 

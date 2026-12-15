@@ -3,7 +3,7 @@ import { Link, useHref } from 'react-router-dom';
 import { createGroup, listGroups, type Group } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import { msLeft, timeLeft } from './groupTime';
-import { MealCard, PlanMeal, invitePreview, plans, type Plan } from './GroupPlan';
+import { Cover, MealCard, PlanMeal, invitePreview, plans, tableLabels, type Plan } from './GroupPlan';
 import './Groups.css';
 export { PlanMeal } from './GroupPlan';
 
@@ -19,6 +19,7 @@ export function Groups({ live }: { live?: boolean }) {
   const { session } = useAuth();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [openedAt] = useState(Date.now);
   const [created, setCreated] = useState<Group | null>(null);
 
   useEffect(() => {
@@ -38,26 +39,38 @@ export function Groups({ live }: { live?: boolean }) {
 
   if (live) {
     const user = session!.username;
-    const local = plans(user);
-    const groupIds = new Set(load.state === 'ready' ? load.groups.map(g => g.id) : []);
-    const past = local.filter(p => !groupIds.has(p.id)).sort((a, b) => a.when.localeCompare(b.when));
-    const empty = load.state === 'ready' && !load.groups.length && !past.length;
+    const local = plans(user).sort((a, b) => Date.parse(a.when) - Date.parse(b.when));
+    const labels = tableLabels(user);
+    const groups = load.state === 'ready' ? load.groups : [];
+    const groupIds = new Set(groups.map(g => g.id));
+    const byId = new Map(local.map(p => [p.id, p]));
+    const now = load.state === 'ready' ? load.now : openedAt;
+    const next = local.find(p => Date.parse(p.when) > now);
+    const offline = local.filter(p => !groupIds.has(p.id) && p !== next);
+    const empty = load.state === 'ready' && !groups.length && !local.length;
     return <main className="sc__scroll meal-plans">
       <header className="sc__top">
         <h1 className="cr-t-large">Meals</h1>
-        {empty && <section className="meal-start">
-          <img alt="Shared plates at dinner" src="/scooch/friends-overhead.jpg" />
-          <h2>Who’s coming to dinner?</h2>
-        </section>}
         <PlanMeal />
       </header>
-      {load.state === 'loading' && <p role="status">Loading meals…</p>}
-      {load.state === 'error' && <><p role="alert">{load.message}</p><button className="cr-btn" onClick={retry}>Retry</button></>}
-      {load.state === 'ready' && load.groups.map(group =>
-        <MealCard key={group.id} group={group} user={user} plan={local.find(p => p.id === group.id)} />)}
-      {load.state !== 'loading' && past.length > 0 && <>
-        <h2 className="cr-t-title2">On this device</h2>
-        {past.map(plan => <MealCard key={plan.id} plan={plan} user={user} />)}
+      {empty && <section className="meal-start">
+        <div className="meal-montage" aria-hidden="true">
+          <div className="meal-cover"><Cover index={1} /></div>
+          <img alt="" src="/scooch/friends-overhead.jpg" />
+          <div className="meal-cover"><Cover index={0} /></div>
+        </div>
+        <h2>Who’s coming to dinner?</h2>
+      </section>}
+      {load.state === 'loading' && <p className="meal-loading" role="status">Loading meals…</p>}
+      {load.state === 'error' && <div className="meal-retry"><p role="alert">{load.message}</p>
+        <button className="cr-btn" onClick={retry}>Retry</button></div>}
+      {!groups.length && next && <h2 className="cr-t-title2">On this device</h2>}
+      {next && <MealCard plan={next} group={groups.find(g => g.id === next.id)} user={user} featured privatePlan={groups.length > 0 && !groupIds.has(next.id)} />}
+      {groups.filter(group => group.id !== next?.id).map(group =>
+        <MealCard key={group.id} group={group} user={user} label={labels[group.id]?.title} plan={byId.get(group.id)} />)}
+      {offline.length > 0 && <>
+        {(groups.length > 0 || !next) && <h2 className="cr-t-title2">On this device</h2>}
+        {offline.map(plan => <MealCard key={plan.id} plan={plan} user={user} />)}
       </>}
     </main>;
   }

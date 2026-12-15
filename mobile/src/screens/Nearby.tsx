@@ -61,14 +61,14 @@ export function Nearby({ live }: { live?: boolean }) {
   return (
     <main className="screen nearby">
       {live ? <NearbyHeader /> : <h1 className="display">Nearby</h1>}
-      <p className="muted">Notes from people you follow, left within 150 m of you.</p>
+      {(here || !live) && <p className="muted">Notes from people you follow, left within 150 m of you.</p>}
 
       <section className="stack" aria-labelledby="nearby-notes-title">
         {here ? (
           <NotesHere where={here} />
         ) : position.status === 'unavailable' || position.status === 'needs-pick' ? (
-          <div className="stack">
-            <h2 id="nearby-notes-title" className="display small">Nearby needs your location</h2>
+          <div className={live ? 'stack nearby-access' : 'stack'}>
+            <h2 id="nearby-notes-title" className="display small">{live ? 'Read notes near you' : 'Nearby needs your location'}</h2>
             <p className="muted">{enableHint(position.problem)}</p>
             <button className="btn" onClick={position.locate}>Try again</button>
           </div>
@@ -326,7 +326,7 @@ function LeaveNote({ here }: { here: LatLon | null }) {
 
           <label className="field nearby-field">
             Your note
-            <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} />
+            <textarea placeholder="What should friends try?" value={text} onChange={(e) => setText(e.target.value)} rows={4} />
           </label>
           <span className={over ? 'small nearby-counter over' : 'small nearby-counter'} aria-live="polite">
             {text.length} / {MAX_NOTE_LENGTH}

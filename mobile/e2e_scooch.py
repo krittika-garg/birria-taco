@@ -199,10 +199,11 @@ def journey(page, origin):
             break
     tap('See my result')
     tap('Done')
-    current = layout(list(lists))
+    lists.pop('.pa-seg')
+    current = layout([*lists, '.list-switch'])
     # Live filters now use the full column and a 44px touch target.
     lists['.ql-search']['height'] = 44
-    lists['.pa-seg'] = {**lists['.ql-search'], 'y': 176}
+    lists['.list-switch'] = {**lists['.ql-search'], 'y': 172, 'height': 45}
     assert current == lists, (current, lists)
 
     def shot(path, board):
@@ -426,8 +427,8 @@ def journey(page, origin):
     tap('You')
     tap('Settings')
     tap('Your year')
-    expect(page.get_by_text('This year you added')).to_be_visible()
-    tap('Close')
+    expect(page.get_by_role('heading', name='0 places')).to_be_visible()
+    page.get_by_role('link', name='Close').click()
     expect(page).to_have_url(origin + '/scooch/live/settings')
     tap('Sign out on every device')
     page.get_by_role('dialog').get_by_role('button', name='Sign out').click()

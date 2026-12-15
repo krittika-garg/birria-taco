@@ -194,7 +194,10 @@ describe('Nearby notes', () => {
     await screen.findByText('No notes here. Leave the first one.');
 
     await advance(30_000);
-    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+    const refresh = screen.getByRole('button', { name: 'Refresh' });
+    await user.click(refresh);
+    await advance(0); // Let the request settle and install the replacement timer.
+    expect(refresh).toBeEnabled();
     expect(mocked.nearbyNotes).toHaveBeenCalledTimes(2);
 
     await advance(59_000);

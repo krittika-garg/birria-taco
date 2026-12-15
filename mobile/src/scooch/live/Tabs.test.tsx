@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { parsePath, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { Tabs } from './Tabs';
+import { dismissPanel } from './useNavigationMotion';
 
 function Location() {
   const { pathname, search, state } = useLocation();
@@ -33,4 +34,20 @@ it('keeps a filtered map across tabs and leaves the map on explicit reselect', a
   expect(screen.getByRole('main')).toHaveTextContent('/want?q=Cafe&map=1 map1');
   await user.click(lists);
   expect(screen.getByRole('main')).toHaveTextContent(/^\/want\?q=Cafe$/);
+});
+
+it('holds the confirmation until its exit finishes and ignores repeated dismissals', () => {
+  const panel = document.createElement('dialog');
+  panel.open = true;
+  const animation = { onfinish: () => {} };
+  const animate = vi.fn().mockReturnValue(animation);
+  Object.assign(panel, { animate, close: vi.fn() });
+  dismissPanel(panel);
+  dismissPanel(panel);
+  expect(panel.inert).toBe(true);
+  expect(animate).toHaveBeenCalledTimes(1);
+  expect(panel.close).not.toHaveBeenCalled();
+  animation.onfinish();
+  expect(panel.inert).toBe(false);
+  expect(panel.close).toHaveBeenCalledTimes(1);
 });

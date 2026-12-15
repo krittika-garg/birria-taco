@@ -35,6 +35,9 @@ export function remember(user: string, plan: Plan) {
 export function forget(user: string, id: string) {
   try {
     localStorage.setItem(key(user), JSON.stringify(plans(user).filter(p => p.id !== id)));
+    const rows = tableLabels(user);
+    delete rows[id];
+    localStorage.setItem('scooch.tables.' + user, JSON.stringify(rows));
   } catch { /* Leaving the server group still succeeded. */ }
 }
 
@@ -70,6 +73,50 @@ export function tableName(group: Group, user: string) {
   return others.length ? 'With ' + others.join(', ') : 'Your table';
 }
 
+// A room opened without an invitation has no schedule or shared name.
+// Keep an optional label private, separate from shareable meal metadata.
+type TableLabels = Record<string, { title: string; closes: string }>;
+export function tableLabels(user: string): TableLabels {
+  try {
+    const rows: TableLabels = JSON.parse(localStorage.getItem('scooch.tables.' + user) ?? '{}');
+    return Object.fromEntries(Object.entries(rows).filter(([, row]) =>
+      typeof row?.title === 'string' && Date.parse(row.closes) > Date.now()));
+  } catch { return {}; }
+}
+
+export function TableHeading({ group, user }: { group: Group; user: string }) {
+  const [name, setName] = useState(() => tableLabels(user)[group.id]?.title ?? '');
+  const [editing, edit] = useState(false);
+  const [error, fail] = useState(false);
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const title = String(new FormData(event.currentTarget).get('title') ?? '').trim();
+    try {
+      const rows = tableLabels(user);
+      if (title) rows[group.id] = { title, closes: group.expiresAt };
+      else delete rows[group.id];
+      localStorage.setItem('scooch.tables.' + user, JSON.stringify(rows));
+      setName(title);
+      edit(false);
+    } catch { fail(true); }
+  }
+  return editing ? <form className="meal-rename" onSubmit={save}>
+    <label>Table name on this device
+      <input autoFocus name="title" defaultValue={name} placeholder={tableName(group, user)} maxLength={60} />
+    </label>
+    {error && <p role="alert">Couldn’t save this name.</p>}
+    <div className="meal-actions">
+      <button type="button" className="btn" onClick={() => edit(false)}>Cancel</button>
+      <button className="btn primary">Save</button>
+    </div>
+  </form> : <>
+    <h1 className="display">{name || tableName(group, user)}</h1>
+    <button className="meal-edit" onClick={() => { fail(false); edit(true); }}>
+      {group.id.slice(-5).toUpperCase()} <i className="ph ph-pencil-simple" />{name ? 'Edit name' : 'Add name'}
+    </button>
+  </>;
+}
+
 export function Calendar({ plan }: { plan: Plan }) {
   const date = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const escape = (s: string) => s.replace(/[\r\n]+/g, ' ').replace(/[\\,;]/g, '\\$&');
@@ -94,9 +141,33 @@ export function Cover({ index, venue }: { index: number; venue?: string }) {
         <circle cx="100" cy="100" r="62" fill="#fff7dc" stroke="#fff7dc" />
         <circle cx="100" cy="100" r="57" strokeDasharray="1 4" strokeWidth="3" />
         <circle cx="100" cy="100" r="48" strokeWidth="1.5" />
-        <path fill="#ea4f31" stroke="#712b20" strokeWidth="2" d="M100 80c27-14 41 18 24 37-10 13-38 16-48-1-12-21 3-45 24-36Z" />
+        {index === 0 && <g>
+          <path fill="#ea4f31" stroke="#712b20" strokeWidth="2" d="M100 80c27-14 41 18 24 37-10 13-38 16-48-1-12-21 3-45 24-36Z" />
         <path fill="#286045" stroke="#286045" d="M100 80q-5-9 1-16l4 1q-5 7-1 14l15-2-12 6 8 5-14-3-6 8 1-9-14-3Z" />
         <path d="M80 100q0-8 6-11" stroke="#ffb686" strokeWidth="4" />
+        </g>}
+        {index === 1 && <g stroke="#9a5417" strokeWidth="2">
+          <path fill="#ffbe24" d="M72 117C63 91 100 61 122 78L129 77Q136 77 132 85C139 110 104 140 80 126Q65 133 72 117Z" />
+          <path d="M82 98Q88 87 99 86" stroke="#fff2a3" strokeWidth="5" />
+          <path d="M118 75Q99 53 85 66Q101 80 118 75Z" fill="#286045" stroke="#286045" />
+        </g>}
+        {index === 2 && <g stroke="#8b4719" strokeWidth="2">
+          <path fill="#fffaf1" d="M67 101C64 73 98 75 105 69S143 87 132 112S103 129 89 132Q68 136 67 101Z" />
+          <circle cx="101" cy="100" r="19" fill="#ffa71a" />
+          <path d="M91 96Q93 91 98 90" stroke="white" strokeWidth="4" />
+        </g>}
+        {index === 3 && <g stroke="#264e32" strokeWidth="3">
+          <path d="M70 126L131 70" stroke="#9c6227" />
+          <ellipse cx="89" cy="110" rx="19" ry="13" fill="#80a936" transform="rotate(-30 89 110)" />
+          <ellipse cx="112" cy="88" rx="19" ry="13" fill="#bbc834" transform="rotate(-30 112 88)" />
+          <circle cx="123" cy="82" r="5" fill="#dc341c" />
+        </g>}
+        {index === 4 && <g strokeWidth="3">
+          <path d="M77 100Q110 81 112 65Q112 88 121 109M111 69Q89 55 82 68Q92 79 111 69" fill="none" stroke="#26603a" />
+          <circle cx="81" cy="109" r="17" fill="#db3d4a" />
+          <circle cx="119" cy="116" r="16" fill="#bd1d27" />
+          <path d="M72 109L76 104M110 115L114 110" stroke="#ffc7ab" />
+        </g>}
         <path d="M17 53v24q6 14 12 0V53m-6 0v95m152 0V53q-12 7-10 51h10" stroke="#fff7dc" strokeWidth="5" />
       </g>
     </svg>
@@ -110,26 +181,31 @@ export function Faces({ names }: { names: string[] }) {
   </span>;
 }
 
-export function MealCard({ group, plan, user }: { group?: Group; plan?: Plan; user: string }) {
-  const others = group?.members.filter(m => m !== user) ?? [];
-  const hosting = group?.host === user;
-  const title = plan ? mealTitle(plan) : others.length ? 'With ' + others.join(', ') : 'Your table';
+export function MealCard({ group, plan, user, label, featured, privatePlan }: { privatePlan?: boolean; label?: string; group?: Group; plan?: Plan; user: string; featured?: boolean }) {
+  const name = plan ? mealTitle(plan) : label;
+  const title = name || (group && tableName(group, user));
   const place = plan?.winner || plan?.pin.name;
-  const status = !group ? '' : hosting ? 'Hosting' : 'Hosted by @' + group.host;
   const content = <>
     <div className="meal-cover">
-      <Cover index={plan?.cover ?? defaultCover(group?.id)} venue={!plan?.cover && (!plan?.winner || plan.winner === plan.pin.name) ? plan?.pin.venue : undefined} />
+      <Cover index={plan?.cover ?? defaultCover(group?.id)}
+        venue={!plan?.cover && (!plan?.winner || plan.winner === plan.pin.name) ? plan?.pin.venue : undefined} />
     </div>
     <div className="meal-foot">
-      {group && <span className="meal-host"><Faces names={group.members} />{status}</span>}
-      <strong>{title}{group && !plan && <small> · {group.id.slice(-5).toUpperCase()}</small>}</strong>
-      {plan ? <time dateTime={plan.when}>{whenLabel(plan.when)}</time> :
-        group && <span>Voting ends {new Date(group.expiresAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span>}
+      {plan && <time dateTime={plan.when}>{whenLabel(plan.when)}</time>}
+      <strong>{title}</strong>
       {place && <span>{!plan?.winner && 'Suggested · '}{place}</span>}
+      {privatePlan && <span>On this device</span>}
+      {group && <span className="meal-host">
+        {group.members.length > 1 && <Faces names={group.members} />}
+        {group.host === user ? 'Hosting' : 'Hosted by @' + group.host}
+        {!name && group.members.length === 1 && <small>{group.id.slice(-5).toUpperCase()}</small>}
+      </span>}
+      {group && !plan?.winner && <span>Open until {new Date(group.expiresAt).toLocaleTimeString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</span>}
     </div>
   </>;
-  return group ? <Link className="meal-tile cr-press" to={'/groups/' + group.id}>{content}</Link> :
-    <article className="meal-tile">{content}{plan && <Arrival plan={plan} name={place ?? ''} />}</article>;
+  const style = featured ? 'meal-tile meal-next' : 'meal-tile';
+  return group ? <Link className={style + ' cr-press'} to={'/groups/' + group.id}>{content}</Link> :
+    <article className={style}>{content}{plan && <Arrival plan={plan} name={place ?? ''} />}</article>;
 }
 
 export function PlanMeal({ className }: { className?: string }) {
@@ -248,17 +324,17 @@ function Composer({ initial, close }: { initial: Pin; close: () => void }) {
           </button>
         </div>
         <div className="meal-write meal-name" data-text={title}>
-          <textarea rows={1} aria-label="Meal name" placeholder="Meal name (required)" maxLength={60} required
+          <textarea rows={1} aria-label="Meal name" placeholder="Name your meal" maxLength={60} required
             value={title} onChange={e => setTitle(e.target.value.replace(/[\r\n]+/g, ' '))} />
         </div>
         <div className="meal-fields">
           <button type="button" aria-expanded={picker === 'guests'} onClick={() => pick(picker === 'guests' ? undefined : 'guests')}>
-            <i className="ph ph-users" />Who’s coming?
+            <i className="ph ph-users" />Who to invite
             {guests.length > 0 && <strong className="meal-selected">{guests.length}</strong>}<i className="ph ph-caret-down" />
           </button>
           {picker === 'guests' && <Load read={() => getFollowing(user)}>{names => names.length ?
-            <div className="meal-choices"><small>Private checklist. Share the link to invite them.</small>{names.map(n => <label key={n}>
-              <Faces names={[n]} />{n}
+            <div className="meal-choices"><small>Only you see this list. Share the link to invite people.</small>{names.map(n => <label key={n}>
+              <Faces names={[n]} />@{n}
               <input type="checkbox" checked={guests.includes(n)} onChange={e =>
                 setGuests(e.target.checked ? [...guests, n] : guests.filter(g => g !== n))} />
             </label>)}</div> : <p>Share the link after creating your meal.</p>}</Load>}
@@ -282,9 +358,9 @@ function Composer({ initial, close }: { initial: Pin; close: () => void }) {
               edited.current = true;
               setPin({ name: r.name, venue: r.venue_id ?? undefined, saved: r._id });
               pick(undefined);
-            }}><Photo id={r.venue_id} size={34} />{r.name}</button>)}</div> : <p>No saved places yet.</p>}</Load>}
+            }}><Photo id={r.venue_id} size={44} />{r.name}</button>)}</div> : <p>No saved places yet.</p>}</Load>}
         </div>
-        <small>Voting closes two hours after you start.</small>
+        <small>Voting lasts 2 hours from creation.</small>
         {error && <p role="alert">{error}</p>}
       </div>
       {discard ? <footer role="alert">

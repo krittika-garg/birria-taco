@@ -133,13 +133,14 @@ export function Friends({ following, onChange, live }: { live?: boolean; followi
         <ul className="cards">
           {following.map((friend) => (
             <li key={friend} className="card row">
+              {live && <span className="avatar" aria-hidden="true">{friend[0]?.toUpperCase()}</span>}
               <span className="card-title">@{friend}</span>
               <button className="btn small" disabled={busy} aria-label={`Unfollow ${friend}`}
                 onClick={async () => {
                   const ok = await run(() => unfollow(friend), following.filter((f) => f !== friend));
                   if (ok && live) setRemoved(friend);
                 }}>
-                {live ? <i className="ph ph-user-minus" aria-hidden="true" /> : 'Unfollow'}
+                Unfollow
               </button>
             </li>
           ))}

@@ -31,6 +31,7 @@ function Row({ to, icon, children }: { to: string; icon: string; children: React
 
 export function Profile() {
   const name = useAuth().session!.username;
+  const [savedCount, setSavedCount] = useState<number>();
   return <main className="screen account-page">
     <header className="screen-head sc__top">
       <h1 className="cr-t-large">@{name}</h1>
@@ -42,12 +43,11 @@ export function Profile() {
       <Load read={() => getFollowers(name)}>{people => <Link to="/friends?tab=followers"><b>{people.length}</b>Followers</Link>}</Load>
       <Load read={() => getFollowing(name)}>{people => <Link to="/friends"><b>{people.length}</b>Following</Link>}</Load>
     </div>
-    <div className="cr-list">
-      <Row to="/me/taste" icon="fork-knife">Your taste</Row>
-    </div>
-    <Load read={library}>{places => {
-      const ranked = places.filter(r => r.rank);
-      const saved = places.filter(r => r.place.status === 'want_to_try');
+    <Load read={async () => {
+      const places = await library();
+      setSavedCount(places.filter(r => r.place.status === 'want_to_try').length);
+      return places.filter(r => r.rank);
+    }}>{ranked => {
       return <>
         <header className="screen-head">
           <h2 className="display small">Ranked</h2>
@@ -57,15 +57,16 @@ export function Profile() {
           {ranked.slice(0, 3).map(({ place, rank }) =>
             <Link key={place._id} state={{ returnBack: true, tab: 'me' }} to={'/saved/' + encodeURIComponent(place._id)}>
               <div><Photo id={place._id} food /><span>{rank}</span></div>
-              {place.name}
+              <span>{place.name}{place.cuisine && <small>{place.cuisine}</small>}</span>
             </Link>)}
         </div> : <Link to="/search" className="btn primary">Rank your first place</Link>}
-        <div className="cr-list">
-          <Row to="/want" icon="bookmark-simple">Want to try <span className="muted account-count">{saved.length}</span></Row>
-          <Row to="/wrapped" icon="calendar-blank">Your year</Row>
-        </div>
       </>;
     }}</Load>
+    <div className="cr-list">
+      <Row to="/want" icon="bookmark-simple">Want to try <span className="muted account-count">{savedCount}</span></Row>
+      <Row to="/me/taste" icon="fork-knife">Your taste</Row>
+      <Row to="/wrapped" icon="calendar-blank">Your year</Row>
+    </div>
   </main>;
 }
 
@@ -81,7 +82,7 @@ export function People() {
       <Link to="/friends?tab=followers" replace state={state} aria-current={followers ? 'page' : undefined}>Followers</Link>
     </nav>
     {followers ? <Load key="followers" read={() => getFollowers(name)}>{names =>
-      names.length ? <ul className="cards">{names.map(n => <li key={n} className="card">@{n}</li>)}</ul> :
+      names.length ? <ul className="cards">{names.map(n => <li key={n} className="card row"><span className="avatar" aria-hidden="true">{n[0]?.toUpperCase()}</span>@{n}</li>)}</ul> :
         <p className="muted">No followers yet.</p>}
     </Load> : <Load key="following" read={() => getFollowing(name)}>{names => <Following initial={names} />}</Load>}
   </main>;

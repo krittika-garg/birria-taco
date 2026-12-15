@@ -131,10 +131,10 @@ export function useNavigationMotion(primary: boolean, section: string) {
         if (page!.querySelector('[role=status]') && !page!.querySelector('h1')) return false;
         const image = page!.querySelector<HTMLImageElement>(cover);
         if (from?.photo && !image?.complete && !page!.querySelector('[role=alert]')) return false;
-        const fade = backdrop.animate(reduced() ? { opacity: [1, 0] } : [
-          { opacity: 1, filter: 'blur(0)' }, { opacity: 1, filter: 'blur(4px)', offset: .35 },
-          { opacity: 0, filter: 'blur(4px)' },
-        ], { duration: 220 });
+        // Stagger the text layers under the moving photo. Filtering the
+        // entire scrolling layer exposed a hard edge in mobile WebKit.
+        if (!reduced()) page!.animate([{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1 }], { duration: 220 });
+        const fade = backdrop.animate({ opacity: [1, 0] }, { duration: reduced() ? 220 : 155 });
         fade.onfinish = () => backdrop.remove();
       }
       if (restore) {

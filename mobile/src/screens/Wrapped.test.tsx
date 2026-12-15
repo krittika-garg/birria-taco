@@ -150,3 +150,16 @@ describe('Wrapped route', () => {
     expect(mocked.getWrapped).not.toHaveBeenCalled();
   });
 });
+
+it.each([full, empty])('groups the live year total with its unit and returns to settings', async year => {
+  mocked.getWrapped.mockResolvedValue(year);
+  mocked.listRestaurants.mockResolvedValue([]);
+  render(<AuthProvider><MemoryRouter initialEntries={[{ pathname: '/wrapped', state: { from: '/settings' } }]}>
+    <Wrapped live />
+  </MemoryRouter></AuthProvider>);
+  expect(await screen.findByRole('heading', { name: year.places + ' places' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Close' })).toHaveAttribute('href', '/settings');
+  expect(screen.queryByText(/Palate Wrapped|Share my year/)).toBeNull();
+  if (year.number1) expect(screen.getByText(year.number1)).toBeVisible();
+  else expect(screen.getByText('Find a place')).toHaveAttribute('href', '/search');
+});

@@ -53,7 +53,7 @@ export function DevicePostCard({ post, owner, remove, preview }: { post: DeviceP
     {owner && <>
       <div className="post-tools">
         <Comments initial={post.comments} save={comments => savePost(owner, { ...post, comments })}>
-          <b>{name}</b><p>{caption || dishes.join(', ')}</p>
+          <b>{name}</b>{(caption || dishes.length > 0) && <p>{caption || dishes.join(', ')}</p>}
         </Comments>
         <Link to={placeActions(name, venue, saved).plan} state={{ returnBack: true }} aria-label="Plan another visit">
           <i className="ph ph-calendar-plus" />Plan again

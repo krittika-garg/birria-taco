@@ -9,35 +9,48 @@
 /* One cover follows the invitation through voting and the decision. */
 .meal-plans .sc__top { flex-wrap: wrap; }
 .meal-plans .cr-btn, .meal-back { min-height: 44px; gap: 6px; display: inline-flex; align-items: center; }
-.meal-plans .sc__top:has(.meal-start) { flex-direction: column; gap: 22px; align-items: stretch; }
-.meal-start { text-align: center; }
-.meal-start img { width: 100%; object-fit: cover; height: clamp(120px, 32dvh, 270px); border-radius: 24px; }
-.meal-start h2, .meal-cover strong, .meal-sheet .meal-name { font: 650 28px/1.14 var(--font-serif); letter-spacing: -.04em; }
-.meal-cover { position: relative; overflow: hidden; border-radius: 22px; aspect-ratio: 1.6; isolation: isolate; background: var(--surface-2); }
+.meal-start { text-align: center; margin-top: clamp(38px, 12dvh, 122px); }
+.meal-montage { position: relative; display: grid; place-items: center; isolation: isolate; }
+.meal-montage > * { width: 44%; aspect-ratio: 1; object-fit: cover; border: 4px solid var(--bg); border-radius: 20px;
+  box-shadow: 0 8px 15px #361c0b18; }
+.meal-start .meal-montage .meal-cover { position: absolute; z-index: -1; width: 36%; aspect-ratio: 1; }
+.meal-montage :first-child { left: 4%; rotate: -17deg; }
+.meal-montage :last-child { right: 4%; rotate: 17deg; }
+.meal-start h2, .meal-choice strong, .meal-next .meal-foot strong, .meal-sheet .meal-name {
+  font: 650 28px/1.14 var(--font-serif); letter-spacing: -.04em; }
+.meal-loading, .meal-retry { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 15px; color: var(--label-2); }
+.meal-loading::before { content: ""; width: 68px; height: 68px; border-radius: 14px; background: var(--surface); }
+.meal-retry { justify-content: space-between; }
+.meal-retry button { color: var(--plate-blue); min-height: 44px; }
+.meal-cover { position: relative; overflow: hidden; border-radius: 18px; aspect-ratio: 1.6; isolation: isolate; background: var(--surface-2); }
 .meal-art, .meal-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.meal-cover > div { position: absolute; inset: auto 0 0; padding: 64px 16px 16px; display: grid; gap: 5px; color: white;
-  background: linear-gradient(transparent,#000b 64%,#000c); font: 550 15px/1.25 var(--font-sans); overflow-wrap: anywhere; }
 .meal-art { background: currentColor; display: grid; place-items: center; }
 .meal-art::before { content: ''; position: absolute; inset: 0; background:
   repeating-linear-gradient(90deg,#fffcdf38 0 6%,transparent 6% 12%),
   repeating-linear-gradient(#fffcdf38 0 6%,transparent 6% 12%); }
 .meal-art svg { position: relative; height: 100%; width: 100%; min-height: 0; }
-.meal-tile { display: grid; grid-template-columns: min(24vw,90px) 1fr; align-items: center; gap: 14px; padding-block: 12px; }
-.meal-tile + .meal-tile { border-top: 1px solid var(--separator); }
-.meal-tile .meal-cover { border-radius: 16px; aspect-ratio: 1; }
-.meal-foot { display: grid; gap: 4px; overflow-wrap: anywhere; font-size: 14px; line-height: 1.3; color: var(--label-2); }
+.meal-plans .meal-tile { display: grid; grid-template-columns: min(23vw,86px) minmax(0,1fr); align-items: center; gap: 12px; padding-block: 12px; }
+.meal-tile + .meal-tile { position: relative; }
+.meal-tile + .meal-tile::before { content: ""; position: absolute; inset: -6px 0 auto calc(min(23vw,86px) + 12px); border-top: 1px solid var(--separator); }
+.meal-tile .meal-cover { border-radius: 14px; aspect-ratio: 1; }
+.meal-foot { display: grid; align-content: center; gap: 3px; overflow-wrap: anywhere; font-size: 14px; line-height: 1.35; color: var(--label-2); }
 .meal-foot strong { font-size: 18px; color: var(--label); letter-spacing: -.025em; }
-.meal-foot small { color: var(--label-2); font-size: 13px; font-weight: 500; }
+.meal-foot time, .meal-kicker { font-size: 14px; color: var(--label); font-weight: 600; }
 .meal-host { display: flex; align-items: center; gap: 6px; }
+.meal-host small { margin-left: auto; font-size: 13px; font-variant-numeric: tabular-nums; }
 .meal-host .cr-avatar { --s: 20px; font-size: 10px; }
 .meal-host .cr-avatar + .cr-avatar { margin-left: -4px; }
+.meal-plans .meal-next { grid-template-columns: minmax(0,1fr); gap: 12px; }
+.meal-next .meal-cover { aspect-ratio: 1.85; border-radius: 18px; }
+.meal-next .meal-foot { gap: 5px; font-size: 15px; }
+.meal-next .meal-foot strong { font-size: 30px; }
 .meal-people summary, .meal-pin { display: flex; gap: 10px; align-items: center; min-height: 48px; font-size: 15px; }
 .meal-people summary > i, .meal-pin > button { margin-left: auto; }
-.meal-people .cr-pile { flex-shrink: 0; }
+.meal-people .cr-pile, .meal-host .cr-pile { flex-shrink: 0; }
 .meal-pending { color: var(--label-2); font-size: 14px; overflow-wrap: anywhere; }
 .meal-tile > :is(.meal-actions,.btn) { grid-column: 1/-1; }
 .meal-plans h2 { margin: 0; }
-.meal-start h2 { margin-top: 20px; }
+.meal-start h2 { margin: 32px auto 0; max-width: 13ch; }
 :is(.meal-people,.meal-tile,.meal-sheet) .cr-avatar:nth-child(odd) { background: var(--plate-blue); color: white; }
 .meal-room .btn, .meal-actions .btn, .meal-sheet .btn { gap: 8px; }
 .meal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -49,7 +62,8 @@
 .meal-room .meal-invite .btn { background: var(--label); color: var(--bg); }
 .meal-people summary, .meal-rules summary { list-style: none; cursor: pointer; }
 .meal-people summary::-webkit-details-marker, .meal-rules summary::-webkit-details-marker { display: none; }
-.meal-people { padding-bottom: 6px; border-bottom: 1px solid var(--separator); }
+.meal-guests { display: flex; align-items: start; gap: 8px; border-bottom: 1px solid var(--separator); padding-bottom: 6px; }
+.meal-people { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .meal-people[open] p { margin: 4px 0 12px; }
 .meal-people[open] summary > i { transform: rotate(180deg); }
 .meal-room .meal-rules summary { display: grid; place-items: center; height: 44px; width: 44px; font-size: 22px; }
@@ -58,19 +72,42 @@
 .meal-rules[open] { width: 100%; }
 .meal-rules[open] summary { margin: -44px 0 0 auto; }
 .meal-rules > div { padding: 12px; font-size: 15px; background: var(--surface); border-radius: 14px; }
-.meal-room .cards { gap: 8px; }
-.meal-room .vote { display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-height: 70px;
-  border-radius: 18px; background: var(--surface); color: var(--label); }
+.meal-room .cards { gap: 3px; }
+.meal-room .vote { display: flex; align-items: center; gap: 10px; padding: 8px 10px; min-height: 64px;
+  border-radius: 14px; background: transparent; color: var(--label); }
 .meal-room .vote img { flex-shrink: 0; border-radius: 12px !important; }
 .meal-room .vote .stack { flex: 1; }
-.meal-room .vote > i { font-size: 22px; color: var(--label-2); }
-.meal-unselected { width: 18px; height: 18px; flex: none; border: 1px solid var(--separator); border-radius: 50%; }
+.meal-room .vote .muted, .meal-count { font-size: 14px; line-height: 1.35; color: var(--label-2); }
+.meal-count { white-space: nowrap; }
+.meal-room .vote > i { font-size: 22px; }
+.meal-unselected { width: 19px; height: 19px; margin: 0 1.5px; flex: none; border: 1px solid var(--label-2); border-radius: 50%; }
 .meal-room .vote.chosen > i { color: var(--plate-blue); }
-.meal-room .vote.chosen { box-shadow: inset 0 0 0 2px var(--plate-blue); background: var(--plate-blue-soft); }
+.meal-room .vote.chosen { box-shadow: inset 0 0 0 1.5px var(--plate-blue); background: var(--plate-blue-soft); }
+.meal-room .vote:active { background: var(--surface); }
+.meal-summary { display: grid; grid-template-columns: min(24vw,96px) minmax(0,1fr); gap: 14px; align-items: center; }
+.meal-summary .meal-cover { aspect-ratio: 1; }
+.meal-summary:has(form) { grid-template-columns: 1fr; }
+.meal-summary:has(form) .meal-cover { display: none; }
+.meal-rename input { width: 100%; padding: 12px; min-height: 46px; margin: 8px 0; color: var(--label); background: var(--surface); border: 0; border-radius: 12px; font-size: 17px; }
+.meal-heading { display: grid; gap: 4px; }
+.meal-edit { display: inline-flex; align-items: center; gap: 8px; justify-self: start; font-size: 14px; min-height: 44px; color: var(--plate-blue); }
+.meal-heading time { color: var(--label-2); font-size: 15px; line-height: 20px; }
+.meal-result .meal-cover { aspect-ratio: 1.65; margin-bottom: 16px; }
+.meal-result .meal-heading h1.display { font: 600 17px/22px var(--font-sans); letter-spacing: -.02em; }
+.meal-choice { display: grid; gap: 5px; margin-bottom: 8px; }
+.meal-choice span { font: 600 15px/20px var(--font-sans); color: var(--label-2); }
+.meal-choice strong { font-size: 32px; }
+.meal-location-tools { display: grid; gap: 4px; border-top: 1px solid var(--separator); padding-top: 12px; }
+.meal-more { min-height: 46px; display: flex; gap: 10px; align-items: center; font: 550 16px/22px var(--font-sans); }
+.meal-more i { font-size: 20px; color: var(--plate-blue); }
+.meal-more .ph-caret-down { margin-left: auto; color: var(--label-2); }
+.meal-more[aria-expanded=true] .ph-caret-down { transform: rotate(180deg); }
 .sc .meal-room, .sc .meal-join { gap: 12px; }
-.meal-join .meal-cover { aspect-ratio: 1.1; }
-.meal-join time, .meal-room time { color: var(--label-2); }
-.meal-room:has(.meal-cover [role=status]) { --meal-wash: #e0e5f7; }
+.meal-join .meal-cover { aspect-ratio: 1.18; }
+.meal-join .meal-kicker { color: var(--label-2); }
+.meal-join time, .meal-proposal { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 22px; }
+.meal-join i { font-size: 20px; }
+.meal-account { font-size: 14px; color: var(--label-2); }
 .meal-room .meal-pin { min-height: 40px; }
 .meal-room .meal-pin .btn { min-height: 44px; flex-shrink: 0; }
 .meal-sheet { --meal-wash: #ecd6b6; position: fixed; inset: auto 0 0; margin: 0 auto; width: min(100%,440px); max-width: none; max-height: none;
@@ -86,7 +123,6 @@
 .meal-sheet .meal-cover { margin: 0 auto 12px; width: min(100%, 29dvh); aspect-ratio: 1; }
 .meal-sheet .meal-cover button { bottom: 8px; right: 8px; border-radius: 50%; background: #140f0bbb; color: white; backdrop-filter: blur(12px); }
 .meal-sheet .meal-name { width: 100%; margin-bottom: 8px; padding: 2px; }
-.meal-sheet .meal-name:has(:placeholder-shown) { font-size: 24px; }
 .meal-sheet textarea::placeholder { color: var(--label-2); opacity: 1; }
 .meal-sheet input { background: transparent; color: inherit; font: inherit; border: 0; }
 .meal-fields { background: color-mix(in srgb, var(--surface) 68%, transparent); border-radius: 18px; padding: 0 14px; }
@@ -95,7 +131,7 @@
 .meal-fields > * + * { border-top: 1px solid var(--separator); }
 .meal-fields i { font-size: 19px; }
 .meal-fields .cr-pile { flex: 1; justify-content: flex-end; }
-.meal-fields .cr-avatar { --s: 28px; }
+.meal-fields .cr-avatar { --s: 36px; }
 .meal-fields button > i:last-child, .meal-fields input { margin-left: auto; }
 .meal-fields input:not([type=checkbox]) { flex: 1; width: 0; max-width: 100%; min-height: 44px; text-align: right; padding: 0; }
 .meal-fields input[type=checkbox] { appearance: auto; width: 20px; height: 20px; accent-color: var(--plate-blue); }
@@ -117,7 +153,7 @@
   .meal-sheet .meal-art[data-venue=true]::before { background-color: currentColor; }
   .meal-sheet .meal-art[data-venue=true] svg, .meal-sheet .meal-art[data-venue=true]::before { animation: meal-fade .18s .42s backwards; }
   .meal-room .vote { transition: box-shadow .18s ease, background .18s ease; }
-  .meal-room .cards li, .meal-room .meal-cover:has([role=status]) { animation: meal-rise .4s var(--spring-commit) backwards; }
+  .meal-room .cards li, .meal-result { animation: meal-rise .4s var(--spring-commit) backwards; }
   .meal-room .cards li:nth-child(2) { animation-delay: .04s; }
   .meal-room .cards li:nth-child(3) { animation-delay: .08s; }
 }
@@ -125,13 +161,13 @@
 :is(.meal-sheet,.meal-room,.meal-join)[data-cover="2"] { --meal-wash: #f0c985; }
 :is(.meal-sheet,.meal-room,.meal-join)[data-cover="3"] { --meal-wash: #d5dfbf; }
 :is(.meal-sheet,.meal-room,.meal-join)[data-cover="4"] { --meal-wash: #f7b89a; }
-.meal-sheet, .sc .meal-room, .sc .meal-join { background: linear-gradient(transparent, var(--bg) 485px), var(--meal-wash, #ecd6b6); transition: background-color .35s; }
+.meal-sheet, .sc .meal-room:has(.meal-result), .sc .meal-join { background: linear-gradient(transparent, var(--bg) 485px), var(--meal-wash, #ecd6b6); transition: background-color .35s; }
 .meal-sheet .meal-choices .cr-pile { flex: none; }
 .meal-sheet .meal-choices input[type="checkbox"] { border-radius: 50%; appearance: none; box-shadow: inset 0 0 0 1px var(--label-2); }
 .meal-sheet .meal-choices input[type="checkbox"]:checked { background: var(--label); box-shadow: none; display: grid; place-items: center; }
 .meal-sheet .meal-choices input[type="checkbox"]:checked::before { content: ''; width: 5px; height: 10px; border: solid var(--bg); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
 .meal-sheet .meal-time { position: relative; }
-.meal-sheet .meal-time input[type="datetime-local"] { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; font-size: 16px; }
+.meal-sheet .meal-time input[type="datetime-local"] { position: absolute; inset: 0; opacity: 0; width: 100%; min-width: 0; padding: 0; cursor: pointer; font-size: 16px; }
 .meal-time input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .meal-time:focus-within { outline: 2px solid var(--plate-blue); outline-offset: -2px; }
 .meal-location { display: flex; align-items: center; gap: 10px; }
@@ -150,16 +186,16 @@
 .meal-heading { position: relative; }
 .meal-heading h1 { overflow-wrap: anywhere; }
 .meal-pin a > i { color: var(--label-2); font-size: 15px; }
-.meal-heading:has(.btn) { padding-right: 48px; }
-.meal-heading .btn { position: absolute; top: 0; right: 0; width: 44px; height: 44px; font-size: 21px; padding: 0; }
-.meal-heading .btn span { position: absolute; clip-path: inset(50%); }
+
+.meal-guests > .btn { width: 44px; height: 44px; font-size: 21px; padding: 0; }
+.meal-guests > .btn span { position: absolute; clip-path: inset(50%); }
 
 .meal-time:has(input:focus-visible) time { visibility: hidden; }
 .meal-time input[type]:focus-visible { opacity: 1; background: var(--bg); }
-.meal-room .meal-pin a { display: inline-flex; align-items: center; min-height: 44px; }
+.meal-room .meal-pin a { color: var(--plate-blue); display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-height: 735px) {
   .sc .meal-room { gap: 8px; }
-  .meal-room .meal-cover:not(:has([role=status])) { aspect-ratio: 2.2; }
+
 }
 
 .meal-write { display: grid; min-width: 0; }
@@ -172,7 +208,7 @@
 .meal-write textarea:focus { outline: 1px solid var(--plate-blue); outline-offset: 2px; border-radius: 6px; }
 .meal-name textarea, .meal-name::after { padding-block: 6px; }
 .meal-location textarea, .meal-location .meal-write::after { line-height: 20px; padding-block: 12px; }
-.meal-join h1, .meal-join > span, .meal-pin { overflow-wrap: anywhere; }
+.meal-join h1, .meal-join > span, .meal-pin, .meal-choice { overflow-wrap: anywhere; }
 
 .meal-heading h1 small { font: 500 14px/1 var(--font-sans); color: var(--label-2); letter-spacing: normal; }
 .meal-pin a { gap: 4px; }

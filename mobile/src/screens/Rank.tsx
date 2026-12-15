@@ -96,7 +96,7 @@ export function Rank({ live }: { live?: boolean }) {
   }
 
   return (
-    <main className="screen">
+    <main className={live ? 'screen rank-picker' : 'screen'}>
       {error && <p role="alert" className="error">{error}</p>}
 
       {phase.kind === 'loading' && (live ? error ?

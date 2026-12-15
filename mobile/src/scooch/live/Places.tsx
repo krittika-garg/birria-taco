@@ -40,11 +40,11 @@ const rankPath = (id: string) => '/rank?id=' + encodeURIComponent(id);
 export function ManualPlace() {
   const navigate = useNavigate();
   return <div data-account="" className="account-ui">
-    <AddForm live initial="" onAdded={() => navigate('/list')} />
+    <AddForm live initial="" onAdded={status => navigate(status === 'visited' ? '/list' : '/want')} />
   </div>;
 }
 
-function Thumbnail({ name, id }: { name: string; id?: string | null }) {
+export function Thumbnail({ name, id }: { name: string; id?: string | null }) {
   return <span aria-hidden="true" className="spot-thumb" data-letter={name[0]}><Photo id={id} size={50} /></span>;
 }
 
@@ -62,7 +62,7 @@ function Result({ place, saved, onSave }: { place: Venue; saved?: Restaurant; on
     } finally { setBusy(false); }
   }
   return <div>
-    <div className="cr-row-item spot-row">
+    <div className="spot-row cr-row">
       <Link className="cr-grow cr-row" to={saved ? savedPath(saved._id) : venuePath(place.id)}
         aria-description={status && place.address + ', ' + status}
         aria-label={saved ? 'View ' + place.name + ' in Lists' : undefined} state={{ returnBack: true, tab: 'search', previewName: place.name }}>
@@ -116,11 +116,11 @@ export function Search() {
         const wants = saved.filter(r => r.status === 'want_to_try');
         if (!query && !area) return wants.length > 0 && <>
           <Link className="cr-row cr-t-headline" to="/want">Want to try <i className="ph ph-caret-right" /></Link>
-          <div className="cr-list">{wants.slice(0, 4).map(place => <SavedRow key={place._id} place={place} tab="search" />)}</div>
+          <div className="place-rows">{wants.slice(0, 4).map(place => <SavedRow key={place._id} place={place} tab="search" />)}</div>
         </>;
         if (query && (!term || query.trim() !== term)) return null;
         return <Load key={query || area} read={() => searchVenues(query ? { q: term } : { neighborhood: area })}>
-          {places => places.length ? <div className="cr-list">{places.map(place =>
+          {places => places.length ? <div className="place-rows">{places.map(place =>
             <Result key={place.id} place={place} onSave={row => setAdded(prev => [row, ...prev])} saved={saved.find(r => r.venue_id === place.id)} />
           )}</div> : <p role="status">No places found</p>}
         </Load>;
@@ -164,7 +164,7 @@ export function AccountSearch({ lists }: { lists: boolean }) {
 }
 
 function SavedRow({ place, rank, tab = 'list' }: { place: Restaurant; rank?: number; tab?: string }) {
-  return <div className="cr-row-item spot-row">
+  return <div className="spot-row cr-row">
     <Link className="cr-row cr-grow" to={savedPath(place._id)} state={{ returnBack: true, tab, previewName: place.name }}>
       {rank && <NumberBadge initial={rank} />}
       <Thumbnail name={place.name} id={place.venue_id} />
@@ -205,11 +205,11 @@ export function Lists({ want, query = '' }: { want: boolean; query?: string }) {
     const visited = rows.filter(r => r.rank || r.place.status !== 'want_to_try');
     const matches = query ? rows.filter(({ place }) => place.name.toLowerCase().includes(query.toLowerCase())) : want ? saved : visited;
     return <>
-      {!query && <div className="pa-seg pa-seg--tabs" role="tablist" aria-label="Lists">
-        <Link role="tab" replace to="/list" aria-selected={!want}><span>Visited</span><span className="pa-seg__n">{visited.length}</span></Link>
-        <Link role="tab" replace to="/want" aria-selected={want}><span>Want to try</span><span className="pa-seg__n">{saved.length}</span></Link>
+      {!query && <div className="list-switch" role="tablist" aria-label="Lists">
+        <Link role="tab" replace to="/list" aria-selected={!want}><span>Visited</span><span className="list-count">{visited.length}</span></Link>
+        <Link role="tab" replace to="/want" aria-selected={want}><span>Want to try</span><span className="list-count">{saved.length}</span></Link>
       </div>}
-      {matches.length ? <div className="cr-list">{matches.map(row => <SavedRow key={row.place._id} {...row} />)}</div> :
+      {matches.length ? <div className="place-rows">{matches.map(row => <SavedRow key={row.place._id} {...row} />)}</div> :
         <div className="empty f5-empty">
           <span className="pa-serif cr-t-title3">{query ? 'No matches' : want ? 'Nothing saved yet' : 'No visits yet'}</span>
           <Link className="cr-btn cr-btn--primary" to={'/search' + (query ? '?q=' + encodeURIComponent(query) : '')}>
@@ -222,6 +222,7 @@ export function Lists({ want, query = '' }: { want: boolean; query?: string }) {
 
 export function Place() {
   const { venue, saved } = useParams();
+  const [bar, setBar] = useState<HTMLDivElement | null>(null);
   const { state } = useLocation();
   const navigate = useNavigate();
   const back = () => state?.returnBack ? navigate(-1) : navigate(saved ? '/list' : '/search', { replace: true });
@@ -237,17 +238,23 @@ export function Place() {
     const ranks = row && row.status !== 'want_to_try' ? await getRankings() : [];
     return { row, place, ranks };
   }
-  return <main className="sc__scroll place-details" data-preview={state?.previewName} onLoadCapture={e => {
+  return <main className="sc__scroll place-details" data-preview={state?.previewName}
+    onScroll={({ currentTarget }) => {
+      const title = currentTarget.querySelector('.place-cover h1');
+      if (bar && title) bar.toggleAttribute('data-compact', title.getBoundingClientRect().top <= bar.getBoundingClientRect().bottom);
+    }} onLoadCapture={e => {
     if (e.target instanceof HTMLImageElement) e.target.dataset.loaded = '';
   }}>
-    <button onClick={back} className="cr-icon-btn cr-glass cr-lens" aria-label="Back">
-      <i className="ph ph-caret-left cr-ico" />
-    </button>
-    <Load key={saved ? 'row-' + saved : venue} read={read}>{data => <Details {...data} back={back} />}</Load>
+    <div className="venue-bar" ref={setBar}>
+      <button onClick={back} className="cr-icon-btn cr-glass cr-lens" aria-label="Back">
+        <i className="ph ph-caret-left cr-ico" />
+      </button>
+    </div>
+    <Load key={saved ? 'row-' + saved : venue} read={read}>{data => <Details {...data} back={back} bar={bar} />}</Load>
   </main>;
 }
 
-type Detail = { row?: Restaurant; place?: Venue; ranks: RankingEntry[]; back: () => void };
+type Detail = { row?: Restaurant; place?: Venue; ranks: RankingEntry[]; back: () => void; bar: HTMLDivElement | null };
 
 function LastOrder({ row }: { row: Restaurant }) {
   const owner = useAuth().session!.username;
@@ -267,7 +274,7 @@ function LastOrder({ row }: { row: Restaurant }) {
   </div>;
 }
 
-function Details({ place, row: initial, ranks, back }: Detail) {
+function Details({ place, row: initial, ranks, back, bar }: Detail) {
   const navigate = useNavigate();
   const [row, setRow] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -314,13 +321,16 @@ function Details({ place, row: initial, ranks, back }: Detail) {
     } finally { setBusy(false); }
   }
   return <>
-    <header className="place-cover cr-photo">
-      <Photo id={venue} />
-      <div className="cr-scrim cr-scrim--top" />
+    {bar && createPortal(<>
+      <span aria-hidden="true" className="cr-ellipsis" data-name={name} />
       <button className="cr-icon-btn cr-glass cr-lens" disabled={busy} aria-label={row ? 'More options' : 'Save to Want to try'} aria-haspopup={row ? 'dialog' : undefined}
         onClick={() => row ? show('options') : save('bookmark')}>
         <i className={'ph cr-ico ' + (row ? 'ph-dots-three' : 'ph-bookmark-simple')} />
       </button>
+    </>, bar)}
+    <header className="place-cover cr-photo">
+      <Photo id={venue} />
+      <div className="cr-scrim cr-scrim--top" />
       <div className="hero-over">
         <h1 className="cr-wordmark">{name}</h1>
         {cuisine && <span className="cr-t-sub-em">{cuisine}</span>}
@@ -342,7 +352,7 @@ function Details({ place, row: initial, ranks, back }: Detail) {
     {row && <section className="venue-personal">
       {rank ? <div className="cr-row venue-rank">
         <span className="pa-serif">{index + 1}</span>
-        <span className="cr-t-foot cr-grow">of {ranks.length}<br />on your list</span>
+        <span className="cr-t-foot cr-grow">of {ranks.length} on your list</span>
         <span className="cr-col"><b>{verdicts[rank.bucket]}</b>
           {rank.ranked_at && <time className="cr-t-foot" dateTime={rank.ranked_at}>
             {new Date(rank.ranked_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
@@ -374,9 +384,12 @@ function Details({ place, row: initial, ranks, back }: Detail) {
     <dialog ref={dialog} closedby={busy ? 'none' : 'any'} onClose={() => setPanel(undefined)} className="venue-panel" onCancel={e => { e.preventDefault(); if (!busy) dismissPanel(e.currentTarget); }}
       aria-label={panel === 'note' ? 'Edit note' : 'List options'}>
       {panel === 'options' && <h2 className="cr-t-headline">{name}</h2>}
-      {panel === 'note' ? <label className="field">Private notes
-        <textarea autoFocus value={notes} onChange={e => edit(e.target.value)} />
-      </label> : panel === 'remove' && <p>Remove {name}, its notes and ranking from your list?</p>}
+      {panel === 'note' ? <>
+        <h2>Private notes</h2>
+        <label className="field"><span className="sr-only">Private notes</span>
+          <textarea autoFocus value={notes} onChange={e => edit(e.target.value)} />
+        </label>
+      </> : panel === 'remove' && <h2>Remove {name}, its notes and ranking from your list?</h2>}
       {error && panel && <p className="error" role="alert">{error}</p>}
       <div className={panel === 'note' ? 'cr-row' : 'cr-col'}>
         <button className="cr-btn" disabled={busy} onClick={() => dismissPanel(dialog.current)}>Cancel</button>

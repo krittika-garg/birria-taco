@@ -401,3 +401,21 @@ describe('GroupDetail', () => {
     });
   });
 });
+
+it('names a table on this device without changing the shared invitation', async () => {
+  const user = userEvent.setup();
+  renderDetail();
+  await user.click(await screen.findByRole('button', { name: /Add name/ }));
+  const link = screen.getByLabelText('Invite link') as HTMLInputElement;
+  const original = link.value;
+  await user.type(screen.getByLabelText('Table name on this device'), 'Dinner club');
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  expect(screen.getByRole('heading', { name: 'Dinner club' })).toBeVisible();
+  expect(link.value).toEqual(original);
+  expect(localStorage.getItem('scooch.tables.anu')).toContain('Dinner club');
+  await user.click(screen.getByRole('button', { name: /Edit name/ }));
+  await user.clear(screen.getByLabelText('Table name on this device'));
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  expect(localStorage.getItem('scooch.tables.anu')).toEqual('{}');
+  localStorage.removeItem('scooch.tables.anu');
+});

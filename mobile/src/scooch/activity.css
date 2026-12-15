@@ -38,16 +38,17 @@
 .activity-empty > :is(a,.pc-seat) { margin-block: 12px; }
 .activity-comments { margin: auto auto 0; width: min(100%, 440px); max-width: 100%; color: var(--label); background: var(--bg); border: 0; border-radius: 24px 24px 0 0; padding: 0; }
 .activity-comments::backdrop { background: #0006; }
-.activity-comments > div { display: flex; flex-direction: column; min-height: min(33dvh, 280px); max-height: min(62dvh, 540px); padding: 6px 16px max(16px, env(safe-area-inset-bottom)); }
+.activity-comments > div { display: flex; flex-direction: column; max-height: min(80dvh, 540px); padding: 6px 16px max(16px, env(safe-area-inset-bottom)); }
 .activity-comments section { flex: 1 1 auto; overflow: auto; margin-bottom: 10px; color: var(--label); }
 .activity-comments section p { margin-bottom: 16px; }
-.activity-comments section > p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.activity-comments form { display: flex; align-items: center; border-radius: 24px; background: var(--fill-2); padding: 2px 2px 2px 14px; }
+.comment-context p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.activity-comments form { display: flex; align-items: center; border-radius: 16px; background: var(--surface-2); padding: 2px 2px 2px 14px; }
 .activity-comments form:focus-within { box-shadow: inset 0 0 0 1px var(--plate-blue); }
+.activity-comments input::placeholder { color: var(--label-2); opacity: 1; }
 .activity-comments input:focus-visible { outline: none; }
 .activity-comments input { min-height: 44px; min-width: 0; flex: 1; font-size: 16px; color: inherit; border: none; background: transparent; }
-.activity-comments form button { background: var(--plate-blue); color: white; border-radius: 50%; }
-.activity-comments form button:disabled { opacity: .36; }
+.activity-comments form button { background: var(--plate-blue); color: var(--on-plate-blue); border-radius: 50%; }
+.activity-comments form button:disabled { background: none; color: var(--label-2); opacity: .6; }
 .activity-comments small { align-self: center; margin-top: 6px; }
 @media (prefers-reduced-motion: no-preference) {
   .activity-comments[open] { animation: comments-in .32s var(--spring-snappy); }
@@ -55,3 +56,40 @@
   .activity-match i { transition: transform .2s; }
 }
 @keyframes comments-in { from { transform: translateY(100%); } }
+
+/* People introduce a recommendation. The place is the headline. */
+.account-ui .activity-post .post__head {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 6px 8px; align-items: center;
+}
+.account-ui .post__head .cr-grow { display: contents; }
+.account-ui .post__head .cr-avatar {
+  width: 32px; height: 32px; font-size: 15px; font-weight: 600;
+  color: var(--plate-blue); background: var(--plate-blue-soft);
+}
+.account-ui .post__head .cr-grow .cr-t-foot { grid-column: 2; font-size: 15px; line-height: 20px; }
+.account-ui .post__head b { color: var(--label); }
+.account-ui .post__head .cr-grow .cr-t-foot { text-wrap: pretty; }
+.account-ui .post__head .cr-t-headline {
+  grid-column: 1 / -1; grid-row: 2; font: 640 clamp(24px, 7.4vw, 30px)/1.15 var(--font-serif);
+  letter-spacing: -.025em;
+}
+.activity-entry:not(:has(img)) .post__head { margin-bottom: 0; }
+/* Repeat attribution every third row at the latest, and after any photo. */
+.activity-entry:has(.activity-photo:empty) + .activity-entry[data-continuation]:has(.activity-photo:empty):not(:nth-of-type(3n + 2)) .post__head :is(.cr-avatar,.cr-t-foot) {
+  position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden;
+}
+.activity-following .activity-match { font-weight: 500; color: var(--label-2); }
+.activity-following .activity-match[aria-expanded=true] { color: var(--plate-blue); }
+.activity-following .post-tools { margin-top: 4px; }
+.activity-detail { flex-direction: row; flex-wrap: wrap; gap: 4px 12px; }
+.activity-detail b { color: var(--label); }
+.activity-feed > p[role=status] { position: absolute; clip-path: inset(50%); }
+:is(.activity-entry,.activity-following) > p[role=status] {
+  margin: 0; font-size: 0; line-height: 0; padding-block: 8px;
+}
+:is(.activity-entry,.activity-following) > p[role=status]::before { content: ''; display: block; margin-bottom: 12px; background: var(--fill-2); border-radius: 6px; width: 42%; height: 16px; }
+:is(.activity-entry,.activity-following) > p[role=status]::after { content: ''; display: block; background: var(--fill-2); border-radius: 6px; width: 72%; height: 24px; }
+.comment-heading { position: relative; display: grid; place-items: center; align-content: center; min-height: 54px; margin-bottom: 10px; }
+.comment-heading button { position: absolute; left: -10px; }
+.comment-context { margin-bottom: 16px; }
+.comment-context p { margin-top: 2px; color: var(--label-2); }
