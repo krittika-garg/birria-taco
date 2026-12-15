@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useHref } from 'react-router-dom';
 import { createGroup, listGroups, type Group } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import { msLeft, timeLeft } from './groupTime';
@@ -13,7 +13,7 @@ type Load =
 const messageOf = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
 
 /** Your active groups, and a way to start one and share its invite link. */
-export function Groups() {
+export function Groups({ live }: { live?: boolean }) {
   const { session } = useAuth();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -49,6 +49,34 @@ export function Groups() {
       setCreating(false);
     }
   }
+
+  if (live) return <div data-account="" className="account-ui stack">
+    <button className="cr-btn cr-btn--primary" disabled={creating} onClick={start}>Start a group</button>
+    {createError && <p role="alert" className="error">{createError}</p>}
+    {created && <Invite group={created} />}
+    {load.state === 'loading' && <p role="status">Loading…</p>}
+    {load.state === 'error' && <><p role="alert">{load.message}</p><button className="cr-btn" onClick={retry}>Retry</button></>}
+    {load.state === 'ready' && load.groups.length > 0 && <>
+      <div className="sec-h"><b>Active groups</b></div>
+      {load.groups.map(g =>
+        <article key={g.id} className="cr-card cr-meal cr-press mxc">
+          <Link className="mxc__cover" to={'/groups/' + g.id}>
+            <div className="cr-photo cr-meal__cover"><img src="/scooch/friends-overhead.jpg" alt="" /></div>
+            <div className="cr-scrim" style={{ zIndex: 2 }} />
+            <div className="mxc__over">
+              <span className="cr-wordmark" style={{ fontSize: 26 }}>{g.host === session?.username ? 'Your group' : g.host + '’s group'}</span>
+              <span className="mxc__when">Ends in {timeLeft(msLeft(g.expiresAt, load.now))}</span>
+            </div>
+          </Link>
+          <div className="cr-meal__foot mxc__foot">
+            <span className="cr-pile">{g.members.slice(0, 4).map(m =>
+              <span className="cr-avatar cr-avatar--md" key={m}>{m[0].toUpperCase()}</span>)}</span>
+            <span className="cr-t-foot cr-grow cr-ellipsis">{g.members.join(', ')}</span>
+            <Link className="cr-btn cr-btn--primary cr-btn--sm" to={'/groups/' + g.id}>Open</Link>
+          </div>
+        </article>)}
+    </>}
+  </div>;
 
   return (
     <main className="screen">
@@ -104,7 +132,7 @@ export function Groups() {
 
 /** The new group's invite link, with a copy button that also works without the clipboard API. */
 function Invite({ group }: { group: Group }) {
-  const link = `${window.location.origin}/join/${group.inviteToken}`;
+  const link = `${window.location.origin}${useHref('/join/' + group.inviteToken)}`;
   const input = useRef<HTMLInputElement>(null);
   const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
 

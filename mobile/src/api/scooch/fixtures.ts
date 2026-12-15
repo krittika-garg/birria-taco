@@ -14,7 +14,7 @@ export function seed(empty: boolean) {
     ['Kati Roll Company', 'Indian'], ['7th Street Burger', 'Burgers'], ['Prince Street Pizza', 'Pizza'],
   ].map(([name, cuisine], i) => ({
     venueId: 'v' + i, name, cuisine, photoUrl: '/scooch/' + ['r-tacombi', 'r-birria-landia', 'ramen-lift', 'r-joes', 'r-jongro',
-      'r-thaidiner', 'r-ayat', 'r-hamburger', 'r-diana', 'r-xingfu', 'r-vanessas', 'r-kati', 'r-7thst', 'r-prince'][i] + '.webp', walkMinutes: i === 0 ? null : 6 + i,
+      'r-thaidiner', 'r-ayat', 'r-hamburger', 'r-diana', 'r-xingfu', 'r-vanessas', 'r-kati', 'r-7thst', 'r-prince'][i] + '.jpg', walkMinutes: i === 0 ? null : 6 + i,
     openNow: i === 0 ? null : i !== 5, price: i === 0 ? null : 1 + i % 3,
   }));
   const saved: Saved[] = empty ? [] : places.slice(0, 5).map((place, i) => ({

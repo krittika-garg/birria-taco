@@ -1,3 +1,4 @@
+import { Slot } from '../Slot';
 import type { CSSProperties } from 'react';
 import * as shared from './shared';
 
@@ -34,29 +35,29 @@ const PartNmScrollWhoMayaKrittika = (<div className="nm-scroll">
   <div className="nm-h nm-h--row"><span>3 to vote on</span><button className="nm-text" aria-label="Shuffle the picks"><i className="ph ph-shuffle" aria-hidden="true" />Shuffle</button></div>
   <div className="nm-places">
     <div className="nm-place" aria-label="Taqueria Diana, Mexican, 13 min. Krittika's top 5">
-      <span className="nm-thumb"><img src="/scooch/r-diana.webp" alt="Taqueria Diana storefront on 2nd Ave" /></span>
+      <span className="nm-thumb"><img src="/scooch/r-diana.jpg" alt="Taqueria Diana storefront on 2nd Ave" /></span>
       <span className="nm-place__t">
         <b>Taqueria Diana</b>
         <small>Mexican, 13 min</small>
         <span className="nm-why">
-          <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span></span>
+          <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span></span>
           Krittika's top 5
         </span>
       </span>
       <button className="nm-flat nm-flat--sm" aria-label="Swap Taqueria Diana"><i className="ph ph-arrows-clockwise" aria-hidden="true" /></button>
     </div>
     <div className="nm-place" aria-label="Kati Roll Company, Indian, 9 min. New to everyone">
-      <span className="nm-thumb"><img src="/scooch/r-kati.webp" alt="Kati Roll Company storefront" /></span>
+      <span className="nm-thumb"><img src="/scooch/r-kati.jpg" alt="Kati Roll Company storefront" /></span>
       <span className="nm-place__t"><b>Kati Roll Company</b><small>Indian, 9 min</small><span className="nm-why">New to everyone</span></span>
       <button className="nm-flat nm-flat--sm" aria-label="Swap Kati Roll Company"><i className="ph ph-arrows-clockwise" aria-hidden="true" /></button>
     </div>
     <div className="nm-place" aria-label="Prince Street Pizza, Pizza, 11 min. Maya's #12">
-      <span className="nm-thumb"><img src="/scooch/r-prince.webp" alt="Prince Street Pizza square slice" /></span>
+      <span className="nm-thumb"><img src="/scooch/r-prince.jpg" alt="Prince Street Pizza square slice" /></span>
       <span className="nm-place__t">
         <b>Prince Street Pizza</b>
         <small>Pizza, 11 min</small>
         <span className="nm-why">
-          <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span></span>
+          <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span></span>
           Maya's #12
         </span>
       </span>
@@ -112,11 +113,11 @@ const PartCrListSeatsSend = (<div className="cr-list">
 </div>);
 const PartGbShareBadge = (<span className="gb-share__badge"><span className="app-icon sco-icon" style={{width: "22px",height: "22px",borderRadius: "5px"} as CSSProperties}>{shared.PartSvg}</span></span>);
 const PartGbShareTgtSendTo = (<button className="gb-share__tgt" aria-label="Send to Ren on scooch">
-  <span className="gb-share__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>{PartGbShareBadge}</span>
+  <span className="gb-share__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>{PartGbShareBadge}</span>
   <span>Ren</span>
 </button>);
 const PartGbShareTgtSendTo2 = (<button className="gb-share__tgt" aria-label="Send to Sihan on scooch">
-  <span className="gb-share__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>{PartGbShareBadge}</span>
+  <span className="gb-share__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>{PartGbShareBadge}</span>
   <span>Sihan</span>
 </button>);
 const PartGbShareRowInstagramStoryCopy = (<div className="gb-share__row">
@@ -125,12 +126,12 @@ const PartGbShareRowInstagramStoryCopy = (<div className="gb-share__row">
   <a className="gb-share__tgt" href="/scooch/ShareQR" data-go="ShareQR"><span className="gb-app gb-app--plain"><i className="ph ph-qr-code " aria-hidden="true" /></span><span>QR code</span></a>
 </div>);
 const PartNmPlaceSaigonShack = (<button className="nm-place" aria-pressed="true" aria-label="Saigon Shack, Vietnamese, 4 min. You both saved it">
-  <span className="nm-thumb"><img src="/scooch/r-saigon.webp" alt="Bowl of beef pho" /></span>
+  <span className="nm-thumb"><img src="/scooch/r-saigon.jpg" alt="Bowl of beef pho" /></span>
   <span className="nm-place__t">
     <b>Saigon Shack</b>
     <small>Vietnamese, 4 min</small>
     <span className="nm-why">
-      <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span></span>
+      <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span></span>
       You both saved it
     </span>
   </span>
@@ -138,9 +139,9 @@ const PartNmPlaceSaigonShack = (<button className="nm-place" aria-pressed="true"
 </button>);
 const PartNmTableRamenNight = (<button className="nm-table" aria-pressed="false" aria-label="Ramen night, 4 people">
   <span className="nm-stack nm-stack--xs" aria-hidden="true">
-    <span className="nm-av" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
-    <span className="nm-av" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
-    <span className="nm-av" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+    <span className="nm-av" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
+    <span className="nm-av" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
+    <span className="nm-av" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
   </span>
   <span className="nm-table__n">Ramen night</span>
   <span className="nm-table__c">4</span>
@@ -148,9 +149,9 @@ const PartNmTableRamenNight = (<button className="nm-table" aria-pressed="false"
 const PartNmTablesFridayBirria = (<div className="nm-tables" role="group" data-multi="1">
   <a className="nm-table" href="/scooch/WhoCrew" data-go="WhoCrew" aria-pressed="false" aria-label="Friday birria, 5 people">
     <span className="nm-stack nm-stack--xs" aria-hidden="true">
-      <span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
-      <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
-      <span className="nm-av" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+      <span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
+      <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
+      <span className="nm-av" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
     </span>
     <span className="nm-table__n">Friday birria</span>
     <span className="nm-table__c">5</span>
@@ -165,17 +166,17 @@ const PartNmScrollWhoComing = (<div className="nm-scroll">
   <div className="nm-h">Friends</div>
   <div className="nm-list" role="group" data-multi="1">
     <a className="nm-person" href="/scooch/WhoOne" data-go="WhoOne" aria-pressed="false" aria-label="Maya, 9 meals together">
-      <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+      <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
       <span className="nm-person__t"><b>Maya</b><small>9 meals together</small></span>
       <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
     </a>
     <button className="nm-person" aria-pressed="false" aria-label="Krittika, 7 meals together">
-      <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+      <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
       <span className="nm-person__t"><b>Krittika</b><small>7 meals together</small></span>
       <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
     </button>
     <button className="nm-person" aria-pressed="false" aria-label="Matthew, 6 meals together">
-      <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+      <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
       <span className="nm-person__t"><b>Matthew</b><small>6 meals together</small></span>
       <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
     </button>
@@ -185,17 +186,17 @@ const PartNmScrollWhoComing = (<div className="nm-scroll">
       <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
     </button>
     <button className="nm-person" aria-pressed="false" aria-label="Ren, 4 meals together">
-      <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+      <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
       <span className="nm-person__t"><b>Ren</b><small>4 meals together</small></span>
       <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
     </button>
     <button className="nm-person" aria-pressed="false" aria-label="Jonah, 3 meals together">
-      <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span>
+      <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span>
       <span className="nm-person__t"><b>Jonah</b><small>3 meals together</small></span>
       <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
     </button>
     <button className="nm-person" aria-pressed="false" aria-label="Sihan, No meals yet">
-      <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+      <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
       <span className="nm-person__t"><b>Sihan</b><small>No meals yet</small></span>
       <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
     </button>
@@ -204,9 +205,10 @@ const PartNmScrollWhoComing = (<div className="nm-scroll">
       <span className="nm-person__t"><b>Invite with a link</b><small>For anyone not on scooch yet</small></span>
     </a>
   </div>
+  <Slot name="start" />
 </div>);
 const PartDivYouRe = (<div style={{position: "relative",height: "300px",margin: "0 -16px",flex: "none"} as CSSProperties}>
-  <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-hamburger.webp" alt="Double onion burger with fries at Hamburger America" /></div>
+  <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-hamburger.jpg" alt="Double onion burger with fries at Hamburger America" /></div>
   <div className="cr-scrim cr-scrim--top" style={{zIndex: "2"} as CSSProperties} />
   <div className="cr-photo__over" style={{left: "16px",right: "16px",bottom: "16px",display: "flex",flexDirection: "column",alignItems: "flex-start",gap: "6px"} as CSSProperties}>
     <span className="cr-badge cr-badge--over">You're hosting</span>
@@ -216,7 +218,7 @@ const PartDivYouRe = (<div style={{position: "relative",height: "300px",margin: 
   </div>
 </div>);
 const PartCrCardPlace5 = (<a className="cr-card" href="/scooch/Place" data-go="Place" style={{display: "flex",gap: "12px",padding: "10px",alignItems: "center"} as CSSProperties}>
-  <div className="cr-photo " style={{width: "56px",height: "56px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-hamburger.webp" alt="Double onion burger with fries at Hamburger America" /></div>
+  <div className="cr-photo " style={{width: "56px",height: "56px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-hamburger.jpg" alt="Double onion burger with fries at Hamburger America" /></div>
   <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-t-sub-em">Hamburger America</span><span className="cr-t-foot cr-ellipsis">Smash burgers</span></span>
   <i className="ph-bold ph-caret-right cr-row-item__chev" aria-hidden="true" />
 </a>);
@@ -237,7 +239,7 @@ const PartPostMayaRanked3 = (<article className="post">
 const PartPostJonahRanked2 = (<article className="post">
   {shared.PartPostHeadJonahRanked}
   <a className="post__media" href="/scooch/Post" data-go="Post" style={{aspectRatio: "9 / 8"} as CSSProperties}>
-    <div className="cr-photo "><img src="/scooch/r-ayat.webp" alt="Ayat's green awning on Avenue C" /></div>
+    <div className="cr-photo "><img src="/scooch/r-ayat.jpg" alt="Ayat's green awning on Avenue C" /></div>
     <div className="cr-scrim cr-scrim--top" />
     <div className="hero-over"><span className="cp-pills">
         <span className="cr-verdict cr-verdict--back cr-verdict--over">Would go back</span>
@@ -253,7 +255,7 @@ const PartPostJonahRanked2 = (<article className="post">
     <button aria-label="Want to try" data-place="Ayat"><i className="ph ph-bookmark-simple cr-ico" aria-hidden="true" /></button>
   </div>
   <span className="cr-t-foot pc-mmm-line" style={{color: "var(--label)",marginTop: "-6px"} as CSSProperties}>
-    <span className="pc-mmm-faces" aria-hidden="true"><span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "18px",height: "18px"} as CSSProperties}><img src="/scooch/a-maya.webp" alt="" /></span></span>
+    <span className="pc-mmm-faces" aria-hidden="true"><span className="cr-avatar cr-avatar--photo" aria-hidden="true" style={{width: "18px",height: "18px"} as CSSProperties}><img src="/scooch/a-maya.jpg" alt="" /></span></span>
     <span><b>Maya</b>{" said mmm"}</span>
   </span>
   <span className="cr-t-sub" style={{color: "var(--label)",marginTop: "-6px"} as CSSProperties}><b>Jonah</b>{" the mansaf. go hungry, go with 4+"}</span>
@@ -297,19 +299,19 @@ const PartScSheetScNewMealWhoMaya = (<div className="sc__sheet sc__sheet--large 
       <div className="nm-h">Saved by this table</div>
       <div className="nm-places" role="group">
         <button className="nm-place" aria-pressed="true" aria-label="Taqueria Diana, Mexican, 13 min. Krittika ranks it top 5">
-          <span className="nm-thumb"><img src="/scooch/r-diana.webp" alt="Taqueria Diana storefront on 2nd Ave" /></span>
+          <span className="nm-thumb"><img src="/scooch/r-diana.jpg" alt="Taqueria Diana storefront on 2nd Ave" /></span>
           <span className="nm-place__t">
             <b>Taqueria Diana</b>
             <small>Mexican, 13 min</small>
             <span className="nm-why">
-              <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span></span>
+              <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span></span>
               Krittika ranks it top 5
             </span>
           </span>
           <span className="nm-radio" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
         </button>
         <a className="nm-place is-dim" href="/scooch/PlanPlaceWarningCreate" data-go="PlanPlaceWarningCreate" aria-pressed="false" aria-label="Hamburger America, Burgers, 8 min. May not work for 1 guest">
-          <span className="nm-thumb"><img src="/scooch/r-hamburger.webp" alt="Double onion burger with fries at Hamburger America" /></span>
+          <span className="nm-thumb"><img src="/scooch/r-hamburger.jpg" alt="Double onion burger with fries at Hamburger America" /></span>
           <span className="nm-place__t">
             <b>Hamburger America</b>
             <small>Burgers, 8 min</small>
@@ -318,12 +320,12 @@ const PartScSheetScNewMealWhoMaya = (<div className="sc__sheet sc__sheet--large 
           <span className="nm-radio" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
         </a>
         <button className="nm-place" aria-pressed="false" aria-label="Joe's Pizza, Pizza, 6 min. Maya saved it">
-          <span className="nm-thumb"><img src="/scooch/r-joes.webp" alt="A cheese slice at Joe's Pizza" /></span>
+          <span className="nm-thumb"><img src="/scooch/r-joes.jpg" alt="A cheese slice at Joe's Pizza" /></span>
           <span className="nm-place__t">
             <b>Joe's Pizza</b>
             <small>Pizza, 6 min</small>
             <span className="nm-why">
-              <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span></span>
+              <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span></span>
               Maya saved it
             </span>
           </span>
@@ -378,7 +380,7 @@ const PartScSheetScNewMealReady = (<div className="sc__sheet sc__sheet--large nm
         </a>
       </div>
       <label className="nm-notef">
-        <span className="nm-av nm-av--28" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+        <span className="nm-av nm-av--28" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
         <input className="nm-notef__in" type="text" placeholder="Add a note" aria-label="Add a note" />
       </label>
       <div className="nm-h nm-h--row"><span>In Messages</span></div>
@@ -391,9 +393,9 @@ const PartScSheetScNewMealReady = (<div className="sc__sheet sc__sheet--large nm
           <span className="nm-msg__title">Friday dinner</span>
           <span className="nm-msg__when">Fri, Dec 19, 7:30 PM</span>
           <span className="nm-stack nm-stack--sq" aria-hidden="true">
-            <span className="nm-av" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
-            <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
-            <span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+            <span className="nm-av" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
+            <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
+            <span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
             <span className="nm-av nm-av--txt" aria-hidden="true">PS</span>
           </span>
         </div>
@@ -423,9 +425,9 @@ const PartScSheetScNewMealWho = (<div className="sc__sheet sc__sheet--large nm-s
       <div className="nm-sticky"><div className="nm-to" role="group" aria-label="To">
           <span className="nm-to__l">To</span>
           <span className="nm-to__toks">
-            <button className="nm-tok" aria-label="Remove Krittika"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span><span>Krittika</span></button>
-            <button className="nm-tok" aria-label="Remove Maya"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span><span>Maya</span></button>
-            <button className="nm-tok" aria-label="Remove Matthew"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span><span>Matthew</span></button>
+            <button className="nm-tok" aria-label="Remove Krittika"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span><span>Krittika</span></button>
+            <button className="nm-tok" aria-label="Remove Maya"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span><span>Maya</span></button>
+            <button className="nm-tok" aria-label="Remove Matthew"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span><span>Matthew</span></button>
             <button className="nm-tok" aria-label="Remove Priya"><span className="nm-av nm-av--txt" aria-hidden="true">PS</span><span>Priya</span></button>
             <span className="nm-caret" data-initial="1" aria-hidden="true" />
           </span>
@@ -434,9 +436,9 @@ const PartScSheetScNewMealWho = (<div className="sc__sheet sc__sheet--large nm-s
       <div className="nm-tables" role="group" data-multi="1">
         <a className="nm-table" href="/scooch/Who" data-go="Who" aria-pressed="true" aria-label="Friday birria, 5 people">
           <span className="nm-stack nm-stack--xs" aria-hidden="true">
-            <span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
-            <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
-            <span className="nm-av" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+            <span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
+            <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
+            <span className="nm-av" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
           </span>
           <span className="nm-table__n">Friday birria</span>
           <span className="nm-table__c">5</span>
@@ -446,17 +448,17 @@ const PartScSheetScNewMealWho = (<div className="sc__sheet sc__sheet--large nm-s
       <div className="nm-h">Friends</div>
       <div className="nm-list" role="group" data-multi="1">
         <button className="nm-person" aria-pressed="true" aria-label="Maya, 9 meals together, selected">
-          <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+          <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
           <span className="nm-person__t"><b>Maya</b><small>9 meals together</small></span>
           <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
         </button>
         <button className="nm-person" aria-pressed="true" aria-label="Krittika, 7 meals together, selected">
-          <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+          <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
           <span className="nm-person__t"><b>Krittika</b><small>7 meals together</small></span>
           <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
         </button>
         <button className="nm-person" aria-pressed="true" aria-label="Matthew, 6 meals together, selected">
-          <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+          <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
           <span className="nm-person__t"><b>Matthew</b><small>6 meals together</small></span>
           <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
         </button>
@@ -466,17 +468,17 @@ const PartScSheetScNewMealWho = (<div className="sc__sheet sc__sheet--large nm-s
           <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
         </button>
         <button className="nm-person" aria-pressed="false" aria-label="Ren, 4 meals together">
-          <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+          <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
           <span className="nm-person__t"><b>Ren</b><small>4 meals together</small></span>
           <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
         </button>
         <button className="nm-person" aria-pressed="false" aria-label="Jonah, 3 meals together">
-          <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span>
+          <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span>
           <span className="nm-person__t"><b>Jonah</b><small>3 meals together</small></span>
           <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
         </button>
         <button className="nm-person" aria-pressed="false" aria-label="Sihan, No meals yet">
-          <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+          <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
           <span className="nm-person__t"><b>Sihan</b><small>No meals yet</small></span>
           <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
         </button>
@@ -562,32 +564,32 @@ export default {
               <g style={{opacity: "var(--g-dim,.45)"} as CSSProperties}><g filter="url(#g3d788mute)">
                   <circle cx="122.5" cy="54.2" r="28.0" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d788b4)" />
                   <circle cx="122.5" cy="51.5" r="29.0" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c790)"><image href="/scooch/a-jonah.webp" x="94.4" y="25.0" width="56.2" height="56.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d788tone)" transform="rotate(2.6 122.5 51.5)" /></g>
+                  <g clipPath="url(#g3c790)"><image href="/scooch/a-jonah.jpg" x="94.4" y="25.0" width="56.2" height="56.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d788tone)" transform="rotate(2.6 122.5 51.5)" /></g>
                 </g></g>
             </g></a>
           <a href="/scooch/PersonCard" data-go="PersonCard" aria-label="Maya, going."><g data-person="maya" data-status="going" aria-label="Maya, going.">
               <circle className="hit" cx="305.6" cy="176.9" r="31.0" fill="transparent" />
               <circle cx="305.6" cy="179.6" r="28.0" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d788b4)" />
               <circle cx="305.6" cy="176.9" r="29.0" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c791)"><image href="/scooch/a-maya.webp" x="277.5" y="150.4" width="56.2" height="56.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d788tone)" transform="rotate(-3.0 305.6 176.9)" /></g>
+              <g clipPath="url(#g3c791)"><image href="/scooch/a-maya.jpg" x="277.5" y="150.4" width="56.2" height="56.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d788tone)" transform="rotate(-3.0 305.6 176.9)" /></g>
             </g></a>
           <a href="/scooch/Crew" data-go="Crew" aria-label="Matthew, going."><g data-person="matt" data-status="going" aria-label="Matthew, going.">
               <circle className="hit" cx="51.7" cy="181.5" r="31.0" fill="transparent" />
               <circle cx="51.7" cy="184.2" r="28.0" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d788b4)" />
               <circle cx="51.7" cy="181.5" r="29.0" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c792)"><image href="/scooch/a-matt.webp" x="23.6" y="155.0" width="56.2" height="56.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d788tone)" transform="rotate(2.8 51.7 181.5)" /></g>
+              <g clipPath="url(#g3c792)"><image href="/scooch/a-matt.jpg" x="23.6" y="155.0" width="56.2" height="56.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d788tone)" transform="rotate(2.8 51.7 181.5)" /></g>
             </g></a>
           <a href="/scooch/Crew" data-go="Crew" aria-label="Krittika, going."><g data-person="krit" data-status="going" aria-label="Krittika, going.">
               <circle className="hit" cx="277.3" cy="340.7" r="31.0" fill="transparent" />
               <circle cx="277.3" cy="343.4" r="28.0" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d788b4)" />
               <circle cx="277.3" cy="340.7" r="29.0" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c793)"><image href="/scooch/a-krit.webp" x="249.2" y="314.2" width="56.2" height="56.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d788tone)" transform="rotate(2.0 277.3 340.7)" /></g>
+              <g clipPath="url(#g3c793)"><image href="/scooch/a-krit.jpg" x="249.2" y="314.2" width="56.2" height="56.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d788tone)" transform="rotate(2.0 277.3 340.7)" /></g>
             </g></a>
           <a href="/scooch/PersonCardYou" data-go="PersonCardYou" aria-label="You, host, going."><g data-person="dani" data-status="going" aria-label="You, host, going.">
               <circle className="hit" cx="83.7" cy="345.5" r="34.0" fill="transparent" />
               <circle cx="83.7" cy="348.5" r="31.0" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d788b4)" />
               <circle cx="83.7" cy="345.5" r="32.0" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c794)"><image href="/scooch/a-dani.webp" x="52.5" y="316.1" width="62.4" height="62.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d788tone)" transform="rotate(-4.3 83.7 345.5)" /></g>
+              <g clipPath="url(#g3c794)"><image href="/scooch/a-dani.jpg" x="52.5" y="316.1" width="62.4" height="62.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d788tone)" transform="rotate(-4.3 83.7 345.5)" /></g>
             </g></a>
           <g data-person="open1" data-status="open" aria-label="Open spot">
             <circle className="hit" cx="182.0" cy="404.9" r="31.0" fill="transparent" />
@@ -622,27 +624,27 @@ export default {
     <div className="gx-list" aria-label="The crew, as a list">
       <h3 className="gx-grp">Going</h3>
       <a className="gx-row" href="/scooch/PersonCardYou" data-go="PersonCardYou">
-        <span className="gx-row__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span></span>
+        <span className="gx-row__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span></span>
         <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="gx-row__n">You</span><span className="gx-row__s"><span>Host</span></span></span>
       </a>
       <a className="gx-row" href="/scooch/PersonCard" data-go="PersonCard">
-        <span className="gx-row__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span></span>
+        <span className="gx-row__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span></span>
         <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}>
           <span className="gx-row__n">Maya</span>
           <span className="gx-row__s"><span>Going</span><span className="gx-row__note">“i'm in, saving room for the consomé”</span></span>
         </span>
       </a>
       <div className="gx-row" role="group" aria-label="Krittika">
-        <span className="gx-row__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span></span>
+        <span className="gx-row__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span></span>
         <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="gx-row__n">Krittika</span><span className="gx-row__s"><span>Going</span></span></span>
       </div>
       <div className="gx-row" role="group" aria-label="Matthew">
-        <span className="gx-row__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span></span>
+        <span className="gx-row__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span></span>
         <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="gx-row__n">Matthew</span><span className="gx-row__s"><span>Going</span></span></span>
       </div>
       <h3 className="gx-grp">Invited</h3>
       <a className="gx-row" href="/scooch/PersonCardJonah" data-go="PersonCardJonah">
-        <span className="gx-row__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span></span>
+        <span className="gx-row__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span></span>
         <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="gx-row__n">Jonah</span><span className="gx-row__s"><span>No answer yet</span></span></span>
       </a>
       <a className="gx-row" href="/scooch/PersonCardPriya" data-go="PersonCardPriya">
@@ -689,7 +691,7 @@ export default {
       <div className="sc__scroll" style={{paddingTop: "0",gap: "14px"} as CSSProperties}>
         {shared.PartCtHeroInvitingFridayDinner}
         <div className="cr-row" style={{alignItems: "flex-start",gap: "10px",margin: "-4px 0 0"} as CSSProperties}>
-          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+          <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
           <span className="cr-col cr-grow">
             <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" taqueria diana or bust"}</span>
             <span className="cr-t-cap">Just now</span>
@@ -711,9 +713,9 @@ export default {
               <span className="nm-sum__ic"><i className="ph ph-users-three" aria-hidden="true" /></span>
               <span className="nm-sum__t"><small>Who</small><b>Maya, Krittika and 2 more</b></span>
               <span className="nm-stack nm-stack--sm" aria-hidden="true">
-                <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
-                <span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
-                <span className="nm-av" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+                <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
+                <span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
+                <span className="nm-av" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
               </span>
               <span className="nm-sum__edit">Edit</span>
             </a></div>
@@ -791,7 +793,7 @@ export default {
                   <circle cx="150.0" cy="106.2" r="66.0" fill="var(--g-plate,#ffffff)" stroke="var(--g-pline,rgba(60,45,30,.10))" strokeWidth=".6" />
                   <path d="M95.9 78.4A61.4 61.4 0 0 1 204.1 78.4" fill="none" stroke="var(--g-hl,transparent)" strokeWidth="3.3" strokeLinecap="round" />
                   <g>
-                    <image href="/scooch/tacos-dark.webp" x="68.8" y="20.7" width="162.4" height="162.4" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c203)" />
+                    <image href="/scooch/tacos-dark.jpg" x="68.8" y="20.7" width="162.4" height="162.4" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c203)" />
                     <circle cx="150.0" cy="106.2" r="54.1" fill="none" stroke="rgba(0,0,0,.07)" strokeWidth=".5" />
                   </g>
                 </g>
@@ -804,22 +806,22 @@ export default {
                 <g data-person="maya" data-status="going" aria-label="Maya, going.">
                   <circle cx="238.0" cy="97.6" r="24.6" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d202b3)" />
                   <circle cx="238.0" cy="95.2" r="25.4" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c204)"><image href="/scooch/a-maya.webp" x="213.4" y="72.1" width="49.2" height="49.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d202tone)" transform="rotate(-3.0 238.0 95.2)" /></g>
+                  <g clipPath="url(#g3c204)"><image href="/scooch/a-maya.jpg" x="213.4" y="72.1" width="49.2" height="49.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d202tone)" transform="rotate(-3.0 238.0 95.2)" /></g>
                 </g>
                 <g data-person="matt" data-status="going" aria-label="Matthew, going.">
                   <circle cx="68.8" cy="100.3" r="23.5" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d202b3)" />
                   <circle cx="68.8" cy="98.0" r="24.3" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c205)"><image href="/scooch/a-matt.webp" x="45.3" y="75.9" width="47.1" height="47.1" preserveAspectRatio="xMidYMid slice" filter="url(#g3d202tone)" transform="rotate(2.8 68.8 98.0)" /></g>
+                  <g clipPath="url(#g3c205)"><image href="/scooch/a-matt.jpg" x="45.3" y="75.9" width="47.1" height="47.1" preserveAspectRatio="xMidYMid slice" filter="url(#g3d202tone)" transform="rotate(2.8 68.8 98.0)" /></g>
                 </g>
                 <g data-person="krit" data-status="going" aria-label="Krittika, going.">
                   <circle cx="203.7" cy="190.5" r="23.6" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d202b3)" />
                   <circle cx="203.7" cy="188.2" r="24.5" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c206)"><image href="/scooch/a-krit.webp" x="180.0" y="165.9" width="47.4" height="47.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d202tone)" transform="rotate(2.0 203.7 188.2)" /></g>
+                  <g clipPath="url(#g3c206)"><image href="/scooch/a-krit.jpg" x="180.0" y="165.9" width="47.4" height="47.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d202tone)" transform="rotate(2.0 203.7 188.2)" /></g>
                 </g>
                 <g data-person="dani" data-status="going" aria-label="You, host, going.">
                   <circle cx="106.8" cy="180.8" r="25.2" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d202b3)" />
                   <circle cx="106.8" cy="178.4" r="26.1" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c207)"><image href="/scooch/a-dani.webp" x="81.5" y="154.6" width="50.5" height="50.5" preserveAspectRatio="xMidYMid slice" filter="url(#g3d202tone)" transform="rotate(-4.3 106.8 178.4)" /></g>
+                  <g clipPath="url(#g3c207)"><image href="/scooch/a-dani.jpg" x="81.5" y="154.6" width="50.5" height="50.5" preserveAspectRatio="xMidYMid slice" filter="url(#g3d202tone)" transform="rotate(-4.3 106.8 178.4)" /></g>
                 </g>
               </svg></div>
             <span className="cr-row" style={{gap: "8px",width: "100%"} as CSSProperties}>
@@ -909,7 +911,7 @@ export default {
                   <circle cx="150.0" cy="106.2" r="66.0" fill="var(--g-plate,#ffffff)" stroke="var(--g-pline,rgba(60,45,30,.10))" strokeWidth=".6" />
                   <path d="M95.9 78.4A61.4 61.4 0 0 1 204.1 78.4" fill="none" stroke="var(--g-hl,transparent)" strokeWidth="3.3" strokeLinecap="round" />
                   <g>
-                    <image href="/scooch/tacos-dark.webp" x="68.8" y="20.7" width="162.4" height="162.4" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c263)" />
+                    <image href="/scooch/tacos-dark.jpg" x="68.8" y="20.7" width="162.4" height="162.4" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c263)" />
                     <circle cx="150.0" cy="106.2" r="54.1" fill="none" stroke="rgba(0,0,0,.07)" strokeWidth=".5" />
                   </g>
                 </g>
@@ -922,22 +924,22 @@ export default {
                 <g data-person="maya" data-status="going" aria-label="Maya, going.">
                   <circle cx="238.0" cy="97.6" r="24.6" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d262b3)" />
                   <circle cx="238.0" cy="95.2" r="25.4" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c264)"><image href="/scooch/a-maya.webp" x="213.4" y="72.1" width="49.2" height="49.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d262tone)" transform="rotate(-3.0 238.0 95.2)" /></g>
+                  <g clipPath="url(#g3c264)"><image href="/scooch/a-maya.jpg" x="213.4" y="72.1" width="49.2" height="49.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d262tone)" transform="rotate(-3.0 238.0 95.2)" /></g>
                 </g>
                 <g data-person="matt" data-status="going" aria-label="Matthew, going.">
                   <circle cx="68.8" cy="100.3" r="23.5" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d262b3)" />
                   <circle cx="68.8" cy="98.0" r="24.3" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c265)"><image href="/scooch/a-matt.webp" x="45.3" y="75.9" width="47.1" height="47.1" preserveAspectRatio="xMidYMid slice" filter="url(#g3d262tone)" transform="rotate(2.8 68.8 98.0)" /></g>
+                  <g clipPath="url(#g3c265)"><image href="/scooch/a-matt.jpg" x="45.3" y="75.9" width="47.1" height="47.1" preserveAspectRatio="xMidYMid slice" filter="url(#g3d262tone)" transform="rotate(2.8 68.8 98.0)" /></g>
                 </g>
                 <g data-person="krit" data-status="going" aria-label="Krittika, going.">
                   <circle cx="203.7" cy="190.5" r="23.6" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d262b3)" />
                   <circle cx="203.7" cy="188.2" r="24.5" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c266)"><image href="/scooch/a-krit.webp" x="180.0" y="165.9" width="47.4" height="47.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d262tone)" transform="rotate(2.0 203.7 188.2)" /></g>
+                  <g clipPath="url(#g3c266)"><image href="/scooch/a-krit.jpg" x="180.0" y="165.9" width="47.4" height="47.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d262tone)" transform="rotate(2.0 203.7 188.2)" /></g>
                 </g>
                 <g data-person="dani" data-status="going" aria-label="You, host, going.">
                   <circle cx="106.8" cy="180.8" r="25.2" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d262b3)" />
                   <circle cx="106.8" cy="178.4" r="26.1" fill="var(--g-ring,#f5eee2)" />
-                  <g clipPath="url(#g3c267)"><image href="/scooch/a-dani.webp" x="81.5" y="154.6" width="50.5" height="50.5" preserveAspectRatio="xMidYMid slice" filter="url(#g3d262tone)" transform="rotate(-4.3 106.8 178.4)" /></g>
+                  <g clipPath="url(#g3c267)"><image href="/scooch/a-dani.jpg" x="81.5" y="154.6" width="50.5" height="50.5" preserveAspectRatio="xMidYMid slice" filter="url(#g3d262tone)" transform="rotate(-4.3 106.8 178.4)" /></g>
                 </g>
               </svg></div>
             <span className="cr-row" style={{gap: "8px",width: "100%"} as CSSProperties}>
@@ -1034,7 +1036,7 @@ export default {
                 <g style={{opacity: "var(--g-dim,.45)"} as CSSProperties}><g filter="url(#g3d692mute)">
                     <circle cx="140.7" cy="39.5" r="25.0" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d692b3)" />
                     <circle cx="140.7" cy="37.1" r="25.9" fill="var(--g-ring,#f5eee2)" />
-                    <g clipPath="url(#g3c694)"><image href="/scooch/a-jonah.webp" x="115.6" y="13.5" width="50.1" height="50.1" preserveAspectRatio="xMidYMid slice" filter="url(#g3d692tone)" transform="rotate(2.6 140.7 37.1)" /></g>
+                    <g clipPath="url(#g3c694)"><image href="/scooch/a-jonah.jpg" x="115.6" y="13.5" width="50.1" height="50.1" preserveAspectRatio="xMidYMid slice" filter="url(#g3d692tone)" transform="rotate(2.6 140.7 37.1)" /></g>
                   </g></g>
               </g>
               <g data-person="priya" data-status="invited" aria-label="Priya, invited, no answer yet.">
@@ -1050,33 +1052,33 @@ export default {
                 <circle className="hit" cx="240.8" cy="93.1" r="30.8" fill="transparent" />
                 <circle cx="240.8" cy="95.8" r="27.8" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d692b3)" />
                 <circle cx="240.8" cy="93.1" r="28.8" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c695)"><image href="/scooch/a-maya.webp" x="213.0" y="66.9" width="55.7" height="55.7" preserveAspectRatio="xMidYMid slice" filter="url(#g3d692tone)" transform="rotate(-3.0 240.8 93.1)" /></g>
+                <g clipPath="url(#g3c695)"><image href="/scooch/a-maya.jpg" x="213.0" y="66.9" width="55.7" height="55.7" preserveAspectRatio="xMidYMid slice" filter="url(#g3d692tone)" transform="rotate(-3.0 240.8 93.1)" /></g>
               </g>
               <g data-person="matt" data-status="going" aria-label="Matthew, going.">
                 <circle className="hit" cx="98.5" cy="94.3" r="29.6" fill="transparent" />
                 <circle cx="98.5" cy="96.9" r="26.5" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d692b3)" />
                 <circle cx="98.5" cy="94.3" r="27.5" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c696)"><image href="/scooch/a-matt.webp" x="72.0" y="69.3" width="53.2" height="53.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d692tone)" transform="rotate(2.8 98.5 94.3)" /></g>
+                <g clipPath="url(#g3c696)"><image href="/scooch/a-matt.jpg" x="72.0" y="69.3" width="53.2" height="53.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d692tone)" transform="rotate(2.8 98.5 94.3)" /></g>
               </g>
               <g data-person="krit" data-status="going" aria-label="Krittika, going.">
                 <circle className="hit" cx="224.5" cy="158.5" r="29.6" fill="transparent" />
                 <circle cx="224.5" cy="161.0" r="26.5" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d692b3)" />
                 <circle cx="224.5" cy="158.5" r="27.5" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c697)"><image href="/scooch/a-krit.webp" x="197.9" y="133.4" width="53.2" height="53.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d692tone)" transform="rotate(2.0 224.5 158.5)" /></g>
+                <g clipPath="url(#g3c697)"><image href="/scooch/a-krit.jpg" x="197.9" y="133.4" width="53.2" height="53.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d692tone)" transform="rotate(2.0 224.5 158.5)" /></g>
               </g>
               {shared.PartGOpenSpot}
               <g data-person="dani" data-status="going" aria-label="You, host, going.">
                 <circle className="hit" cx="129.6" cy="163.5" r="31.5" fill="transparent" />
                 <circle cx="129.6" cy="166.2" r="28.5" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d692b4)" />
                 <circle cx="129.6" cy="163.5" r="29.5" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c698)"><image href="/scooch/a-dani.webp" x="101.0" y="136.6" width="57.1" height="57.1" preserveAspectRatio="xMidYMid slice" filter="url(#g3d692tone)" transform="rotate(-4.3 129.6 163.5)" /></g>
+                <g clipPath="url(#g3c698)"><image href="/scooch/a-dani.jpg" x="101.0" y="136.6" width="57.1" height="57.1" preserveAspectRatio="xMidYMid slice" filter="url(#g3d692tone)" transform="rotate(-4.3 129.6 163.5)" /></g>
               </g>
             </svg></div></a>
       </div>
       <span className="cr-col f2-status" style={{gap: "1px"} as CSSProperties}><span className="cr-t-sub-em">Waiting on Jonah and Priya</span><span className="cr-t-foot">Vote opens Thu 7 PM</span></span>
       {shared.PartCrCardInThe2}
       <a className="cr-row" href="/scooch/Guests" data-go="Guests" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
         <span className="cr-col cr-grow">
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Maya</b>{" i'm in, saving room for the consomé"}</span>
           <span className="cr-t-cap">12 min</span>
@@ -1089,7 +1091,7 @@ export default {
         <span className="cr-sheet__grabber" />
         <div className="gb-share">
           <div className="gb-share__head">
-            <div className="cr-photo gb-share__thumb"><img src="/scooch/birria-overhead.webp" alt="" /></div>
+            <div className="cr-photo gb-share__thumb"><img src="/scooch/birria-overhead.jpg" alt="" /></div>
             <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-t-sub-em cr-ellipsis">Friday birria: you're invited</span><span className="cr-t-foot cr-ellipsis">scooch.club</span></span>
             <a className="cr-icon-btn gb-share__x" href="/scooch/HostInviting" data-go="HostInviting" aria-label="Close"><i className="ph-bold ph-x " aria-hidden="true" /></a>
           </div>
@@ -1098,7 +1100,7 @@ export default {
             {PartGbShareTgtSendTo2}
             <button className="gb-share__tgt" aria-label="Send to Jonah on scooch">
               <span className="gb-share__face">
-                <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span>
+                <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span>
                 {PartGbShareBadge}
                 <i className="gb-share__sent"><i className="ph-bold ph-check " aria-hidden="true" /></i>
               </span>
@@ -1106,7 +1108,7 @@ export default {
             </button>
             <button className="gb-share__tgt" aria-label="Send to Maya on scooch">
               <span className="gb-share__face">
-                <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+                <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
                 {PartGbShareBadge}
                 <i className="gb-share__sent"><i className="ph-bold ph-check " aria-hidden="true" /></i>
               </span>
@@ -1114,7 +1116,7 @@ export default {
             </button>
             <button className="gb-share__tgt" aria-label="Send to Krittika on scooch">
               <span className="gb-share__face">
-                <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+                <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
                 {PartGbShareBadge}
                 <i className="gb-share__sent"><i className="ph-bold ph-check " aria-hidden="true" /></i>
               </span>
@@ -1154,7 +1156,7 @@ export default {
             <a className="nm-sum__row" href="/scooch/WhoOne" data-go="WhoOne" aria-label="Who: Maya. Edit">
               <span className="nm-sum__ic"><i className="ph ph-users-three" aria-hidden="true" /></span>
               <span className="nm-sum__t"><small>Who</small><b>Maya</b></span>
-              <span className="nm-stack nm-stack--sm" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span></span>
+              <span className="nm-stack nm-stack--sm" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span></span>
               <span className="nm-sum__edit">Edit</span>
             </a>
             <a className="nm-sum__row" href="/scooch/When" data-go="When" aria-label="When: Fri, Dec 19, 7:30 PM. Edit">
@@ -1173,24 +1175,24 @@ export default {
           <div className="nm-places" role="group">
             {PartNmPlaceSaigonShack}
             <button className="nm-place" aria-pressed="false" aria-label="Ippudo, Ramen, 10 min. Maya's #5">
-              <span className="nm-thumb"><img src="/scooch/ramen-lift.webp" alt="Ramen noodles lifted from a bowl" /></span>
+              <span className="nm-thumb"><img src="/scooch/ramen-lift.jpg" alt="Ramen noodles lifted from a bowl" /></span>
               <span className="nm-place__t">
                 <b>Ippudo</b>
                 <small>Ramen, 10 min</small>
                 <span className="nm-why">
-                  <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span></span>
+                  <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span></span>
                   Maya's #5
                 </span>
               </span>
               <span className="nm-radio" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
             <button className="nm-place" aria-pressed="false" aria-label="Vanessa's, Dumplings, 7 min. Top 5 for you both">
-              <span className="nm-thumb"><img src="/scooch/r-vanessas.webp" alt="Cooks at the Vanessa's Dumpling House stoves" /></span>
+              <span className="nm-thumb"><img src="/scooch/r-vanessas.jpg" alt="Cooks at the Vanessa's Dumpling House stoves" /></span>
               <span className="nm-place__t">
                 <b>Vanessa's</b>
                 <small>Dumplings, 7 min</small>
                 <span className="nm-why">
-                  <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span></span>
+                  <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span></span>
                   Top 5 for you both
                 </span>
               </span>
@@ -1264,8 +1266,8 @@ export default {
               <span className="nm-sum__ic"><i className="ph ph-users-three" aria-hidden="true" /></span>
               <span className="nm-sum__t"><small>Who</small><b>Maya, Ren</b></span>
               <span className="nm-stack nm-stack--sm" aria-hidden="true">
-                <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
-                <span className="nm-av" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+                <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
+                <span className="nm-av" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
               </span>
               <span className="nm-sum__edit">Edit</span>
             </a>
@@ -1293,26 +1295,26 @@ export default {
           <div className="nm-h nm-h--row"><span>3 to vote on</span><button className="nm-text" aria-label="Shuffle the picks"><i className="ph ph-shuffle" aria-hidden="true" />Shuffle</button></div>
           <div className="nm-places">
             <div className="nm-place" aria-label="Joe's Pizza, Pizza, 6 min. Maya saved it">
-              <span className="nm-thumb"><img src="/scooch/r-joes.webp" alt="A cheese slice at Joe's Pizza" /></span>
+              <span className="nm-thumb"><img src="/scooch/r-joes.jpg" alt="A cheese slice at Joe's Pizza" /></span>
               <span className="nm-place__t">
                 <b>Joe's Pizza</b>
                 <small>Pizza, 6 min</small>
                 <span className="nm-why">
-                  <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span></span>
+                  <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span></span>
                   Maya saved it
                 </span>
               </span>
               <button className="nm-flat nm-flat--sm" aria-label="Swap Joe's Pizza"><i className="ph ph-arrows-clockwise" aria-hidden="true" /></button>
             </div>
             <div className="nm-place" aria-label="Taqueria Diana, Mexican, 13 min. You all saved it">
-              <span className="nm-thumb"><img src="/scooch/r-diana.webp" alt="Taqueria Diana storefront on 2nd Ave" /></span>
+              <span className="nm-thumb"><img src="/scooch/r-diana.jpg" alt="Taqueria Diana storefront on 2nd Ave" /></span>
               <span className="nm-place__t">
                 <b>Taqueria Diana</b>
                 <small>Mexican, 13 min</small>
                 <span className="nm-why">
                   <span className="nm-stack nm-stack--xs" aria-hidden="true">
-                    <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
-                    <span className="nm-av" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+                    <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
+                    <span className="nm-av" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
                   </span>
                   You all saved it
                 </span>
@@ -1320,12 +1322,12 @@ export default {
               <button className="nm-flat nm-flat--sm" aria-label="Swap Taqueria Diana"><i className="ph ph-arrows-clockwise" aria-hidden="true" /></button>
             </div>
             <div className="nm-place" aria-label="Hamburger America, Burgers, 8 min. Ren saved it">
-              <span className="nm-thumb"><img src="/scooch/r-hamburger.webp" alt="Double onion burger with fries at Hamburger America" /></span>
+              <span className="nm-thumb"><img src="/scooch/r-hamburger.jpg" alt="Double onion burger with fries at Hamburger America" /></span>
               <span className="nm-place__t">
                 <b>Hamburger America</b>
                 <small>Burgers, 8 min</small>
                 <span className="nm-why">
-                  <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span></span>
+                  <span className="nm-stack nm-stack--xs" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span></span>
                   Ren saved it
                 </span>
               </span>
@@ -1351,7 +1353,7 @@ export default {
             <a className="nm-sum__row" href="/scooch/Who" data-go="Who" aria-label="Who: Maya. Edit">
               <span className="nm-sum__ic"><i className="ph ph-users-three" aria-hidden="true" /></span>
               <span className="nm-sum__t"><small>Who</small><b>Maya</b></span>
-              <span className="nm-stack nm-stack--sm" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span></span>
+              <span className="nm-stack nm-stack--sm" aria-hidden="true"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span></span>
               <span className="nm-sum__edit">Edit</span>
             </a>
             <a className="nm-sum__row" href="/scooch/When" data-go="When" aria-label="When: Mon, Dec 15, 7 PM. Edit">
@@ -1384,8 +1386,8 @@ export default {
       </div>
       <div className="cr-card" style={{padding: "12px 14px"} as CSSProperties}><a className="cr-row" href="/scooch/Guests" data-go="Guests" style={{gap: "10px"} as CSSProperties}>
           <span className="cr-pile">
-            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
-            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
+            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
             <span className="cr-avatar cr-avatar--md" style={{background: "var(--fill-2)",color: "var(--label)"} as CSSProperties} aria-hidden="true">PS</span>
           </span>
           <span className="cr-col cr-grow"><span className="cr-t-sub-em">3 going</span></span>
@@ -1393,7 +1395,7 @@ export default {
         </a></div>
       {PartCrCardPlace5}
       <div className="cr-row" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
         <span className="cr-col cr-grow">
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Matthew</b>{" the double onion, trust"}</span>
           <span className="cr-t-cap">1 h</span>
@@ -1416,7 +1418,7 @@ export default {
         </div>
         <div className="cr-col" style={{gap: "16px",padding: "4px 4px 8px"} as CSSProperties}>
           <div className="cr-row" style={{gap: "12px"} as CSSProperties}>
-            <div className="cr-photo " style={{width: "56px",height: "56px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-hamburger.webp" alt="Double onion burger with fries at Hamburger America" /></div>
+            <div className="cr-photo " style={{width: "56px",height: "56px",aspectRatio: "1",borderRadius: "12px",flex: "none"} as CSSProperties}><img src="/scooch/r-hamburger.jpg" alt="Double onion burger with fries at Hamburger America" /></div>
             <span className="cr-col cr-grow" style={{minWidth: "0",gap: "2px"} as CSSProperties}><span className="cr-t-headline">Hamburger America may not work for 1 guest</span></span>
           </div>
           <div className="cr-col" style={{gap: "10px"} as CSSProperties}>
@@ -1444,16 +1446,16 @@ export default {
       </div>
       <div className="cr-card" style={{padding: "12px 14px"} as CSSProperties}><a className="cr-row" href="/scooch/Guests" data-go="Guests" style={{gap: "10px"} as CSSProperties}>
           <span className="cr-pile">
-            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
-            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
-            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.webp" alt="" /></span>
+            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
+            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
+            <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
           </span>
           <span className="cr-col cr-grow"><span className="cr-t-sub-em">3 going</span></span>
           <i className="ph-bold ph-caret-right cr-row-item__chev" aria-hidden="true" />
         </a></div>
       {PartCrCardPlace5}
       <div className="cr-row" style={{alignItems: "flex-start",gap: "10px"} as CSSProperties}>
-        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+        <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
         <span className="cr-col cr-grow">
           <span className="cr-t-sub" style={{color: "var(--label)"} as CSSProperties}><b>Matthew</b>{" the double onion, trust"}</span>
           <span className="cr-t-cap">1 h</span>
@@ -1464,7 +1466,7 @@ export default {
 
   PlanTonight: (<div className="sc sc--stacked mx ct gx-tightbar pb nm" data-theme="light">
     <div className="sc__stack" style={{background: "var(--mt-bg, var(--bg-grouped))"} as CSSProperties}>
-      <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-dip.webp" alt="Birria taco dipped into consommé" /></div>
+      <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/birria-dip.jpg" alt="Birria taco dipped into consommé" /></div>
       <div className="cr-scrim cr-scrim--top" style={{zIndex: "5"} as CSSProperties} />
       {shared.PartDivMayapostedPM}
       {shared.PartDivRoundTwo}
@@ -1487,8 +1489,8 @@ export default {
               <span className="nm-sum__ic"><i className="ph ph-users-three" aria-hidden="true" /></span>
               <span className="nm-sum__t"><small>Who</small><b>Maya, Ren</b></span>
               <span className="nm-stack nm-stack--sm" aria-hidden="true">
-                <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
-                <span className="nm-av" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+                <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
+                <span className="nm-av" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
               </span>
               <span className="nm-sum__edit">Edit</span>
             </a></div>
@@ -1578,7 +1580,7 @@ export default {
             <g data-person="maya" data-status="going" aria-label="Maya, going.">
               <circle cx="180.0" cy="77.1" r="23.6" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d802b3)" />
               <circle cx="180.0" cy="74.8" r="24.4" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c804)"><image href="/scooch/a-maya.webp" x="156.3" y="52.5" width="47.3" height="47.3" preserveAspectRatio="xMidYMid slice" filter="url(#g3d802tone)" transform="rotate(-3.0 180.0 74.8)" /></g>
+              <g clipPath="url(#g3c804)"><image href="/scooch/a-maya.jpg" x="156.3" y="52.5" width="47.3" height="47.3" preserveAspectRatio="xMidYMid slice" filter="url(#g3d802tone)" transform="rotate(-3.0 180.0 74.8)" /></g>
             </g>
             <g data-person="open1" data-status="open" aria-label="Open spot">
               <circle cx="59.6" cy="101.3" r="18.9" fill="var(--g-ghostbg,#fbf8f4)" />
@@ -1588,23 +1590,23 @@ export default {
             <g data-person="krit" data-status="going" aria-label="Krittika, going.">
               <circle cx="156.7" cy="140.3" r="22.7" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d802b3)" />
               <circle cx="156.7" cy="138.1" r="23.5" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c805)"><image href="/scooch/a-krit.webp" x="134.0" y="116.7" width="45.4" height="45.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d802tone)" transform="rotate(2.0 156.7 138.1)" /></g>
+              <g clipPath="url(#g3c805)"><image href="/scooch/a-krit.jpg" x="134.0" y="116.7" width="45.4" height="45.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d802tone)" transform="rotate(2.0 156.7 138.1)" /></g>
             </g>
             <g data-person="dani" data-status="going" aria-label="You, host, going.">
               <circle cx="89.7" cy="139.0" r="24.2" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d802b3)" />
               <circle cx="89.7" cy="136.7" r="25.1" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c806)"><image href="/scooch/a-dani.webp" x="65.4" y="113.8" width="48.6" height="48.6" preserveAspectRatio="xMidYMid slice" filter="url(#g3d802tone)" transform="rotate(-4.3 89.7 136.7)" /></g>
+              <g clipPath="url(#g3c806)"><image href="/scooch/a-dani.jpg" x="65.4" y="113.8" width="48.6" height="48.6" preserveAspectRatio="xMidYMid slice" filter="url(#g3d802tone)" transform="rotate(-4.3 89.7 136.7)" /></g>
             </g>
           </svg></div></a>
       <div className="nm-h nm-h--row"><span>Invites</span><span className="nm-h__r"><i className="ph ph-clock" aria-hidden="true" />Voting opens Thu 7 PM</span></div>
       <div className="nm-card nm-invs">
         <div className="nm-inv">
-          <span className="nm-av nm-av--36" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+          <span className="nm-av nm-av--36" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
           <span className="nm-inv__n">Maya</span>
           <span className="nm-inv__st"><i className="ph ph-check" aria-hidden="true" />Delivered</span>
         </div>
         <div className="nm-inv">
-          <span className="nm-av nm-av--36" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+          <span className="nm-av nm-av--36" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
           <span className="nm-inv__n">Krittika</span>
           <span className="nm-inv__st"><i className="ph ph-check" aria-hidden="true" />Delivered</span>
         </div>
@@ -1662,7 +1664,7 @@ export default {
             <g data-person="krit" data-status="going" aria-label="Krittika, going.">
               <circle cx="178.2" cy="41.8" r="21.8" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d807b3)" />
               <circle cx="178.2" cy="39.7" r="22.6" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c809)"><image href="/scooch/a-krit.webp" x="156.4" y="19.2" width="43.7" height="43.7" preserveAspectRatio="xMidYMid slice" filter="url(#g3d807tone)" transform="rotate(1.2 178.2 39.7)" /></g>
+              <g clipPath="url(#g3c809)"><image href="/scooch/a-krit.jpg" x="156.4" y="19.2" width="43.7" height="43.7" preserveAspectRatio="xMidYMid slice" filter="url(#g3d807tone)" transform="rotate(1.2 178.2 39.7)" /></g>
             </g>
             <g data-person="open1" data-status="open" aria-label="Open spot">
               <circle cx="61.2" cy="71.3" r="20.0" fill="var(--g-ghostbg,#fbf8f4)" />
@@ -1672,23 +1674,23 @@ export default {
             <g data-person="maya" data-status="going" aria-label="Maya, going.">
               <circle cx="156.9" cy="108.6" r="23.2" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d807b3)" />
               <circle cx="156.9" cy="106.4" r="24.0" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c810)"><image href="/scooch/a-maya.webp" x="133.7" y="84.5" width="46.4" height="46.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d807tone)" transform="rotate(0.8 156.9 106.4)" /></g>
+              <g clipPath="url(#g3c810)"><image href="/scooch/a-maya.jpg" x="133.7" y="84.5" width="46.4" height="46.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d807tone)" transform="rotate(0.8 156.9 106.4)" /></g>
             </g>
             <g data-person="dani" data-status="going" aria-label="You, host, going.">
               <circle cx="86.2" cy="111.9" r="24.3" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d807b3)" />
               <circle cx="86.2" cy="109.5" r="25.1" fill="var(--g-ring,#f5eee2)" />
-              <g clipPath="url(#g3c811)"><image href="/scooch/a-dani.webp" x="61.9" y="86.6" width="48.6" height="48.6" preserveAspectRatio="xMidYMid slice" filter="url(#g3d807tone)" transform="rotate(3.4 86.2 109.5)" /></g>
+              <g clipPath="url(#g3c811)"><image href="/scooch/a-dani.jpg" x="61.9" y="86.6" width="48.6" height="48.6" preserveAspectRatio="xMidYMid slice" filter="url(#g3d807tone)" transform="rotate(3.4 86.2 109.5)" /></g>
             </g>
           </svg></div></a>
       <div className="nm-h nm-h--row"><span>Invites</span><span className="nm-h__r"><i className="ph ph-clock" aria-hidden="true" />Voting opens Thu 7 PM</span></div>
       <div className="nm-card nm-invs">
         <div className="nm-inv">
-          <span className="nm-av nm-av--36" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+          <span className="nm-av nm-av--36" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
           <span className="nm-inv__n">Maya</span>
           <span className="nm-inv__st"><i className="ph ph-check" aria-hidden="true" />Delivered</span>
         </div>
         <div className="nm-inv">
-          <span className="nm-av nm-av--36" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+          <span className="nm-av nm-av--36" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
           <span className="nm-inv__n">Krittika</span>
           <span className="nm-inv__st"><i className="ph ph-check" aria-hidden="true" />Delivered</span>
         </div>
@@ -1752,7 +1754,7 @@ export default {
                 <circle cx="150.0" cy="106.2" r="66.0" fill="var(--g-plate,#ffffff)" stroke="var(--g-pline,rgba(60,45,30,.10))" strokeWidth=".6" />
                 <path d="M95.9 78.4A61.4 61.4 0 0 1 204.1 78.4" fill="none" stroke="var(--g-hl,transparent)" strokeWidth="3.3" strokeLinecap="round" />
                 <g>
-                  <image href="/scooch/tacos-dark.webp" x="68.8" y="20.7" width="162.4" height="162.4" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c251)" />
+                  <image href="/scooch/tacos-dark.jpg" x="68.8" y="20.7" width="162.4" height="162.4" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c251)" />
                   <circle cx="150.0" cy="106.2" r="54.1" fill="none" stroke="rgba(0,0,0,.07)" strokeWidth=".5" />
                 </g>
               </g>
@@ -1765,22 +1767,22 @@ export default {
               <g data-person="maya" data-status="going" aria-label="Maya, going.">
                 <circle cx="238.0" cy="97.6" r="24.6" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d250b3)" />
                 <circle cx="238.0" cy="95.2" r="25.4" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c252)"><image href="/scooch/a-maya.webp" x="213.4" y="72.1" width="49.2" height="49.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d250tone)" transform="rotate(-3.0 238.0 95.2)" /></g>
+                <g clipPath="url(#g3c252)"><image href="/scooch/a-maya.jpg" x="213.4" y="72.1" width="49.2" height="49.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d250tone)" transform="rotate(-3.0 238.0 95.2)" /></g>
               </g>
               <g data-person="matt" data-status="going" aria-label="Matthew, going.">
                 <circle cx="68.8" cy="100.3" r="23.5" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d250b3)" />
                 <circle cx="68.8" cy="98.0" r="24.3" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c253)"><image href="/scooch/a-matt.webp" x="45.3" y="75.9" width="47.1" height="47.1" preserveAspectRatio="xMidYMid slice" filter="url(#g3d250tone)" transform="rotate(2.8 68.8 98.0)" /></g>
+                <g clipPath="url(#g3c253)"><image href="/scooch/a-matt.jpg" x="45.3" y="75.9" width="47.1" height="47.1" preserveAspectRatio="xMidYMid slice" filter="url(#g3d250tone)" transform="rotate(2.8 68.8 98.0)" /></g>
               </g>
               <g data-person="krit" data-status="going" aria-label="Krittika, going.">
                 <circle cx="203.7" cy="190.5" r="23.6" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d250b3)" />
                 <circle cx="203.7" cy="188.2" r="24.5" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c254)"><image href="/scooch/a-krit.webp" x="180.0" y="165.9" width="47.4" height="47.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d250tone)" transform="rotate(2.0 203.7 188.2)" /></g>
+                <g clipPath="url(#g3c254)"><image href="/scooch/a-krit.jpg" x="180.0" y="165.9" width="47.4" height="47.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d250tone)" transform="rotate(2.0 203.7 188.2)" /></g>
               </g>
               <g data-person="dani" data-status="going" aria-label="You, host, going.">
                 <circle cx="106.8" cy="180.8" r="25.2" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d250b3)" />
                 <circle cx="106.8" cy="178.4" r="26.1" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c255)"><image href="/scooch/a-dani.webp" x="81.5" y="154.6" width="50.5" height="50.5" preserveAspectRatio="xMidYMid slice" filter="url(#g3d250tone)" transform="rotate(-4.3 106.8 178.4)" /></g>
+                <g clipPath="url(#g3c255)"><image href="/scooch/a-dani.jpg" x="81.5" y="154.6" width="50.5" height="50.5" preserveAspectRatio="xMidYMid slice" filter="url(#g3d250tone)" transform="rotate(-4.3 106.8 178.4)" /></g>
               </g>
             </svg></div>
           <span className="cr-row" style={{gap: "8px",width: "100%"} as CSSProperties}>
@@ -1860,7 +1862,7 @@ export default {
                 <circle cx="150.0" cy="106.2" r="66.0" fill="var(--g-plate,#ffffff)" stroke="var(--g-pline,rgba(60,45,30,.10))" strokeWidth=".6" />
                 <path d="M95.9 78.4A61.4 61.4 0 0 1 204.1 78.4" fill="none" stroke="var(--g-hl,transparent)" strokeWidth="3.3" strokeLinecap="round" />
                 <g>
-                  <image href="/scooch/tacos-dark.webp" x="68.8" y="20.7" width="162.4" height="162.4" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c239)" />
+                  <image href="/scooch/tacos-dark.jpg" x="68.8" y="20.7" width="162.4" height="162.4" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c239)" />
                   <circle cx="150.0" cy="106.2" r="54.1" fill="none" stroke="rgba(0,0,0,.07)" strokeWidth=".5" />
                 </g>
               </g>
@@ -1873,22 +1875,22 @@ export default {
               <g data-person="maya" data-status="going" aria-label="Maya, going.">
                 <circle cx="238.0" cy="97.6" r="24.6" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d238b3)" />
                 <circle cx="238.0" cy="95.2" r="25.4" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c240)"><image href="/scooch/a-maya.webp" x="213.4" y="72.1" width="49.2" height="49.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d238tone)" transform="rotate(-3.0 238.0 95.2)" /></g>
+                <g clipPath="url(#g3c240)"><image href="/scooch/a-maya.jpg" x="213.4" y="72.1" width="49.2" height="49.2" preserveAspectRatio="xMidYMid slice" filter="url(#g3d238tone)" transform="rotate(-3.0 238.0 95.2)" /></g>
               </g>
               <g data-person="matt" data-status="going" aria-label="Matthew, going.">
                 <circle cx="68.8" cy="100.3" r="23.5" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d238b3)" />
                 <circle cx="68.8" cy="98.0" r="24.3" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c241)"><image href="/scooch/a-matt.webp" x="45.3" y="75.9" width="47.1" height="47.1" preserveAspectRatio="xMidYMid slice" filter="url(#g3d238tone)" transform="rotate(2.8 68.8 98.0)" /></g>
+                <g clipPath="url(#g3c241)"><image href="/scooch/a-matt.jpg" x="45.3" y="75.9" width="47.1" height="47.1" preserveAspectRatio="xMidYMid slice" filter="url(#g3d238tone)" transform="rotate(2.8 68.8 98.0)" /></g>
               </g>
               <g data-person="krit" data-status="going" aria-label="Krittika, going.">
                 <circle cx="203.7" cy="190.5" r="23.6" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d238b3)" />
                 <circle cx="203.7" cy="188.2" r="24.5" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c242)"><image href="/scooch/a-krit.webp" x="180.0" y="165.9" width="47.4" height="47.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d238tone)" transform="rotate(2.0 203.7 188.2)" /></g>
+                <g clipPath="url(#g3c242)"><image href="/scooch/a-krit.jpg" x="180.0" y="165.9" width="47.4" height="47.4" preserveAspectRatio="xMidYMid slice" filter="url(#g3d238tone)" transform="rotate(2.0 203.7 188.2)" /></g>
               </g>
               <g data-person="dani" data-status="going" aria-label="You, host, going.">
                 <circle cx="106.8" cy="180.8" r="25.2" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d238b3)" />
                 <circle cx="106.8" cy="178.4" r="26.1" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c243)"><image href="/scooch/a-dani.webp" x="81.5" y="154.6" width="50.5" height="50.5" preserveAspectRatio="xMidYMid slice" filter="url(#g3d238tone)" transform="rotate(-4.3 106.8 178.4)" /></g>
+                <g clipPath="url(#g3c243)"><image href="/scooch/a-dani.jpg" x="81.5" y="154.6" width="50.5" height="50.5" preserveAspectRatio="xMidYMid slice" filter="url(#g3d238tone)" transform="rotate(-4.3 106.8 178.4)" /></g>
               </g>
             </svg></div>
           <span className="cr-row" style={{gap: "8px",width: "100%"} as CSSProperties}>
@@ -1905,21 +1907,21 @@ export default {
         <span className="cr-sheet__grabber" />
         <div className="gb-share">
           <div className="gb-share__head">
-            <div className="cr-photo gb-share__thumb"><img src="/scooch/birria-overhead.webp" alt="" /></div>
+            <div className="cr-photo gb-share__thumb"><img src="/scooch/birria-overhead.jpg" alt="" /></div>
             <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-t-sub-em cr-ellipsis">Friday birria: you're invited</span><span className="cr-t-foot cr-ellipsis">scooch.club/m/fri-birria</span></span>
             <a className="cr-icon-btn gb-share__x" href="/scooch/MealDecided" data-go="MealDecided" aria-label="Close"><i className="ph-bold ph-x " aria-hidden="true" /></a>
           </div>
           <div className="gb-share__row" aria-label="Friends on scooch">
             <button className="gb-share__tgt" aria-label="Send to Maya on scooch">
-              <span className="gb-share__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>{PartGbShareBadge}</span>
+              <span className="gb-share__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>{PartGbShareBadge}</span>
               <span>Maya</span>
             </button>
             <button className="gb-share__tgt" aria-label="Send to Krittika on scooch">
-              <span className="gb-share__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>{PartGbShareBadge}</span>
+              <span className="gb-share__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>{PartGbShareBadge}</span>
               <span>Krittika</span>
             </button>
             <button className="gb-share__tgt" aria-label="Send to Matthew on scooch">
-              <span className="gb-share__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>{PartGbShareBadge}</span>
+              <span className="gb-share__face"><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>{PartGbShareBadge}</span>
               <span>Matthew</span>
             </button>
             {PartGbShareTgtSendTo}
@@ -1932,7 +1934,7 @@ export default {
   </div>),
 
   ShareStoryMeal: (<div className="sc sc--ink pb" data-theme="dark"><div className="gb-story">
-      <div className="cr-photo gb-story__bg"><img src="/scooch/birria-overhead.webp" alt="" /></div>
+      <div className="cr-photo gb-story__bg"><img src="/scooch/birria-overhead.jpg" alt="" /></div>
       <div className="gb-story__wash" />
       <div style={{position: "absolute",top: "56px",left: "16px",right: "16px",zIndex: "6",display: "flex",justifyContent: "space-between"} as CSSProperties}>
         <a className="cr-icon-btn cr-glass cr-glass--clear" href="/scooch/ShareSheet" data-go="ShareSheet" aria-label="Close" style={{color: "#fff"} as CSSProperties}><i className="ph-bold ph-x cr-ico" aria-hidden="true" /></a>
@@ -1969,7 +1971,7 @@ export default {
                 <circle cx="150.0" cy="110.8" r="66.2" fill="var(--g-plate,#ffffff)" stroke="var(--g-pline,rgba(60,45,30,.10))" strokeWidth=".6" />
                 <path d="M95.7 83.0A61.5 61.5 0 0 1 204.3 83.0" fill="none" stroke="var(--g-hl,transparent)" strokeWidth="3.3" strokeLinecap="round" />
                 <g>
-                  <image href="/scooch/tacos-dark.webp" x="68.6" y="25.0" width="162.8" height="162.8" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c159)" />
+                  <image href="/scooch/tacos-dark.jpg" x="68.6" y="25.0" width="162.8" height="162.8" preserveAspectRatio="xMidYMid slice" clipPath="url(#g3c159)" />
                   <circle cx="150.0" cy="110.8" r="54.3" fill="none" stroke="rgba(0,0,0,.07)" strokeWidth=".5" />
                 </g>
               </g>
@@ -1984,30 +1986,30 @@ export default {
                 <circle className="hit" cx="239.5" cy="98.9" r="29.4" fill="transparent" />
                 <circle cx="239.5" cy="101.4" r="26.4" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d158b3)" />
                 <circle cx="239.5" cy="98.9" r="27.3" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c160)"><image href="/scooch/a-maya.webp" x="213.1" y="74.0" width="52.9" height="52.9" preserveAspectRatio="xMidYMid slice" filter="url(#g3d158tone)" transform="rotate(-3.0 239.5 98.9)" /></g>
+                <g clipPath="url(#g3c160)"><image href="/scooch/a-maya.jpg" x="213.1" y="74.0" width="52.9" height="52.9" preserveAspectRatio="xMidYMid slice" filter="url(#g3d158tone)" transform="rotate(-3.0 239.5 98.9)" /></g>
               </g>
               <g data-person="matt" data-status="going" aria-label="Matthew, going.">
                 <circle className="hit" cx="67.4" cy="101.7" r="28.3" fill="transparent" />
                 <circle cx="67.4" cy="104.1" r="25.2" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d158b3)" />
                 <circle cx="67.4" cy="101.7" r="26.1" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c161)"><image href="/scooch/a-matt.webp" x="42.1" y="77.9" width="50.6" height="50.6" preserveAspectRatio="xMidYMid slice" filter="url(#g3d158tone)" transform="rotate(2.8 67.4 101.7)" /></g>
+                <g clipPath="url(#g3c161)"><image href="/scooch/a-matt.jpg" x="42.1" y="77.9" width="50.6" height="50.6" preserveAspectRatio="xMidYMid slice" filter="url(#g3d158tone)" transform="rotate(2.8 67.4 101.7)" /></g>
               </g>
               <g data-person="krit" data-status="going" aria-label="Krittika, going.">
                 <circle className="hit" cx="204.6" cy="193.5" r="28.5" fill="transparent" />
                 <circle cx="204.6" cy="195.9" r="25.4" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d158b3)" />
                 <circle cx="204.6" cy="193.5" r="26.3" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c162)"><image href="/scooch/a-krit.webp" x="179.2" y="169.5" width="50.9" height="50.9" preserveAspectRatio="xMidYMid slice" filter="url(#g3d158tone)" transform="rotate(2.0 204.6 193.5)" /></g>
+                <g clipPath="url(#g3c162)"><image href="/scooch/a-krit.jpg" x="179.2" y="169.5" width="50.9" height="50.9" preserveAspectRatio="xMidYMid slice" filter="url(#g3d158tone)" transform="rotate(2.0 204.6 193.5)" /></g>
               </g>
               <g data-person="dani" data-status="going" aria-label="You, host, going.">
                 <circle className="hit" cx="106.1" cy="183.4" r="30.1" fill="transparent" />
                 <circle cx="106.1" cy="186.0" r="27.1" fill="var(--g-fsh,rgba(40,28,18,.20))" filter="url(#g3d158b3)" />
                 <circle cx="106.1" cy="183.4" r="28.0" fill="var(--g-ring,#f5eee2)" />
-                <g clipPath="url(#g3c163)"><image href="/scooch/a-dani.webp" x="78.9" y="157.9" width="54.3" height="54.3" preserveAspectRatio="xMidYMid slice" filter="url(#g3d158tone)" transform="rotate(-4.3 106.1 183.4)" /></g>
+                <g clipPath="url(#g3c163)"><image href="/scooch/a-dani.jpg" x="78.9" y="157.9" width="54.3" height="54.3" preserveAspectRatio="xMidYMid slice" filter="url(#g3d158tone)" transform="rotate(-4.3 106.1 183.4)" /></g>
               </g>
             </svg></div></div>
         <span className="gb-story__m">5 at the table</span>
         <span className="gb-story__place">
-          <div className="cr-photo gb-story__ph"><img src="/scooch/r-birria-landia.webp" alt="Birria-Landia truck at night" /></div>
+          <div className="cr-photo gb-story__ph"><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
           <span className="gb-story__m">birria-landia<br />{"houston st & bowery"}</span>
         </span>
       </div>
@@ -2051,8 +2053,8 @@ export default {
           </div>
           <div className="nm-hint">
             <span className="nm-stack nm-stack--xs" aria-hidden="true">
-              <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
-              <span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+              <span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
+              <span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
             </span>
             <span>Your usual with Maya and Krittika</span>
           </div>
@@ -2220,7 +2222,7 @@ export default {
           <div className="nm-sticky"><div className="nm-to" role="group" aria-label="To">
               <span className="nm-to__l">To</span>
               <span className="nm-to__toks">
-                <a className="nm-tok" href="/scooch/Who" data-go="Who" aria-label="Remove Maya"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span><span>Maya</span></a>
+                <a className="nm-tok" href="/scooch/Who" data-go="Who" aria-label="Remove Maya"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span><span>Maya</span></a>
                 <span className="nm-caret" data-initial="1" aria-hidden="true" />
               </span>
             </div></div>
@@ -2229,17 +2231,17 @@ export default {
           <div className="nm-h">Friends</div>
           <div className="nm-list" role="group" data-multi="1">
             <a className="nm-person" href="/scooch/Who" data-go="Who" aria-pressed="true" aria-label="Maya, 9 meals together, selected">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Maya</b><small>9 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </a>
             <a className="nm-person" href="/scooch/WhoSeated" data-go="WhoSeated" aria-pressed="false" aria-label="Krittika, 7 meals together">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Krittika</b><small>7 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </a>
             <button className="nm-person" aria-pressed="false" aria-label="Matthew, 6 meals together">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Matthew</b><small>6 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
@@ -2249,17 +2251,17 @@ export default {
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
             <button className="nm-person" aria-pressed="false" aria-label="Ren, 4 meals together">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Ren</b><small>4 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
             <button className="nm-person" aria-pressed="false" aria-label="Jonah, 3 meals together">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Jonah</b><small>3 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
             <button className="nm-person" aria-pressed="false" aria-label="Sihan, No meals yet">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Sihan</b><small>No meals yet</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
@@ -2295,12 +2297,12 @@ export default {
           <div className="nm-h">Friends</div>
           <div className="nm-list" role="group" data-multi="1">
             <a className="nm-person" href="/scooch/WhoOne" data-go="WhoOne" aria-pressed="false" aria-label="Maya, 9 meals together">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
               <span className="nm-person__t"><b><mark>Ma</mark>ya</b><small>9 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </a>
             <button className="nm-person" aria-pressed="false" aria-label="Matthew, 6 meals together">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
               <span className="nm-person__t"><b><mark>Ma</mark>tthew</b><small>6 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
@@ -2328,8 +2330,8 @@ export default {
           <div className="nm-sticky"><div className="nm-to" role="group" aria-label="To">
               <span className="nm-to__l">To</span>
               <span className="nm-to__toks">
-                <button className="nm-tok" aria-label="Remove Maya"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span><span>Maya</span></button>
-                <a className="nm-tok" href="/scooch/WhoOne" data-go="WhoOne" aria-label="Remove Krittika"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span><span>Krittika</span></a>
+                <button className="nm-tok" aria-label="Remove Maya"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span><span>Maya</span></button>
+                <a className="nm-tok" href="/scooch/WhoOne" data-go="WhoOne" aria-label="Remove Krittika"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span><span>Krittika</span></a>
                 <span className="nm-caret" data-initial="1" aria-hidden="true" />
               </span>
             </div></div>
@@ -2338,17 +2340,17 @@ export default {
           <div className="nm-h">Friends</div>
           <div className="nm-list" role="group" data-multi="1">
             <a className="nm-person" href="/scooch/WhoOne" data-go="WhoOne" aria-pressed="true" aria-label="Maya, 9 meals together, selected">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Maya</b><small>9 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </a>
             <a className="nm-person" href="/scooch/WhoOne" data-go="WhoOne" aria-pressed="true" aria-label="Krittika, 7 meals together, selected">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Krittika</b><small>7 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </a>
             <button className="nm-person" aria-pressed="false" aria-label="Matthew, 6 meals together">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Matthew</b><small>6 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
@@ -2358,17 +2360,17 @@ export default {
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </a>
             <button className="nm-person" aria-pressed="false" aria-label="Ren, 4 meals together">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Ren</b><small>4 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
             <button className="nm-person" aria-pressed="false" aria-label="Jonah, 3 meals together">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Jonah</b><small>3 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
             <button className="nm-person" aria-pressed="false" aria-label="Sihan, No meals yet">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Sihan</b><small>No meals yet</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
@@ -2396,8 +2398,8 @@ export default {
           <div className="nm-sticky"><div className="nm-to" role="group" aria-label="To">
               <span className="nm-to__l">To</span>
               <span className="nm-to__toks">
-                <button className="nm-tok" aria-label="Remove Maya"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span><span>Maya</span></button>
-                <button className="nm-tok" aria-label="Remove Krittika"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span><span>Krittika</span></button>
+                <button className="nm-tok" aria-label="Remove Maya"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span><span>Maya</span></button>
+                <button className="nm-tok" aria-label="Remove Krittika"><span className="nm-av" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span><span>Krittika</span></button>
                 <a className="nm-tok" href="/scooch/WhoSeated" data-go="WhoSeated" aria-label="Remove Priya"><span className="nm-av nm-av--txt" aria-hidden="true">PS</span><span>Priya</span></a>
                 <span className="nm-caret" data-initial="1" aria-hidden="true" />
               </span>
@@ -2407,17 +2409,17 @@ export default {
           <div className="nm-h">Friends</div>
           <div className="nm-list" role="group" data-multi="1">
             <button className="nm-person" aria-pressed="true" aria-label="Maya, 9 meals together, selected">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-maya.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-maya.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Maya</b><small>9 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
             <a className="nm-person" href="/scooch/WhoOne" data-go="WhoOne" aria-pressed="true" aria-label="Krittika, 7 meals together, selected">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-krit.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Krittika</b><small>7 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </a>
             <button className="nm-person" aria-pressed="false" aria-label="Matthew, 6 meals together">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-matt.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Matthew</b><small>6 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
@@ -2427,17 +2429,17 @@ export default {
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </a>
             <button className="nm-person" aria-pressed="false" aria-label="Ren, 4 meals together">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-ren.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Ren</b><small>4 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
             <button className="nm-person" aria-pressed="false" aria-label="Jonah, 3 meals together">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-jonah.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-jonah.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Jonah</b><small>3 meals together</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>
             <button className="nm-person" aria-pressed="false" aria-label="Sihan, No meals yet">
-              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-sihan.webp" alt="" /></span>
+              <span className="nm-av nm-av--44" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
               <span className="nm-person__t"><b>Sihan</b><small>No meals yet</small></span>
               <span className="nm-check" aria-hidden="true"><i className="ph-bold ph-check" aria-hidden="true" /></span>
             </button>

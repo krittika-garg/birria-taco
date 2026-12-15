@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { RankSheet } from '../scooch/live/RankSheet';
 import { ApiError } from '../api/client';
 import {
   answerRanking, getRankings, listRestaurants, startRanking,
@@ -7,7 +8,7 @@ import {
 } from '../api/endpoints';
 import { Cookie, CookieDot } from '../components/Cookie';
 
-type Phase =
+export type Phase =
   | { kind: 'loading' }
   | { kind: 'pick' }
   | { kind: 'bucket'; place: Restaurant }
@@ -22,7 +23,8 @@ const BUCKETS: { bucket: Bucket; label: string }[] = [
 
 const place = (r: Restaurant) => [r.cuisine, r.city].filter(Boolean).join(' · ');
 
-export function Rank() {
+export function Rank({ live }: { live?: boolean }) {
+  const [busy, setBusy] = useState(false);
   const [params, setParams] = useSearchParams();
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
   const [unranked, setUnranked] = useState<Restaurant[]>([]);
@@ -66,23 +68,29 @@ export function Rank() {
   }
 
   async function begin(current: Restaurant, bucket: Bucket) {
+    setBusy(true);
     try {
       await handle(await startRanking(current._id, bucket), current, 0);
     } catch (err) {
       restart(err instanceof Error ? err.message : 'Could not start ranking');
-    }
+    } finally { setBusy(false); }
   }
 
   async function answer(answer: Answer) {
     if (phase.kind !== 'compare') return;
     const bitten = answer === 'better' ? 'new' : answer === 'worse' ? 'old' : undefined;
     setPhase({ ...phase, bitten });
+    setBusy(true);
     try {
       await handle(await answerRanking(phase.sessionId, answer), phase.place, phase.asked);
     } catch (err) {
       const expired = err instanceof ApiError && (err.status === 404 || err.status === 409);
       restart(expired ? `${err instanceof Error ? err.message : ''}. Let's start that one again.` : 'Could not save that answer');
-    }
+    } finally { setBusy(false); }
+  }
+
+  if (live && phase.kind !== 'pick' && phase.kind !== 'loading') {
+    return <RankSheet phase={phase} busy={busy} begin={begin} answer={answer} />;
   }
 
   return (
@@ -93,6 +101,7 @@ export function Rank() {
 
       {phase.kind === 'pick' && (
         <>
+          {live && <Link to="/list">← Lists</Link>}
           <h1 className="display">What did you eat?</h1>
           {unranked.length === 0 ? (
             <div className="empty">
@@ -123,7 +132,7 @@ export function Rank() {
           <h1 className="display">How was it?</h1>
           <div className="stack">
             {BUCKETS.map(({ bucket, label }) => (
-              <button key={bucket} className="btn big" onClick={() => begin(phase.place, bucket)}>
+              <button key={bucket} disabled={busy} className="btn big" onClick={() => begin(phase.place, bucket)}>
                 {label}
               </button>
             ))}
@@ -144,15 +153,15 @@ export function Rank() {
           <div className="cookie-duel">
             <Cookie name={phase.place.name} meta={place(phase.place)} tag="Just went"
               label={`${phase.place.name} was better`} bitten={phase.bitten === 'new'}
-              disabled={phase.bitten !== undefined} onPick={() => answer('better')}
+              disabled={busy} onPick={() => answer('better')}
               style={{ alignSelf: 'flex-start' }} />
             <span className="or">or</span>
             <Cookie name={phase.other.name} meta={place(phase.other)} tag="On your list"
               label={`${phase.other.name} was better`} bitten={phase.bitten === 'old'}
-              disabled={phase.bitten !== undefined} onPick={() => answer('worse')}
+              disabled={busy} onPick={() => answer('worse')}
               style={{ alignSelf: 'flex-end' }} />
           </div>
-          <button className="btn link" onClick={() => answer('same')} disabled={phase.bitten !== undefined}>
+          <button className="btn link" onClick={() => answer('same')} disabled={busy}>
             Same crumb, honestly
           </button>
         </>

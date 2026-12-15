@@ -6,7 +6,8 @@ import { SessionContext } from './session';
 import { control, labelOf, longPress, toggle } from './controls';
 import { journeys } from './journeys';
 import type { Bucket } from '../api/endpoints';
-import { enter } from './motion';
+import { boardPath } from './live/routes';
+import { enter, pulse } from './motion';
 import screens from './screens.json';
 import './fonts.css';
 import './theme.css';
@@ -27,6 +28,7 @@ function Catalogue() {
   const [q, setQ] = useState('');
   return <section className="catalogue">
     <Link to="/scooch/Main">← Feed</Link><h1>Scooch screens</h1>
+    <a href="/scooch/live">Open Scooch with my account →</a>
     <input type="search" placeholder="Find a screen" aria-label="Find a screen"
       value={q} onChange={e => setQ(e.target.value)} />
     {Object.entries(screens).filter(([id, group]) => (id + group).toLowerCase().includes(q.toLowerCase()))
@@ -34,7 +36,7 @@ function Catalogue() {
   </section>;
 }
 
-export default function Scooch({ client }: { client?: ScoochApi }) {
+export default function Scooch({ client, live, signOut }: { client?: ScoochApi; live?: string; signOut?: () => void }) {
   const [api] = useState(() => client ?? createPreview());
   const [flow] = useState(() => journeys(api));
   const [rank, setRank] = useState(2);
@@ -44,10 +46,11 @@ export default function Scooch({ client }: { client?: ScoochApi }) {
   const [message, notify] = useState('');
   const [menu, setMenu] = useState<string[]>([]);
   const { pathname, state } = useLocation();
-  const current = pathname.split('/')[2] || 'Main';
+  const current = live || pathname.split('/')[2] || 'Main';
   const view = views.get(current);
   const navigate = useNavigate();
   const pop = useNavigationType() === 'POP';
+  const previousRef = useRef<HTMLElement | null>(null);
   const seat = useRef<DOMRect | undefined>(undefined);
   const celebrated = useRef(false);
   const [positions] = useState(() => new Map<string, number>());
@@ -62,7 +65,7 @@ export default function Scooch({ client }: { client?: ScoochApi }) {
     if (current === id) return;
     setMenu([]);
     setRecent('');
-    navigate(address(id), { replace, state: { from: replace ? state?.from : current } });
+    navigate(live ? boardPath(id) : address(id), { replace, state: { from: replace ? state?.from : current } });
   };
   const back = () => state?.from ? navigate(-1) : go('Main', true);
   useEffect(() => {
@@ -80,13 +83,20 @@ export default function Scooch({ client }: { client?: ScoochApi }) {
 
   async function click(event: MouseEvent<HTMLElement>) {
     const target = event.target as HTMLElement;
+    if (target.closest('.ql-kb')) return event.currentTarget.querySelector<HTMLInputElement>('.query')?.focus();
     const el = target.closest<HTMLElement>('a,button,[role=button],[role=switch],[role=checkbox],[role=radio],[role=tab],.cr-chip,.sc__dim');
-    if (!el || el.getAttribute('href') === '/login' || event.metaKey || event.ctrlKey) return;
+    if (event.defaultPrevented || !el || el.closest('[data-account]') || el.getAttribute('href') === '/login' || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
     if ((pointer.current.held && event.detail !== 0) || el.getAttribute('aria-disabled') === 'true') return;
     const label = labelOf(el);
     let to = el.dataset.go;
     const root = event.currentTarget;
+    if (live && to === 'all') return window.location.assign('/scooch/all');
+    if (live && current === 'SignOutConfirm' && to === 'Welcome') return signOut?.();
+    if (to === current && el.matches('.cr-tab')) {
+      root.querySelector('.sc__scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     try {
       if (el.matches('.sc__dim') || (state?.from && /^(Back|Cancel|Close)$/.test(label))) return back();
       if (current === 'WebRSVP' && ['WebAllergies','WebMaybe','WebCantGo'].includes(to ?? '')
@@ -96,6 +106,7 @@ export default function Scooch({ client }: { client?: ScoochApi }) {
         const post = items.find(p => p.place.name === el.dataset.place);
         if (post) await api.react(post.id, el.getAttribute('aria-pressed') !== 'true');
         toggle(el, 'aria-pressed');
+        pulse(el, true);
         return;
       }
       if (/^(Save to )?Want to try$|^Saved to Want to try$/i.test(label) && !el.matches('[role=tab]') && to !== 'ListsWant') {
@@ -103,7 +114,8 @@ export default function Scooch({ client }: { client?: ScoochApi }) {
         if (!places[0]) return notify('Place unavailable');
         add(await api.save(places[0].venueId));
         el.setAttribute('aria-pressed', 'true');
-        return notify('Saved to Want to try');
+        pulse(el, false);
+        return notify(live ? 'Saved in preview only' : 'Saved to Want to try');
       }
       if (current === 'ListsFilter' && label === 'Done') {
         const choice = [...root.querySelectorAll('.sc__sheet [aria-pressed=true]')].map(labelOf)
@@ -217,7 +229,7 @@ export default function Scooch({ client }: { client?: ScoochApi }) {
         }
       }}>
       <Suspense fallback={<p className="loading" role="status">Loading…</p>}>
-        <Layer key={current} id={current} pop={pop} positions={positions}
+        <Layer previousRef={previousRef} key={current} id={current} live={!!live} pop={pop} positions={positions}
           takeSeat={takeSeat} restore={flow.restoreVotes}>
           {view}
         </Layer>
@@ -237,27 +249,42 @@ export default function Scooch({ client }: { client?: ScoochApi }) {
 }
 
 interface LayerProps {
-  id: string; pop: boolean; positions: Map<string, number>; children: ReactElement;
+  previousRef: { current: HTMLElement | null };
+  id: string; live: boolean; pop: boolean; positions: Map<string, number>; children: ReactElement;
   restore: (root: HTMLElement) => void; takeSeat: () => DOMRect | undefined;
 }
-function Layer({ id, pop, positions, children, takeSeat, restore }: LayerProps) {
+function Layer({ previousRef, id, live, pop, positions, children, takeSeat, restore }: LayerProps) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const root = ref.current!;
 
     const scroll = root.querySelector<HTMLElement>('.sc__scroll');
 
+    if (live) root.querySelectorAll<HTMLAnchorElement>('a[data-go]').forEach(a => {
+      a.setAttribute('href', a.dataset.go === 'all' ? '/scooch/all' : '/scooch/live' + boardPath(a.dataset.go!));
+    });
     restore(root);
     if (scroll) {
-      const bar = root.querySelector('.sc > .sc__bottom');
-      if (bar) scroll.style.paddingBottom = Math.max(parseFloat(getComputedStyle(scroll).paddingBottom) || 0,
-        root.getBoundingClientRect().bottom - bar.getBoundingClientRect().top + 24) + 'px';
+      const frame = root.getBoundingClientRect();
+      const tops = [...root.querySelectorAll(':scope > .sc > .sc__bottom > *')]
+        .map(c => c.getBoundingClientRect().top).filter(y => y - frame.top > 300);
+      const need = frame.bottom - Math.min(...tops) + 28;
+      if (need > parseFloat(getComputedStyle(scroll).paddingBottom)) scroll.style.paddingBottom = need + 'px';
+      scroll.scrollTop = positions.get(id) ?? 0;
     }
-    if (scroll) scroll.scrollTop = positions.get(id) ?? 0;
-    if (!root.dataset.entered) enter(root, pop, start(id), takeSeat());
+    if (!root.dataset.entered) enter(root, pop, start(id), takeSeat(), previousRef.current);
+    previousRef.current = null;
     root.dataset.entered = 'true';
-    return () => { if (scroll) positions.set(id, scroll.scrollTop); };
-  }, [id, pop, positions, takeSeat, restore]);
+    return () => {
+      if (scroll) positions.set(id, scroll.scrollTop);
+      // React removes this layer on navigation. Keep only its paint for the exit transition.
+      if (typeof root.animate === 'function' && root.isConnected) {
+        previousRef.current = root.cloneNode(true) as HTMLElement;
+        previousRef.current.dataset.scroll = String(scroll?.scrollTop ?? 0);
+      }
+      root.parentElement?.querySelectorAll(':scope > [inert]').forEach(layer => layer.remove());
+    };
+  }, [id, live, pop, positions, previousRef, takeSeat, restore]);
   return <div ref={ref} data-screen={id} className="layer" onScrollCapture={e => {
     const target = e.target as HTMLElement;
     if (target.matches('.sc__scroll')) target.parentElement?.classList.toggle('is-scrolled', target.scrollTop > 6);

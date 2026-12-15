@@ -98,26 +98,29 @@ export function List() {
   );
 }
 
-function AddForm({ onAdded }: { onAdded: () => void }) {
-  const [name, setName] = useState('');
+export function AddForm({ onAdded, initial, live }: { live?: boolean; onAdded: () => void; initial?: string }) {
+  const [name, setName] = useState(initial ?? '');
+  const [saving, setSaving] = useState(false);
   const [city, setCity] = useState('New York');
   const [cuisine, setCuisine] = useState('');
   const [status, setStatus] = useState<Status>('visited');
   const [error, setError] = useState('');
   // Search the catalog by default; manual entry is the fallback.
-  const [manual, setManual] = useState(false);
+  const [manual, setManual] = useState(initial !== undefined);
   const [venue, setVenue] = useState<Venue | null>(null);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     // Enter in the search box isn't a save.
-    if (!venue && !manual) return;
+    if (saving || (!venue && !manual)) return;
+    setSaving(true);
     try {
       await addRestaurant(
         venue ? { name: venue.name, city: 'New York', status, venueId: venue.id } : { name, city, cuisine, status },
       );
       onAdded();
     } catch (err) {
+      setSaving(false);
       setError(err instanceof Error ? err.message : 'Could not save it');
     }
   }
@@ -126,6 +129,28 @@ function AddForm({ onAdded }: { onAdded: () => void }) {
     setName(typed);
     setManual(true);
   }
+
+  if (live) return <form className="cr-col" style={{ gap: 14 }} onSubmit={submit}>
+    <div className="cr-col" style={{ padding: '8px 16px 4px', alignItems: 'center', gap: 6 }}>
+      <span className="sz-moment" aria-hidden="true"><i className="ph ph-map-pin-simple-area" /></span>
+      <span className="cr-t-title3">Add a place to your list</span>
+    </div>
+    <label className="cr-field"><span className="cr-field__label">Name</span>
+      <input className="cr-field__input" required value={name} onChange={e => setName(e.target.value)} /></label>
+    <label className="cr-field"><span className="cr-field__label">City</span>
+      <input className="cr-field__input" required value={city} onChange={e => setCity(e.target.value)} /></label>
+    <div className="cr-field">
+      <span className="cr-field__label">Cuisine</span>
+      <div className="cr-chips">
+        {['Mexican', 'Street food', 'Other'].map(c => <button key={c} type="button" className="cr-chip cr-press"
+          aria-pressed={cuisine === c} onClick={() => setCuisine(cuisine === c ? '' : c)}>
+          <i className="ph-bold ph-check cr-ico--sm" aria-hidden="true" />{c}
+        </button>)}
+      </div>
+    </div>
+    <button className="cr-btn cr-press cr-btn--primary cr-btn--lg" disabled={saving}>Add place</button>
+    {error && <p role="alert">{error}</p>}
+  </form>;
 
   return (
     <form className="card stack" onSubmit={submit}>
@@ -138,7 +163,7 @@ function AddForm({ onAdded }: { onAdded: () => void }) {
           <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
           <label className="field">City<input value={city} onChange={(e) => setCity(e.target.value)} required /></label>
           <label className="field">Cuisine<input value={cuisine} onChange={(e) => setCuisine(e.target.value)} /></label>
-          <button type="button" className="btn link" onClick={() => setManual(false)}>Search instead</button>
+          {initial === undefined && <button type="button" className="btn link" onClick={() => setManual(false)}>Search instead</button>}
         </>
       )}
       {(venue || manual) && <fieldset className="segmented">
@@ -147,7 +172,7 @@ function AddForm({ onAdded }: { onAdded: () => void }) {
         <label><input type="radio" checked={status === 'want_to_try'} onChange={() => setStatus('want_to_try')} /> Want to try</label>
       </fieldset>}
       {error && <p role="alert" className="error">{error}</p>}
-      {(venue || manual) && <button className="btn primary">Save</button>}
+      {(venue || manual) && <button className="btn primary" disabled={saving}>Save</button>}
     </form>
   );
 }

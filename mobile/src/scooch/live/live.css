@@ -1,0 +1,94 @@
+@import '../fonts.css';
+@import '../theme.css';
+@import '../layout.css';
+
+/* Use the Claude frame, type, controls and motion. Shared forms need only
+   their structural rules here. Crumb's global stylesheet stays outside. */
+@scope (.account-ui) {
+:scope { --line: var(--separator); --muted: var(--label-2); --red: var(--plate-blue); }
+.screen {
+  position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain;
+  padding: 56px 16px 120px; display: flex; flex-direction: column; gap: 16px;
+  overflow-wrap: anywhere; scroll-padding-block: 60px 140px;
+}
+.screen > * { flex-shrink: 0; }
+.screen :is(h1,h2,p) { margin: 0; }
+.screen .display { font: 650 28px/1.15 var(--font-serif); letter-spacing: -.04em; }
+.screen .display.small { font: 650 20px/25px var(--font-sans); }
+.login.sc { position: relative; width: min(100%,440px); height: 100dvh; justify-content: center; }
+.preview-link { display: grid; place-items: center; height: 62px; font-size: 13px; text-decoration: underline !important; }
+.stack, .field, .cards, .card, .empty, .jar { display: flex; flex-direction: column; gap: 12px; }
+.row, .screen-head, .segmented { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.start { justify-content: flex-start; }
+.grow { flex: 1; }
+.tight { gap: 4px; }
+.field, .muted, .small, .eyebrow { color: var(--label-2); font-size: 15px; line-height: 20px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.cards, .badges, .segmented { list-style: none; padding: 0; margin: 0; border: none; }
+.card, .jar, .banner, .screen .empty, .sc .invite { background: var(--surface-2); border: none; padding: 16px; border-radius: 20px; }
+.card-title, .score { font-weight: 600; }
+.card.row { flex-direction: row; }
+.full, .vote { width: 100%; text-align: left; }
+.vote.chosen { box-shadow: inset 0 0 0 2px var(--label); }
+.bar { height: 5px; border-radius: 5px; overflow: hidden; background: var(--fill); }
+.bar span { display: block; height: 100%; background: var(--label); }
+.pill, .error { background: var(--plate-blue-soft); color: var(--plate-blue); border-radius: 12px; padding: 6px 12px; font-size: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; border-radius: 999px; background: var(--fill-2); color: inherit; font-weight: 600; }
+.btn.small { min-height: 36px; }
+.sc .btn.primary, .sc a.btn.primary { background: var(--label); color: var(--bg); }
+.btn.link { background: none; text-decoration: underline; font-size: 15px; }
+button:disabled { opacity: .55; cursor: default; }
+.field :is(input,select,textarea), .taste-row select { min-height: 44px; padding: 12px; color: var(--label); background: var(--surface); border-radius: 14px; font: inherit; border: 1px solid var(--separator); }
+.field textarea { min-height: 110px; }
+.avatars, .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.avatar { width: 36px; height: 36px; flex: none; display: grid; place-items: center; background: var(--plate-blue); color: white; border-radius: 50%; }
+.badges { display: grid; grid-template-columns: repeat(3, 1fr); }
+.screen .quiz-option, .screen .taste-chip { border: 1px solid var(--separator); background: var(--surface-2); }
+.screen .taste-chip { min-height: 32px; padding: 4px 12px; }
+.screen :is(.quiz-option,.taste-chip)[aria-pressed=true] { background: var(--label); color: var(--bg); }
+.wrapped { background: var(--ink); color: var(--cream); }
+.wrapped .story-bars { display: flex; gap: 4px; }
+.story-bars span { height: 3px; background: var(--cream); flex: 1; }
+.wrapped .display { color: inherit; }
+.sc__top h1 { margin: 0; }
+.sc .pa-seg--tabs { overflow-x: auto; scrollbar-width: none; }
+.sc .ql-filter[aria-pressed=true] { background: var(--plate-blue-soft); }
+.live-plate { width: 54px; height: 54px; flex: none; border-radius: 50%; border: 4px double var(--line); display: grid; place-items: center; color: var(--label-2); }
+.live-search { padding-bottom: 184px; gap: 14px; }
+.live-search .pl-field { position: fixed; width: min(calc(100% - 32px),408px); bottom: 94px; z-index: 22; }
+.live-search .venue-results { margin: 0 -16px; gap: 0; }
+.live-search .venue-results li + li { border-top: 1px solid var(--line); }
+.live-search .live-plate { width: 44px; height: 44px; border-radius: 10px; }
+.layer:has(.live-search) { transform: translateZ(0); }
+.sc__scroll { scroll-padding-bottom: 170px; }
+.wrapped .card { color: var(--label); }
+.wrapped .eyebrow.light { color: var(--cream); }
+.huge { font: 600 92px/1 var(--font-serif); }
+.jar { --gold: var(--surface); --line: var(--label-2); }
+.sc--stacked .screen { background: var(--bg); }
+.verdicts { gap: 10px; }
+.verdicts button { gap: 14px; padding: 16px; border-radius: 20px; text-align: left; background: var(--surface-2); }
+.verdicts [aria-checked=true] { background: var(--label); color: var(--bg); }
+.duel { display: grid; position: relative; grid-template-columns: 1fr 1fr; gap: 10px; }
+.duel button { overflow: hidden; position: relative; aspect-ratio: 9 / 16; background: var(--plate-blue); border-radius: 22px; }
+.duel .cr-photo { position: absolute; inset: 0; aspect-ratio: auto; height: 100%; border-radius: 0; }
+.duel b { font-size: 17px; line-height: 22px; }
+.duel small { font-size: 13px; opacity: .9; }
+.duel .hero-over { text-align: left; padding: 12px; gap: 2px; }
+.duel .cr-glass { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; pointer-events: none; }
+.banner.tall { display: flex; flex-direction: column; gap: 6px; }
+.sc .place-details { padding-top: 0; gap: 14px; }
+.place-details > .cr-icon-btn { position: absolute; top: 50px; left: 16px; z-index: 10; }
+.place-cover.cr-photo { aspect-ratio: auto; border-radius: 0; position: relative; height: 300px; margin: 0 -16px; background: var(--plate-blue); display: grid; place-items: center; overflow-wrap: anywhere; }
+.place-cover img, .duel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.place-details:has([role=alert]) { padding-top: 110px; }
+.place-details:has(.place-cover) { padding-top: 0; }
+.verdicts button:nth-child(2) .pa-dot { background: var(--label-3); }
+.verdicts button:nth-child(3) .pa-dot { background: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .sc__sheet--large .cr-sheet { animation: lift-sheet .5s var(--spring-glass); }
+  .duel, .rk--moment { animation: land .4s var(--spring-commit); }
+}
+}
+@keyframes lift-sheet { from { transform: translateY(100%); } }
+@keyframes land { from { opacity: 0; scale: .9; } }

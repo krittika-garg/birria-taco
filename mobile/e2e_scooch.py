@@ -1,0 +1,260 @@
+"""Run the production UI against Flask and a throwaway MongoDB. See README."""
+import os
+import secrets
+import subprocess
+from io import BytesIO
+from pathlib import Path
+from threading import Thread
+
+from flask import Flask, send_from_directory
+from PIL import Image, ImageChops
+from playwright.sync_api import expect, sync_playwright
+from werkzeug.middleware.dispatcher import DispatcherMiddleware
+from werkzeug.serving import make_server
+
+
+def serve(port):
+    os.environ.update(CLOUD_MONGO='0', JWT_SECRET_KEY=secrets.token_hex(32),
+                      MONGO_LOCAL_URI=f'mongodb://127.0.0.1:{port}/')
+    from data import db_connect as db
+    from server.endpoints import app
+
+    db.initialize_indexes()
+    for i, name in enumerate(['Mango Cafe', 'Mango Bar']):
+        db.create('venues', {
+            '_id': f'v{i}', 'name': name, 'name_key': name.lower(),
+            'source': {'camis': str(i)}, 'address': 'New York',
+            'cuisine': 'Mexican', 'neighborhood': None,
+            'location': {'type': 'Point', 'coordinates': [-73.98, 40.7]},
+        })
+
+    dist = Path(__file__).resolve().parent / 'dist'
+    web = Flask(__name__, static_folder=None)
+
+    @web.get('/<path:path>')
+    def spa(path):
+        return send_from_directory(dist, path if (dist / path).is_file()
+                                   else 'index.html')
+
+    return make_server('127.0.0.1', 0,
+                       DispatcherMiddleware(web, {'/api': app}), threaded=True)
+
+
+def journey(page, origin):
+    errors = []
+    page.on('pageerror', lambda err: errors.append(str(err)))
+    password = secrets.token_hex(12)
+
+    def tap(text):
+        if text in {'Search', 'Lists', 'Meals', 'You', 'Feed',
+                    'Find friends', 'Settings'}:
+            page.get_by_role('link', name=text, exact=True).first.click()
+        elif text == 'Start a group':
+            page.get_by_role('button', name=text).click()
+        else:
+            page.get_by_text(text, exact=True).first.click()
+
+    def register(name):
+        tap('Create account')
+        page.get_by_label('Username').fill(name)
+        page.get_by_label('Password').fill(password)
+        tap('Sign up')
+
+    def find(name):
+        tap('Search')
+        page.get_by_label('Find the place').fill('Mango')
+        tap(name)
+
+    # Compare layout to the exported boards, independently of sample copy.
+    def layout(selectors):
+        page.locator(selectors[-1]).first.wait_for()
+        page.evaluate('document.fonts.ready')
+        page.evaluate('''Promise.all(document.getAnimations()
+            .filter(a => isFinite(a.effect.getComputedTiming().endTime))
+            .map(a => a.finished.catch(() => {})))''')
+        return {s: page.locator(s).first.bounding_box() for s in selectors}
+
+    page.route('**/*', lambda r: r.continue_() if
+               r.request.url.startswith(origin + '/') else r.abort())
+    page.goto(origin + '/scooch/Welcome')
+    welcome = layout(['.sco-wm', '.sco-icon', '.cr-btn'])
+    page.goto(origin + '/scooch/Lists')
+    lists = layout(['.sc__top', '.ql-search', '.cr-tabbar',
+                    '.cr-tabbar__lens', '.pa-seg'])
+    page.goto(origin + '/scooch/live')
+    current = layout(list(welcome))
+    assert current == welcome, (current, welcome)
+    register('host')
+    for _ in range(25):
+        page.locator('.quiz-option').first.click()
+        if page.locator('.quiz-nav .primary:enabled').count():
+            break
+    tap('See my result')
+    tap('Done')
+    current = layout(list(lists))
+    assert current == lists, (current, lists)
+
+    def shot(path, board):
+        page.goto(origin + '/scooch/' + path)
+        layout([f'[data-screen="{board}"]'])
+        page.evaluate('Promise.all([...document.images].map(i => i.decode()))')
+        png = page.screenshot(animations='disabled')
+        return Image.open(BytesIO(png)).convert('RGB')
+
+    for route, board in [('feed', 'Main'), ('groups', 'Meals'),
+                         ('LogCompare', 'LogCompare'),
+                         ('MealInvite', 'MealInvite')]:
+        reference = shot(board, board)
+        live = shot('live/' + route, board)
+        assert reference.size == live.size
+        # Chrome's backdrop blur can round a channel by one level.
+        diff = ImageChops.difference(reference, live)
+        peak = max(hi for _, hi in diff.getextrema())
+        assert peak <= 2, (board, peak, diff.getbbox())
+    writes = []
+    page.on('request', lambda r: writes.append(r.url)
+            if '/api/' in r.url and r.method != 'GET' else None)
+    page.evaluate("""() => {
+        window.flight = new Promise(resolve => {
+            const observer = new MutationObserver(() => {
+                const avatar = document.querySelector(
+                    '[data-screen=RSVPGoing] > img');
+                if (!avatar) return;
+                observer.disconnect();
+                resolve(avatar.getAnimations()[0].effect.getTiming().duration);
+            });
+            observer.observe(document.body, {subtree: true, childList: true});
+        });
+    }""")
+    page.locator('.qr-in').click()
+    page.locator('[data-screen=RSVPGoing]').wait_for()
+    assert page.evaluate('''Promise.race([window.flight,
+        new Promise(resolve => setTimeout(() => resolve(0), 800))])''') == 560
+    page.locator('[data-go=RSVPVoteUnlocked]').first.click()
+    vote = page.locator('button[aria-label^=Approve]').first
+    vote.click()
+    expect(vote).to_have_attribute('aria-pressed', 'true')
+    assert not writes, writes
+    page.goto(origin + '/scooch/live/list')
+    find('Mango Cafe')
+    tap('Save to Want to try')
+    page.get_by_label('Private notes').fill('Window seat')
+    tap('Mark visited & rank')
+    tap('Would go back')
+    tap('Next')
+    tap('Back to my list')
+    find('Mango Bar')
+    tap('Been there')
+    tap('Rank it')
+    tap('Would go back')
+    tap('Next')
+    tap('Too close to call')
+    tap('Back to my list')
+    tap('Mango Cafe')
+    page.get_by_label('Private notes').wait_for()
+    page.reload()
+    expect(page.get_by_label('Private notes')).to_have_value('Window seat')
+    find('Mango Cafe')
+    tap('View in Lists')
+    expect(page.get_by_label('Private notes')).to_have_value('Window seat')
+    tap('Search')
+    tap('Nearby notes')
+    page.get_by_label('Your note').fill('Try lunch')
+    tap('Leave note')
+    tap('Undo note')
+    expect(page.get_by_text('Note removed.')).to_be_visible()
+
+    tap('Meals')
+    tap('Start a group')
+    tap('Open group')
+    page.context.grant_permissions(['geolocation'])
+    tap('Share my location')
+    tap('Mango Bar')
+    tap('Lock it in: Mango Bar')
+    expect(page.get_by_text('Decided: Mango Bar')).to_be_visible()
+    tap('Meals')
+    tap('Start a group')
+    invite = page.get_by_label('Invite link').input_value()
+    assert invite.startswith(origin + '/scooch/live/join/')
+    tap('You')
+    tap('Settings')
+    tap('Sign out')
+    page.get_by_role('dialog').get_by_text('Sign out', exact=True).click()
+    page.get_by_text('Create account', exact=True).wait_for()
+    page.goto(invite)
+    register('guest')
+    tap('Leave group')
+    expect(page.get_by_role('button', name='Start a group')).to_be_visible()
+
+    tap('You')
+    tap('Find friends')
+    page.get_by_label('Username to follow').fill('host')
+    tap('Follow')
+    page.get_by_text('@host').wait_for()
+    page.route('**/api/feed', lambda r: r.fulfill(
+        status=503, json={'Message': 'Offline'}), times=1)
+    page.get_by_label('Back', exact=True).first.click()
+    tap('Feed')
+    tap('Following')
+    expect(page.get_by_role('alert')).to_have_text('Offline')
+    tap('Retry')
+    tap('See place & taste match')
+    expect(page.get_by_text('Mango Bar')).to_be_visible()
+    expect(page.get_by_text('Window seat')).to_have_count(0)
+    tap('You')
+    tap('Your taste')
+    page.get_by_label('Edit preferences').click()
+    page.get_by_label('Mexican', exact=True).select_option('love')
+    tap('Save cuisines')
+    page.get_by_text('Saved', exact=True).wait_for()
+    tap('vegan')
+    tap('Save diet and allergies')
+    page.get_by_text('Saved', exact=True).nth(1).wait_for()
+    page.reload()
+    expect(page.get_by_label('Mexican', exact=True)).to_have_value('love')
+    expect(page.get_by_text('vegan', exact=True)).to_have_attribute(
+        'aria-pressed', 'true')
+    tap('You')
+    tap('Settings')
+    tap('Your year')
+    expect(page.get_by_text('This year you ate at')).to_be_visible()
+    tap('Close')
+    tap('Settings')
+    tap('Log out on every device')
+    tap('Sign in with username')
+    page.get_by_label('Username').fill('host')
+    page.get_by_label('Password').fill(password)
+    tap('Log in')
+    page.wait_for_url('**/settings')
+    page.get_by_label('Back', exact=True).first.click()
+    page.locator('.cr-tabbar').get_by_text('Lists', exact=True).click()
+    tap('Mango Cafe')
+    tap('Remove from Lists')
+    tap('Confirm removal')
+    expect(page.get_by_text('Mango Bar')).to_be_visible()
+    expect(page.get_by_text('Mango Cafe')).to_have_count(0)
+    assert not errors, errors
+
+
+if __name__ == '__main__':
+    container = subprocess.check_output([
+        'docker', 'run', '--rm', '-d', '-p', '127.0.0.1::27017', 'mongo:7',
+    ], text=True).strip()
+    try:
+        address = subprocess.check_output(
+            ['docker', 'port', container, '27017/tcp'], text=True)
+        port = int(address.split(':')[-1])
+        with serve(port) as server, sync_playwright() as pw:
+            Thread(target=server.serve_forever, daemon=True).start()
+            browser = pw.chromium.launch(channel='chrome')
+            page = browser.new_page(
+                viewport={'width': 390, 'height': 844},
+                is_mobile=True, has_touch=True,
+                geolocation={'latitude': 40.7, 'longitude': -73.98},
+            )
+            page.set_default_timeout(8000)
+            journey(page, f'http://127.0.0.1:{server.server_port}')
+            browser.close()
+            server.shutdown()
+    finally:
+        subprocess.run(['docker', 'rm', '-f', container], check=True)

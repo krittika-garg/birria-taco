@@ -3,6 +3,7 @@ import { ApiError } from '../api/client';
 import {
   MAX_NOTE_LENGTH,
   createNote,
+  deleteNote,
   listRestaurants,
   nearbyNotes,
   type FoundNote,
@@ -201,6 +202,21 @@ function LeaveNote({ here }: { here: LatLon | null }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
+  const [lastId, setLastId] = useState('');
+
+  async function undo() {
+    setSending(true);
+    setError('');
+    try {
+      await deleteNote(lastId);
+      setDone('Note removed.');
+      setLastId('');
+    } catch (err) {
+      setError(messageOf(err, 'Could not remove the note'));
+    } finally {
+      setSending(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -241,6 +257,7 @@ function LeaveNote({ here }: { here: LatLon | null }) {
     setSending(true);
     setError('');
     setDone('');
+    setLastId('');
     try {
       const note =
         atHere && here
@@ -248,6 +265,7 @@ function LeaveNote({ here }: { here: LatLon | null }) {
           : await createNote({ text: trimmed, restaurantId: selected });
       setText('');
       setPlaceName('');
+      setLastId(note.id);
       setDone(`Note left at ${note.placeName}. Friends who follow you will see it nearby.`);
     } catch (err) {
       const seconds = waitOf(err);
@@ -309,6 +327,7 @@ function LeaveNote({ here }: { here: LatLon | null }) {
           {error && <p className="error" role="alert">{error}</p>}
           {done && <p className="nearby-done" role="status">{done}</p>}
 
+          {lastId && <button className="btn link" type="button" disabled={sending} onClick={undo}>Undo note</button>}
           <button className="btn primary" type="submit" disabled={!canSend}>
             {sending ? 'Leaving…' : 'Leave note'}
           </button>

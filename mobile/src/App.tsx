@@ -14,11 +14,20 @@ import { Rank } from './screens/Rank';
 import { TasteDiet } from './screens/TasteDiet';
 import { Wrapped } from './screens/Wrapped';
 
-function LoggedIn() {
+import { lazy } from 'react';
+import { Tabs } from './scooch/live/Tabs';
+import { Place, Search } from './scooch/live/Places';
+
+const LiveBoard = lazy(() => import('./scooch/live/LiveBoard'));
+
+type Mode = { live?: boolean };
+
+function LoggedIn({ live }: Mode) {
   const { session } = useAuth();
   const { pathname, search } = useLocation();
   // Remember the page so Login can come back to it (e.g. an invite link).
   if (!session) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
+  if (live) return <Outlet key={session.username} />;
   return (
     <div className="app">
       <Outlet />
@@ -27,32 +36,41 @@ function LoggedIn() {
   );
 }
 
-export function AppRoutes() {
+export function AppRoutes({ live }: Mode) {
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route element={<LoggedIn />}>
-        <Route path="/list" element={<List />} />
-        <Route path="/rank" element={<Rank />} />
-        <Route path="/nearby" element={<Nearby />} />
-        <Route path="/groups" element={<Groups />} />
-        <Route path="/groups/:id" element={<GroupDetail />} />
-        <Route path="/join/:token" element={<JoinGroup />} />
-        <Route path="/me" element={<Me />} />
-        <Route path="/wrapped" element={<Wrapped />} />
-        <Route path="/onboarding" element={<Onboarding />} />
-        <Route path="/me/taste" element={<TasteDiet />} />
+      <Route path="/login" element={<Login live={live} />} />
+      <Route element={<LoggedIn live={live} />}>
+        {live && <Route path="/:page" element={<LiveBoard />} />}
+        <Route element={live ? <Tabs /> : <Outlet />}>
+          {live ? <>
+            <Route path="/browse" element={<Search />} />
+            <Route path="/venue/:venue" element={<Place />} />
+            <Route path="/saved/:saved" element={<Place />} />
+          </> : <>
+            <Route path="/list" element={<List />} />
+            <Route path="/groups" element={<Groups />} />
+            <Route path="/me" element={<Me />} />
+          </>}
+          <Route path="/rank" element={<Rank live={live} />} />
+          <Route path="/nearby" element={<Nearby />} />
+          <Route path="/groups/:id" element={<GroupDetail />} />
+          <Route path="/join/:token" element={<JoinGroup />} />
+          <Route path="/wrapped" element={<Wrapped live={live} />} />
+          <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="/me/taste" element={<TasteDiet />} />
+        </Route>
       </Route>
-      <Route path="*" element={<Navigate to="/list" replace />} />
+      <Route path="*" element={<Navigate to={live ? '/feed' : '/list'} replace />} />
     </Routes>
   );
 }
 
-export default function App() {
+export default function App({ live }: Mode) {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <AppRoutes />
+      <BrowserRouter basename={live ? '/scooch/live' : '/'}>
+        <AppRoutes live={live} />
       </BrowserRouter>
     </AuthProvider>
   );
