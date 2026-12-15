@@ -6,6 +6,7 @@ import {
   addRestaurant, getRankings, getRestaurant, getVenue, getVenueMenu, listRestaurants, removeRestaurant,
   searchVenues, updateRestaurant, type Restaurant, type Status, type Venue,
 } from '../../api/endpoints';
+import { QuizCard } from '../../components/QuizCard';
 import { VenuePicker } from '../../components/VenuePicker';
 import { NeighborhoodPicker } from '../../location/NeighborhoodPicker';
 import { AddForm } from '../../screens/List';
@@ -81,7 +82,7 @@ export function AccountSearch({ lists }: { lists: boolean }) {
 }
 
 export function Lists({ want, empty, children }: { want: boolean; empty?: ReactNode; children?: ReactNode }) {
-  return <Load read={library}>{rows => {
+  return <>{!want && <QuizCard />}<Load read={library}>{rows => {
     const saved = rows.filter(r => !r.rank && r.place.status === 'want_to_try');
     const ranked = rows.filter(r => r.rank || r.place.status !== 'want_to_try');
     const matches = want ? saved : ranked;
@@ -108,7 +109,7 @@ export function Lists({ want, empty, children }: { want: boolean; empty?: ReactN
             <Link className="cr-btn cr-btn--primary" to="/search">Add a place</Link>
           </div>}
     </>;
-  }}</Load>;
+  }}</Load></>;
 }
 
 export function Place() {

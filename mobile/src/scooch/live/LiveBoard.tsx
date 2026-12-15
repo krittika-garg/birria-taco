@@ -1,5 +1,6 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
+import { QuizCard } from '../../components/QuizCard';
 import { Groups } from '../../screens/Groups';
 import Scooch from '../Scooch';
 import screens from '../screens.json';
@@ -18,7 +19,7 @@ export default function LiveBoard() {
   // Only these controls can access the account. Board fixtures always use the preview client.
   const slots: Slots = {
     name, handle: '@' + name, logout: 'Sign out of @' + name + '?',
-    stats: <Stats />, settings: <Settings />, diet: <Diet />, friends: <People />,
+    stats: <Stats />, quiz: <QuizCard />, settings: <Settings />, diet: <Diet />, friends: <People />,
     following: <Feed />, start: <Groups live />,
     search: <AccountSearch lists={id === 'ListsSearch'} />,
     nearby: <div className="cr-list">

@@ -531,6 +531,7 @@ const PartScScrollDaniDani2 = (<div className="sc__scroll" style={{gap: "14px"} 
       <span className="f2-follow"><span>84 following</span><span>91 followers</span></span></Slot>
     </span>
   </div>
+  <Slot name="quiz" />
   <span className="cr-t-sub" style={{color: "var(--label)",marginTop: "-4px"} as CSSProperties}>birria evangelist. will travel for consomé</span>
   <div className="cr-row">
     <a className="cr-btn cr-btn--sm cr-grow" href="/scooch/EditProfile" data-go="EditProfile">Edit profile</a>

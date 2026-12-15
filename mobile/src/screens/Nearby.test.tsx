@@ -22,8 +22,8 @@ const daysAgo = (n: number) => new Date(NOW.getTime() - n * 86_400_000 - 3_600_0
 const here = { lat: 40.7, lon: -73.9 };
 const locate = vi.fn();
 const pick = vi.fn();
-const ready: Position = { status: 'ready', where: here, label: null, source: 'gps', problem: null, locate, pick };
-const denied: Position = { status: 'unavailable', where: null, label: null, source: null, problem: 'denied', locate, pick };
+const ready: Position = { status: 'ready', where: here, label: null, source: 'gps', problem: null, slow: false, locate, pick };
+const denied: Position = { status: 'unavailable', where: null, label: null, source: null, problem: 'denied', slow: false, locate, pick };
 
 const place = (id: string, name: string, withLocation = true): Restaurant => ({
   _id: id,
@@ -122,6 +122,10 @@ describe('Nearby notes', () => {
     const { rerender } = render(<Nearby />);
     expect(screen.getByText('Finding you…')).toBeInTheDocument();
     expect(mocked.nearbyNotes).not.toHaveBeenCalled();
+
+    usePosition.mockReturnValue({ ...ready, status: 'locating', where: null, slow: true });
+    rerender(<Nearby />);
+    expect(screen.getByText('Still finding you…')).toBeInTheDocument();
 
     mocked.nearbyNotes.mockReturnValue(new Promise(() => {}));
     usePosition.mockReturnValue(ready);

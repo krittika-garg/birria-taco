@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getWrapped, type Wrapped as Year } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
-import './Wrapped.css';
 
 export function Wrapped({ live }: { live?: boolean }) {
   const { session } = useAuth();

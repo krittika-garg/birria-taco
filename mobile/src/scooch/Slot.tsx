@@ -3,7 +3,7 @@ import { createContext, useContext, type ComponentType, type ReactNode } from 'r
 // Shared boards own placement. Only explicit slots can mount an account action.
 export type Slots = Partial<Record<
   'manual' | 'following' | 'start' | 'search' | 'nearby' | 'friends' |
-  'name' | 'handle' | 'stats' | 'settings' | 'logout' | 'diet' | 'taste',
+  'name' | 'handle' | 'stats' | 'settings' | 'logout' | 'diet' | 'taste' | 'quiz',
   ReactNode>> & { library?: ComponentType<{ want: boolean; empty?: ReactNode; children?: ReactNode }> };
 export const Bindings = createContext<Slots>({});
 
