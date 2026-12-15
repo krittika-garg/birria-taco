@@ -11,6 +11,7 @@ import server.votes as vt
 from server.endpoints import ENDPOINT_EP, app
 from server.groups import GROUP_NOT_FOUND, GROUPS_COLLECT
 from server.restaurants import RESTAURANTS_COLLECT
+from server.venues import VENUE_NOT_FOUND, VENUES_COLLECT
 
 from security.tokens import create_access_token
 
@@ -48,9 +49,9 @@ def matches(doc, filt):
 
 @pytest.fixture
 def db(monkeypatch):
-    """In-memory groups, restaurants and meals collections."""
+    """In-memory groups, restaurants, venues and meals collections."""
     colls = {GROUPS_COLLECT: [], RESTAURANTS_COLLECT: [],
-             vt.MEALS_COLLECT: []}
+             VENUES_COLLECT: [], vt.MEALS_COLLECT: []}
 
     def with_str_id(doc):
         return {**copy.deepcopy(doc), '_id': str(doc['_id'])}
@@ -60,7 +61,8 @@ def db(monkeypatch):
         return with_str_id(found[0]) if found else None
 
     def read(collection, no_id=True, filt=None, projection=None):
-        assert collection == RESTAURANTS_COLLECT and not no_id
+        assert collection in (RESTAURANTS_COLLECT, VENUES_COLLECT)
+        assert not no_id
         return [with_str_id(d) for d in colls[collection]
                 if matches(d, filt or {})]
 
@@ -136,7 +138,8 @@ def test_vote_for_own_restaurant(db):
     response = client_for('bob').put(vote_url(group_id),
                                      json={'restaurant_id': resid})
     assert response.status_code == 200
-    assert response.get_json() == {'vote': {'restaurant_id': resid}}
+    assert response.get_json() == {'vote': {'restaurant_id': resid,
+                                            'venue_id': None}}
     assert group_votes(db) == [{'user': 'bob', 'restaurant_id': resid}]
 
 
@@ -212,9 +215,12 @@ def test_tally_most_votes_first(db):
     response = client_for('bob').get(votes_url(group_id))
     assert response.status_code == 200
     assert response.get_json() == {
-        'tally': [{'restaurant_id': b, 'name': 'Beta', 'votes': 2},
-                  {'restaurant_id': a, 'name': 'Alpha', 'votes': 1}],
-        'my_vote': a, 'voted': 3, 'members': 3, 'decision': None}
+        'tally': [{'restaurant_id': b, 'venue_id': None, 'name': 'Beta',
+                   'votes': 2},
+                  {'restaurant_id': a, 'venue_id': None, 'name': 'Alpha',
+                   'votes': 1}],
+        'catalog_tally': [], 'my_vote': a, 'my_vote_venue_id': None,
+        'voted': 3, 'members': 3, 'decision': None}
 
 
 def test_tally_ties_sorted_by_name(db):
@@ -229,7 +235,8 @@ def test_tally_ties_sorted_by_name(db):
 def test_tally_empty(db):
     group_id = add_group(db, ['bob', 'alice'])
     assert client_for('alice').get(votes_url(group_id)).get_json() == {
-        'tally': [], 'my_vote': None, 'voted': 0, 'members': 2,
+        'tally': [], 'catalog_tally': [], 'my_vote': None,
+        'my_vote_venue_id': None, 'voted': 0, 'members': 2,
         'decision': None}
 
 
@@ -247,8 +254,8 @@ def test_tally_uses_latest_vote_per_user(db):
     b = add_restaurant(db, 'bob', 'Beta')
     group_id = add_group(db, ['bob'], votes=[('bob', a), ('bob', b)])
     body = client_for('bob').get(votes_url(group_id)).get_json()
-    assert body['tally'] == [{'restaurant_id': b, 'name': 'Beta',
-                              'votes': 1}]
+    assert body['tally'] == [{'restaurant_id': b, 'venue_id': None,
+                              'name': 'Beta', 'votes': 1}]
     assert body['my_vote'] == b
 
 
@@ -363,6 +370,7 @@ def test_tally_merges_entries_of_one_place(db):
         ('bob', unlinked), ('alice', linked)])
     body = client_for('bob').get(votes_url(group_id)).get_json()
     assert body['tally'] == [{'restaurant_id': linked,
+                              'venue_id': 'dohmh-1',
                               'name': "Joe's Pizza", 'votes': 2}]
     # bob voted for his own entry; my_vote is the option's id.
     assert body['my_vote'] == linked and body['voted'] == 2
@@ -404,7 +412,7 @@ def test_host_decides_on_the_vote_leader(db):
                                       'code': 'BK73'}
     # A meal keeps no votes or locations.
     assert set(stored[0]) == {
-        '_id', 'group_id', 'members', 'restaurant_id', 'name',
+        '_id', 'group_id', 'members', 'restaurant_id', 'venue_id', 'name',
         'place_key', 'cuisine', 'decided_by', 'decided_at'}
 
 
@@ -522,8 +530,8 @@ def test_decide_once_then_votes_close(db):
 
     body = alice.get(votes_url(group_id)).get_json()
     assert body['decision'] == meal
-    assert body['tally'] == [{'restaurant_id': a, 'name': 'Alpha',
-                              'votes': 1}]
+    assert body['tally'] == [{'restaurant_id': a, 'venue_id': None,
+                              'name': 'Alpha', 'votes': 1}]
 
 
 def test_late_vote_for_an_outside_restaurant_is_still_404(db):
@@ -533,6 +541,176 @@ def test_late_vote_for_an_outside_restaurant_is_still_404(db):
     response = client_for('bob').put(vote_url(group_id),
                                      json={'restaurant_id': str(ObjectId())})
     assert response.status_code == 404
+
+
+# --- votes for catalog venues ----------------------------------------
+
+def add_venue(db, venue_id, name, code='MN17', cuisine='Caribbean'):
+    db[VENUES_COLLECT].append({
+        '_id': venue_id, 'name': name, 'cuisine': cuisine,
+        'neighborhood': {'code': code}})
+    return venue_id
+
+
+def catalog_vote(user, venue_id):
+    """A venue vote as the group doc stores it."""
+    return {'user': user, 'restaurant_id': None, 'venue_id': venue_id}
+
+
+def test_vote_for_a_catalog_venue(db):
+    jerk = add_venue(db, 'dohmh-1', 'Jerk Spot')
+    group_id = add_group(db, ['bob', 'alice'])
+    bob, alice = client_for('bob'), client_for('alice')
+    response = bob.put(vote_url(group_id), json={'venue_id': jerk})
+    assert response.status_code == 200
+    assert response.get_json() == {'vote': {'restaurant_id': None,
+                                            'venue_id': jerk}}
+    assert group_votes(db) == [catalog_vote('bob', jerk)]
+    # No entry in anyone's list.
+    assert db[RESTAURANTS_COLLECT] == []
+
+    body = bob.get(votes_url(group_id)).get_json()
+    assert body['tally'] == [] and body['my_vote'] is None
+    assert body['catalog_tally'] == [
+        {'venue_id': jerk, 'name': 'Jerk Spot', 'votes': 1}]
+    assert body['my_vote_venue_id'] == jerk and body['voted'] == 1
+    assert alice.get(votes_url(group_id)).get_json()[
+        'my_vote_venue_id'] is None
+
+
+@pytest.mark.parametrize('body', [
+    {'venue_id': ''}, {'venue_id': 5}, {'venue_id': None},
+    {'venue_id': 'dohmh-1', 'restaurant_id': 'x'},
+    {'venue_id': {'$ne': None}},
+])
+def test_vote_needs_exactly_one_id(db, body):
+    add_venue(db, 'dohmh-1', 'Jerk Spot')
+    group_id = add_group(db, ['bob'])
+    response = client_for('bob').put(vote_url(group_id), json=body)
+    assert response.status_code == 400
+    assert group_votes(db) == []
+
+
+def test_unknown_venue_is_404(db):
+    group_id = add_group(db, ['bob'])
+    bob = client_for('bob')
+    for response in (
+            bob.put(vote_url(group_id), json={'venue_id': 'dohmh-0'}),
+            bob.post(decide_url(group_id), json={'venue_id': 'dohmh-0'})):
+        assert response.status_code == 404
+        assert response.get_json() == {vt.MESSAGE: VENUE_NOT_FOUND}
+    assert group_votes(db) == [] and db[vt.MEALS_COLLECT] == []
+
+
+def test_changing_a_vote_between_kinds_replaces_it(db):
+    jerk = add_venue(db, 'dohmh-1', 'Jerk Spot')
+    saved = add_restaurant(db, 'alice', 'Pho Place')
+    group_id = add_group(db, ['bob', 'alice'])
+    bob = client_for('bob')
+    bob.put(vote_url(group_id), json={'restaurant_id': saved})
+    bob.put(vote_url(group_id), json={'venue_id': jerk})
+    assert group_votes(db) == [catalog_vote('bob', jerk)]
+    bob.put(vote_url(group_id), json={'restaurant_id': saved})
+    assert group_votes(db) == [{'user': 'bob', 'restaurant_id': saved}]
+
+
+@pytest.mark.parametrize('extra', [
+    {'name': ' jerk  SPOT', 'neighborhood': {'code': 'MN17'}},
+    # Linked before the catalog renamed it.
+    {'name': 'Old Name', 'neighborhood': {'code': 'MN17'},
+     'venue_id': 'dohmh-1'},
+])
+def test_venue_vote_merges_with_a_members_entry(db, extra):
+    jerk = add_venue(db, 'dohmh-1', 'Jerk Spot')
+    group_id = add_group(db, ['bob', 'alice'])
+    bob, alice = client_for('bob'), client_for('alice')
+    bob.put(vote_url(group_id), json={'venue_id': jerk})
+    # alice saves the place afterwards and votes for her entry.
+    entry_id = add_restaurant(db, 'alice', **extra)
+    alice.put(vote_url(group_id), json={'restaurant_id': entry_id})
+
+    body = bob.get(votes_url(group_id)).get_json()
+    assert [(t['restaurant_id'], t['votes']) for t in body['tally']] == [
+        (entry_id, 2)]
+    assert body['catalog_tally'] == [] and body['voted'] == 2
+    assert body['my_vote'] == entry_id and body['my_vote_venue_id'] is None
+    # From now on a vote for the venue is a vote for the entry.
+    response = bob.put(vote_url(group_id), json={'venue_id': jerk})
+    assert response.get_json()['vote'] == {'restaurant_id': entry_id,
+                                           'venue_id': None}
+
+
+def test_branches_that_are_one_place_are_one_option():
+    a, b, elsewhere = ({'_id': _id, 'name': 'Jerk Spot',
+                        'neighborhood': {'code': code}}
+                       for _id, code in (('v1', 'MN17'), ('v2', 'MN17'),
+                                         ('v3', 'BK09')))
+    options = vt.place_tally({'x': 'v2', 'y': 'v1', 'z': 'v3', 'w': 'gone'},
+                             [], 'bob', [b, elsewhere, a])
+    assert [(o['venue']['_id'], o['votes']) for o in options] == [
+        ('v1', 2), ('v3', 1)]
+    assert options[0]['restaurant'] is None
+    assert vt.vote_winner(options) == (None, vt.CATALOG_LEADS)
+
+
+def test_votes_from_before_catalog_votes_still_count(db):
+    # And a venue vote looks like a dropped one to the code from then.
+    saved = add_restaurant(db, 'bob', 'Alpha')
+    group_id = add_group(db, ['bob'], votes=[('bob', saved)])
+    db[vt.MEALS_COLLECT].append({
+        '_id': ObjectId(), 'group_id': group_id, 'restaurant_id': saved,
+        'name': 'Alpha', 'cuisine': None, 'members': ['bob'],
+        'decided_by': 'bob', 'decided_at': datetime(2026, 12, 1)})
+    body = client_for('bob').get(votes_url(group_id)).get_json()
+    assert body['my_vote'] == saved
+    assert body['decision']['venue_id'] is None
+
+
+def test_decide_on_a_catalog_leader_needs_its_venue_id(db):
+    jerk = add_venue(db, 'dohmh-1', 'Jerk Spot', cuisine='Caribbean')
+    saved = add_restaurant(db, 'bob', 'Alpha')
+    group_id = add_group(db, ['bob', 'alice', 'carol'],
+                         votes=[('bob', saved)])
+    db[GROUPS_COLLECT][0]['votes'] += [catalog_vote('alice', jerk),
+                                       catalog_vote('carol', jerk)]
+    bob = client_for('bob')
+    response = bob.post(decide_url(group_id))
+    assert response.status_code == 409
+    assert response.get_json() == {vt.MESSAGE: vt.CATALOG_LEADS}
+
+    response = bob.post(decide_url(group_id), json={'venue_id': jerk})
+    assert response.status_code == 201
+    meal = response.get_json()['meal']
+    assert (meal['restaurant_id'], meal['venue_id']) == (None, jerk)
+    assert (meal['name'], meal['cuisine']) == ('Jerk Spot', 'Caribbean')
+    [stored] = db[vt.MEALS_COLLECT]
+    assert stored['place_key'] == {'name': 'jerk spot', 'code': 'MN17'}
+    assert bob.get(votes_url(group_id)).get_json()['decision'] == meal
+
+
+def test_decide_by_venue_id_on_a_saved_place_keeps_the_entry(db):
+    jerk = add_venue(db, 'dohmh-1', 'Jerk Spot')
+    linked = add_restaurant(db, 'alice', 'Jerk Spot', venue_id=jerk,
+                            neighborhood={'code': 'MN17'})
+    group_id = add_group(db, ['bob', 'alice'])
+    meal = client_for('bob').post(
+        decide_url(group_id), json={'venue_id': jerk}).get_json()['meal']
+    assert (meal['restaurant_id'], meal['venue_id']) == (linked, jerk)
+
+
+def test_decide_tie_between_a_saved_and_a_catalog_place(db):
+    jerk = add_venue(db, 'dohmh-1', 'Jerk Spot')
+    saved = add_restaurant(db, 'bob', 'Alpha')
+    group_id = add_group(db, ['bob', 'alice'], votes=[('bob', saved)])
+    db[GROUPS_COLLECT][0]['votes'].append(catalog_vote('alice', jerk))
+    bob = client_for('bob')
+    response = bob.post(decide_url(group_id), json={})
+    assert response.status_code == 409
+    assert response.get_json() == {vt.MESSAGE: vt.TIED}
+    both = bob.post(decide_url(group_id),
+                    json={'restaurant_id': saved, 'venue_id': jerk})
+    assert both.status_code == 400
+    assert both.get_json() == {vt.MESSAGE: vt.ONE_CHOICE}
 
 
 # --- shared ----------------------------------------------------------

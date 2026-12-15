@@ -13,6 +13,7 @@ from server.restaurants import (
     DEFAULT_RADIUS_KM, EARTH_RADIUS_KM, RADIUS_ERROR, RESTAURANTS_COLLECT,
 )
 from server.states import haversine_km
+from server.venues import VENUES_COLLECT
 
 from security.tokens import create_access_token
 
@@ -421,11 +422,16 @@ def suggestions_url(group_id):
 
 
 class FakeRestaurants(list):
-    """In-memory restaurants collection that records each read filter."""
+    """
+    In-memory restaurants collection that records each read filter.
+    venues is what a catalog read returns, and venue_reads its filters.
+    """
 
     def __init__(self):
         super().__init__()
         self.reads = []
+        self.venues = []
+        self.venue_reads = []
 
 
 @pytest.fixture
@@ -433,8 +439,13 @@ def restaurants(monkeypatch):
     docs = FakeRestaurants()
 
     def read(collection, no_id=True, filt=None, **kwargs):
-        assert collection == RESTAURANTS_COLLECT
         assert no_id is False
+        if collection == VENUES_COLLECT:
+            docs.venue_reads.append(filt)
+            ids = filt.get('_id', {}).get('$in')
+            return [copy.deepcopy(v) for v in docs.venues
+                    if ids is None or v['_id'] in ids]
+        assert collection == RESTAURANTS_COLLECT
         docs.reads.append(filt)
         # The geo read leaves out entries saved outside the radius.
         nearby = 'location' in (filt or {})
@@ -798,6 +809,89 @@ def test_recent_meals_steer_the_pick(group, restaurants, tastes):
         'members': ['bob', 'amy'],
         'decided_at': datetime.now(timezone.utc) - timedelta(days=1)}]
     assert suggest(group).get_json()['pick']['cuisine'] == 'Thai'
+
+
+# --- catalog suggestions -----------------------------------------------
+
+def add_venue(restaurants, venue_id, name, dlat=0.0, code='MN17'):
+    restaurants.venues.append({
+        '_id': venue_id, 'name': name, 'cuisine': 'Mexican',
+        'address': '1 Main St', 'neighborhood': {'code': code},
+        'location': {'type': 'Point',
+                     'coordinates': [MID_LON, MID_LAT + dlat]}})
+
+
+@pytest.fixture
+def mexican(tastes):
+    """The group's pick is Mexican."""
+    tastes['members'] = {'bob': taste({'Mexican': 8.0})}
+
+
+def catalog_ids(response):
+    return [s['venue_id'] for s in response.get_json()['catalog_suggestions']]
+
+
+def test_catalog_fills_in_when_no_saved_place_matches(group, restaurants,
+                                                      mexican):
+    add_rest(restaurants, 'bob', 'Pho Place', cuisine='pho', hood='MN17')
+    # Outside the radius, but still saved.
+    add_rest(restaurants, 'amy', 'Far Taco', cuisine='tacos', hood='BK09',
+             venue_id='v9', outside=True)
+    add_venue(restaurants, 'v1', 'Birria Corner', dlat=0.01)
+    body = suggest(group, query='?radius_km=3').get_json()
+    assert [s['name'] for s in body['suggestions']] == ['Pho Place']
+    avg_km = sum(haversine_km(lat, lon, MID_LAT + 0.01, MID_LON)
+                 for _, lat, lon in (BOB_AT, AMY_AT)) / 2
+    assert body['catalog_suggestions'] == [{
+        'venue_id': 'v1', 'source': 'catalog', 'name': 'Birria Corner',
+        'cuisine': 'Mexican', 'address': '1 Main St',
+        'distance_km': km_from_mid(0.01), 'avg_km': round(avg_km, 2),
+        'est_trip_min': round(avg_km / mt.TRIP_KMH * 60)}]
+    [filt] = restaurants.venue_reads
+    assert sorted(filt.pop('$nor'), key=str) == [
+        {'name_key': 'far taco', 'neighborhood.code': 'BK09'},
+        {'name_key': 'pho place', 'neighborhood.code': 'MN17'}]
+    assert filt == {
+        'cuisine': 'Mexican',
+        'location': {'$near': {
+            '$geometry': {'type': 'Point',
+                          'coordinates': [MID_LON, MID_LAT]},
+            '$maxDistance': 3000}},
+        '_id': {'$nin': ['v9']}}
+
+
+def test_catalog_stays_empty_when_a_saved_place_matches(
+        group, restaurants, mexican):
+    add_rest(restaurants, 'bob', 'Taco Place', cuisine='tacos')
+    add_venue(restaurants, 'v1', 'Birria Corner')
+    assert catalog_ids(suggest(group)) == []
+    assert restaurants.venue_reads == []
+
+
+def test_catalog_stays_empty_without_a_pick(group, restaurants):
+    add_venue(restaurants, 'v1', 'Birria Corner')
+    assert catalog_ids(suggest(group)) == []
+
+
+def test_catalog_judges_the_places_within_the_limit(group, restaurants,
+                                                    mexican):
+    add_rest(restaurants, 'bob', 'Pho Place', cuisine='pho', rating=10)
+    add_rest(restaurants, 'bob', 'Bad Taco', cuisine='tacos', rating=0)
+    add_venue(restaurants, 'v1', 'Birria Corner')
+    assert catalog_ids(suggest(group)) == []
+    assert catalog_ids(suggest(group, query='?limit=1')) == ['v1']
+
+
+def test_catalog_shows_three_places_and_one_branch_of_each(
+        db, group, restaurants, mexican):
+    for i, name in enumerate(['Taco A', 'taco  a', 'Taco B', 'Taco C',
+                              'Taco D']):
+        add_venue(restaurants, f'v{i}', name, dlat=i / 1000)
+    assert catalog_ids(suggest(group)) == ['v0', 'v2', 'v3']
+    # The branch someone voted for is the one the tally shows.
+    db[0]['votes'] = [{'user': 'amy', 'restaurant_id': None,
+                       'venue_id': 'v1'}]
+    assert catalog_ids(suggest(group)) == ['v1', 'v2', 'v3']
 
 
 # --- GET /groups/<id>/pick -------------------------------------------

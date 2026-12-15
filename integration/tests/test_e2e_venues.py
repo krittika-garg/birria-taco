@@ -146,6 +146,7 @@ def test_linked_and_unlinked_votes_are_one_option(login, venues, db):
     body = amy.get(f'/groups/{group_id}/votes').get_json()
     # One option with both votes, shown as the venue-linked entry.
     assert body['tally'] == [{'restaurant_id': linked['_id'],
+                              'venue_id': BIRRIA,
                               'name': 'Birria Corner', 'votes': 2}]
     assert body['my_vote'] == linked['_id']
 

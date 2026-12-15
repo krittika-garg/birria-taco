@@ -19,6 +19,7 @@ from flask_restx import Namespace, Resource, fields
 
 import data.db_connect as dbc
 from places.load import geo_point
+from places.load_venues import VENUES_COLLECT
 from security.jwt_auth import login_required
 from server.docs import AUTH_UNAVAILABLE, UNAUTHORIZED
 from server.cuisines import normalize_cuisine
@@ -42,6 +43,10 @@ PICK_EP = '/groups/<string:group_id>/pick'
 
 # A rough door-to-door city speed (walking plus transit), for trip times.
 TRIP_KMH = 15
+CATALOG_LIMIT = 3
+# Candidates read to fill CATALOG_LIMIT: spare ones, because branches with
+# one name in one neighborhood count as one place.
+CATALOG_READ = 50
 PICK_DOC = ('{cuisine, why, score, midpoint}, midpoint being the name of '
             'the neighborhood at the fair midpoint, or null')
 
@@ -299,6 +304,14 @@ def group_context(group, points):
     return pick, members
 
 
+def _trip(points, lat, lon):
+    """{avg_km, est_trip_min} from everyone in points to lat, lon."""
+    avg_km = sum(haversine_km(p_lat, p_lon, lat, lon)
+                 for p_lat, p_lon in points.values()) / len(points)
+    return {'avg_km': round(avg_km, 2),
+            'est_trip_min': round(avg_km / TRIP_KMH * 60)}
+
+
 def _suggestion(entries, shown, lat, lon, points, members, pick_cuisine):
     """
     Combine every member's entry for one place into one suggestion, or
@@ -330,8 +343,6 @@ def _suggestion(entries, shown, lat, lon, points, members, pick_cuisine):
     best = max(entries, key=lambda e: -1 if e.get('rating') is None
                else e['rating'])
     place_lon, place_lat = best['location']['coordinates']
-    avg_km = sum(haversine_km(p_lat, p_lon, place_lat, place_lon)
-                 for p_lat, p_lon in points.values()) / len(points)
     return {
         'restaurant_id': str(shown['_id']),
         'name': min((collapse_whitespace(e['name']) for e in entries),
@@ -342,14 +353,56 @@ def _suggestion(entries, shown, lat, lon, points, members, pick_cuisine):
         'rating': rating,
         'saved_by': len({e['user'] for e in entries}),
         'distance_km': round(min(distances), 2),
-        'avg_km': round(avg_km, 2),
-        'est_trip_min': round(avg_km / TRIP_KMH * 60),
+        **_trip(points, place_lat, place_lon),
     }
 
 
 def _suggestion_order(suggestion):
     return (-suggestion['group_score'], -suggestion['saved_by'],
             suggestion['distance_km'], name_order(suggestion['name']))
+
+
+def catalog_suggestions(group, cuisine, lat, lon, radius_km, points, saved):
+    """
+    Up to CATALOG_LIMIT catalog venues of cuisine within radius_km of
+    lat, lon, nearest first, leaving out every place in saved (all the
+    members' entries). Of several branches that count as one place, shows
+    the one in the vote tally, else the nearest.
+    """
+    # Imported here: server.votes imports this module at load time.
+    from server.votes import group_tally
+
+    filt = {
+        'cuisine': cuisine,
+        'location': {'$near': {'$geometry': geo_point(lat, lon),
+                               '$maxDistance': radius_km * 1000}},
+    }
+    if saved:
+        filt['_id'] = {'$nin': sorted({r['venue_id'] for r in saved
+                                       if r.get('venue_id')})}
+        # name_key is the name part of _place_key.
+        filt['$nor'] = [{'name_key': name, 'neighborhood.code': code}
+                        for name, code in {_place_key(r) for r in saved}]
+    found = {}
+    for venue in dbc.read(VENUES_COLLECT, no_id=False, filt=filt,
+                          limit=CATALOG_READ):
+        found.setdefault(_place_key(venue), []).append(venue)
+    voted = {o['venue']['_id'] for o in group_tally(group, saved)[1]
+             if o['venue']}
+    suggestions = []
+    for branches in list(found.values())[:CATALOG_LIMIT]:
+        venue = next((v for v in branches if v['_id'] in voted), branches[0])
+        v_lon, v_lat = venue['location']['coordinates']
+        suggestions.append({
+            'venue_id': venue['_id'],
+            'source': 'catalog',
+            'name': venue['name'],
+            'cuisine': venue['cuisine'],
+            'address': venue.get('address'),
+            'distance_km': round(haversine_km(lat, lon, v_lat, v_lon), 2),
+            **_trip(points, v_lat, v_lon),
+        })
+    return suggestions
 
 
 @ns.route(PICK_EP)
@@ -388,7 +441,10 @@ class GroupSuggestions(Resource):
     @ns.response(200, 'Suggestions, as {midpoint: {lat, lon}, radius_km, '
                  'pick, suggestions: [{restaurant_id, name, cuisine, '
                  'group_score, estimated, rating, saved_by, distance_km, '
-                 'avg_km, est_trip_min}]}; pick is null or ' + PICK_DOC)
+                 'avg_km, est_trip_min}], catalog_suggestions: [{venue_id, '
+                 'source, name, cuisine, address, distance_km, avg_km, '
+                 'est_trip_min}]}; source is "catalog"; pick is null or '
+                 + PICK_DOC)
     @ns.response(400, 'radius_km or limit is invalid')
     @ns.response(404, f'{NOT_MEMBER}; or {NO_LOCATIONS.lower()}')
     def get(self, group_id):
@@ -401,7 +457,10 @@ class GroupSuggestions(Resource):
         (estimated counts those). Places in the picked cuisine get a small
         bonus; members' diets a heavy penalty; places a member is allergic to
         are left out. Optional radius_km (default 2) and limit (1-50, default
-        10).
+        10). When none of the suggestions is in the picked cuisine,
+        catalog_suggestions has up to 3 places that are, from the shared
+        catalog and saved by no member, nearest to the midpoint first;
+        otherwise it is empty.
         """
         group = _member_group(group_id)
         if not group:
@@ -432,8 +491,8 @@ class GroupSuggestions(Resource):
                                   place_representatives, representative)
         # Over all the members' entries, as the tally does, so an entry
         # of the same place outside the radius still counts.
-        shown = place_representatives(member_restaurants(group),
-                                      group['host'])
+        saved = member_restaurants(group)
+        shown = place_representatives(saved, group['host'])
         suggestions = sorted(
             filter(None, (_suggestion(
                 entries,
@@ -441,10 +500,17 @@ class GroupSuggestions(Resource):
                 shown.get(key) or representative(entries, group['host']),
                 lat, lon, points, members, pick_cuisine)
                 for key, entries in places.items())),
-            key=_suggestion_order)
+            key=_suggestion_order)[:limit]
+        catalog = []
+        # Judged on what is returned: a match past the limit isn't shown.
+        if pick_cuisine and not any(s['cuisine'] == pick_cuisine
+                                    for s in suggestions):
+            catalog = catalog_suggestions(group, pick_cuisine, lat, lon,
+                                          radius_km, points, saved)
         return {
             'midpoint': {'lat': round(lat, 6), 'lon': round(lon, 6)},
             'radius_km': radius_km,
             'pick': pick,
-            'suggestions': suggestions[:limit],
+            'suggestions': suggestions,
+            'catalog_suggestions': catalog,
         }
