@@ -148,8 +148,8 @@ def test_rate_limit(login, monkeypatch, db):
 def test_ttl_and_unique_indexes(db):
     notes = db['notes'].index_information().values()
     assert any(ix['key'] == [('location', '2dsphere')] for ix in notes)
-    assert any(ix['key'] == [('expires_at', 1)]
-               and ix.get('expireAfterSeconds') == 0 for ix in notes)
+    # Notes outlive expires_at (it means "active until"): no TTL.
+    assert not any('expireAfterSeconds' in ix for ix in notes)
     finds = db['note_finds'].index_information().values()
     assert any(ix['key'] == [('reader', 1), ('note_id', 1)]
                and ix.get('unique') for ix in finds)

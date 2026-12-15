@@ -152,3 +152,6 @@ openapi.json
 
 # Written by rebuild.sh on the server; read by server/health.py
 APP_VERSION
+
+# Note photos (NOTE_PHOTO_DIR default)
+note_photos/
