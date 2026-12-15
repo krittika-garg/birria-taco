@@ -1,3 +1,4 @@
+import { Photo } from './Photo';
 import { createPortal } from 'react-dom';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -95,7 +96,7 @@ export function Lists({ want, empty, children }: { want: boolean; empty?: ReactN
           <div key={place._id} className="cr-row-item f5-rrow">
             {rank && <NumberBadge initial={rank} />}
             <Link className="cr-row cr-grow" to={savedPath(place._id)}>
-              <span className="f5-thumb f5-thumb--plate"><img width="54" height="54" style={{ borderRadius: '50%' }} src="/scooch/r-tacombi.jpg" alt="Illustrative photo" /></span>
+              <span className="f5-thumb f5-thumb--plate"><Photo id={place.venue_id} size={54}><img width="54" height="54" style={{ borderRadius: '50%' }} src="/scooch/r-tacombi.jpg" alt="Illustrative photo" /></Photo></span>
               <span className="cr-col cr-grow">
                 <span className="cr-t-headline cr-ellipsis">{place.name}</span>
                 <span className="cr-t-foot cr-ellipsis">{place.cuisine || place.city}</span>
@@ -160,7 +161,7 @@ function Details({ place, row, rank, existing }: Detail) {
   }
   return <>
     <div className="place-cover cr-photo">
-      <img src="/scooch/r-birria-landia.jpg" alt="Illustrative photo" />
+      <Photo id={place?.id ?? row?.venue_id}><img src="/scooch/r-birria-landia.jpg" alt="Illustrative photo" /></Photo>
       <div className="cr-scrim cr-scrim--top" />
       <div className="hero-over">
         <span className="cr-wordmark" style={{ fontSize: 32 }}>{place?.name ?? row?.name}</span>
@@ -193,6 +194,7 @@ function Details({ place, row, rank, existing }: Detail) {
         </div>
         {menu.items.map(({ section, name, price_cents }) =>
           <div className="cr-row-item" key={section + '/' + name}>
+            <Photo id={place.id} dish={name} size={64} />
             <span className="cr-col cr-grow"><b>{name}</b><small>{section}</small></span>
             {price_cents != null && <span>${(price_cents / 100).toFixed(2)}</span>}
           </div>)}

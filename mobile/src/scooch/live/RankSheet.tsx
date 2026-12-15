@@ -1,3 +1,4 @@
+import { Photo } from './Photo';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RankPhoto } from '../Ranking';
@@ -19,7 +20,7 @@ export function RankSheet({ phase, busy, begin, answer }: Props) {
   return <>
     <div className="sc__stack" aria-hidden="true">
       <div className="cr-photo" style={{ height: 300, aspectRatio: 'auto', borderRadius: 0 }}>
-        <img src="/scooch/r-birria-landia.jpg" alt="" />
+        <Photo id={phase.place.venue_id}><img src="/scooch/r-birria-landia.jpg" alt="" /></Photo>
       </div>
     </div>
     <main className="sc__sheet sc__sheet--large">
@@ -38,7 +39,7 @@ export function RankSheet({ phase, busy, begin, answer }: Props) {
       {phase.kind === 'bucket' && <>
         <div className="cr-row" style={{ gap: 12 }}>
           <div className="cr-photo" style={{ width: 56, height: 56, borderRadius: 12 }}>
-            <img src="/scooch/r-birria-landia.jpg" alt="Illustrative photo" />
+            <Photo id={phase.place.venue_id}><img src="/scooch/r-birria-landia.jpg" alt="Illustrative photo" /></Photo>
           </div>
           <span className="cr-col"><span className="cr-t-title2 pa-serif">How was it?</span>
             <span className="cr-t-foot">{phase.place.cuisine || phase.place.city}</span></span>
@@ -60,7 +61,7 @@ export function RankSheet({ phase, busy, begin, answer }: Props) {
         <div className="duel" key={phase.asked}>
           {[phase.place, phase.other].map((r, i) =>
             <button key={r._id} className="cr-press" disabled={busy} onClick={() => answer(i ? 'worse' : 'better')}>
-              <span className="cr-photo"><img src={i ? '/scooch/r-tacombi.jpg' : '/scooch/r-birria-landia.jpg'} alt="Illustrative photo" /></span>
+              <span className="cr-photo"><Photo id={r.venue_id}><img src={i ? '/scooch/r-tacombi.jpg' : '/scooch/r-birria-landia.jpg'} alt="Illustrative photo" /></Photo></span>
               <span className="cr-scrim" />
               <span className="hero-over"><b>{r.name}</b><small>{r.cuisine}</small></span>
             </button>)}
@@ -71,7 +72,7 @@ export function RankSheet({ phase, busy, begin, answer }: Props) {
         <Link className="btn link" to="/list">Place it later</Link>
       </>}
       {phase.kind === 'done' && <>
-        <RankPhoto name={phase.place.name}>
+        <RankPhoto name={phase.place.name} venue={phase.place.venue_id}>
           <span className="cr-verdict cr-verdict--back cr-verdict--over">{labels[choice]}</span>
         </RankPhoto>
         <span className="rk rk--moment"><span className="rk__n">{phase.position + 1}</span></span>

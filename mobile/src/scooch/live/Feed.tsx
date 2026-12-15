@@ -1,3 +1,4 @@
+import { Photo } from './Photo';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getFeed, getPrediction, getSimilarity } from '../../api/endpoints';
@@ -34,7 +35,7 @@ export function Feed() {
           <time className="cr-t-foot" dateTime={rankedAt}>{new Date(rankedAt).toLocaleDateString()}</time>
         </div>
         <div className="post__media" style={{ aspectRatio: '4 / 3' }}>
-          <div className="cr-photo"><img src="/scooch/birria-dip.jpg" alt="Illustrative photo" /></div>
+          <div className="cr-photo"><Photo id={restaurantId} food><img src="/scooch/birria-dip.jpg" alt="Illustrative photo" /></Photo></div>
         </div>
         <div className="cr-col" style={{ padding: 16, gap: 12 }}>
           <span className="cr-verdict">{verdict[bucket]}</span>

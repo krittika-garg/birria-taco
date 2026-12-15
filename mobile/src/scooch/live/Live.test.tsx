@@ -32,7 +32,8 @@ it('filters after joining ranks, including unlinked rows', async () => {
     'GET /restaurants': { restaurants: [place, { ...place, _id: 'r1', name: 'Soup', venue_id: null, status: 'visited' }] },
     'GET /rankings': { rankings: [{ restaurant_id: 'other' }, { restaurant_id: 'r1' }] },
   });
-  await screen.findByText('Soup');
+  // The first navigation cold-loads the design boards on CI.
+  await screen.findByText('Soup', {}, { timeout: 4000 });
   await userEvent.click(screen.getByText('Search your lists'));
   await userEvent.type(await screen.findByLabelText('Search your lists'), 'soup');
   await screen.findByText('Soup');

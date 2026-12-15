@@ -35,6 +35,10 @@ def serve(port):
         'checked_on': '2026-01-01',
         'items': [{'section': 'Sides', 'name': 'Mango salad'}],
     })
+    return serve_app(app)
+
+
+def serve_app(app):
     dist = Path(__file__).resolve().parent / 'dist'
     web = Flask(__name__, static_folder=None)
 
