@@ -1,3 +1,4 @@
+import { addVisitPhotos } from './visitPhotos';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getFollowing, getVenueMenu, getRankings, listRestaurants } from '../../api/endpoints';
@@ -13,24 +14,6 @@ import './post.css';
 
 function today(date = new Date()) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-}
-
-// Decode once, limit storage cost and strip the original file's GPS metadata.
-async function photoBlob(file: File) {
-  const img = new Image();
-  img.src = URL.createObjectURL(file);
-  try {
-    await img.decode();
-    const canvas = document.createElement('canvas');
-    const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
-    canvas.width = Math.round(img.width * scale);
-    canvas.height = Math.round(img.height * scale);
-    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob(blob => blob ? resolve(blob) : reject(), 'image/jpeg', .86));
-  } finally {
-    URL.revokeObjectURL(img.src);
-  }
 }
 
 async function visited() {
@@ -98,6 +81,7 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
   const [selecting, setSelecting] = useState(!post.name);
   const discard = useRef<HTMLDialogElement>(null);
   const file = useRef<HTMLInputElement>(null);
+  const [removed, setRemoved] = useState<{ photo: ArrayBuffer; index: number }[]>([]);
   const screen = useRef<HTMLElement>(null);
   const invalidDate = !post.date || post.date > today();
   const patch = (change: Partial<DevicePost>) => setPost(old => ({ ...old, ...change }));
@@ -127,23 +111,37 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
   useEffect(() => { screen.current?.scrollTo?.(0, 0); }, [review, selecting]);
 
   async function addPhotos(files: File[]) {
-    if (files.length + post.photos.length > 6) return setError('Choose up to 6 photos.');
+    if (!files.length) return;
     setBusy(true);
     setError('');
     try {
-      const photos = [...post.photos];
-      for (const image of files) photos.push(await (await photoBlob(image)).arrayBuffer());
-      patch({ photos });
-    } catch { setError('Choose a different photo.'); }
+      patch({ photos: await addVisitPhotos(post.photos, files) });
+      setRemoved([]);
+    }
+    catch (error) { setError((error as Error).message); }
     finally { setBusy(false); }
   }
+  function undoRemoval() {
+    const { photo, index } = removed[removed.length - 1];
+    const photos = [...post.photos];
+    photos.splice(index, 0, photo);
+    patch({ photos });
+    setRemoved(removed.slice(0, -1));
+    setError('');
+  }
   async function publish() {
+    if (busy) return;
     setBusy(true);
     setError('');
     try {
-      await savePost(owner, { ...post, id: post.id || String(Date.now()), caption: post.caption.trim(),
+      const id = post.id || String(Date.now());
+      await savePost(owner, { ...post, id, caption: post.caption.trim(),
         companions: post.companions.trim(), dishes, comments: initial.comments });
       clearDraft();
+      if (state?.editRecap && post.id) return navigate(-1);
+      if (post.fromMeal && !post.id) return navigate('/album/' + id, {
+        replace: true, state: { tab: state?.tab ?? 'groups', from: '/groups/' + encodeURIComponent(post.fromMeal), returnBack: true },
+      });
       navigate('/feed', { replace: true, state: { posted: post.private ? 'Saved privately' : post.id ? 'Changes saved' : 'Posted' } });
     } catch {
       setError('Couldn’t save. Check storage and retry.');
@@ -191,7 +189,11 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
           <div className="post-strip">
             {post.photos.map((photo, i) => <div key={i}>
               <PostPhoto photo={photo} alt={'Photo ' + (i + 1)} />
-              <button disabled={busy} onClick={() => { patch({ photos: post.photos.filter((_, j) => j !== i) }); setError(''); }}
+              <button disabled={busy} onClick={() => {
+                setRemoved([...removed, { photo, index: i }]);
+                patch({ photos: post.photos.filter((_, j) => j !== i) });
+                setError('');
+              }}
                 aria-label={'Remove photo ' + (i + 1)}><i className="ph-bold ph-x" /></button>
             </div>)}
             {post.photos.length < 6 && <button aria-label={busy ? 'Preparing…' : 'Add photos'} onClick={() => file.current?.click()} disabled={busy}>
@@ -203,6 +205,10 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
               if (files.length) void addPhotos(files);
             }} />
           </div>
+          {removed.length > 0 && <div className="post-undo">
+            <span role="status">{removed.length === 1 ? 'Photo removed' : removed.length + ' photos removed'}</span>
+            <button disabled={busy} onClick={undoRemoval}>Undo</button>
+          </div>}
           <textarea aria-label="Caption" maxLength={1000} rows={2} placeholder="What would you order again?"
             value={post.caption} onChange={e => patch({ caption: e.target.value })} />
         </div>

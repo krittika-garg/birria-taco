@@ -17,9 +17,11 @@ import { Wrapped } from './screens/Wrapped';
 import { lazy } from 'react';
 import { Tabs } from './scooch/live/Tabs';
 import { PostComposer } from './scooch/live/PostComposer';
+import { Album } from './scooch/live/Album';
 import { Activity } from './scooch/live/Activity';
 import { Feed } from './scooch/live/Feed';
 import { People } from './scooch/live/People';
+import { Privacy } from './scooch/live/Privacy';
 import { Profile, Settings } from './scooch/live/Profile';
 import { MyLists, Place, Search } from './scooch/live/Places';
 
@@ -67,8 +69,10 @@ export function AppRoutes({ live }: Mode) {
             <Route path="/feed" element={<Feed />} />
             <Route path="/activity" element={<Activity />} />
             <Route path="/post" element={<PostComposer />} />
+            <Route path="/album/:id" element={<Album />} />
             <Route path="/me" element={<Profile />} />
             <Route path="/friends" element={<People />} />
+            <Route path="/privacy" element={<Privacy />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/list" element={<MyLists />} />
             <Route path="/want" element={<MyLists want />} />
@@ -97,7 +101,7 @@ export function AppRoutes({ live }: Mode) {
 
 export default function App({ live }: Mode) {
   return (
-    <AuthProvider>
+    <AuthProvider home={live ? '/scooch/live/feed' : '/list'}>
       <BrowserRouter basename={live ? '/scooch/live' : '/'}>
         <AppRoutes live={live} />
       </BrowserRouter>

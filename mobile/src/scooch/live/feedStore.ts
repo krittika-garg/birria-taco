@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { getFeed } from '../../api/endpoints';
 
 export type RankingEvent = Awaited<ReturnType<typeof getFeed>>[number];
@@ -31,4 +32,21 @@ export function updateReaction(owner: string, event: RankingEvent, name: string,
   if (next.saved || next.liked || next.comments.length) kept.unshift(next);
   localStorage.setItem(store(owner), JSON.stringify(kept));
   return kept;
+}
+
+export function clearReactions(owner: string, previous: Reaction[]) {
+  if (JSON.stringify(readReactions(owner)) !== JSON.stringify(previous)) return false;
+  localStorage.removeItem(store(owner));
+  return true;
+}
+
+// Another tab clearing this account should also dismiss stale comment threads.
+export function useReactionReset(owner: string, reset: () => void) {
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if ((!event.key || event.key === store(owner)) && event.newValue === null) reset();
+    }
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, [owner, reset]);
 }

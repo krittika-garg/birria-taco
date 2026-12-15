@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { Restaurant } from '../../api/endpoints';
 import { useAuth } from '../../auth/useAuth';
 import { dismissPanel } from './useNavigationMotion';
+import { Branch, ambiguous } from './Branch';
 import { Photo } from './Photo';
 import { placeActions } from './placeActions';
 
@@ -70,8 +71,8 @@ function ListEditor({ store, current, places, place, close, start }: {
       else cancel();
     }
   }
-  const choices: { id: string; name: string; detail?: string | null }[] = (place ? items.map(c => ({ id: c.id, name: c.name })) :
-    places!.map(p => ({ id: p._id, name: p.name, detail: p.cuisine || p.city })))
+  const choices: { id: string; name: string; detail?: React.ReactNode }[] = (place ? items.map(c => ({ id: c.id, name: c.name })) :
+    places!.map(p => ({ id: p._id, name: p.name, detail: ambiguous(places!, p) ? <Branch place={p} /> : p.cuisine || p.city })))
     .filter(c => c.name.toLowerCase().includes(term.trim().toLowerCase()));
   function submit() {
     if (!deleting && disabled) return;
@@ -175,7 +176,7 @@ export function Collections({ store, places, current }: { store: Store; places: 
       {rows.map(r => <div className="cr-row" key={r._id}>
         <Link className="cr-row cr-grow" to={'/saved/' + encodeURIComponent(r._id)} state={{ tab: 'list', returnBack: true, previewName: r.name }}>
           <span className="spot-thumb" data-letter={r.name[0]}><Photo id={r.venue_id} size={50} /></span>
-          <span><b>{r.name}</b><small>{r.rank ? 'Your #' + r.rank + ' · ' : ''}{r.cuisine || r.city}</small></span>
+          <span><b>{r.name}</b><small>{r.rank ? 'Your #' + r.rank + ' · ' : ''}{ambiguous(places, r) ? <Branch place={r} /> : r.cuisine || r.city}</small></span>
         </Link>
         <Link className="collection-plan" aria-label={'Plan a meal at ' + r.name} state={{ returnBack: true }}
           to={placeActions(r.name, r.venue_id, r._id).plan}>Plan</Link>

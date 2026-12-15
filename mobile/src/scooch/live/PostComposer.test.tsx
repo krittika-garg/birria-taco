@@ -13,7 +13,7 @@ vi.mock('./postStore');
 
 function open(query = '', state?: unknown) {
   render(<AuthProvider><MemoryRouter initialEntries={[{ pathname: '/post', search: query, state }]}>
-    <Routes><Route path="/post" element={<PostComposer />} /><Route path="/feed" element={<p>Feed</p>} /></Routes>
+    <Routes><Route path="/album/:id" element={<p>Meal recap</p>} /><Route path="/post" element={<PostComposer />} /><Route path="/feed" element={<p>Feed</p>} /></Routes>
   </MemoryRouter></AuthProvider>);
   return userEvent.setup();
 }
@@ -108,6 +108,7 @@ it('dates a past meal and includes only the diners explicitly selected', async (
   await user.click(screen.getByText('@june'));
   await user.type(screen.getByLabelText('Caption'), 'Good');
   await user.click(screen.getByText('Post'));
+  expect(await screen.findByText('Meal recap')).toBeVisible();
   expect(savePost).toHaveBeenCalledWith('sam', expect.objectContaining({
     date: '2026-01-10', fromMeal: 'm1', companions: '@june', venue: 'v1',
   }));

@@ -62,7 +62,8 @@ export function Login({ live }: { live?: boolean }) {
       </div>
       {live && invite ? <>
         <Link className="cr-icon-btn" aria-label="Back" aria-disabled={busy} onClick={e => { if (busy) e.preventDefault(); }} to={invite} replace><i className="ph ph-caret-left cr-ico" /></Link>
-        <p className="muted">{meal ? 'Meal invitation · ' + mealTitle(meal) : 'Continue to your meal invitation'}</p>
+        <p className="muted">{invite.startsWith('/join/update#') ? 'Sign in to review meal details' :
+          meal ? 'Meal invitation · ' + mealTitle(meal) : 'Continue to your meal invitation'}</p>
       </> : live ? <button className="cr-icon-btn" aria-label="Back" disabled={busy} onClick={() => { setError(''); setPassword(''); reveal(false); showWelcome(true); }}>
         <i className="ph ph-caret-left cr-ico" aria-hidden="true" />
       </button> : <p className="muted">Rank where you eat. Leave crumbs for your friends.</p>}

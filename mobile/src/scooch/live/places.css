@@ -144,7 +144,7 @@
 .venue-bar[data-compact] + .place-cover { opacity: 0; }
 .sc .venue-personal button:focus-visible { outline: 2px solid var(--plate-blue); outline-offset: -2px; border-radius: 10px; }
 .sc :is(.my-lists,.places-search) .query::-webkit-search-cancel-button { display: none; }
-.sc :is(.my-lists,.places-search) .ql-search .cr-icon-btn { width: 44px; height: 44px; margin-right: -10px; color: var(--label-2); font-size: 19px; }
+.sc :is(.my-lists,.places-search) .ql-search .cr-icon-btn { width: 44px; height: 44px; color: var(--label-2); font-size: 19px; }
 
 @media (max-width: 355px) {
   .sc .my-lists .list-switch :is(a,.list-count) { font-size: 14px; gap: 4px; }
@@ -196,3 +196,9 @@
   /* WebKit can restore focus to the dialog frame when the nested prompt closes. */
   .account-ui dialog.list-editor:focus { outline: none; }
 }
+.list-cuisine { position: relative; flex: none; display: grid; width: 44px; height: 44px; place-items: center; color: var(--label); font-size: 20px; }
+.list-cuisine[data-active=true] { color: var(--plate-blue); }
+.list-cuisine select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.list-cuisine:focus-within { outline: 2px solid var(--plate-blue); border-radius: 10px; }
+.sc .my-lists .ql-search:has(.clear-cuisine) { margin-bottom: 34px; position: relative; }
+.sc .my-lists .clear-cuisine { position: absolute; left: 0; top: 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 16px; font-weight: 600; color: var(--plate-blue); }

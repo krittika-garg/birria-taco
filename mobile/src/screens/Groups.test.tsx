@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setSession } from '../api/client';
 import * as endpoints from '../api/endpoints';
 import { AuthProvider } from '../auth/AuthContext';
+import * as postStore from '../scooch/live/postStore';
 import { Groups } from './Groups';
+import { DinnerTools, ShareChange } from './GroupDinner';
 import { Arrival, invitePreview, plans, readInvite, remember, type Plan } from './GroupPlan';
 
 vi.mock('../api/endpoints');
@@ -203,9 +205,11 @@ describe('meal snapshots', () => {
   });
 
   it('requires an explicit visited action to continue to posting', async () => {
-    render(<MemoryRouter><Arrival name="Jing Fong" plan={{ ...plan, when: '2020-01-01T12:00:00Z' }} /></MemoryRouter>);
+    const visits = vi.spyOn(postStore, 'getPosts').mockResolvedValue([]);
+    render(<AuthProvider><MemoryRouter><Arrival name="Jing Fong" plan={{ ...plan, when: '2020-01-01T12:00:00Z' }} /></MemoryRouter></AuthProvider>);
     expect(screen.queryByRole('link', { name: 'I ate here' })).toBeNull();
-    await userEvent.click(screen.getByText('Log this meal'));
+    await userEvent.click(await screen.findByText('Log this meal'));
+    visits.mockRestore();
     expect(screen.getByRole('link', { name: 'I ate here' })).toHaveAttribute('href', '/post?name=Jing+Fong&saved=private-id');
   });
 });
@@ -217,4 +221,106 @@ it('shares updated meeting logistics without the private checklist or a claim of
   const preview = readInvite(invite);
   expect(preview).toEqual({ title: 'Dinner', pin: { name: 'Semma', venue: '123' }, when: '2099-02-14T20:00:00.000Z',
     guests: [], note: 'By the door', fixed: true, cover: 2, revision: 4, schedule: 2 });
+});
+
+describe('the host’s table', () => {
+  const dinner: Plan = {
+    id: 'g1', title: 'Friday dinner', when: '2099-03-01T15:00:00.000Z', pin: { name: 'Semma', saved: 'private' },
+    cover: 0, fixed: true, guests: ['person'], reference: '0123456789abcdef01234567', hosting: true,
+  };
+
+  it('includes a note only by choice and never puts the roster, private IDs or a booking in the update', async () => {
+    const user = userEvent.setup();
+    render(<AuthProvider><MemoryRouter><ShareChange plan={{ ...dinner, note: 'Door on the left', table: 6 }} /></MemoryRouter></AuthProvider>);
+    await user.click(screen.getByText('Share update'));
+    await user.click(screen.getByText('Share link'));
+    const link = (await navigator.clipboard.readText()).split('\n').at(-1)!;
+    expect(link).toContain('/join/update#meal=');
+    const preview = readInvite(new URL(link).hash);
+    expect(preview?.reference).toBe(dinner.reference);
+    expect(preview?.note).toBeUndefined();
+    expect(preview?.guests).toEqual([]);
+    expect(preview?.pin.saved).toBeUndefined();
+    expect(preview?.table).toBeUndefined();
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByText('Share link'));
+    const withNote = (await navigator.clipboard.readText()).split('\n').at(-1)!;
+    expect(readInvite(new URL(withNote).hash)?.note).toBe('Door on the left');
+  });
+
+  it('uses Going plus the host, keeping maybe and requested seats out of the count', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('scooch.replies.anu', JSON.stringify({
+      g1: { dan: { choice: 'Going', plus: true, schedule: 0 }, jon: { choice: 'Maybe', schedule: 0 } },
+    }));
+    const save = vi.fn(() => true);
+    render(<AuthProvider><MemoryRouter><DinnerTools plan={dinner} name="Semma" save={save} /></MemoryRouter></AuthProvider>);
+    await user.click(screen.getByText('Get a table'));
+    expect(screen.getByText(/1 extra seat requested/)).toBeVisible();
+    await user.click(screen.getByText('I booked it'));
+    expect(screen.getByText('2 seats')).toBeVisible();
+    await user.click(screen.getByLabelText('Add seat'));
+    expect(save).not.toHaveBeenCalled();
+    await user.click(screen.getByText('Save booking note'));
+    expect(save).toHaveBeenCalledWith({ ...dinner, table: 3 });
+    localStorage.removeItem('scooch.replies.anu');
+  });
+
+  it('moves to the chosen street and clears a previous booking without mutating a server decision', async () => {
+    const user = userEvent.setup();
+    const save = vi.fn(() => true);
+    mocked.searchVenues.mockResolvedValue(['East', 'West'].map(id => ({
+      id, name: 'Thai Diner', address: id + ' Street', location: { lat: 40, lon: -74 },
+      cuisine: 'Thai', neighborhood: null, distanceKm: null,
+    })));
+    render(<AuthProvider><MemoryRouter><DinnerTools plan={{ ...dinner, winner: 'Semma', table: 4 }} name="Semma" save={save} /></MemoryRouter></AuthProvider>);
+    await user.click(screen.getByText('Booked for 4'));
+    await user.click(screen.getByText('No table'));
+    await user.click(screen.getByText('Change time or place'));
+    const entry = screen.getByLabelText('New place');
+    await user.clear(entry);
+    await user.type(entry, 'Thai Diner');
+    await user.click(await screen.findByText('West Street'));
+    await user.click(screen.getByText('Save new plan'));
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({
+      pin: { name: 'Thai Diner', venue: 'West' }, schedule: 1, moved: true, winner: undefined, table: undefined,
+    }));
+    expect(mocked.decide).not.toHaveBeenCalled();
+  });
+});
+
+it('retries a branch lookup and compares the street even when the restaurant name is unchanged', async () => {
+  const user = userEvent.setup();
+  const plan: Plan = { id: 'g1', title: 'Birthday', when: '2099-03-01T15:00:00.000Z',
+    pin: { name: 'Cafe', venue: 'East' }, cover: 0, fixed: true, guests: [], hosting: true, table: 5 };
+  const save = vi.fn(() => true);
+  mocked.searchVenues.mockRejectedValueOnce(new Error('Offline')).mockResolvedValue(['East', 'West'].map(id => ({
+    id, name: 'Cafe', address: id + ' Street', location: { lat: 40, lon: -74 },
+    cuisine: null, neighborhood: null, distanceKm: null,
+  })));
+  render(<AuthProvider><MemoryRouter>
+    <DinnerTools plan={plan} name="Cafe" save={save} address="East Street" />
+  </MemoryRouter></AuthProvider>);
+  await user.click(screen.getByText('Booked for 5'));
+  await user.click(screen.getByText('Change branch'));
+  expect(await screen.findByText('Couldn’t load addresses.')).toBeVisible();
+  expect(screen.queryByText('No other branch found.')).toBeNull();
+  await user.click(screen.getByText('Retry'));
+  expect(screen.getByText('Save new plan')).toBeDisabled();
+  await user.click(await screen.findByText('West Street'));
+  await user.click(screen.getByText('Save new plan'));
+  expect(save).toHaveBeenCalledWith(expect.objectContaining({
+    pin: { name: 'Cafe', venue: 'West' }, table: undefined, schedule: 1, moved: true,
+  }));
+});
+
+it('makes an overnight meal about logging the visit, with no navigation or invitation prompts', async () => {
+  const visits = vi.spyOn(postStore, 'getPosts').mockResolvedValue([]);
+  const plan: Plan = { id: 'g1', title: 'Birthday', when: '2020-03-01T15:00:00.000Z',
+    pin: { name: 'Cafe' }, cover: 0, fixed: true, guests: [], hosting: true };
+  render(<AuthProvider><MemoryRouter><Arrival name="Cafe" plan={plan} /></MemoryRouter></AuthProvider>);
+  expect(await screen.findByText('Log this meal')).toBeVisible();
+  expect(screen.getByText('Plan again')).toBeVisible();
+  expect(screen.queryByText(/Directions|Calendar|Share details|Running late/)).toBeNull();
+  visits.mockRestore();
 });

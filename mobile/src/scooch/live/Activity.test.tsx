@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -99,4 +99,31 @@ it.each(['Saved', 'Comments'])('names and returns to the exact %s archive', asyn
   expect(back).toHaveAttribute('href', path);
   await user.click(back);
   expect(screen.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page');
+});
+
+it('shows saved plans during a group outage and avoids a second ballot for a fixed table', async () => {
+  vi.mocked(api.listGroups).mockRejectedValueOnce(Error('Offline')).mockResolvedValue([group]);
+  localStorage.setItem('scooch.plans.v1.sam', JSON.stringify([{
+    id: group.id, title: 'Catch up', when: new Date().toISOString(), cover: 1,
+    fixed: true, moved: true, pin: { name: 'Cafe' }, guests: [], note: 'Keep private',
+  }]));
+  const user = open();
+  const plan = await screen.findByRole('link', { name: /Moved to Cafe/ });
+  expect(plan).toHaveAttribute('href', '/groups/room1');
+  expect(screen.getByText('Saved plans')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Retry' }));
+  expect(await screen.findByText('Active tables')).toBeVisible();
+  expect(screen.getAllByText('Catch up')).toHaveLength(1);
+  expect(api.getVotes).not.toHaveBeenCalled();
+  expect(document.body.textContent).not.toMatch(/Keep private|Open until/);
+});
+
+it('drops cleared ranking history from an open Activity tab for this account', async () => {
+  updateReaction('sam', event, 'Deli', { liked: true });
+  open();
+  expect(await screen.findByText('Deli')).toBeVisible();
+  localStorage.removeItem('scooch:feed:sam');
+  act(() => { window.dispatchEvent(new StorageEvent('storage', { key: 'scooch:feed:sam' })); });
+  expect(await screen.findByText('No activity on this device')).toBeVisible();
+  expect(screen.queryByText('Deli')).toBeNull();
 });

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import {
@@ -9,10 +9,11 @@ import { useAuth } from '../auth/useAuth';
 import { NeighborhoodPicker } from '../location/NeighborhoodPicker';
 import { enableHint, usePosition } from '../location/usePosition';
 import { msLeft, timeLeft } from './groupTime';
-import { Guestbook, ShareText, forgetReplies } from './GroupLogistics';
+import { CancelMeal, ShareChange } from './GroupDinner';
+import { Guestbook, SavedReplies, forgetReplies } from './GroupLogistics';
 import { MealAccount } from './JoinGroup';
 import { Invite } from './Groups';
-import { Arrival, Calendar, Composer, type Plan, type Pin, Cover, Faces, defaultCover, forget, mealTitle, plans, remember, TableHeading, whenLabel } from './GroupPlan';
+import { Arrival, Calendar, Composer, type Plan, type Pin, Cover, Faces, defaultCover, forget, mealReference, mealTitle, plans, remember, TableHeading, whenLabel } from './GroupPlan';
 import { dismissPanel } from '../scooch/live/useNavigationMotion';
 import { Load } from '../scooch/live/Load';
 import { Photo } from '../scooch/live/Photo';
@@ -59,6 +60,22 @@ function cardsFrom(places: Suggestions | null, votes: Votes): Card[] {
   return [...suggested, ...extra];
 }
 
+function Itinerary({ plan, destination, venue, past }: { plan: Plan; destination: string; venue?: string; past?: boolean }) {
+  return <section className="meal-result">
+    <div className="meal-heading">
+      <h1 className="display">{mealTitle(plan)}</h1>
+      <time dateTime={plan.when}>{whenLabel(plan.when)}</time>
+    </div>
+    <div className="meal-cover">
+      <Cover index={plan.cover} venue={venue} priority />
+      <div className="meal-choice" role="status">
+        <span>{plan.cancelled ? 'Cancelled' : past ? 'Planned for' : plan.moved ? 'Moved to' : plan.winner ? 'The group picked' : plan.fixed ? 'Meeting at' : 'Suggested'}</span>
+        <strong>{destination}</strong>
+      </div>
+    </div>
+  </section>;
+}
+
 /** /groups/:id — members, countdown, location, the pick, and voting on a place. */
 export function GroupDetail() {
   const navigate = useNavigate();
@@ -70,17 +87,33 @@ export function GroupDetail() {
   const [updated, update] = useState<Plan>();
   const [editing, edit] = useState(false);
   const closeEditor = useCallback(() => edit(false), []);
-  const initial = useMemo(() => plans(user).find(p => p.id === id), [user, id]);
-  const plan = updated?.id === id ? updated : initial;
+  const initial = useMemo(() => plans(user).find(p => p.id === id || p.localId === id), [user, id]);
+  const plan = updated?.id === id || updated?.localId === id ? updated : initial;
+  useEffect(() => {
+    function refresh() {
+      const latest = plans(user).find(p => p.id === id || p.localId === id);
+      if (latest && JSON.stringify(latest) !== JSON.stringify(plan)) update(latest);
+    }
+    window.addEventListener('storage', refresh);
+    return () => window.removeEventListener('storage', refresh);
+  }, [user, id, plan]);
   const [manualVote, showSaved] = useState(false);
   const room = useRef<HTMLElement>(null);
-  const [load, setLoad] = useState<Load>({ state: 'loading' });
+  const localOnly = id.startsWith('invite-') && !!initial;
+  const [load, setLoad] = useState<Load>({ state: localOnly ? 'gone' : 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [group, setGroup] = useState<Group | null>(null);
   const [places, setPlaces] = useState<Suggestions | null>(null);
   const [pick, setPick] = useState<GroupPick | null>(null);
   const [votes, setVotes] = useState<Votes | null>(null);
-  const [now, setNow] = useState(0);
+  const [now, setNow] = useState(Date.now);
+  const end = plan && Date.parse(plan.when) + 10800000;
+  const past = !!end && now >= end;
+  useEffect(() => {
+    if (!end || past) return;
+    const timer = setTimeout(() => setNow(Date.now()), Math.min(86400000, end - now));
+    return () => clearTimeout(timer);
+  }, [end, now, past]);
   const [busy, setBusy] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const [finalist, choose] = useState<string>();
@@ -113,6 +146,7 @@ export function GroupDetail() {
 
   // Everything at once on open (and on Retry).
   useEffect(() => {
+    if (localOnly) return;
     let live = true;
     Promise.all([getGroup(id), getSuggestions(id), getPick(id), getVotes(id)])
       .then(([g, s, p, v]) => {
@@ -131,21 +165,27 @@ export function GroupDetail() {
     return () => {
       live = false;
     };
-  }, [id, attempt]);
+  }, [id, attempt, localOnly]);
 
   const ready = load.state === 'ready' && group !== null && votes !== null;
   const left = ready ? msLeft(group.expiresAt, now) : 1;
   const ended = ready && left <= 0;
   const [match, setMatch] = useState<Pin>();
-  const decision: Meal | null = votes?.decision ?? null;
-  const winningPin = decision && [plan?.winningPin, plan?.pin, match].find(pin => pin?.saved === decision.restaurantId) || undefined;
-  const open = ready && !ended && decision === null && (!reply || group.host === user);
+  const decision: Meal | null = plan?.moved ? null : votes?.decision ?? null;
+  const winningPin = decision && (plan?.winner === decision.name && plan.winningPin ||
+    plan?.fixed && plan.pin.name === decision.name && plan.pin ||
+    [plan?.pin, match].find(pin => pin?.saved === decision.restaurantId)) || undefined;
+  const details = useMemo(() => decision && plan ? {
+    ...plan, winner: decision.name, winningPin,
+    revision: (plan.revision ?? 0) + Number(!!plan.hosting && plan.winner !== decision.name),
+  } : plan, [decision, plan, winningPin]);
+  const open = ready && !ended && !past && !plan?.cancelled && decision === null && (!reply || group.host === user);
 
   useEffect(() => {
-    if (!decision) return;
+    if (!decision || details?.cancelled) return;
     room.current?.scrollTo?.(0, 0);
-    if (plan) remember(user, { ...plan, winner: decision.name, winningPin });
-  }, [decision, plan, winningPin, user]);
+    if (details) remember(user, details);
+  }, [decision, details, user]);
 
   useEffect(() => {
     if (!decision || !plan || winningPin) return;
@@ -294,9 +334,24 @@ export function GroupDetail() {
     }
   }
 
+  const [, refreshParty] = useReducer(n => n + 1, 0);
+  const [saveError, setSaveError] = useState(false);
+  function save(next: Plan) {
+    // A private booking note doesn't supersede the invitation.
+    const changed = next.schedule !== plan?.schedule || next.cancelled !== plan?.cancelled ||
+      next.pin.venue !== plan?.pin.venue || next.winningPin?.venue !== winningPin?.venue;
+    const value = { ...next, reference: next.reference ?? mealReference(),
+      revision: (next.revision ?? 0) + Number(!!next.hosting && changed) };
+    const ok = remember(user, value);
+    setSaveError(!ok);
+    if (ok) update(value);
+    return ok;
+  }
   if (!session) return null;
-  const back = state?.from === '/activity' && state.returnBack ?
-    <button className="meal-back" onClick={() => navigate(-1)}><i className="ph-bold ph-caret-left" aria-hidden="true" />Activity</button> :
+  const parent = state?.from === '/activity' ? 'Activity' : state?.from === '/feed' ? 'Feed' :
+    /^\/album\/[^/]+$/.test(state?.from) ? 'Recap' : null;
+  const back = state?.returnBack && parent ?
+    <button className="meal-back" onClick={() => navigate(-1)}><i className="ph-bold ph-caret-left" aria-hidden="true" />{parent}</button> :
     <Link to="/groups" className="meal-back"><i className="ph-bold ph-caret-left" aria-hidden="true" />Meals</Link>;
   if (load.state === 'loading') {
     return <main className="screen meal-room">{back}<p className="meal-loading" aria-live="polite">Loading the group…</p></main>;
@@ -312,7 +367,17 @@ export function GroupDetail() {
       <Link className="btn" to="/groups" replace>Dismiss</Link>
     </main>;
   }
-  if (load.state === 'error') {
+  if (plan?.cancelled) return <main className="screen meal-room" data-cover={plan.cover}>
+    {back}
+    <Itinerary plan={plan} destination={plan.winner || plan.pin.name} venue={plan.winningPin?.venue ?? plan.pin.venue} />
+    {plan.hosting ? <>
+      <p className="meal-note">Cancelled on this device. Share with your guests and cancel any booking separately.</p>
+      <ShareChange plan={plan} />
+      <button className="btn" onClick={() => save({ ...plan, cancelled: false, table: undefined, schedule: (plan.schedule ?? 0) + 1 })}>Restore my plan</button>
+    </> : <p className="meal-note">Saved from a cancellation link. Check with the host before going.</p>}
+    {saveError && <p role="alert">Couldn’t restore the plan.</p>}
+  </main>;
+  if (load.state === 'error' && (!plan || reply)) {
     return (
       <main className="screen meal-room">
         {back}
@@ -333,25 +398,27 @@ export function GroupDetail() {
     );
   }
 
-  if (load.state === 'gone' || ended || !ready) {
-    const saved = plan && decision ? { ...plan, winner: decision.name, winningPin } : plan;
+  if (load.state === 'gone' || ended || !ready || (past && !reply)) {
+    const saved = details;
     return <main className="screen meal-room" data-cover={saved?.cover}>
       {saved ? <>
-        <div className="meal-cover"><Cover index={saved.cover} venue={saved.winner ? saved.winningPin?.venue : !saved.cover ? saved.pin.venue : undefined} /></div>
-        <h1 className="display">{mealTitle(saved)}</h1>
-        <time dateTime={saved.when}>{whenLabel(saved.when)}</time>
-        {saved.winner && <strong>{saved.winner}</strong>}
-        <Arrival name={saved.winner || saved.pin.name} plan={saved} />
-        <p className="muted">{saved.fixed ? 'The join link has expired' : 'Voting has ended'}</p>
+        {back}
+        <Itinerary plan={saved} past={past} destination={saved.winner || saved.pin.name}
+          venue={saved.winner ? saved.winningPin?.venue : !saved.cover ? saved.pin.venue : undefined} />
+        {!past && <p className="meal-note">{load.state === 'error' ? 'Couldn’t refresh. ' : ''}Saved on this device.{!saved.hosting && ' Check for changes with ' + (saved.hostName ? '@' + saved.hostName : 'the host') + '.'}</p>}
+        {!past && load.state === 'error' && <button className="btn" onClick={() => setAttempt(attempt + 1)}>Retry</button>}
+        {saved.hosting && !past && <ShareChange plan={saved} />}
+        <Arrival name={saved.winner || saved.pin.name} plan={saved} save={save} />
+        {!past && <SavedReplies user={user} id={saved.id} schedule={saved.schedule} />}
+        {saved.hosting && Date.parse(saved.when) > now && <CancelMeal plan={saved} save={save} />}
       </> : <h1 className="display small">This group has ended</h1>}
-      <Link className="btn" to="/groups">Back to groups</Link>
+      {!saved && <Link className="btn" to="/groups">Back to groups</Link>}
     </main>;
   }
 
   const isHost = group.host === session?.username;
   const direct = !decision && !!plan?.fixed && !!plan.pin.name;
   const destination = decision?.name || (direct && plan?.pin.name);
-  const details = decision && plan ? { ...plan, winner: decision.name, winningPin } : plan;
   const cards = cardsFrom(places, votes);
   const leader = votes.tally[0] && votes.tally[0].votes > (votes.tally[1]?.votes ?? 0) ? votes.tally[0] : null;
   const sharedHere = share !== null && share.where === where;
@@ -362,11 +429,12 @@ export function GroupDetail() {
   const tied = !leader && votes.tally.length > 1;
   const votePin = !readyToPick && pin?.saved && !cards.some(c => c.restaurantId === pin.saved) ? pin.saved : undefined;
   const venuePath = pin?.venue ? '/venue/' + encodeURIComponent(pin.venue) : undefined;
+  const coverVenue = decision ? winningPin?.venue ?? decision.restaurantId : !plan?.cover ? pin?.venue : undefined;
   const roster = <div className="meal-guests">
-    <Guestbook key={plan?.schedule} group={group} user={user} schedule={plan?.schedule} pending={pending}
+    <Guestbook onChange={refreshParty} key={JSON.stringify([plan?.schedule, plan?.table])} group={group} user={user} schedule={plan?.schedule} pending={pending}
       title={plan && mealTitle(plan)} when={plan && whenLabel(plan.when)}
       cover={plan?.cover ?? defaultCover(id)} faces={<Faces names={group.members} />}>
-      <Cover index={plan?.cover ?? defaultCover(id)} venue={decision?.restaurantId ?? (!plan?.cover ? pin?.venue : undefined)} />
+      <Cover index={plan?.cover ?? defaultCover(id)} venue={coverVenue} />
     </Guestbook>
     {!isHost && plan && !destination && <Calendar plan={plan} />}
   </div>;
@@ -389,30 +457,34 @@ export function GroupDetail() {
       </header>
 
       {editing && <Composer edit={details} existing={group.id} initial={details?.pin ?? { name: '' }} close={closeEditor} saved={update} />}
-      <section className={destination ? 'meal-result' : 'meal-summary'} data-direct={direct}>
+      {destination && details ? <Itinerary plan={details} destination={destination} venue={coverVenue} /> :
+      <section className="meal-summary">
         <div className="meal-cover" key={decision?.mealId ?? 'active'}>
-          <Cover index={plan?.cover ?? defaultCover(id)} venue={decision?.restaurantId ?? (!plan?.cover ? pin?.venue : undefined)} />
+          <Cover index={plan?.cover ?? defaultCover(id)} venue={coverVenue} />
         </div>
         <div className="meal-heading">
-          {destination && <div role="status" className="meal-choice"><span>{decision ? 'The group picked' : 'Meeting at'}</span><strong>{destination}</strong></div>}
+          {destination && <div role="status" className="meal-choice"><span>{plan?.moved ? 'Moved to' : decision ? 'The group picked' : 'Meeting at'}</span><strong>{destination}</strong></div>}
           {plan ? <>
             <h1 className="display">{mealTitle(plan)}</h1>
             <time dateTime={plan.when}>{whenLabel(plan.when)}</time>
           </> : <TableHeading group={group} user={user} />}
-          {state?.storageFailed && <p role="alert">Couldn’t save meal details on this device.</p>}
         </div>
-      </section>
-
+      </section>}
+      {state?.storageFailed && <p role="alert">Couldn’t save meal details on this device.</p>}
       {plan?.note && <p className="meal-note">{plan.note}</p>}
-      {updated && !reply && <p className="meal-note">Saved here. Share the update with guests.</p>}
+      {plan?.moved && votes.decision && <p className="meal-note">The vote picked {votes.decision.name}. This device has a change of plan.</p>}
       {destination && roster}
       {destination ? <>
-        {direct && isHost && <Invite compact key={plan?.revision} updated={!!updated} plan={plan} group={group} />}
-        <Arrival name={destination} plan={details} companions={group.members.filter(n => n !== user)} />
+        {isHost && !reply && <div className="meal-actions meal-send">
+          {details && (!!details.revision || !!decision) && <ShareChange plan={details} />}
+          {direct && <Invite compact key={plan?.revision} plan={plan} group={group} />}
+        </div>}
+        <Arrival name={destination} plan={details} save={save}
+          alternatives={[...new Set(cards.map(c => c.name))]} companions={group.members.filter(n => n !== user)} />
       </> : <>
         {pin?.name && <div className="meal-pin">
           <i className="ph ph-map-pin" aria-hidden="true" />
-          {venuePath ? <Link to={venuePath} state={{ returnBack: true, tab: 'groups' }}>Suggested · {pin.name} <i className="ph ph-caret-right" /></Link> :
+          {venuePath ? <Link to={venuePath} state={{ returnBack: true, tab: state?.tab === 'feed' ? 'feed' : 'groups' }}>Suggested · {pin.name} <i className="ph ph-caret-right" /></Link> :
             <span>Suggested · {pin.name}</span>}
           {votePin && <button className="btn" disabled={busy} aria-label={'Vote for ' + pin.name} onClick={() => castVote(votePin)}>Vote</button>}
         </div>}
@@ -424,6 +496,7 @@ export function GroupDetail() {
 
       {!destination && roster}
 
+      {saveError && <p role="alert">Couldn’t save changes on this device.</p>}
       {actionError && !decision && <p role="alert" className="error">{actionError}</p>}
       {!destination && <>
         {cards.length > 0 && <>
@@ -509,11 +582,7 @@ export function GroupDetail() {
           </section>
         </>}
       </>}
-      {isHost && plan && Date.parse(plan.when) > now && <details className="meal-reply">
-        <summary className="meal-more">Cancel plans<i className="ph ph-caret-down" /></summary>
-        <p className="meal-note">Tell guests in your chat. This won’t close the group.</p>
-        <ShareText label="Share cancellation" text={'Cancelled: ' + mealTitle(plan) + ' · ' + whenLabel(plan.when)} />
-      </details>}
+      {isHost && details && Date.parse(details.when) > now && <CancelMeal plan={details} save={save} />}
 
       {!decision && !isHost && <>
           <button className="btn link" ref={leaveTrigger} aria-haspopup="dialog" disabled={busy} onClick={() => leavePrompt.current?.showModal()}>Leave group</button>

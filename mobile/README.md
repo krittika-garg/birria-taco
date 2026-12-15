@@ -23,7 +23,15 @@ python -m pip install playwright Pillow
 PYTHONPATH=. python mobile/e2e_scooch.py
 ~~~
 
-The test checks selected layout geometry and compares LogCompare and MealInvite screenshots against the standalone preview. Each RGB channel may differ by at most two levels for browser rounding. It checks the RSVP avatar animation, tab gestures and the absence of server writes from sample votes and comments. It starts a disposable MongoDB 7 container, seeds two venues, serves the production build and Flask on loopback, and drives mobile Chrome with two new accounts. It checks signup, quiz, saving, comparisons, reloads, note undo, guest joining, voting, a decision, logging a visit, comments, following, a simulated 503 and retry, preferences, Wrapped, logout, sign-in and removal. It uses simulated coordinates and removes its container on exit. The normal mobile CI job runs Vitest without Docker.
+The test checks selected layout geometry and compares LogCompare and MealInvite screenshots against the standalone preview. Each RGB channel may differ by at most two levels for browser rounding. It checks the RSVP avatar animation, tab gestures and the absence of server writes from sample votes and comments. It starts a disposable MongoDB 7 container, seeds two venues, serves the production build and Flask on loopback, and drives mobile Chrome with separate host and guest accounts. It checks signup, quiz, saving, comparisons, reloads, note undo, guest joining, voting, a decision, logging a visit, comments, following, a simulated 503 and retry, preferences, Wrapped, logout, sign-in and removal. It uses simulated coordinates and removes its container on exit. The normal mobile CI job runs Vitest without Docker.
+
+The live journey also checks the meal recap, JPEG preview, private visit restrictions, first-use Picks, hiding a person’s rankings without losing bookmarks, and clearing local activity. For the seeded NYC journey run `python -m dev.e2e` from the repo root. This checks development photography against the seed and verifies the production JavaScript excludes the development photo catalog. See the [backend handoff](../docs/scooch-backend.md) for setup and data boundaries.
+
+### V6 review scope
+
+Independent review covered changed and canceled plans, revisiting older links, and switching accounts in a second tab while a photo export was open. Supplemental WebKit checks used a compact mobile viewport. Host and guest tests intercepted browser sharing and opened the generated link in the other browser. Coordinates were simulated and the seeded journey intercepted map tiles. Physical iPhone gestures, GPS, native share delivery and calendar import still need device testing.
+
+Picks feedback, private visits, recaps, hidden rankings and manually recorded RSVPs are local to an account on one browser. A meal update can be shared as a link. Guests must review it before replacing saved details. No restaurant booking, moderation, SMS delivery or synchronized album service is connected. The lazy map bundle still exceeds Vite’s chunk warning threshold.
 
 ## Scooch UI preview
 

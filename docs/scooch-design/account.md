@@ -66,3 +66,25 @@ A diner may want to know **why someone is suggested** before following. [Sharma 
 - A public ranking ID refers to the other person’s saved row. Only the prediction endpoint supplies the name, then Search lets the diner confirm the restaurant. This costs an extra tap and avoids guessing a venue ID or reading private notes. Personal profile edits stay local.
 
 Profile.test.tsx covers referral intent, failed writes, Undo, explainable suggestions, private planning, name-only restaurant search and retry. Chromium 390 and WebKit 320 exercised a saved query, a matched person, private guest changes and return. A separate intercepted graph verified retry, dismiss, rapid typing, copied-link fallback and follow recovery. No invitation was sent.
+
+## V6 Privacy
+
+A diner can keep eating with a friend while seeing fewer rankings, and can remove saved activity before handing over a shared device. These are independent decisions. Server unfollow is still available through Manage following. Local actions never announce a block, notify a recipient or claim to report a person.
+
+| Source and entry | Composition, behavior and recovery |
+| --- | --- |
+| `ActivityPost`, `Ranking`, `RankingOptions` | A 44 px overflow target shares the date row in Following, away from bookmark and share. The bottom confirmation names the author and affected feed. Cancel, Escape or the backdrop return to the trigger. A successful hide removes every matching item and its prediction request. A failed write keeps the dialog open and shows an error. |
+| `HiddenNotice`, `useHiddenRankings` | One inline replacement at the selected row receives focus. Undo has no countdown. An entirely filtered list offers Manage hidden rankings. An unreadable list suppresses Following with a recovery hint. Other tabs receive storage changes. |
+| `ProfileVisibility` and `People` | On a followed profile, Show or Hide rankings sits under the social actions. Explicitly visiting a profile still shows its recent rankings. Following and unfollowing retain their own independent meaning. |
+| `Settings` → `Privacy` | Hidden authors are links with separate Show controls. Manage following and Manage Picks open their real destinations with return state. Clear ranking activity names the owner, count and affected data in a destructive confirmation. Lists, visits and hidden rankings survive. Stale changes require renewed confirmation. `useReactionReset` removes stale activity in other open tabs after deletion. |
+| `Login` returning from `/join/update` | A manual update has a distinct review prompt. Back and new-account registration preserve the original link. Reviewing an update never joins a group. |
+
+[Reddit on Mobbin](https://mobbin.com/flows/0dbf16f2-59c3-4661-931f-8d4b48a31fc5?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) shows menu → named mute → Undo. [Reddit's support article](https://support.reddithelp.com/hc/en-us/articles/9810475384084-What-is-community-muting) describes scope by surface. [Instagram Restrict on Mobbin](https://mobbin.com/flows/65740025-5e63-46f6-b1b0-a6e298281873?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) lists consequences before confirming. [Partiful on Mobbin](https://mobbin.com/flows/5d3db802-0f1d-40d8-af0e-813462bd3bca?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) separates names, counts and timestamps. These are iOS stills. Motion uses Scooch’s existing panel and return transitions, with reduced motion. No spring constants were measured from reference apps.
+
+Feed tests cover author scope, storage failure, Undo, independent accounts, late writes and cross-tab clear. Login tests exercise account creation with an update destination. WebKit 320×700 and Chromium 390×844 exercised Cancel focus, Undo, reload, retained bookmarks, profile reversal, clear, Manage Picks and Back, and review-only update links. Native physical-device behavior and user comprehension remain untested.
+
+### Shared-browser interruption
+
+A second tab may sign out or replace the signed-in user while a photo export is open. A username change through storage, page restoration, foregrounding or focus invalidates the old shell and resets to the account landing page. This intentionally drops unfinished work and the previous page in that tab to avoid passing drafts or opened private details across accounts. Ordinary same-account token rotation preserves the page. Client requests compare the tab and stored account before sending, retrying and returning results. A late refresh cannot replace a different refresh token.
+
+The original two-tab WebKit reproduction retained a private profile after logout. The revised flow moved from profile to login, then to the next account’s feed in WebKit and Chromium using two disposable accounts. A separate reviewer repeated the account change from an open recap export. Browser Back after external logout stayed signed out. These checks cover visible app state and requests. They cannot remove previously shared files or snapshots stored by the OS.

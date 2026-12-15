@@ -78,7 +78,7 @@ it('retries a failed feed without fixtures, loading only visible details on dema
     'GET /predicted-score?restaurant_id=x': { name: 'Deli', prediction: { score: 8, method: 'neighbors' } },
   };
   const fetch = open('/following', routes);
-  expect(await screen.findByRole('alert')).toHaveTextContent('Offline');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t load friends’ rankings.');
   routes['GET /feed'] = Response.json({ feed: [
     { user: 'alex', restaurant_id: 'x', ranked_at: '2026-12-01T12:00:00Z', bucket: 'liked' },
   ] });
@@ -397,4 +397,59 @@ it('cancels deletion back into the active edit and refuses to replace a newer ve
   expect(localStorage.getItem(customKey)).toBe(newer);
   expect(screen.getByLabelText('List name')).toHaveValue('Friday dinner');
   localStorage.removeItem(customKey);
+});
+
+const picksProfile = { profile: { ranked: 1, mean: 8, cuisines: [], overrides: {}, restrictions: { diet: [], allergies: [] } } };
+const picksRoutes = {
+  'GET /restaurants': { restaurants: [{ ...place, status: 'visited' }] },
+  'GET /rankings': { rankings: [{ restaurant_id: 'r2', bucket: 'liked', score: 8 }] },
+  'GET /taste-profile': picksProfile,
+  'GET /venues/v2': { venue: { ...place, _id: 'v2', address: '1 Main Street', neighborhood: null } },
+  'GET /venues?lat=41&lon=-74&limit=50': { venues: [
+    { ...place, _id: 'v3', address: '1 West Street', distance_km: 5, neighborhood: null },
+    { ...place, _id: 'v4', address: '1 East Street', distance_km: 1, neighborhood: null },
+  ] },
+};
+
+it('filters Picks by actual distance and keeps the chosen branch through Save and Undo', async () => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  const fetch = open('/search?picks=1', { ...picksRoutes,
+    'POST /restaurants': { restaurant: { ...place, _id: 'new', venue_id: 'v4' } } });
+  const user = userEvent.setup();
+  expect((await screen.findByText('3.1 mi')).parentElement).toHaveTextContent('Cafe');
+  expect(screen.getByText('0.6 mi').closest('a')).toHaveAttribute('href', '/scooch/live/venue/v4');
+  await user.selectOptions(await screen.findByLabelText('Maximum distance'), '1');
+  expect(screen.queryByLabelText('Save Cafe at 1 West Street')).toBeNull();
+  await user.click(await screen.findByLabelText('Save Cafe at 1 East Street'));
+  expect(JSON.parse(String(fetch.mock.calls.find(([, init]) => init.method === 'POST')![1].body))).toMatchObject({ venue_id: 'v4' });
+  expect(await screen.findByText('Want to try')).toHaveAttribute('href', '/scooch/live/saved/new');
+  await user.click(screen.getByText('Why this pick?'));
+  await user.click(await screen.findByText('Not for me'));
+  expect(screen.queryByText('Why this pick?')).toBeNull();
+  await user.click(screen.getByText('Undo'));
+  expect(await screen.findByText('Why this pick?')).toBeVisible();
+});
+
+it('asks for a neighborhood without inventing a personal match or requesting GPS', async () => {
+  const fetch = open('/search?picks=1', { ...picksRoutes, 'GET /rankings': { rankings: [] },
+    'GET /restaurants': { restaurants: [] }, 'GET /neighborhoods': { neighborhoods: [] } });
+  await screen.findByText('Where should we look?');
+  expect(screen.queryByText('For your taste')).toBeNull();
+  expect(fetch.mock.calls.every(([url]) => !url.includes('lat='))).toBe(true);
+});
+
+it('keeps category filters independent of text search and retains overall rank positions', async () => {
+  open('/list', { ...libraryRoutes, 'GET /rankings': { rankings: [{ restaurant_id: 'other' }, { restaurant_id: 'r1' }] } });
+  const user = userEvent.setup();
+  const filter = await screen.findByLabelText('Filter by cuisine');
+  await user.selectOptions(filter, 'Thai');
+  expect(screen.getByLabelText('Ranked 2')).toBeVisible();
+  await user.type(screen.getByLabelText('Search your lists'), 'Cafe');
+  expect(screen.getByText('No matches')).toBeVisible();
+  await user.click(screen.getByLabelText('Clear search'));
+  expect(screen.getByLabelText('Ranked 2')).toBeVisible();
+  await user.click(screen.getByRole('tab', { name: /Want to try/ }));
+  expect(screen.getByText('No matches')).toBeVisible();
+  await user.click(screen.getByLabelText('Clear cuisine'));
+  expect(screen.getByText('Cafe')).toBeVisible();
 });

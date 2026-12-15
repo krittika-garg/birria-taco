@@ -177,8 +177,9 @@ describe('live signup', () => {
     expect(await screen.findByTestId('where')).toHaveTextContent(from);
   });
 
-  it.each(['/friends?user=maya', '/join/token#meal=Zm9v'])('keeps the original destination %s without taking action', async from => {
+  it.each(['/friends?user=maya', '/join/token#meal=Zm9v', '/join/update#meal=Zm9v'])('keeps the original destination %s without taking action', async from => {
     renderLogin({ from }, true);
+    if (from.startsWith('/join/update#')) expect(screen.getByText('Sign in to review meal details')).toBeVisible();
     if (!from.startsWith('/join/')) {
       await userEvent.click(screen.getByText('Sign in with username'));
       expect(screen.getByText('Continue to @maya’s profile')).toBeVisible();

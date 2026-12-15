@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getVotes, listGroups, type Group, type Votes } from '../../api/endpoints';
 import { useAuth } from '../../auth/useAuth';
-import { Cover, defaultCover, mealTitle, plans, tableLabels, tableName } from '../../screens/GroupPlan';
-import { feedItem, readReactions } from './feedStore';
+import { Cover, defaultCover, mealTitle, plans, tableLabels, tableName, whenLabel } from '../../screens/GroupPlan';
+import { feedItem, readReactions, useReactionReset } from './feedStore';
 import { getPosts } from './postStore';
 import { Load } from './Load';
 import { Heading } from './AccountHeading';
@@ -49,27 +49,38 @@ function ActiveTables({ groups, user }: { groups: Group[]; user: string }) {
     const timer = setTimeout(() => tick(Date.now()), Math.min(86400000, next - Date.now()));
     return () => clearTimeout(timer);
   }, [next, now]);
-  if (!active.length) return null;
-  const local = plans(user);
+  const local = plans(user).sort((a, b) => Date.parse(a.when) - Date.parse(b.when));
+  const saved = local.filter(p => !active.some(g => g.id === p.id) && Date.parse(p.when) > now - 86400000);
+  if (!active.length && !saved.length) return null;
   const labels = tableLabels(user);
-  return <section>
-    <h2>Active tables</h2>
-    {active.map(group => {
-      const plan = local.find(p => p.id === group.id);
-      const label = plan ? mealTitle(plan) : labels[group.id]?.title;
-      return <Link className="inbox-row" key={group.id} to={'/groups/' + encodeURIComponent(group.id)} state={origin}>
-        <span className="meal-cover">
-          <Cover index={plan?.cover ?? defaultCover(group.id)}
-            venue={plan?.winner ? plan.winningPin?.venue : !plan?.cover ? plan?.pin.venue : undefined} />
-        </span>
-        <span><strong>{label || tableName(group, user)}</strong>
-          {!label && group.members.length === 1 && <small className="table-id"> {group.id.slice(-5).toUpperCase()}</small>}
-          <TableUpdate group={group} />
-        </span>
-        <i className="ph ph-caret-right" aria-hidden="true" />
-      </Link>;
-    })}
-  </section>;
+  function row(id: string, group?: Group) {
+    const plan = local.find(p => p.id === id);
+    const label = plan ? mealTitle(plan) : labels[id]?.title;
+    return <Link className="inbox-row" key={id} to={'/groups/' + encodeURIComponent(id)} state={origin}>
+      <span className="meal-cover">
+        <Cover index={plan?.cover ?? defaultCover(id)}
+          venue={plan?.winner ? plan.winningPin?.venue : !plan?.cover ? plan?.pin.venue : undefined} />
+      </span>
+      <span><strong>{label || (group && tableName(group, user))}</strong>
+        {!label && group?.members.length === 1 && <small className="table-id"> {id.slice(-5).toUpperCase()}</small>}
+        {plan?.cancelled ? <small>Cancelled</small> : plan && (plan.fixed || plan.winner || !group) ? <>
+          {(plan.fixed || plan.winner) && <small>{plan.moved && 'Moved to '}{plan.winner || plan.pin.name}</small>}
+          <small>{whenLabel(plan.when)}</small>
+        </> : group && <TableUpdate group={group} />}
+      </span>
+      <i className="ph ph-caret-right" aria-hidden="true" />
+    </Link>;
+  }
+  return <>
+    {!!active.length && <section>
+      <h2>Active tables</h2>
+      {active.map(group => row(group.id, group))}
+    </section>}
+    {!!saved.length && <section>
+      <header><h2>Saved plans</h2><small>Only on this device</small></header>
+      {saved.map(plan => row(plan.id))}
+    </section>}
+  </>;
 }
 
 // A visit date can be backdated. Only the creation ID identifies when the
@@ -91,14 +102,17 @@ async function historyFor(user: string) {
 
 export function Activity() {
   const user = useAuth().session!.username;
+  const [revision, refresh] = useState(0);
+  useReactionReset(user, () => refresh(r => r + 1));
   return <main className="screen inbox">
     <Heading title="Activity" />
     <div className="inbox-tables">
-      <Load pending="Checking active tables…" failure="Couldn’t load active tables." read={listGroups}>
+      <Load pending="Checking active tables…" failure="Couldn’t load active tables." read={listGroups}
+        fallback={<ActiveTables groups={[]} user={user} />}>
         {groups => <ActiveTables groups={groups} user={user} />}
       </Load>
     </div>
-    <Load pending="Checking this device…" read={() => historyFor(user)}>{({ rows, failed }) => <>
+    <Load key={revision} pending="Checking this device…" read={() => historyFor(user)}>{({ rows, failed }) => <>
       {failed && <p role="alert" className="muted">Couldn’t read visits on this device.</p>}
       {rows.length ? <section>
         {rows.map((row, i) => {

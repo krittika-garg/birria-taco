@@ -26,10 +26,14 @@
 .inbox-row img { flex-shrink: 0; }
 .inbox > [role=status] { color: var(--label-2); font-size: 14px; }
 .inbox-tables:empty { display: none; }
-.inbox-tables:has(.error) { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.inbox-tables:has(.error) { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.inbox-tables section { grid-column: 1 / -1; }
+.inbox-tables section + section { margin-top: 14px; }
 .inbox-tables .error, .inbox-tables [role=status] {
   background: transparent; padding: 0; font-size: 15px; color: var(--label-2);
 }
 .inbox-tables .error + button.cr-btn {
   color: var(--plate-blue); font-size: 16px; min-height: 44px; background: transparent !important; padding: 0 4px;
 }
+
+.inbox-tables:has(section) ~ .inbox-empty { display: none; }

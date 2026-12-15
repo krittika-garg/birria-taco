@@ -6,6 +6,7 @@ import { ApiError, setSession } from '../api/client';
 import * as endpoints from '../api/endpoints';
 import { AuthProvider } from '../auth/AuthContext';
 import { GroupDetail } from './GroupDetail';
+import { plans, readInvite, remember } from './GroupPlan';
 
 vi.mock('../api/endpoints');
 const mocked = vi.mocked(endpoints);
@@ -462,4 +463,38 @@ it('refreshes membership for a same-tab reply and does not invent a ballot witho
   expect(screen.getByText(/@dan · Going saved here/)).toBeVisible();
   expect(screen.queryByText('Vote on a place')).toBeNull();
   localStorage.removeItem('scooch.replies.anu');
+});
+
+it('advances the host itinerary once after a vote and preserves the public branch through sharing', async () => {
+  const user = userEvent.setup();
+  const pin = { name: 'Birria Corner', saved: 'r1', venue: 'v1' };
+  remember('anu', { id: 'g1', hosting: true, reference: '0123456789abcdef01234567', pin, title: 'Friday',
+    when: '2099-02-11T20:00:00.000Z', guests: [], cover: 0 });
+  mocked.getVotes.mockResolvedValue(votes({ decision: meal('r1', pin.name) }));
+  mocked.getVenue.mockResolvedValue({ id: 'v1', name: pin.name, address: 'A Street', cuisine: null,
+    neighborhood: null, distanceKm: null, location: { lat: 40, lon: -74 } });
+  const first = renderDetail();
+  expect(await screen.findByText('A Street')).toBeVisible();
+  expect(plans('anu')[0].revision).toBe(1);
+  first.unmount();
+  renderDetail();
+  await user.click(await screen.findByText('Share update'));
+  await user.click(screen.getByText('Share link'));
+  const url = (await navigator.clipboard.readText()).split('\n').at(-1)!;
+  expect(readInvite(new URL(url).hash)).toMatchObject({ revision: 1, fixed: true, pin: { name: pin.name, venue: 'v1' } });
+  expect(plans('anu')[0].revision).toBe(1);
+  localStorage.removeItem('scooch.plans.v1.anu');
+});
+
+it('removes directions in an already open room when a cancellation is accepted in another tab', async () => {
+  const snapshot = { id: 'g1', reference: '0123456789abcdef01234567', pin: { name: 'Cafe' }, fixed: true,
+    title: 'Lunch', when: '2099-02-11T20:00:00.000Z', guests: [], cover: 0 };
+  remember('anu', snapshot);
+  renderDetail();
+  expect(await screen.findByText('Directions')).toBeVisible();
+  remember('anu', { ...snapshot, revision: 1, cancelled: true });
+  act(() => { window.dispatchEvent(new StorageEvent('storage', { key: 'scooch.plans.v1.anu' })); });
+  expect(screen.getByText('Cancelled')).toBeVisible();
+  expect(screen.queryByText('Directions')).toBeNull();
+  localStorage.removeItem('scooch.plans.v1.anu');
 });

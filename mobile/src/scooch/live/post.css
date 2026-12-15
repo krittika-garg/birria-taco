@@ -6,7 +6,7 @@
 .post-preview { justify-self: end; padding: 0 10px; font-size: 15px; font-weight: 600; }
 .post-preview:disabled { opacity: .45; }
 .post-content { display: flex; gap: 12px; margin: 12px 0; }
-.post-content:has(img) { flex-direction: column; }
+.post-content:has(img,.post-undo) { flex-direction: column; }
 .post-content:not(:has(img)) .post-strip { flex: none; }
 .post-content:not(:has(img)) .post-strip > button { width: 90px; height: 90px; }
 .post-content .post-strip > button { font-size: 13px; }
@@ -31,7 +31,16 @@
 .post-strip > div ~ button { width: 64px; }
 .post-strip img { width: 100%; height: 100%; object-fit: cover; }
 .post-strip div button { position: absolute; top: 0; right: 0; width: 44px; height: 44px; color: white; }
-.post-strip div button i { padding: 5px; border-radius: 50%; background: #0009; }
+.post-strip div button i { display: inline-grid; place-content: center; width: 30px; height: 30px; border-radius: 50%; background: #000a; }
+.post-strip div button:active i { background: #000e; }
+.post-strip div button:focus-visible { outline: none; }
+.post-strip div button:focus-visible i { outline: 2px solid white; outline-offset: 2px; }
+.post-undo { display: flex; justify-content: space-between; align-items: center; margin: -8px 0; font-size: 15px; }
+.post-undo button { min-height: 44px; min-width: 52px; color: var(--plate-blue); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .post-strip div button i { transition: transform 110ms ease-out; }
+  .post-strip div button:active i { transform: scale(.9); }
+}
 .post-editor textarea, .post-fields input {
   font: inherit; font-size: 16px; color: var(--label); background: transparent; border: none; padding: 0;
 }

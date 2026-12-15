@@ -12,11 +12,17 @@ export interface AuthValue {
 
 export const AuthContext = createContext<AuthValue | null>(null);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children, home }: { children: ReactNode; home?: string }) {
   const [session, setCurrent] = useState<Session | null>(getSession);
 
   // A failed token refresh anywhere in the app logs the user out here too.
-  useEffect(() => onSessionChange(setCurrent), []);
+  const [changing, setChanging] = useState(false);
+  useEffect(() => onSessionChange(setCurrent, () => {
+    // Discard private route state, open sheets and pending edits from the old identity.
+    setChanging(true);
+    window.location.replace(home ?? window.location.pathname);
+  }), [home]);
+  if (changing) return null;
 
   const value: AuthValue = {
     session,
@@ -28,6 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     logOut: async () => {
       const current = getSession();
+      if (current?.username !== session?.username) return;
       setSession(null);
       if (current) await endpoints.logout(current.refreshToken).catch(() => undefined);
     },

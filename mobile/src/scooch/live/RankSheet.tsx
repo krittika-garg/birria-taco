@@ -1,3 +1,4 @@
+import { Branch } from './Branch';
 import { Photo } from './Photo';
 import { useState } from 'react';
 import { placeActions, verdicts as labels } from './placeActions';
@@ -33,6 +34,7 @@ export function RankSheet({ phase, busy, begin, answer, error }: Props) {
         {phase.kind === 'bucket' && <>
           <div className="rank-image"><Photo id={place.venue_id} /></div>
           <h1 className="pa-serif cr-t-title2">How was it?</h1>
+          {place.venue_id && <small className="rank-address"><Branch place={place} /></small>}
           <fieldset className="cr-col verdicts" aria-label="How was it?">
             {(Object.keys(labels) as Bucket[]).map(bucket =>
               <label className="cr-row cr-t-headline" key={bucket}>
@@ -49,7 +51,7 @@ export function RankSheet({ phase, busy, begin, answer, error }: Props) {
             {[place, phase.other].map((r, i) =>
               <button key={r._id} className="cr-press" aria-pressed={phase.bitten === (i ? 'old' : 'new')} disabled={busy} onClick={() => answer(i ? 'worse' : 'better')}>
                 <span className="cr-photo"><Photo id={r.venue_id} /></span>
-                <span className="duel-name"><b>{r.name}</b><small>{r.cuisine}</small></span>
+                <span className="duel-name"><b>{r.name}</b><small>{place.name === phase.other.name ? <Branch place={r} /> : r.cuisine}</small></span>
               </button>)}
           </div>
           <button className="cr-btn cr-btn--lg" disabled={busy} onClick={() => answer('same')}>Too close to call</button>

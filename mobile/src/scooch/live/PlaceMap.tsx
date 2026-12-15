@@ -3,7 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { LngLatBounds, Map, Marker } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './placeMap.css';
-import { getVenue, searchVenues } from '../../api/endpoints';
+import { getVenue, searchVenues, type Venue } from '../../api/endpoints';
 import { Load } from './Load';
 import { useAuth } from '../../auth/useAuth';
 import { library, Thumbnail } from './Places';
@@ -14,7 +14,7 @@ type Pin = {
   name: string; detail: string; at: [number, number]; venue?: string | null; saved?: string; rank?: number; want?: boolean;
 };
 
-async function points(scope: string, term: string, area: string | null, collection?: Collection): Promise<Pin[]> {
+async function points(scope: string, term: string, area: string | null, collection?: Collection, cuisine?: string | null): Promise<Pin[]> {
   const rows = await library();
   if (scope === 'search' && (term || area)) {
     const places = await searchVenues(term ? { q: term } : { neighborhood: area! });
@@ -26,23 +26,29 @@ async function points(scope: string, term: string, area: string | null, collecti
   }
   return rows.flatMap(({ place, rank }) => {
     const want = !rank && place.status === 'want_to_try';
-    if (!place.location || (collection ? !collection.ids.includes(place._id) : term ? !matchesPlace(place, term) :
+    if (!place.location || (cuisine && place.cuisine !== cuisine) || (collection ? !collection.ids.includes(place._id) : term ? !matchesPlace(place, term) :
       scope !== 'search' && want !== (scope === 'want'))) return [];
     const [lon, lat] = place.location.coordinates;
     return [{ name: place.name, detail: place.cuisine || place.city, at: [lon, lat], venue: place.venue_id, saved: place._id, rank, want }];
   });
 }
 
-export default function PlaceMap({ scope, collection }: { scope: 'search' | 'list' | 'want'; collection?: Collection }) {
+export default function PlaceMap({ scope, collection, suggestions }: {
+  scope: 'search' | 'list' | 'want'; collection?: Collection; suggestions?: { venue: Venue; saved?: string }[];
+}) {
   const [params] = useSearchParams();
+  const { state } = useLocation();
   const term = params.get('q')?.trim() ?? '';
   const area = params.get('area');
+  const cuisine = scope === 'search' || collection ? null : params.get('cuisine');
   const list = new URLSearchParams(params);
   list.delete('map');
-  const label = collection?.name || term || (scope === 'list' ? 'Visited' : scope === 'want' ? 'Want to try' : area ? 'Results' : 'My places');
+  const label = suggestions ? 'Picks' : collection?.name || term || cuisine || (scope === 'list' ? 'Visited' : scope === 'want' ? 'Want to try' : area ? 'Results' : 'My places');
   return <main className="restaurant-map">
-    <Link className="map-list" aria-label="Show list" replace to={'?' + list}><i className="ph ph-list" />List <span className="cr-ellipsis">{label}</span></Link>
-    <Load key={String(list)} read={() => points(scope, term, area, collection)}>{pins => pins.length ?
+    <Link className="map-list" aria-label="Show list" state={state} replace to={'?' + list}><i className="ph ph-list" />List <span className="cr-ellipsis">{label}</span></Link>
+    <Load key={String(list)} read={async (): Promise<Pin[]> => suggestions ? suggestions.map(({ venue, saved }) => ({
+      name: venue.name, detail: venue.address, venue: venue.id, at: [venue.location.lon, venue.location.lat], saved, want: !!saved,
+    })) : points(scope, term, area, collection, cuisine)}>{pins => pins.length ?
       <Canvas pins={pins} tab={scope === 'search' ? 'search' : 'list'} /> : <p role="status">No places with a location</p>}
     </Load>
   </main>;
@@ -184,7 +190,7 @@ function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
       <button aria-label="Zoom out" onClick={() => map.current?.zoomOut()}><i className="ph ph-minus" /></button>
     </div>
     <section className="map-selection" aria-label="Map selection">
-      <Link aria-label={'Open ' + name} to={path} state={{ returnBack: true, tab, previewName: name }}
+      <Link aria-label={'Open ' + name} to={path} state={{ returnBack: true, tab: state?.tab ?? tab, previewName: name }}
         draggable={false}
         onPointerDown={e => {
           drag.current = null;

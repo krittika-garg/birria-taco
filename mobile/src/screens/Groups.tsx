@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useHref } from 'react-router-dom';
 import { createGroup, listGroups, type Group } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import { msLeft, timeLeft } from './groupTime';
 import { Cover, MealCard, PlanMeal, invitePreview, plans, tableLabels, type Plan } from './GroupPlan';
+import { SharePreview } from './GroupDinner';
 import './Groups.css';
 export { PlanMeal } from './GroupPlan';
 
@@ -45,7 +46,7 @@ export function Groups({ live }: { live?: boolean }) {
     const groupIds = new Set(groups.map(g => g.id));
     const byId = new Map(local.map(p => [p.id, p]));
     const now = load.state === 'ready' ? load.now : openedAt;
-    const next = local.find(p => Date.parse(p.when) > now);
+    const next = local.find(p => !p.cancelled && Date.parse(p.when) > now);
     const offline = local.filter(p => !groupIds.has(p.id) && p !== next);
     const empty = load.state === 'ready' && !groups.length && !local.length;
     return <main className="sc__scroll meal-plans">
@@ -151,10 +152,14 @@ function StartGroup({ onCreated }: { onCreated: (group: Group) => void }) {
 
 /** The new group's invite link, with a copy button that also works without the clipboard API. */
 export function Invite({ group, compact, plan, updated }: { updated?: boolean; group: Group; compact?: boolean; plan?: Plan }) {
-  const link = `${window.location.origin}${useHref('/join/' + group.inviteToken)}${plan ? invitePreview(plan) : ''}`;
-  const input = useRef<HTMLInputElement>(null);
+  const [review, setReview] = useState(false);
+  const [include, setInclude] = useState(false);
+  const preview = plan && { ...plan, note: include ? plan.note : undefined };
+  const link = `${window.location.origin}${useHref('/join/' + group.inviteToken)}${preview ? invitePreview(preview) : ''}`;
   const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
 
+  const input = useRef<HTMLInputElement>(null);
+  const close = useCallback(() => { setReview(false); setInclude(false); setCopy('idle'); }, []);
   useEffect(() => {
     if (!compact && copy === 'manual') {
       input.current?.focus();
@@ -184,10 +189,16 @@ export function Invite({ group, compact, plan, updated }: { updated?: boolean; g
 
   return (
     <section className={compact ? 'meal-invite' : 'invite stack'} aria-label="Invite">
-      {compact ? <button type="button" className="btn" onClick={share}>
+      {compact ? <button type="button" className="btn" aria-haspopup={preview && "dialog"} onClick={() => preview ? setReview(true) : share()}>
         <i className="ph ph-export" aria-hidden="true" />{updated ? 'Share updated invite' : typeof navigator.share === 'function' ? 'Invite friends' : 'Copy invite link'}
       </button> : <strong>Your group is open. Send this link to everyone coming:</strong>}
-      {compact && copy === 'manual' && <a className="meal-back" href={link}>Hold to copy invitation</a>}
+      {review && preview && <SharePreview plan={preview} note={plan?.note} join
+        toggle={value => { setInclude(value); setCopy('idle'); }} close={close}>
+        <button className="btn primary" onClick={share}>{typeof navigator.share === 'function' ? 'Share invitation' : 'Copy link'}</button>
+        {copy === 'copied' && <p role="status">Copied to clipboard</p>}
+        {copy === 'manual' && <a className="meal-back" href={link}>Hold to copy invitation</a>}
+      </SharePreview>}
+      {compact && !review && copy === 'manual' && <a className="meal-back" href={link}>Hold to copy invitation</a>}
       <label className="field" hidden={compact}>
         Invite link
         <input ref={input} readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
@@ -196,7 +207,7 @@ export function Invite({ group, compact, plan, updated }: { updated?: boolean; g
         <button type="button" className="btn small" onClick={copyLink}>Copy</button>
         <Link className="btn small primary" to={`/groups/${group.id}`}>Open group</Link>
       </div>}
-      {copy === 'copied' && <p role="status" className="muted small">Copied</p>}
+      {!review && copy === 'copied' && <p role="status" className="muted small">Copied</p>}
       {!compact && copy === 'manual' && <p role="status" className="muted small">Press and hold to copy</p>}
     </section>
   );

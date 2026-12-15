@@ -4,7 +4,7 @@ import { useHref } from 'react-router-dom';
 import { dismissPanel } from './useNavigationMotion';
 
 // No profile, attribution, visit notes, saved ID or meal token in the URL.
-export function SharePlace({ name, venue }: { name: string; venue?: string }) {
+export function SharePlace({ name, venue, labeled }: { name: string; venue?: string; labeled?: boolean }) {
   const route = useHref(venue ? '/venue/' + encodeURIComponent(venue) : '/search?q=' + encodeURIComponent(name));
   const link = new URL(route, window.location.origin).href;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -22,7 +22,7 @@ export function SharePlace({ name, venue }: { name: string; venue?: string }) {
     copy.current?.focus();
   }
   return <>
-    <button aria-haspopup="dialog" aria-label={'Share place ' + name} onClick={share}><i className="ph ph-export" /></button>
+    <button aria-haspopup="dialog" aria-label={'Share place ' + name} onClick={share}><i className="ph ph-export" />{labeled && 'Share place'}</button>
     {open && <dialog onClose={() => show(false)} ref={dialog} className="venue-panel place-share" aria-label="Share place"
       onCancel={e => { e.preventDefault(); dismissPanel(e.currentTarget); }}
       onClick={e => { if (e.target === e.currentTarget) dismissPanel(e.currentTarget); }}>

@@ -1,7 +1,7 @@
 import type { Session } from '../../api/client';
 import { useAuth } from '../../auth/useAuth';
 import { Photo } from './Photo';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Heading } from './AccountHeading';
 import { Link, useLocation, useOutletContext, useSearchParams } from 'react-router-dom';
 import { getFeed, getPrediction, getSimilarity } from '../../api/endpoints';
@@ -11,12 +11,14 @@ import { PartSvg } from '../Brand';
 import { MyVisits } from './DevicePostCard';
 import { placeActions } from './placeActions';
 import { pulse } from '../motion';
-import { eventKey, readReactions, updateReaction, type RankingEvent, type Reaction } from './feedStore';
+import { eventKey, readReactions, updateReaction, useReactionReset, type RankingEvent, type Reaction } from './feedStore';
 import { SharePlace } from './SharePlace';
+import { RankingOptions, HiddenNotice } from './Privacy';
+import { useHiddenRankings } from './hiddenRankings';
 import { Load } from './Load';
 
 export function Prediction({ id }: { id: string }) {
-  return <Load read={() => getPrediction(id)}>{({ score, method }) =>
+  return <Load read={() => getPrediction(id)} failure="Couldn’t load your score.">{({ score, method }) =>
     score !== null && <span className="cr-t-sub">
       {method === 'ranked' ? 'Your score' : 'Predicted score'} {score.toFixed(1)}/10
     </span>}
@@ -30,7 +32,8 @@ const comparisons = new WeakMap<Session, Set<string>>();
 
 type Change = Partial<Pick<Reaction, 'saved' | 'liked' | 'comments'>>;
 
-function Ranking({ event, record, update, archive }: {
+function Ranking({ event, record, update, archive, options }: {
+  options?: ReactNode;
   event: RankingEvent; record?: Reaction; archive: boolean;
   update: (name: string, change: Change) => void;
 }) {
@@ -68,7 +71,7 @@ function Ranking({ event, record, update, archive }: {
   const read = () => archive && record ? Promise.resolve({ name: record.name, score: null, method: 'none' as const }) :
     getPrediction(restaurantId);
   return <div ref={row} className="activity-entry">
-    {visible && <Load read={read}>{({ name, score, method }) => {
+    {visible && <Load read={read} failure="Couldn’t load this restaurant.">{({ name, score, method }) => {
       function react(field: 'liked' | 'saved', button: HTMLElement) {
         const active = !record?.[field];
         try {
@@ -78,7 +81,7 @@ function Ranking({ event, record, update, archive }: {
           if (active) pulse(button, field === 'liked');
         } catch { setError(true); }
       }
-      return <ActivityPost from={'/feed' + search} author={'@' + user} authorTo={'/friends?user=' + encodeURIComponent(user)}
+      return <ActivityPost options={options} from={'/feed' + search} author={'@' + user} authorTo={'/friends?user=' + encodeURIComponent(user)}
         place={name} to={'/search?q=' + encodeURIComponent(name)} date={rankedAt} detail={reactions[bucket]}
         media={<Photo id={restaurantId} food />}>
         <div className="post-tools post-responses">
@@ -112,7 +115,7 @@ function Ranking({ event, record, update, archive }: {
           <div className="activity-detail cr-t-sub">
             {open !== undefined && <>
               {score !== null && <b>{method === 'ranked' ? 'Your score' : 'Predicted score'} {score.toFixed(1)}/10</b>}
-              <Load read={() => getSimilarity(user)}>{match =>
+              <Load read={() => getSimilarity(user)} failure="Couldn’t compare your tastes.">{match =>
                 <span>{match.method === 'none' ? 'Not enough shared tastes yet.' :
                   `${match.overlap} shared ${match.overlap === 1 ? 'place' : 'places'}`}</span>}
               </Load>
@@ -139,8 +142,16 @@ function AccountFeed({ owner }: { owner: string }) {
   const post = params.get('post');
   const item = params.get('item');
   const [records, setRecords] = useState(() => readReactions(owner));
+  const { names, change } = useHiddenRankings();
+  const [undo, setUndo] = useState('');
   const local = useState({ view: '', text: '' });
   const [draft, setDraft] = useOutletContext<typeof local>() ?? local;
+  const [reset, setReset] = useState(0);
+  useReactionReset(owner, () => {
+    setRecords(readReactions(owner));
+    setDraft({ view: '', text: '' });
+    setReset(n => n + 1);
+  });
   const query = !item && draft.view === filter ? draft.text : '';
   function setQuery(text: string) { setDraft({ view: filter, text }); }
   const archive = filter !== 'following' || !!item;
@@ -151,7 +162,15 @@ function AccountFeed({ owner }: { owner: string }) {
 
   function card(event: RankingEvent) {
     const key = eventKey(event);
+    if (!archive && names?.includes(event.user)) {
+      return key === undo ? <HiddenNotice key={key} name={event.user} undo={() => change(event.user, false)} /> : null;
+    }
     return <Ranking key={key} event={event} record={records.find(r => eventKey(r) === key)} archive={archive}
+      options={archive ? undefined : <RankingOptions name={event.user} change={hide => {
+        if (!change(event.user, hide)) return false;
+        setUndo(key);
+        return true;
+      }} />}
       update={(name, change) => setRecords(updateReaction(owner, event, name, change))} />;
   }
 
@@ -159,7 +178,7 @@ function AccountFeed({ owner }: { owner: string }) {
     return <Link to={key === 'following' ? '/feed' : '/feed?' + key + '=1'} onClick={() => setQuery('')}
       aria-current={key === filter && !item && !post ? 'page' : undefined}>{text}</Link>;
   }
-  return <main className="sc__scroll activity-feed" key={params.toString()}>
+  return <main className="sc__scroll activity-feed" key={reset + params.toString()}>
     {item || post ? <Heading title="Post" /> : <>
       <FeedHeader>
         <Link to="/activity" state={friendsOrigin} aria-label="Activity"><i className="ph ph-bell cr-ico" /></Link>
@@ -168,6 +187,7 @@ function AccountFeed({ owner }: { owner: string }) {
       </FeedHeader>
       <nav className="feed-sections" aria-label="Feed views">
       {tab('following', 'Following')}
+      <Link to="/search?picks=1" state={friendsOrigin}>Picks</Link>
       <Link to="/feed?saved=1" aria-current={!item && !post && (filter === 'saved' || filter === 'liked') ? 'page' : undefined}
         onClick={() => setQuery('')}>Saved</Link>
       {tab('comments', 'Comments')}
@@ -193,15 +213,24 @@ function AccountFeed({ owner }: { owner: string }) {
         {query ? <button onClick={() => setQuery('')}>Clear search</button> : tab('following', 'See what friends ranked')}
       </div>}
     </section> : <>
-      <MyVisits />
+      <MyVisits home />
       <section className="activity-following">
-        <Load read={getFeed}>{events => events.length ? events.map(card) : <div className="activity-empty">
-          <span className="pc-seat">{PartSvg}</span>
-          <h1 className="cr-t-title2">No rankings yet</h1>
-          <p className="cr-t-sub">Follow friends to see where they eat.</p>
-          <Link className="cr-btn cr-press cr-btn--primary" to="/friends" state={friendsOrigin}>Find friends</Link>
-          <Link className="feed-search" to="/search">Explore restaurants</Link>
-        </div>}</Load>
+        {names === null ? <div role="alert">Can’t check hidden rankings. Check browser storage and reload.</div> :
+        <Load read={getFeed} failure="Couldn’t load friends’ rankings.">{events => {
+          const cards = events.map(card).filter(Boolean);
+          if (cards.length) return cards;
+          if (events.length) return <div className="feed-blank">
+            <h2>All recent rankings are hidden</h2>
+            <Link to="/privacy" state={friendsOrigin}>Manage hidden rankings</Link>
+          </div>;
+          return <div className="activity-empty">
+            <span className="pc-seat">{PartSvg}</span>
+            <h1 className="cr-t-title2">No rankings yet</h1>
+            <p className="cr-t-sub">Follow friends to see where they eat.</p>
+            <Link className="cr-btn cr-press cr-btn--primary" to="/friends" state={friendsOrigin}>Find friends</Link>
+            <Link className="feed-search" to="/search">Explore restaurants</Link>
+          </div>;
+        }}</Load>}
       </section>
     </>}
   </main>;

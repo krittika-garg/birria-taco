@@ -5,8 +5,8 @@ import { ActivityPost, Comments } from '../ActivityPost';
 import { Load } from './Load';
 import { deletePost, getPosts, savePost, type DevicePost } from './postStore';
 import { dismissPanel } from './useNavigationMotion';
-import { SharePlace } from './SharePlace';
 import { placeActions } from './placeActions';
+import { NextMeal } from './NextMeal';
 import './post.css';
 
 export function PostPhoto({ photo, alt }: { photo: ArrayBuffer; alt: string }) {
@@ -62,12 +62,13 @@ export function DevicePostCard({ post, owner, remove, preview }: { post: DeviceP
         <Link to={placeActions(name, venue, saved).plan} state={{ returnBack: true, companions: guests }} aria-label="Plan another visit">
           <i className="ph ph-calendar-plus" />Plan again
         </Link>
-        {!post.private && <SharePlace name={name} venue={venue} />}
         <button aria-label="More options" aria-haspopup="dialog" disabled={busy}
           onClick={() => { setConfirm(false); dialog.current?.showModal(); }}><i className="ph ph-dots-three" /></button>
       </div>
       <div className="visit-actions">
-        {post.fromMeal && <Link to={'/groups/' + encodeURIComponent(post.fromMeal)} state={{ returnBack: true }}>View meal</Link>}
+        <Link aria-label="View recap" to={'/album/' + id} state={{ returnBack: true, from: pathname + search, tab: origin }}>
+          <i aria-hidden="true" className="ph ph-images" />View recap
+        </Link>
         {!post.ranked && <Link to={saved ? '/rank?id=' + encodeURIComponent(saved) : path} state={{ returnBack: true, tab: origin }}>
           {saved ? 'Rank it' : 'Open place'}
         </Link>}
@@ -90,16 +91,17 @@ export function DevicePostCard({ post, owner, remove, preview }: { post: DeviceP
   </ActivityPost>;
 }
 
-export function MyVisits({ id, commented }: { id?: string; commented?: boolean } = {}) {
+export function MyVisits({ id, commented, home }: { id?: string; commented?: boolean; home?: boolean } = {}) {
   const owner = useAuth().session!.username;
-  if (typeof indexedDB === 'undefined') return null;
-  return <Load key={owner} read={() => getPosts(owner)}>{posts => {
+  if (typeof indexedDB === 'undefined') return home ? <NextMeal owner={owner} /> : null;
+  return <Load key={owner} read={() => getPosts(owner)} failure="Couldn’t read visits on this device."
+    fallback={home && <NextMeal owner={owner} />}>{posts => {
     const visible = posts.filter(p => (!id || p.id === id) && (!commented || p.comments.length));
-    return <Visits initial={visible} owner={owner} single={!!id} />;
+    return <Visits initial={visible} owner={owner} single={!!id} home={home} />;
   }}</Load>;
 }
 
-function Visits({ initial, owner, single }: { initial: DevicePost[]; owner: string; single: boolean }) {
+function Visits({ initial, owner, single, home }: { home?: boolean; initial: DevicePost[]; owner: string; single: boolean }) {
   const [posts, setPosts] = useState(initial);
   const { state } = useLocation();
   const posted = useNavigationType() === 'REPLACE' && state?.posted;
@@ -115,9 +117,12 @@ function Visits({ initial, owner, single }: { initial: DevicePost[]; owner: stri
       remove={() => setPosts(rows => rows.filter(item => item.id !== post.id))} />;
   }
   if (!posts.length && single) return <p className="unavailable" role="status">Visit unavailable on this device.</p>;
-  return posts.length > 0 && <section className="my-visits">
-    <h2 className="cr-t-foot" role="status"><span>Only on this device</span>{status && <b>{status}</b>}</h2>
-    {posts.filter(post => !post.private).map(card)}
-    {personal.length > 0 && <details><summary>Private visits</summary>{personal.map(card)}</details>}
-  </section>;
+  return <>
+    {home && <NextMeal owner={owner} posts={posts} />}
+    {posts.length > 0 && <section className="my-visits">
+      <h2 className="cr-t-foot" role="status"><span>Only on this device</span>{status && <b>{status}</b>}</h2>
+      {posts.filter(post => !post.private).map(card)}
+      {personal.length > 0 && <details><summary>Private visits</summary>{personal.map(card)}</details>}
+    </section>}
+  </>;
 }

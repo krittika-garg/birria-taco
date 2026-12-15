@@ -14,7 +14,7 @@ import { Photo } from './Photo';
 
 function Row({ to, icon, children }: { to: string; icon: string; children: ReactNode }) {
   const { pathname } = useLocation();
-  return <Link className="cr-row-item" state={{ from: pathname, tab: 'me', returnBack: to === '/post' }} to={to}>
+  return <Link className="cr-row-item" state={{ from: pathname, tab: 'me', returnBack: to === '/post' || to === '/privacy' }} to={to}>
     <i className={'ph ph-' + icon} aria-hidden="true" />{children}
     <i className="ph ph-caret-right" aria-hidden="true" />
   </Link>;
@@ -100,6 +100,7 @@ export function Settings() {
   return <main className="screen account-page">
     <Heading title="Settings" />
     <div className="cr-list">
+      <Row to="/privacy" icon="shield-check">Privacy</Row>
       <Row to="/me/taste" icon="fork-knife">Taste & diet</Row>
       <Row to="/wrapped" icon="calendar-blank">Your year</Row>
       <Load read={() => getNoteCount(session!.username)}>{n =>

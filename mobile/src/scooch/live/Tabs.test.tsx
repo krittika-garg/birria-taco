@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { parsePath, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, parsePath, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import { Tabs } from './Tabs';
 import { dismissPanel } from './useNavigationMotion';
@@ -17,6 +17,7 @@ function open(path: string, tab?: string) {
 }
 
 it.each([
+  ['/search?picks=1', 'feed', 'Feed'], ['/search?picks=1&manage=1', 'feed', 'Feed'],
   ['/friends', 'feed', 'Feed'], ['/friends', undefined, 'You'],
   ['/saved/r1', 'me', 'You'], ['/saved/r1', undefined, 'Lists'],
   ['/venue/v1', 'groups', 'Meals'], ['/venue/v1', undefined, 'Search'],
@@ -64,4 +65,37 @@ it.each(['/activity', '/feed?item=abc', '/feed?post=12', '/groups/abc'])('return
   open(path, 'feed');
   await userEvent.click(screen.getByRole('link', { name: 'Feed', current: 'page' }));
   expect(screen.getByRole('main')).toHaveTextContent(/^\/feed$/);
+});
+
+it('restores Picks after thumbnails above the tapped row gain height', async () => {
+  function Detail() {
+    const navigate = useNavigate();
+    return <main><button onClick={() => navigate(-1)}>Back</button></main>;
+  }
+  function Picks() {
+    return <main className="sc__scroll" ref={node => {
+      if (!node) return;
+      let top = 0;
+      Object.defineProperty(node, 'scrollTop', {
+        configurable: true, get: () => top,
+        set: value => { top = Math.min(value, node.querySelector('img') ? 700 : 230); },
+      });
+    }}><Link to="/venue/7">Restaurant</Link></main>;
+  }
+  render(<MemoryRouter initialEntries={['/search?picks=1']}><Routes>
+    <Route element={<Tabs />}>
+      <Route path="/search" element={<Picks />} />
+      <Route path="/venue/7" element={<Detail />} />
+    </Route>
+  </Routes></MemoryRouter>);
+  const list = screen.getByRole('main');
+  list.prepend(new Image());
+  list.scrollTop = 606;
+  await userEvent.click(screen.getByText('Restaurant'));
+  await userEvent.click(screen.getByText('Back'));
+  const restored = screen.getByRole('main');
+  expect(restored.scrollTop).toBe(230);
+  restored.prepend(new Image());
+  await waitFor(() => expect(restored.scrollTop).toBe(606));
+  expect(screen.getByText('Restaurant')).toHaveFocus();
 });

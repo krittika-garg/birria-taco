@@ -57,6 +57,10 @@ function whenReady(root: HTMLElement, ready: () => boolean) {
 // Individual posts and profiles are destinations. Typing a search or
 // changing a directory segment must not animate a push.
 function destination({ pathname, search }: { pathname: string; search: string }) {
+  if (/\/search$/i.test(pathname)) {
+    const params = new URLSearchParams(search);
+    if (params.has('picks')) return pathname + (params.has('manage') ? '?picks=1&manage=1' : '?picks=1');
+  }
   return /\/feed$/i.test(pathname) || (/\/friends$/i.test(pathname) && new URLSearchParams(search).has('user'))
     ? pathname + search : pathname;
 }
@@ -78,15 +82,15 @@ export function useNavigationMotion(primary: boolean, section: string) {
     // that had focus when it opened, including when the dialog is dismissed by Escape.
     target.closest<HTMLElement>('button[aria-haspopup=dialog],.post-editor .account-heading button')?.focus({ preventScroll: true });
     const link = target.closest('a');
-    if (!link || link.target || link.closest('.meal-back,.parent-heading') || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (!link || link.target || link.closest('.meal-back,.parent-heading,[data-return]') || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (link.closest('.cr-tabbar')) {
       if (primary) positions.current.set(url, root.current?.querySelector('main')?.scrollTop ?? 0);
       return;
     }
     const scroll = link.closest('.screen,.sc__scroll');
     if (!scroll) return;
-    if (destination(link) !== url && (/\/(post|saved|venue|groups|activity|friends|settings|nearby)(\/|$)/i.test(link.pathname) ||
-        (section === 'activity' && link.search))) {
+    if (destination(link) !== url && (/\/(post|saved|venue|groups|activity|album|friends|settings|privacy|nearby)(\/|$)/i.test(link.pathname) ||
+        new URLSearchParams(link.search).has('picks') || (section === 'activity' && link.search))) {
       paint.current = scroll.cloneNode(true) as HTMLElement;
     }
     if (origin.current.size >= 32) origin.current.delete(origin.current.keys().next().value!);
@@ -105,13 +109,21 @@ export function useNavigationMotion(primary: boolean, section: string) {
     const changed = previous.current !== url;
     previous.current = url;
     const page = layer.querySelector<HTMLElement>('main');
-    const backdrop = changed && from && page && typeof page.animate === 'function' ? paint.current : null;
-    paint.current = null;
     const sheet = section === 'post' || (section === 'groups' && primary && from && new URL(from.href).searchParams.has('plan'));
+    const motion = !reduced();
+    const backdrop = changed && from && page && (motion || sheet) && typeof page.animate === 'function' ? paint.current : null;
+    paint.current = null;
     const slide = { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' };
-    const push = backdrop && !primary && !sheet && !reduced() &&
-      (['activity', 'friends', 'settings', 'nearby'].includes(section) || (section === 'feed' && !new URL(from!.href).searchParams.has('item')));
+    const push = backdrop && !primary && !sheet &&
+      (['activity', 'friends', 'settings', 'privacy', 'nearby', 'search', 'album'].includes(section) ||
+        (section === 'groups' && !from?.photo) ||
+        (section === 'feed' && !new URL(from!.href).searchParams.has('item')));
     if (backdrop) {
+      // A diner can open the invitation before a remote cover arrives.
+      // Carry its illustration through the push instead of flashing a blank.
+      if (section === 'groups' && !from?.photo && backdrop.querySelector('.next-meal')) {
+        page!.classList.add('nav-illustrated');
+      }
       backdrop.inert = true;
       backdrop.classList.remove('nav-incoming');
       backdrop.classList.add('nav-previous');
@@ -128,11 +140,11 @@ export function useNavigationMotion(primary: boolean, section: string) {
           backdrop.remove();
         };
       } else if (sheet) backdrop.classList.add('behind-sheet');
-      else window.setTimeout(() => backdrop.remove(), 900);
+      else window.setTimeout(() => { if (!backdrop.getAnimations().length) backdrop.remove(); }, 900);
     }
     const restore = back?.path === url && (pop || (section === 'groups' && primary));
-    if (changed && page?.animate && section !== 'rank') {
-      if (reduced() || restore || (!backdrop && from?.photo)) page.animate({ opacity: [0, 1] }, { duration: 200 });
+    if (motion && changed && page?.animate && section !== 'rank') {
+      if (restore || (!backdrop && from?.photo)) page.animate({ opacity: [0, 1] }, { duration: 200 });
       else if (section === 'post') page.animate({ translate: ['0 100%', '0 0'] }, slide);
       else if (!primary && !backdrop) page.animate({ translate: [pop ? '-28% 0' : '100% 0', '0 0'] }, slide);
     }
@@ -147,31 +159,45 @@ export function useNavigationMotion(primary: boolean, section: string) {
       // Once the fallback has revealed the destination, a late image must
       // not start a second transition over a page already in use.
       if (backdrop && !backdrop.isConnected) return true;
+      const target = from?.photo && picture(page?.querySelector<HTMLImageElement>(cover) ?? null);
       if (backdrop && !sheet && !backdrop.getAnimations().length) {
-        if (page!.querySelector('[role=status]') && !page!.querySelector('h1')) return false;
+        if (page!.querySelector('[role=status],.meal-loading') && !page!.querySelector('h1')) return false;
         const image = page!.querySelector<HTMLImageElement>(cover);
         if (from?.photo && !image?.complete && !page!.querySelector('[role=alert]')) return false;
-        // Stagger the text layers under the moving photo. Filtering the
-        // entire scrolling layer exposed a hard edge in mobile WebKit.
-        if (!reduced()) page!.animate([{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1 }], { duration: 220 });
-        const fade = backdrop.animate({ opacity: [1, 0] }, { duration: reduced() ? 220 : 155 });
-        fade.onfinish = () => backdrop.remove();
+        const photo = from?.photo;
+        if (photo) {
+          // Keep destination labels intact as the page grows from the
+          // selected cover. Measure the target before the scale begins.
+          const rect = page!.getBoundingClientRect();
+          const x = photo.left - rect.left + photo.width / 2;
+          const y = photo.top - rect.top + photo.height / 2;
+          page!.classList.add('nav-incoming');
+          page!.animate({ transformOrigin: [`${x}px ${y}px`, `${x}px ${y}px`],
+            scale: [.72, 1], borderRadius: ['28px', '0px'] },
+            { duration: 390, easing: 'cubic-bezier(.2,.8,.25,1)' });
+          backdrop.animate({ opacity: [1, .68] }, { duration: 390 }).onfinish = () => {
+            page!.classList.remove('nav-incoming');
+            backdrop.remove();
+          };
+        } else {
+          backdrop.animate({ opacity: [1, 0] }, { duration: 155 }).onfinish = () => backdrop.remove();
+        }
       }
       if (restore) {
         const link = [...layer.querySelectorAll('a')].find(a => a.href === back.href);
         if (!link) return false;
         const scroll = link.closest('.screen,.sc__scroll');
+        if (document.activeElement === document.body) link.focus({ preventScroll: true });
         if (scroll) {
           scroll.scrollTop = back.top;
-          // The device timeline can paint before the active tables above it.
-          if (scroll.scrollTop < back.top && page?.querySelector('[role=status]')) return false;
+          // A row can exist before thumbnails or tables above it gain height.
+          // Keep watching until it fits, the user intervenes or we time out.
+          if (scroll.scrollTop + 1 < back.top) return false;
         }
-        if (document.activeElement === document.body) link.focus({ preventScroll: true });
         const img = link.querySelector('img');
         if (old && back.photo && (!img || !img.complete)) return false;
         zoom(layer, old, picture(img));
-      } else if (from?.photo && changed) {
-        const target = picture(page?.querySelector<HTMLImageElement>(cover) ?? null);
+      } else if (from?.photo && changed && section !== 'groups') {
         if (!target) return false;
         leaving.current = target;
         zoom(layer, from.photo, target);
@@ -180,7 +206,7 @@ export function useNavigationMotion(primary: boolean, section: string) {
     });
     return () => {
       stop?.();
-      if (push) page?.classList.remove('nav-incoming');
+      page?.classList.remove('nav-incoming', 'nav-illustrated');
       if (backdrop) backdrop.remove();
       const moving = layer.querySelector<HTMLImageElement>('.nav-photo');
       if (moving && leaving.current) leaving.current = picture(moving) ?? leaving.current;

@@ -233,3 +233,8 @@ body { background: #eee7dc; }
   }
 }
 .layer .sc > .nav-incoming { z-index: 9; background-color: var(--bg); box-shadow: -4px 0 18px #24160215; }
+/* A room can acquire its tint while it is above the previous screen.
+   Interpolating from transparent would show two dinner titles at once. */
+.layer .sc > .meal-room.nav-incoming:has(.meal-result) {
+  transition: none; background-color: var(--meal-wash, #ecd6b6);
+}

@@ -1,3 +1,4 @@
+import { ProfileVisibility } from './Privacy';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useHref, useLocation, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
@@ -195,6 +196,7 @@ function Directory({ owner, following: initial, followers, user, tab }: Network 
         {followers.includes(q) && <small>{following.includes(q) ? 'You follow each other' : 'Follows you'}</small>}
         {!followers.includes(q) && friends?.linked.has(q) && <small>Followed by @{friends.linked.get(q)}</small>}
         <div>{action(q)}{plan(q)}</div>
+        {following.includes(q) && <ProfileVisibility name={q} />}
       </section>
       {following.includes(q) && <>
         <Load key={q} read={() => getSimilarity(q)}>{m => <p className="friend-match">{taste(m)}</p>}</Load>

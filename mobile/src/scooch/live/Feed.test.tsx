@@ -1,11 +1,14 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { setSession } from '../../api/client';
 import * as api from '../../api/endpoints';
 import { AuthProvider } from '../../auth/AuthContext';
+import { remember } from '../../screens/GroupPlan';
+import { nextMeal, NextMeal } from './NextMeal';
 import { Feed } from './Feed';
+import { Privacy } from './Privacy';
 import { feedItem, readReactions, updateReaction } from './feedStore';
 
 vi.mock('../../api/endpoints');
@@ -13,6 +16,7 @@ const ranking = { user: 'alex', restaurantId: 'r1', rankedAt: '2026-12-10T12:00:
 
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; };
   localStorage.clear();
   vi.resetAllMocks();
   setSession({ username: 'sam', accessToken: 'a', refreshToken: 'b' });
@@ -72,4 +76,118 @@ it('reports blocked storage and leaves the bookmark unchanged', async () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Check browser storage');
     expect(save).toHaveAttribute('aria-pressed', 'false');
   } finally { put.mockRestore(); }
+});
+
+const dinner = {
+  id: 'dinner1', title: 'Catch up', cover: 1, pin: { name: 'Cafe' }, guests: ['private'],
+  when: '2026-12-16T00:10:00', fixed: true,
+};
+
+it('shows just one nearby meal, favors changes and never assumes attendance', () => {
+  const now = Date.parse('2026-12-16T00:08:00');
+  remember('sam', dinner);
+  remember('sam', { ...dinner, id: 'dinner2', when: '2026-12-16T00:35:00', moved: true });
+  expect(nextMeal('alex', [], now)).toBeUndefined();
+  expect(nextMeal('sam', [], now)?.plan.id).toBe('dinner2');
+  remember('sam', { ...dinner, id: 'dinner2', cancelled: true });
+  expect(nextMeal('sam', [], now)?.plan.id).toBe('dinner1');
+  expect(nextMeal('sam', [], now + 12 * 3600000)?.recent).toBe(true);
+  expect(nextMeal('sam', [], now + 25 * 3600000)).toBeUndefined();
+  expect(nextMeal('sam', [{ fromMeal: dinner.id }], now)).toBeUndefined();
+  remember('sam', { ...dinner, localId: 'invite-only' });
+  expect(nextMeal('sam', [{ fromMeal: 'invite-only' }], now)).toBeUndefined();
+  expect(nextMeal('sam', [{}], now)?.plan.id).toBe('dinner1');
+});
+
+it('suppresses a decline but invites review when its schedule changes', () => {
+  const now = Date.parse(dinner.when);
+  remember('sam', dinner);
+  localStorage.setItem('scooch.replies.sam', JSON.stringify({ dinner1: { sam: { choice: 'Can’t go', schedule: 0 } } }));
+  expect(nextMeal('sam', [], now)).toBeUndefined();
+  remember('sam', { ...dinner, schedule: 1 });
+  expect(nextMeal('sam', [], now)?.changed).toBe(true);
+});
+
+it('rolls over at midnight and does not send a diner to an undecided suggestion', () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date('2026-12-15T23:59:30'));
+    remember('sam', { ...dinner, fixed: false });
+    render(<MemoryRouter><NextMeal owner="sam" /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: /Tomorrow.*View plan/ })).toHaveAttribute('href', '/groups/dinner1');
+    expect(document.body.textContent).not.toMatch(/private|Cafe|Arrival/);
+    act(() => vi.advanceTimersByTime(60000));
+    expect(screen.getByRole('link', { name: /Today/ })).toBeVisible();
+    act(() => vi.advanceTimersByTime(660000));
+    expect(screen.queryByRole('link')).toBeNull();
+  } finally { vi.useRealTimers(); }
+});
+
+it('hides the whole author from Following, keeps saved posts and offers Undo', async () => {
+  vi.mocked(api.getFeed).mockResolvedValue([ranking, { ...ranking, restaurantId: 'r2' }]);
+  updateReaction('sam', ranking, 'Cafe', { saved: true });
+  const user = open();
+  await user.click((await screen.findAllByLabelText('Ranking options for @alex'))[0]);
+  await user.click(screen.getByRole('button', { name: 'Hide rankings' }));
+  expect(screen.queryByText('Cafe')).toBeNull();
+  expect(readReactions('sam')).toHaveLength(1);
+  expect(api.unfollow).not.toHaveBeenCalled();
+  expect(localStorage.getItem('scooch.hidden.sam')).toBe('["alex"]');
+  await user.click(screen.getByText('Undo'));
+  expect(await screen.findAllByText('Cafe')).toHaveLength(2);
+  expect(localStorage.getItem('scooch.hidden.sam')).toBeNull();
+});
+
+it('does not request predictions for a hidden person and offers a way out', async () => {
+  localStorage.setItem('scooch.hidden.sam', '["alex"]');
+  open();
+  expect(await screen.findByText('Manage hidden rankings')).toHaveAttribute('href', '/privacy');
+  expect(api.getPrediction).not.toHaveBeenCalled();
+});
+
+it('leaves rankings visible and reports failure when the hide cannot be saved', async () => {
+  localStorage.setItem('scooch.hidden.other', '["alex"]');
+  const user = open();
+  await user.click(await screen.findByLabelText('Ranking options for @alex'));
+  const put = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw Error('Quota'); });
+  try {
+    await user.click(screen.getByRole('button', { name: 'Hide rankings' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Check browser storage');
+    expect(screen.getByText('Cafe')).toBeVisible();
+  } finally { put.mockRestore(); }
+});
+
+it('reconfirms after a concurrent edit and clears only this account’s ranking activity', async () => {
+  const user = userEvent.setup();
+  for (const owner of ['sam', 'alex']) updateReaction(owner, ranking, 'Cafe', { saved: true });
+  localStorage.setItem('scooch.hidden.sam', '["alex"]');
+  render(<AuthProvider><MemoryRouter><Privacy /></MemoryRouter></AuthProvider>);
+  await user.click(screen.getByText('Clear ranking activity'));
+  updateReaction('sam', ranking, 'Cafe', { comments: ['late change'] });
+  await user.click(screen.getByText('Clear activity'));
+  expect(screen.getByRole('alert')).toHaveTextContent('activity changed');
+  expect(readReactions('sam')).toHaveLength(1);
+  await user.click(screen.getByText('Clear activity'));
+  expect(readReactions('sam')).toEqual([]);
+  expect(readReactions('alex')).toHaveLength(1);
+  expect(localStorage.getItem('scooch.hidden.sam')).toBe('["alex"]');
+});
+
+it('drops stale activity after clearing it in another tab', async () => {
+  updateReaction('sam', ranking, 'Cafe', { saved: true });
+  open('/feed?saved=1');
+  expect(await screen.findByText('Cafe')).toBeVisible();
+  localStorage.removeItem('scooch:feed:sam');
+  act(() => { window.dispatchEvent(new StorageEvent('storage', { key: 'scooch:feed:sam' })); });
+  expect(await screen.findByText('No saved posts yet')).toBeVisible();
+});
+
+it('recovers from a malformed feed with retry without revealing internal errors', async () => {
+  vi.mocked(api.getFeed).mockRejectedValueOnce(new TypeError('feed.map is not a function'));
+  const user = open();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t load friends’ rankings.');
+  expect(screen.queryByText(/feed.map/)).toBeNull();
+  await user.click(screen.getByText('Retry'));
+  expect(await screen.findByText('Cafe')).toBeVisible();
+  expect(api.getFeed).toHaveBeenCalledTimes(2);
 });

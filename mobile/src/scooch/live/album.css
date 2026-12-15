@@ -1,0 +1,71 @@
+.account-ui .meal-recap { padding: max(16px,env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom)); }
+.meal-recap .account-heading > :is(button,a), .meal-recap .ph { display: grid; place-items: center; font-size: 22px; }
+.meal-recap .account-heading > :is(button,a) { min-height: 44px; }
+.recap-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; margin: 12px auto; max-width: 500px; overflow-wrap: anywhere; }
+.recap-page time, .recap-page small { color: var(--label-2); font: 500 14px/20px var(--font-sans); }
+.recap-page > h2 { font: 650 clamp(30px,9vw,42px)/1.03 var(--font-serif); letter-spacing: -.04em; }
+.recap-page h2 .ph { display: inline; font-size: 18px; }
+.recap-page h3 { font: 620 21px/1.1 var(--font-serif); }
+.recap-page p { font: 400 16px/1.4 var(--font-sans); }
+.recap-page .album-note { white-space: pre-line; }
+.recap-page :is(p,h2,h3) { margin: 0; }
+.album-tiles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; border-radius: 22px; overflow: hidden; margin: 5px 0; }
+.album-tiles button { min-height: 0; aspect-ratio: 4/3; background: var(--surface-2); }
+.album-tiles[data-count="1"] button { grid-column: span 2; aspect-ratio: 3/2; }
+.album-tiles[data-count="2"] button { aspect-ratio: 3/4; }
+.album-tiles[data-count="3"] { grid-template-columns: 3fr 2fr; }
+.album-tiles[data-count="3"] button:first-child, .album-tiles[data-count="5"] button:first-child { grid-row: span 2; aspect-ratio: auto; }
+.album-tiles:is([data-count="5"],[data-count="6"]) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.album-tiles button { position: relative; }
+.album-tiles img, .album-select img { position: absolute; inset: 0; }
+.album-select > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(84px,1fr)); gap: 8px; }
+.album-select > div button { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; opacity: .5; }
+.album-select > div button[aria-pressed=true] { opacity: 1; outline: 2px solid var(--plate-blue); outline-offset: 2px; }
+.album-select .cr-btn { width: 100%; min-height: 48px; }
+.recap-page .album-select p { width: 100%; margin: 12px auto; font-size: 14px; }
+.album-select img, .album-tiles img, .card-choices img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.album-buttons, .album-next, .album-card footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.album-buttons button, .album-next > :is(button,a), .album-card footer > * { min-width: 44px; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: 15px; }
+.album-buttons button { flex: 1; border-radius: 14px; background: var(--surface-2); }
+.album-next { margin-top: 10px; border-top: 1px solid var(--separator); padding-top: 18px; gap: 6px 20px; }
+.album-redo { display: flex; width: 100%; gap: 10px; }
+.album-redo .cr-btn { flex: 1; display: flex; gap: 8px; align-items: center; justify-content: center; }
+.album-redo > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; min-height: 48px; border-radius: 24px; background: var(--surface-2); font-weight: 600; }
+.recap-page [role=alert] { color: #ae3326; }
+.account-ui :is(.album-viewer,.album-card)[open] {
+  position: fixed; inset: 0; margin: auto; width: min(100vw,540px); max-width: none; height: 100dvh; max-height: none;
+  padding: max(env(safe-area-inset-top),12px) 0 max(env(safe-area-inset-bottom),16px);
+  border: 0; display: flex; flex-direction: column; background: #141311; color: #fff;
+}
+:is(.album-card,.album-viewer) > :is(header,footer) { display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-weight: 600; gap: 10px; }
+:is(.album-card,.album-viewer) > :is(header,footer) button { min-width: 44px; min-height: 44px; }
+.album-viewer button:disabled { opacity: .48; }
+.album-strip { flex: 1; min-height: 0; display: flex; scroll-snap-type: x mandatory; overflow-x: auto; scrollbar-width: none; }
+.album-strip img { width: 100%; height: 100%; flex: none; object-fit: contain; scroll-snap-align: center; }
+.account-ui .album-card[open] { color: #211d19; background: #eee7da; align-items: center; gap: 14px; }
+.album-card header { width: 100%; }
+.album-card header h2 { flex: 1; text-align: center; margin-right: 54px; font: 600 17px/22px var(--font-sans); letter-spacing: normal; }
+.card-paper { flex: 1; min-height: 180px; display: flex; justify-content: center; align-items: center; }
+.card-paper img { height: 100%; max-width: 85vw; aspect-ratio: 9/16; object-fit: contain; filter: drop-shadow(0 3px 8px #24190f21); }
+.card-choices { display: flex; gap: 5px; }
+.card-choices button { width: clamp(44px,14vw,64px); aspect-ratio: 1; border-radius: 10px; overflow: hidden; }
+.card-choices button[aria-pressed=true] { outline: 2px solid var(--plate-blue); outline-offset: 1px; }
+.card-choices button[aria-pressed=false]:disabled { opacity: .45; }
+.recap-page .album-card p { width: 90%; text-align: center; font: 400 14px/19px var(--font-sans); }
+.album-card footer { width: 100%; min-height: 46px; }
+.album-card footer > * { flex: 1; }
+@media (prefers-reduced-motion:no-preference) {
+ .album-tiles button, .card-paper img { animation: photo-ready 160ms ease-out backwards; }
+ .album-tiles button:nth-child(2) { animation-delay: 40ms; }
+ .album-tiles button:nth-child(n+3) { animation-delay: 80ms; }
+}
+.album-viewer button:focus-visible, .album-card header button:focus-visible { outline: 2px solid var(--plate-blue); border-radius: 50%; }
+@media(max-width: 350px) {
+  .album-redo > :is(button,a) { font-size: 14px; padding: 0 6px; }
+  .album-redo > :is(button,a) i { font-size: 18px; }
+  .recap-page { gap: 8px; }
+}
+.recap-meal { display: flex; align-items: center; gap: 14px; margin-block: 10px; }
+.recap-meal > span { position: relative; width: 96px; aspect-ratio: 1; border-radius: 20px; overflow: hidden; flex: none; }
+.recap-meal b { font: 620 21px/1.2 var(--font-serif); flex: 1; }
+.recap-meal small { display: block; margin-top: 4px; }

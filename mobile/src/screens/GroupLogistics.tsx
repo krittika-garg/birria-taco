@@ -29,7 +29,7 @@ const statuses = ['Going', 'Maybe', 'Can’t go'] as const;
 type Answer = { choice: typeof statuses[number]; plus: boolean; schedule: number; source?: string; revision?: number };
 type Book = Record<string, Answer>;
 const storageKey = (user: string) => 'scooch.replies.' + user;
-function books(user: string): Record<string, Book> {
+export function books(user: string): Record<string, Book> {
   try { return JSON.parse(localStorage.getItem(storageKey(user)) ?? '{}') ?? {}; }
   catch { return {}; }
 }
@@ -116,9 +116,9 @@ function Choices({ answer, change }: { answer?: Answer; change: (choice: Answer[
   </>;
 }
 
-export function Guestbook({ group, user, schedule = 0, title, when, pending, cover, faces, children }: {
+export function Guestbook({ group, user, schedule = 0, title, when, pending, cover, faces, children, onChange }: {
   group: Group; user: string; schedule?: number; title?: string; when?: string;
-  pending?: string[]; cover: number; faces: ReactNode; children: ReactNode;
+  pending?: string[]; onChange?: () => void; cover: number; faces: ReactNode; children: ReactNode;
 }) {
   const { pathname, hash, state } = useLocation();
   const navigate = useNavigate();
@@ -136,16 +136,18 @@ export function Guestbook({ group, user, schedule = 0, title, when, pending, cov
     function sync(e: StorageEvent) {
       if (e.key !== null && e.key !== storageKey(user)) return;
       setBook(books(user)[group.id] ?? {});
+      onChange?.();
       showRecorded('');
     }
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
-  }, [group.id, user]);
+  }, [group.id, user, onChange]);
 
   function record(name: string, answer?: Answer) {
     const next = books(user)[group.id] ?? {};
     if (JSON.stringify(book[name]) !== JSON.stringify(next[name])) {
       setBook(next);
+      onChange?.();
       showRecorded('');
       return;
     }
@@ -154,6 +156,7 @@ export function Guestbook({ group, user, schedule = 0, title, when, pending, cov
     try {
       store(user, group.id, next);
       setBook(next);
+      onChange?.();
       fail(false);
       if (imported?.name === name) {
         showRecorded('@' + name + ' · ' + answer?.choice + ' saved here');
@@ -208,7 +211,7 @@ export function Guestbook({ group, user, schedule = 0, title, when, pending, cov
             <Choices answer={mine?.schedule === schedule ? mine : undefined} change={(choice, plus) => record(user, { choice, plus, schedule, ...revisionAfter(mine) })} />
             <textarea className="meal-copy" aria-label="Message to host" maxLength={240} value={note}
               placeholder="Add a note or dietary request" onChange={e => setNote(e.target.value)} />
-            <p className="meal-note">{mine?.schedule === schedule ? 'Only your choice is saved here. ' : ''}Share in chat with @{group.host}.</p>
+            <p className="meal-note">{mine?.schedule === schedule ? 'Your RSVP is saved here. ' : ''}Share as @{user} with @{group.host}. Your note goes in the message only.</p>
             {mine?.schedule === schedule && message && <ShareText key={message} label="Share reply" text={message} />}
           </div>
           <Link className="meal-more" to="/me/taste" state={{ from: pathname }}><i className="ph ph-fork-knife" />My dietary preferences</Link>
@@ -225,6 +228,8 @@ export function Guestbook({ group, user, schedule = 0, title, when, pending, cov
                 <i className="ph ph-caret-down" /></summary>
               {outdated && <p className="meal-note">Previously {reply.choice}. The plan changed.</p>}
               <Choices answer={outdated ? undefined : reply} change={(choice, plus) => record(n, { choice, plus, schedule })} />
+              {(!reply || outdated || reply.choice === 'Maybe') && <ShareText label="Ask about dinner"
+                text={['@' + n + ', can you make it?', title, when].filter(Boolean).join(' · ')} />}
               {reply && <button className="btn link" onClick={() => record(n)}>Clear reply</button>}
             </details>;
           })}
