@@ -51,7 +51,7 @@ def serve_app(app):
                        DispatcherMiddleware(web, {'/api': app}), threaded=True)
 
 
-def slide_tab(page, start, end, cancel=False):
+def slide_tab(page, start, end, cancel=False, edge=False, reverse=False):
     """Drive Chrome touch events and check the lens between tab centers."""
     cdp = page.context.new_cdp_session(page)
     bar = page.locator('.cr-tabbar').last
@@ -62,6 +62,11 @@ def slide_tab(page, start, end, cancel=False):
     x = first['x'] + first['width'] / 2
     y = first['y'] + first['height'] / 2
     dx = last['x'] - first['x']
+    if edge:
+        boundary = x + dx / 2
+        direction = 1 if dx > 0 else -1
+        x = boundary - direction * 4
+        dx = direction * 19
     url = page.url
 
     def touch(kind, position=None):
@@ -69,17 +74,28 @@ def slide_tab(page, start, end, cancel=False):
         cdp.send('Input.dispatchTouchEvent',
                  {'type': 'touch' + kind, 'touchPoints': points})
 
+    if edge and start == 0:
+        # A tiny wobble across a boundary is still a tap on the pressed tab.
+        touch('Start', boundary - 1)
+        touch('Move', boundary + 1)
+        touch('End')
+        expect(page).to_have_url(url)
     touch('Start', x)
-    page.wait_for_timeout(550)
-    touch('Move', x + dx * .375)
+    if reverse:
+        touch('Move', x + dx * 3)
+    if not edge:
+        page.wait_for_timeout(550)
+    target = x + dx * (1 if edge else .375)
+    touch('Move', target)
     page.wait_for_function('''x => {
         const lens = document.querySelector(
             '.cr-tabbar[data-pressed] .cr-tabbar__lens');
         if (!lens) return false;
         const rect = lens.getBoundingClientRect();
         return Math.abs(rect.x + rect.width / 2 - x) < 2;
-    }''', arg=x + dx * .375, timeout=1200)
-    touch('Move', x + dx)
+    }''', arg=target, timeout=1200)
+    if not edge:
+        touch('Move', x + dx)
     assert page.url == url
     touch('Cancel' if cancel else 'End')
     if cancel:
@@ -183,6 +199,15 @@ def journey(page, origin):
     vote.click()
     expect(vote).to_have_attribute('aria-pressed', 'true')
     assert not writes, writes
+    # Land 15 px into the neighboring tab from 4 px inside each edge.
+    routes = ['feed', 'groups', 'list', 'me', 'search']
+    page.goto(origin + '/scooch/live/feed')
+    for start, end in [(0, 1), (1, 2), (2, 3), (3, 4),
+                       (4, 3), (3, 2), (2, 1), (1, 0)]:
+        slide_tab(page, start, end, edge=True)
+        page.wait_for_url('**/live/' + routes[end])
+    slide_tab(page, 0, 1, reverse=True)
+    page.wait_for_url('**/live/groups')
     page.goto(origin + '/scooch/live/list')
     find('Mango Cafe')
     expect(page.get_by_text('Mango salad')).to_be_visible()

@@ -1,57 +1,86 @@
-import { Children, useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { Children, useLayoutEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 
 type Props = { selected: number; children: ReactNode; label?: string };
 
+// Both routers replace the screen on navigation. Hand the in-flight lens to the
+// destination for one transition, including when its view is loaded lazily.
+let release: { path: string; translate: string; scale: string; time: number } | undefined;
+
 export function TabBar({ selected, children, label = 'Tabs' }: Props) {
   const count = Children.count(children);
-  const drag = useRef<{ id: number; start: number; index: number; width: number } | null>(null);
+  const lens = useRef<HTMLSpanElement>(null);
+  const drag = useRef<{ id: number; start: number; left: number; width: number; tabs: HTMLElement[] } | null>(null);
+
+  useLayoutEffect(() => {
+    const from = release;
+    release = undefined;
+    if (from?.path !== location.pathname || performance.now() - from.time > 600 ||
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    lens.current?.animate?.([{ translate: from.translate, scale: from.scale }, {}],
+      { duration: 340, easing: 'cubic-bezier(.22,1.25,.36,1)' });
+  }, [selected]);
 
   function press(e: PointerEvent<HTMLElement>) {
-    if (!e.isPrimary || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (drag.current || !e.isPrimary || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const bar = e.currentTarget;
-    const tab = (e.target as Element).closest<HTMLElement>('.cr-tab');
-    if (!tab || !bar.setPointerCapture) return;
+    if (!bar.setPointerCapture) return;
     e.stopPropagation();
     bar.setPointerCapture(e.pointerId);
-    const index = Array.from(bar.querySelectorAll('.cr-tab')).indexOf(tab);
-    tab.setAttribute('data-over', '');
-    drag.current = { id: e.pointerId, start: e.clientX, index, width: tab.offsetWidth };
-    bar.style.setProperty('--slide', String(index));
+    lens.current?.getAnimations().forEach(a => a.cancel());
+    const tabs = Array.from(bar.querySelectorAll<HTMLElement>('.cr-tab'));
+    const { left, width } = tabs[0].getBoundingClientRect();
+    drag.current = { id: e.pointerId, start: e.clientX, left, width, tabs };
     bar.dataset.pressed = '';
+    track(e);
   }
 
   function track(e: PointerEvent<HTMLElement>) {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     const bar = e.currentTarget;
-    const position = Math.max(0, Math.min(count - 1, d.index + (e.clientX - d.start) / d.width));
-    bar.style.setProperty('--slide', String(position));
-    const tabs = bar.querySelectorAll<HTMLElement>('.cr-tab');
-    const next = tabs[Math.round(position)];
-    for (const tab of tabs) tab.toggleAttribute('data-over', tab === next);
+    if (Math.abs(e.clientX - d.start) >= 4) bar.dataset.sliding = '';
+    const sliding = 'sliding' in bar.dataset;
+    const x = sliding ? e.clientX : d.start;
+    const position = Math.max(0, Math.min(count - 1, (x - d.left) / d.width - .5));
+    const index = Math.round(position);
+    const next = d.tabs[index];
+    bar.style.setProperty('--slide', String(sliding ? position : index));
+    // Stretch between destinations and round off as the lens reaches each icon.
+    bar.style.setProperty('--stretch', String(sliding ? Math.abs(position - index) : 0));
+    for (const tab of d.tabs) tab.toggleAttribute('data-over', tab === next);
     return next;
   }
 
   function finish(e: PointerEvent<HTMLElement>) {
-    if (drag.current?.id !== e.pointerId || e.target !== e.currentTarget) return;
+    if (drag.current?.id !== e.pointerId) return;
     e.stopPropagation();
     const bar = e.currentTarget;
     const { top, bottom } = bar.getBoundingClientRect();
     const next = e.type === 'pointerup' && e.clientY >= top - 40 && e.clientY <= bottom + 40 && track(e);
     drag.current = null;
-    delete bar.dataset.pressed;
-    bar.style.removeProperty('--slide');
-    bar.querySelector('[data-over]')?.removeAttribute('data-over');
-    // Capture keeps the browser click on the bar. Activate only the released link.
+    // Activate once. Suppress the compatibility click on touchend, which can
+    // hit the neighboring link even after the pointer was captured.
     if (next) next.click();
+    delete bar.dataset.pressed;
+    delete bar.dataset.sliding;
+    bar.style.removeProperty('--slide');
+    bar.style.removeProperty('--stretch');
+    bar.querySelector('[data-over]')?.removeAttribute('data-over');
   }
 
   return <nav className="cr-tabbar cr-glass pl-tabbar" aria-label={label}
     style={{ '--n': count, '--sel': selected } as CSSProperties}
+    onClickCapture={e => {
+      const link = (e.target as Element).closest('a');
+      if (!link || link.pathname === location.pathname) return;
+      const { translate, scale } = getComputedStyle(lens.current!);
+      release = { path: link.pathname, translate, scale, time: performance.now() };
+    }}
     onPointerDown={press} onPointerMove={track} onPointerUp={finish}
     onPointerCancel={finish} onLostPointerCapture={finish}
-    onTouchEnd={e => e.stopPropagation()} onContextMenu={e => e.preventDefault()}>
-    <span className="cr-tabbar__lens" />
+    onTouchEnd={e => { e.preventDefault(); e.stopPropagation(); }}
+    onContextMenu={e => e.preventDefault()}>
+    <span ref={lens} className="cr-tabbar__lens" />
     {children}
   </nav>;
 }
