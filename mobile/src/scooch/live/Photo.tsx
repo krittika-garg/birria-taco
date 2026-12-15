@@ -1,7 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { api } from '../../api/client';
+import focus from '../../../../dev/square-focus.json';
 
 type Props = {
+  square?: boolean;
   id?: string | null;
   dish?: string;
   link?: boolean;
@@ -24,7 +26,7 @@ export async function demoCatalog() {
   return request ??= api<Catalog>('/dev/photos').catch(() => null);
 }
 
-function DemoPhoto({ id, dish, food, size, priority, children, link = true }: Props) {
+function DemoPhoto({ id, dish, food, square, size, priority, children, link = true }: Props) {
   const [catalog, set] = useState<Catalog | null>();
   const [failed, fail] = useState('');
   useEffect(() => {
@@ -38,12 +40,14 @@ function DemoPhoto({ id, dish, food, size, priority, children, link = true }: Pr
   const key = dish ?? (food ? Object.keys(images).sort().find(k => k !== 'cover') : 'cover');
   const photo = key && images[key];
   if (!photo || photo[0] === failed) return null;
-  const image = <img src={photo[0]} referrerPolicy="no-referrer" onError={() => fail(photo[0])}
+  const x = square ? (focus as Record<string, number>)[photo[0]] : undefined;
+  const image = <img key={square ? photo[0] : undefined} data-square={square || undefined} src={photo[0]} referrerPolicy="no-referrer" onError={() => fail(photo[0])}
     alt={key === 'cover' ? 'Restaurant' : key} loading={priority ? 'eager' : 'lazy'}
     fetchPriority={priority ? 'high' : 'auto'}
-    onLoad={priority ? e => { e.currentTarget.dataset.ready = ''; } : undefined}
+    onLoad={square || priority ? e => { e.currentTarget.dataset.ready = ''; } : undefined}
     title={new URL(photo[1]).hostname}
-    style={size ? { width: size, height: size, objectFit: 'cover', borderRadius: size <= 64 ? 12 : '50%' } : undefined} />;
+    style={size ? { width: size, height: size, objectFit: 'cover', borderRadius: size <= 64 ? 12 : '50%' }
+      : x === undefined ? undefined : { objectPosition: x + '% 50%' }} />;
   return dish && link ? <a href={photo[1]} target="_blank" rel="noreferrer" style={{ display: 'flex' }}>{image}</a> : image;
 }
 

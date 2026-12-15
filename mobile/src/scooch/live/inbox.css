@@ -5,26 +5,44 @@
   background: var(--surface); box-shadow: 0 3px 18px #20180a0d, 0 1px 3px #20180a09;
 }
 .inbox ol { padding: 0; margin: 0 -16px; list-style: none; }
-.inbox li h2 { padding: 15px 16px 6px; font: 650 17px/22px var(--font-sans); letter-spacing: -.45px; }
+.inbox li h2 { padding: 15px 16px 6px; font: 650 16px/22px var(--font-sans); letter-spacing: -.45px; }
 .inbox li:first-child h2 { padding-top: 6px; }
 .inbox-row {
-  display: flex; gap: 12px; align-items: flex-start; min-height: 66px; padding: 11px 16px;
+  display: flex; gap: 12px; align-items: center; min-height: 66px; padding: 9px 16px;
   font: 400 14px/19px var(--font-sans); letter-spacing: -.2px;
   color: color-mix(in srgb, var(--label) 84%, var(--bg));
 }
 .inbox-row[data-draft] { background: color-mix(in srgb, #ba7625 7%, transparent); }
-.inbox .event-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.inbox .event-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; text-wrap: pretty;
+  display: flex; flex-direction: column; }
 .event-handle { display: inline-block; max-width: 100%; vertical-align: bottom; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.inbox-row strong { display: block; font-size: 15px; font-weight: 650; color: var(--label); letter-spacing: -.27px; line-height: 20px; }
-.inbox-row time { white-space: nowrap; font-size: 12px; color: var(--label-2); }
+.account-ui .sc .inbox .parent-heading h1 { font: 650 26px/34px var(--font-serif); letter-spacing: -.95px; }
+.event-byline { display: flex; align-items: baseline; gap: 6px; }
+.inbox-row strong { min-width: 0; font-size: 15px; font-weight: 650; color: var(--label); letter-spacing: -.27px; line-height: 20px; }
+.inbox-row time { flex: none; white-space: nowrap; font-size: 12px; color: var(--label-2); }
 .inbox-row .thread-action { display: block; color: var(--plate-blue); font-weight: 560; margin-top: 2px; }
 .inbox > [role=status] { color: var(--label-2); font-size: 14px; }
-.inbox-row > img { flex: none; width: 48px; height: 48px; border-radius: 8px; object-fit: cover; object-position: 60% 50%; }
-.inbox .sparse .inbox-row > img { width: 54px; height: 54px; border-radius: 9px; }
+.inbox-row { --tile-size: 48px; }
+.inbox .sparse .inbox-row, .inbox-row[data-incoming=like] { --tile-size: 56px; }
+.inbox-row > img, .inbox-row::after {
+  flex: none; width: var(--tile-size); height: var(--tile-size); border-radius: calc(var(--tile-size) / 6);
+}
+.inbox-row > img { object-fit: cover; object-position: 60% 50%; }
+/* Keep progressive JPEG scanlines off the timeline. Images already loaded
+   before first paint have no pending frame to transition from. */
+.inbox-row > img[data-square]:not([data-ready]) { opacity: 0; }
+.inbox-row:has(> img[data-square]:not([data-ready])) { position: relative; }
+.inbox-row:has(> img[data-square]:not([data-ready]))::after {
+  content: ""; position: absolute; right: 16px;
+  background: color-mix(in srgb, var(--label) 5%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .inbox-row > img[data-square][data-ready] { transition: opacity 140ms ease-out; }
+}
 .inbox .sparse .inbox-row { padding-block: 14px; }
 .event-photo { position: relative; flex: none; }
 .event-photo .avatar {
-  height: 40px; width: 40px; font: 650 17px var(--font-sans);
+  height: 42px; width: 42px; font: 650 17px var(--font-sans);
   color: var(--plate-blue); background: color-mix(in srgb, currentColor 13%, var(--bg));
 }
 .inbox .sparse .inbox-row:not(:has(> img)) .avatar { width: 46px; height: 46px; font-size: 19px; }
@@ -65,10 +83,11 @@
 }
 
 .inbox-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.inbox-row[data-incoming] { align-items: center; font: 400 15px/20px var(--font-sans); color: var(--label); }
-.inbox-row[data-incoming] strong { display: inline; }
-.inbox-row[data-incoming] b { font-weight: 450; }
-.inbox-row[data-incoming] .event-copy { text-wrap: balance; }
+.inbox-row[data-incoming] strong { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.inbox-row[data-incoming] b { font-weight: inherit; }
+.inbox-row[data-incoming=like] b {
+  display: block; color: var(--label); font: 600 17px/21px var(--font-serif); letter-spacing: -.45px;
+}
 .inbox-row[data-unread] { background: #e6f0fd; }
 .inbox-row[data-unread] time { color: var(--plate-blue); font-weight: 620; }
 .event-photo .ph-user-plus { background: #7960a5; }
@@ -80,8 +99,5 @@
 
 /* Keep the post column fixed even during the first catalog lookup. */
 .inbox-row:is([data-incoming=rank],[data-incoming=like]):not(:has(> img))::after {
-  content: ""; flex: none; width: 48px; height: 48px;
-}
-.inbox .sparse .inbox-row:is([data-incoming=rank],[data-incoming=like]):not(:has(> img))::after {
-  width: 54px; height: 54px;
+  content: "";
 }

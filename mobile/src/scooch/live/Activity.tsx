@@ -57,12 +57,18 @@ type Notice = {
 } & ({ kind: 'follow'; ranking?: never } | { kind: 'rank' | 'like'; ranking: RankingEvent & { name: string } });
 type Demo = { incoming: Notice[]; next?: Notice; portraits: Record<string, string> };
 
+// Reuse the immutable demo during a detail push, so Back can paint immediately.
+// Receipts, local posts, and reactions are always read again. A new login gets
+// a different session object, even when the username stays the same.
+const previews = new WeakMap<Session, Demo>();
+
 // Only seeded development accounts can supply notifications. Keep identities, photos
 // and ranking payloads out of persistent storage. Opening a row never updates a server.
 async function sample(session: Session) {
   if (!import.meta.env.DEV || import.meta.env.TEST) return;
-  const demo = await api<Demo>('/dev/activity').catch(() => null);
+  const demo = previews.get(session) ?? await api<Demo>('/dev/activity').catch(() => null);
   if (!demo?.incoming?.length) return;
+  previews.set(session, demo);
   activityPortraits.set(session, demo.portraits);
   const key = 'scooch.dev.activity.' + session.username;
   const read = () => {
@@ -85,7 +91,8 @@ function noticeRow(n: Notice, owner: string) {
     notice: n, author: n.user, time: n.time, icon: n.kind === 'like' ? 'heart' : n.kind === 'follow' ? 'user-plus' : '',
     to: ranking ? feedItem(ranking) : '/friends?user=' + encodeURIComponent(n.user),
     name: n.user, photo: ranking?.restaurantId, food: true, choice: undefined, upload: undefined,
-    detail: ranking ? <>{n.kind === 'like' ? ' liked your post about ' : ' ranked '}<b>{ranking.name.replaceAll('-', '‑')}</b></> : ' started following you',
+    detail: ranking ? <>{n.kind === 'like' ? <>liked your post <span className="inbox-sr">about </span></> : 'ranked '}
+      <b>{ranking.name.replaceAll('-', '‑')}</b></> : 'started following you',
     thread: { draft: false, label: '', state: ranking ? { ...origin, ranking, rankingOwner: owner } : origin },
   };
 }
@@ -125,18 +132,30 @@ function Timeline({ rows: history, failed, portrait, demo }: Awaited<ReturnType<
   const user = session.username;
   const { names } = useHiddenRankings();
   const [now, setNow] = useState(() => new Date());
+  const [keepDates, setKeepDates] = useState(false);
+  const due = demo?.next && demo.arrival > +now ? demo.arrival : undefined;
   const list = useRef<HTMLOListElement>(null);
   const before = useRef<{ anchor: Element; y: number } | null>(null);
   useEffect(() => {
-    const tick = () => setNow(new Date());
-    const timer = setInterval(tick, 60000);
-    const arrival = demo?.next && demo.arrival > Date.now() ? setTimeout(() => {
+    let retry: number | undefined;
+    const tick = (deadline = 0) => {
+      // A touch browser can hit-test again on release. Never move the pressed
+      // row out from under the finger before its click has been dispatched.
+      if (list.current?.querySelector('.inbox-row:is(:active, [data-pressed])')) {
+        retry = window.setTimeout(() => tick(deadline), 150);
+        return;
+      }
       const anchor = list.current?.querySelector('.inbox-row');
       if (anchor) before.current = { anchor, y: anchor.getBoundingClientRect().top };
-      tick();
-    }, demo.arrival - Date.now()) : undefined;
-    return () => { clearInterval(timer); clearTimeout(arrival); };
-  }, [demo]);
+      // Browser timers may fire just before the millisecond boundary.
+      const time = Math.max(Date.now(), deadline);
+      if (due && time >= due && anchor?.closest('main')?.scrollTop) setKeepDates(true);
+      setNow(new Date(time));
+    };
+    const timer = setInterval(tick, 60000);
+    const arrival = due ? setTimeout(() => tick(due), Math.max(0, due - Date.now())) : undefined;
+    return () => { clearInterval(timer); clearTimeout(arrival); clearTimeout(retry); };
+  }, [due]);
   useLayoutEffect(() => {
     const prior = before.current;
     before.current = null;
@@ -147,18 +166,25 @@ function Timeline({ rows: history, failed, portrait, demo }: Awaited<ReturnType<
     if (page?.scrollTop) {
       page.scrollTop += prior.anchor.getBoundingClientRect().top - prior.y;
     } else if (!row.closest('[data-display~=motion]') && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      row.animate?.([
-        { marginBottom: -row.offsetHeight + 'px', clipPath: 'inset(0 0 100%)', opacity: 0 },
+      const divider = row.parentElement?.nextElementSibling?.querySelector('h2');
+      const reveal = (element: HTMLElement) => element.animate?.([
+        { marginBottom: -element.offsetHeight + 'px', clipPath: 'inset(0 0 100%)', opacity: 0 },
         { marginBottom: '0px', clipPath: 'inset(0)', opacity: 1 },
       ], { duration: 280, easing: 'cubic-bezier(.32,.72,0,1)' });
+      if (divider && prior.anchor.getBoundingClientRect().top - prior.y > row.offsetHeight) reveal(divider);
+      reveal(row);
     }
   }, [now]);
   const notices = demo?.incoming.filter(n => n.time <= +now && (!n.ranking || (names && !names.includes(n.user)))) ?? [];
   const rows = [...history, ...notices.map(n => noticeRow(n, user))].sort((a, b) => b.time - a.time);
   const unread = (n?: Notice) => n && !n.read && !demo?.opens.has(n.id);
   // Keep recent arrivals together through Back, without displacing newer local actions.
-  const boundary = rows.map(row => !!unread(row.notice)).lastIndexOf(true);
-  const fresh = boundary >= 0 && rows.slice(0, boundary + 1).every(row => row.notice?.read === false);
+  // Keep the same day boundary when someone opens the second alert first.
+  const initial = notices.some(n => n.id !== demo?.next?.id && unread(n));
+  const boundary = rows.map(({ notice: n }) => !!(unread(n) || (initial && n?.read === false))).lastIndexOf(true);
+  // Switching from dates to New/Earlier removes separators between visible
+  // rows. Keep date sections until re-entry when the reader is scrolled.
+  const fresh = (initial || !keepDates) && boundary >= 0 && rows.slice(0, boundary + 1).every(row => row.notice?.read === false);
   const groups = rows.map((row, index) => {
     const day = dayGroup(row.time, now);
     if (!fresh) return day;
@@ -180,7 +206,7 @@ function Timeline({ rows: history, failed, portrait, demo }: Awaited<ReturnType<
           return <li key={notice?.id ?? row.to}>
             {(group !== groups[index - 1]) && <h2>{group}</h2>}
             <Link className="inbox-row inbox-event" data-draft={row.thread.draft || undefined}
-              to={row.to} state={row.thread.state} data-incoming={notice?.kind}
+              to={row.to} state={demo && !notice && row.food ? { ...row.thread.state, rankingOwner: user } : row.thread.state} data-incoming={notice?.kind}
               data-unread={highlighted || undefined}
               onClick={() => { if (notice && highlighted) demo?.mark(notice.id); }}
               onPointerDown={rowPress} onPointerUp={rowPress} onPointerCancel={rowPress} onPointerLeave={rowPress}>
@@ -190,13 +216,15 @@ function Timeline({ rows: history, failed, portrait, demo }: Awaited<ReturnType<
               </span>
               <span className="event-copy">
                 {highlighted && <span className="inbox-sr">Unread </span>}
-                <strong>{row.name}</strong>
-                {row.detail}{' '}
-                <time dateTime={date.toISOString()} aria-label={date.toLocaleString('en-US')}>{stamp(date, group === 'Earlier' && day !== 'Today' ? group : day, now)}</time>
+                <span className="event-byline">
+                  <strong>{row.name}</strong>
+                  <time dateTime={date.toISOString()} aria-label={date.toLocaleString('en-US')}>{stamp(date, group === 'Earlier' && day !== 'Today' ? group : day, now)}</time>
+                </span>
+                <span className="event-description">{row.detail}</span>
                 {row.thread.label && (!row.food || row.thread.draft) && <span className="thread-action">{row.thread.label}</span>}
               </span>
               {row.upload ? <PostPhoto photo={row.upload} alt="" /> :
-                <Photo id={row.choice?.venue ?? row.photo} food={row.food} link={false}
+                <Photo square id={row.choice?.venue ?? row.photo} food={row.food} link={false}
                   dish={row.choice ? row.choice.dish : row.food && row.photo ? getSelectedDish(session, row.photo) : undefined} />}
             </Link>
           </li>;

@@ -164,6 +164,7 @@ export function useNavigationMotion(primary: boolean, section: string) {
       else window.setTimeout(() => { if (!backdrop.getAnimations().length) backdrop.remove(); }, 900);
     }
     const restore = back?.path === url && (pop || (section === 'groups' && primary));
+    let cancelReturn: (() => void) | undefined;
     if (motion && changed && page?.animate && section !== 'rank') {
       if (exit) {
         exit.querySelectorAll('dialog').forEach(el => el.remove());
@@ -171,8 +172,20 @@ export function useNavigationMotion(primary: boolean, section: string) {
         exit.setAttribute('aria-hidden', 'true');
         exit.classList.add('nav-incoming');
         page.after(exit);
-        exit.animate({ translate: ['0 0', '100% 0'] }, slide).onfinish = () => exit.remove();
-        page.animate({ translate: ['-28% 0', '0 0'] }, slide);
+        // Keep the outgoing detail visible until the timeline is painted.
+        // Bound the hold on a slow connection so progress stays visible.
+        const watcher = new MutationObserver(() => {
+          if (!page.querySelector(':scope > [role=status]')) leave();
+        });
+        const limit = window.setTimeout(leave, 140);
+        cancelReturn = () => { watcher.disconnect(); clearTimeout(limit); };
+        function leave() {
+          cancelReturn?.();
+          exit!.animate({ translate: ['0 0', '100% 0'] }, slide).onfinish = () => exit!.remove();
+          page!.animate({ translate: ['-28% 0', '0 0'] }, slide);
+        }
+        if (page.querySelector(':scope > [role=status]')) watcher.observe(page, { childList: true });
+        else leave();
       } else if (restore || (!backdrop && from?.photo)) page.animate({ opacity: [0, 1] }, { duration: 200 });
       else if (section === 'post') page.animate({ translate: ['0 100%', '0 0'] }, slide);
       else if (!primary && !backdrop) page.animate({ translate: [pop ? '-28% 0' : '100% 0', '0 0'] }, slide);
@@ -259,6 +272,7 @@ export function useNavigationMotion(primary: boolean, section: string) {
     return () => {
       stop?.();
       page?.classList.remove('nav-incoming');
+      cancelReturn?.();
       exit?.remove();
       if (backdrop) backdrop.remove();
       const moving = layer.querySelector<HTMLImageElement>('.nav-photo');

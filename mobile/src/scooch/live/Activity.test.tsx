@@ -208,7 +208,7 @@ it('opens the right simulated post, clears only that tint on Back and preserves 
   vi.spyOn(client, 'api').mockImplementation(async path => path === '/dev/activity'
     ? { incoming: [like, follow], portraits: { alex: portrait } } : null);
   const user = open();
-  const row = await screen.findByRole('link', { name: /alex liked your post about Maki/ });
+  const row = await screen.findByRole('link', { name: /alex.*liked your post.*Maki/ });
   expect(row.querySelector('.avatar img')).toHaveAttribute('src', portrait);
   expect(row).toHaveAttribute('href', feedItem(like.ranking));
   expect(row).toHaveAttribute('data-unread');
@@ -219,12 +219,13 @@ it('opens the right simulated post, clears only that tint on Back and preserves 
   expect(api.getSimilarity).not.toHaveBeenCalled();
   expect(screen.queryByText('Plan with @sam')).toBeNull();
   await user.click(await screen.findByRole('link', { name: 'Back to activity' }));
-  const returned = await screen.findByRole('link', { name: /alex liked/ });
+  const returned = await screen.findByRole('link', { name: /alex.*liked/ });
   expect(returned).not.toHaveAttribute('data-unread');
-  const pending = screen.getByRole('link', { name: /jin started/ });
+  const pending = screen.getByRole('link', { name: /jin.*started/ });
   expect(pending).toHaveAttribute('data-unread');
   expect(pending).toHaveAttribute('href', '/friends?user=jin');
   expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ arrival, opened: ['like'] });
+  expect(vi.mocked(client.api).mock.calls.filter(([path]) => path === '/dev/activity')).toHaveLength(1);
 });
 
 it('never requests simulated incoming activity outside development', async () => {
@@ -237,7 +238,7 @@ it('never requests simulated incoming activity outside development', async () =>
   expect(localStorage.getItem('scooch.dev.activity.sam')).toBeNull();
 });
 
-it('reveals the scheduled incoming post while Activity stays open', async () => {
+it('keeps the pressed target in place until release, then shows the scheduled post', async () => {
   vi.stubEnv('TEST', undefined);
   const time = Date.now();
   localStorage.setItem('scooch.dev.activity.sam', JSON.stringify({ arrival: time + 500, opened: [] }));
@@ -246,8 +247,44 @@ it('reveals the scheduled incoming post while Activity stays open', async () => 
   vi.spyOn(client, 'api').mockImplementation(async path =>
     path === '/dev/activity' ? { incoming, portraits: {}, next } : null);
   open();
-  await screen.findByText('jin');
+  const target = (await screen.findByText('jin')).closest('a')!;
+  target.setAttribute('data-pressed', '');
+  await act(() => new Promise<void>(resolve => setTimeout(resolve, 600)));
   expect(screen.queryByText('Maki')).toBeNull();
+  target.removeAttribute('data-pressed');
   await screen.findByText('Maki', {}, { timeout: 1700 });
-  expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('alex liked your post');
+  expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(/alex.*liked your post/);
+});
+
+it('keeps the original New pair together when the second item opens first', async () => {
+  vi.stubEnv('TEST', undefined);
+  const time = Date.now() - 60000;
+  const incoming = ['alex', 'jin', 'lee'].map((user, index) =>
+    ({ id: user, user, time: time - index, read: index === 2, kind: 'follow' }));
+  localStorage.setItem('scooch.dev.activity.sam', JSON.stringify({ opened: ['jin'] }));
+  vi.spyOn(client, 'api').mockResolvedValue({ incoming, portraits: {} });
+  open();
+  const opened = (await screen.findByText('jin')).closest('li')!;
+  expect(opened.querySelector('[data-unread]')).toBeNull();
+  expect(opened.querySelector('h2')).toBeNull();
+  expect(opened.nextElementSibling?.querySelector('h2')).toHaveTextContent('Earlier');
+});
+
+it('preserves date dividers as an unread notification arrives above a scrolled personal history', async () => {
+  vi.stubEnv('TEST', undefined);
+  const now = new Date();
+  const time = +new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  updateReaction('sam', event, 'Bistro', { saved: true });
+  const incoming = [{ id: 'seen', user: 'jin', kind: 'follow', time, read: true }];
+  const next = { id: 'like', user: 'lee', kind: 'like', read: false, ranking: { ...event, user: 'sam', name: 'Maki' } };
+  vi.spyOn(client, 'api').mockImplementation(async path =>
+    path === '/dev/activity' ? { incoming, portraits: {}, next } : null);
+  localStorage.setItem('scooch.dev.activity.sam', JSON.stringify({ arrival: Date.now() + 500, opened: [] }));
+  open();
+  const divider = await screen.findByText('Yesterday');
+  divider.closest('main')!.scrollTop = 110;
+  const notice = await screen.findByText('Maki', {}, { timeout: 1700 });
+  expect(notice.closest('a')).toHaveAttribute('data-unread');
+  expect(screen.getByText('Yesterday')).toBe(divider);
+  expect(screen.queryByRole('heading', { name: 'Earlier' })).toBeNull();
 });
