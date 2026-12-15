@@ -44,7 +44,11 @@ it('reopens bookmarks independently of the feed and private restaurant records',
   expect(await screen.findByRole('link', { name: /@alex/ })).toHaveAttribute('href', '/friends?user=alex');
   expect(screen.getByRole('link', { name: 'Cafe' })).toHaveAttribute('href', '/search?q=Cafe');
   await user.click(screen.getByLabelText('Save post for Cafe'));
-  await user.click(screen.getByRole('link', { name: 'Saved' }));
+  expect(screen.queryByRole('link', { name: 'Saved' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Comments' })).toBeNull();
+  await user.click(screen.getByRole('link', { name: /Saved on this device.*View/ }));
+  expect(screen.getByRole('heading', { name: 'Saved posts' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Back to Feed' })).toBeVisible();
   expect(await screen.findByText('Cafe')).toBeVisible();
   expect(api.getFeed).toHaveBeenCalledOnce();
   await user.click(screen.getByLabelText('Remove saved post for Cafe'));
@@ -191,6 +195,18 @@ it('recovers from a malformed feed with retry without revealing internal errors'
   await user.click(screen.getByText('Retry'));
   expect(await screen.findByText('Cafe')).toBeVisible();
   expect(api.getFeed).toHaveBeenCalledTimes(2);
+});
+
+it('finds a local comment draft without showing the draft text in the results', async () => {
+  for (const name of ['Cafe', 'Bistro', 'Deli']) {
+    updateReaction('sam', { ...ranking, restaurantId: name }, name, { draft: { text: name + ' tomorrow' } });
+  }
+  const user = open('/feed?comments=1');
+  await user.type(screen.getByRole('searchbox'), 'cafe tomorrow');
+  expect(screen.queryByText('Bistro')).toBeNull();
+  expect(screen.queryByText('Cafe tomorrow')).toBeNull();
+  await user.click(await screen.findByText('Continue draft'));
+  expect(screen.getByLabelText('Add a comment')).toHaveValue('Cafe tomorrow');
 });
 
 it('recovers an interrupted reply from the comments archive, then undoes removal', async () => {

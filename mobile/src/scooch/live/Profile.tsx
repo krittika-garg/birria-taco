@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { getFollowers, getFollowing, getNoteCount, getTasteProfile } from '../../api/endpoints';
 import { useAuth } from '../../auth/useAuth';
 import { MeBadges } from '../../components/MeBadges';
+import { readReactions, useReactionReset } from './feedStore';
 import { Heading } from './AccountHeading';
 import { Load } from './Load';
 import { library } from './Places';
@@ -14,7 +15,7 @@ import { Photo } from './Photo';
 
 function Row({ to, icon, children }: { to: string; icon: string; children: ReactNode }) {
   const { pathname } = useLocation();
-  return <Link className="cr-row-item" state={{ from: pathname, tab: 'me', returnBack: to === '/post' || to === '/privacy' }} to={to}>
+  return <Link className="cr-row-item" state={{ from: pathname, tab: 'me', returnBack: to.startsWith('/feed?') || to === '/post' || to === '/privacy' }} to={to}>
     <i className={'ph ph-' + icon} aria-hidden="true" />{children}
     <i className="ph ph-caret-right" aria-hidden="true" />
   </Link>;
@@ -23,6 +24,8 @@ function Row({ to, icon, children }: { to: string; icon: string; children: React
 export function Profile() {
   const name = useAuth().session!.username;
   const [details, update] = useState(() => readDetails(name));
+  const [bookmarks, setBookmarks] = useState(() => readReactions(name).filter(r => r.saved).length);
+  useReactionReset(name, () => setBookmarks(0));
   const [savedCount, setSavedCount] = useState<number>();
   return <main className="screen account-page">
     <header className="screen-head sc__top">
@@ -64,7 +67,8 @@ export function Profile() {
     }}</Load>
     <div className="cr-list">
       <Row to="/post" icon="pencil-simple">Log a visit</Row>
-      <Row to="/want" icon="bookmark-simple">Want to try <span className="muted account-count">{savedCount}</span></Row>
+      <Row to="/feed?saved=1" icon="bookmark-simple">Saved posts <span className="muted account-count">{bookmarks}</span></Row>
+      <Row to="/want" icon="map-pin">Want to try <span className="muted account-count">{savedCount}</span></Row>
       <Row to="/me/taste" icon="fork-knife">Your taste</Row>
       <Row to="/wrapped" icon="calendar-blank">Your year</Row>
     </div>

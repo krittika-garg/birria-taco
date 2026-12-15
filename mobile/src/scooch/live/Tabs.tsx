@@ -1,3 +1,4 @@
+import { feedArchive } from './routes';
 import { TasteDraft } from '../../components/TasteEditor';
 import { TabBar } from '../TabBar';
 import { useLayoutEffect, useState } from 'react';
@@ -29,10 +30,11 @@ export function Tabs() {
   const picks = section === 'search' && params.has('picks');
   const discover = section === 'groups' && pathname.endsWith('/discover');
   const detail = section === 'groups' && !!pathname.split('/')[2];
-  const index = origin >= 0 && (picks || detail || ['album', 'friends', 'privacy', 'venue', 'saved', 'nearby'].includes(section))
-    ? origin : tabs.findIndex(([path]) => path === (parents[section] ?? section));
   const thread = section === 'feed' && (params.has('item') || params.has('post'));
-  const primary = !thread && !picks && (section === 'want' || pathname.toLowerCase() === '/' + tabs[index][0]);
+  const archive = section === 'feed' && feedArchive(params);
+  const index = archive === 'Saved posts' ? tabs.findIndex(([path]) => path === 'me') : origin >= 0 && (picks || detail || ['album', 'friends', 'privacy', 'venue', 'saved', 'nearby'].includes(section))
+    ? origin : tabs.findIndex(([path]) => path === (parents[section] ?? section));
+  const primary = !thread && !archive && !picks && (section === 'want' || pathname.toLowerCase() === '/' + tabs[index][0]);
   const map = params.has('map');
   params.delete('map');
   const current = pathname + (params.size ? '?' + params : '');
@@ -42,6 +44,7 @@ export function Tabs() {
     post: 'Log a visit', rank: 'Rank a visit', wrapped: 'Your year', join: 'Meal invitation',
     venue: 'Restaurant', saved: 'Restaurant', nearby: 'Nearby notes',
   };
+  if (archive) pages.feed = archive;
   if (picks) pages.search = params.has('manage') ? 'Manage Picks' : 'Picks';
   const title = discover ? 'Browse places' : thread ? 'Post' : detail ? 'Meal' : pages[section] ?? tabs[index][1];
   useLayoutEffect(() => {

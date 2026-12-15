@@ -1,3 +1,4 @@
+import { feedArchive } from './routes';
 import type { Session } from '../../api/client';
 import { useAuth } from '../../auth/useAuth';
 import { FoodStream, FoodTitle, getSelectedDish, useFeedVenue } from './FoodStream';
@@ -42,6 +43,7 @@ function Ranking({ event, record, update, archive, options, refresh }: {
   const { restaurantId, user, bucket, rankedAt } = event;
   const session = useAuth().session!;
   const { search } = useLocation();
+  const inSaved = feedArchive(new URLSearchParams(search)) === 'Saved posts';
   const key = eventKey(event);
   const [open, setOpen] = useState<boolean | undefined>(() => comparisons.get(session)?.has(key) || undefined);
   const [error, setError] = useState(false);
@@ -89,7 +91,7 @@ function Ranking({ event, record, update, archive, options, refresh }: {
       const taste = <button className="activity-match" aria-expanded={!!open} onClick={toggle}>
         Taste match <i aria-hidden="true" className="ph ph-caret-down" />
       </button>;
-      return <ActivityPost food={!archive && <FoodTitle taste={taste} onDish={selectDish} id={restaurantId} author={user} name={name} venue={branch} from={'/feed' + search} />} options={options} from={'/feed' + search} author={'@' + user} authorTo={'/friends?user=' + encodeURIComponent(user)}
+      return <ActivityPost origin={inSaved ? 'me' : 'feed'} food={!archive && <FoodTitle taste={taste} onDish={selectDish} id={restaurantId} author={user} name={name} venue={branch} from={'/feed' + search} />} options={options} from={'/feed' + search} author={'@' + user} authorTo={'/friends?user=' + encodeURIComponent(user)}
         place={name} to={'/search?q=' + encodeURIComponent(name)} date={rankedAt} detail={reactions[bucket]}
         media={<Photo id={restaurantId} food dish={dish} link={false} />}>
         <div className="post-tools post-responses">
@@ -110,7 +112,7 @@ function Ranking({ event, record, update, archive, options, refresh }: {
           </button>
         </div>
         {error && <p role="alert">Couldn’t save. Check browser storage.</p>}
-        {notice && <Link className="post-receipt" to={'/feed?' + notice + '=1'}>
+        {notice && !inSaved && <Link className="post-receipt" state={{ from: '/feed' + search, returnBack: true }} to={'/feed?' + notice + '=1'}>
           <span role="status">{notice === 'saved' ? 'Saved' : 'Liked'} on this device</span> View
         </Link>}
         {archive && <div className="post-tools">
@@ -135,7 +137,7 @@ function Ranking({ event, record, update, archive, options, refresh }: {
   </div>;
 }
 
-const filters = ['home', 'following', 'saved', 'liked', 'comments'] as const;
+const filters = ['following', 'saved', 'liked', 'comments', 'home'] as const;
 type Filter = typeof filters[number];
 
 export function Feed() {
@@ -163,15 +165,19 @@ function AccountFeed({ owner }: { owner: string }) {
   });
   const query = !item && draft.view === filter ? draft.text : '';
   function setQuery(text: string) { setDraft({ view: filter, text }); }
-  const archive = (filter !== 'home' && filter !== 'following') || !!item;
+  const page = feedArchive(params);
+  const archive = !!page || !!item;
   const rows = records.filter(r => item ? eventKey(r) === item :
     filter === 'comments' ? r.comments.length || r.draft : filter === 'saved' ? r.saved : r.liked);
   if (item && !rows.length && !reset && state?.rankingOwner === owner && state.ranking &&
       eventKey(state.ranking) === item && !names?.includes(state.ranking.user)) {
     rows.push({ ...state.ranking, liked: false, saved: false, comments: [], updatedAt: 0 });
   }
-  const matches = rows.filter(r => !query || [r.name, '@' + r.user, ...r.comments.map(m => typeof m === 'string' ? m : m.text)].some(text =>
-    text.toLowerCase().includes(query.trim().toLowerCase())));
+  const term = query.trim().toLowerCase();
+  const matches = rows.filter(r => !term || [
+    r.name, '@' + r.user, r.draft?.text, r.draft?.edit?.text,
+    ...r.comments.map(m => typeof m === 'string' ? m : m.text),
+  ].some(text => text?.toLowerCase().includes(term)));
 
   function card(event: RankingEvent) {
     const key = eventKey(event);
@@ -189,11 +195,13 @@ function AccountFeed({ owner }: { owner: string }) {
   }
 
   function tab(key: Filter, text: string) {
-    return <Link to={key === 'home' ? '/feed' : '/feed?' + key + '=1'} onClick={() => setQuery('')}
+    const switching = key === 'saved' || key === 'liked';
+    return <Link replace={switching} data-return={switching ? '' : undefined} state={switching ? state : undefined} to={key === 'home' ? '/feed' : '/feed?' + key + '=1'} onClick={() => setQuery('')}
       aria-current={key === filter && !item && !post ? 'page' : undefined}>{text}</Link>;
   }
   return <main className="sc__scroll activity-feed" key={reset + params.toString()}>
-    {item || post ? <Heading title="Post" /> : <>
+    {item || post ? <Heading title="Post" /> : page ?
+      <Heading title={page} fallback={filter === 'comments' ? '/activity' : '/me'} /> : <>
       <FeedHeader>
         <Link to="/activity" state={friendsOrigin} aria-label="Activity"><i className="ph ph-bell cr-ico" /></Link>
         <Link to="/post" state={{ returnBack: true }} aria-label="Log a visit"><i className="ph ph-pencil-simple cr-ico" /></Link>
@@ -202,9 +210,6 @@ function AccountFeed({ owner }: { owner: string }) {
       <nav className="feed-sections" aria-label="Feed views">
       {tab('home', 'For you')}
       {tab('following', 'Following')}
-      <Link to="/feed?saved=1" aria-current={!item && !post && (filter === 'saved' || filter === 'liked') ? 'page' : undefined}
-        onClick={() => setQuery('')}>Saved</Link>
-      {tab('comments', 'Comments')}
       <Link to="/friends" state={friendsOrigin} aria-label="Find friends"><i className="ph ph-user-plus cr-ico" /></Link>
     </nav>
     </>}

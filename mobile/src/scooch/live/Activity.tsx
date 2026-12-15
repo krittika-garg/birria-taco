@@ -121,6 +121,10 @@ export function Activity() {
   useReactionReset(user, () => refresh(r => r + 1));
   return <main className="screen inbox">
     <Heading title="Activity" />
+    <Link to="/feed?comments=1" state={origin} className="cr-row-item">
+      <i className="ph ph-chat-circle" aria-hidden="true" />Comments
+      <i className="ph ph-caret-right" aria-hidden="true" />
+    </Link>
     {idea && <Link to="/tonight" state={origin} className="inbox-row">
       <i className="ph ph-moon" /><span><strong>{idea.name}</strong><small>Tonight · Only on this device</small></span>
       <i className="ph ph-caret-right" />

@@ -1,5 +1,6 @@
 """After npm run build in mobile, run python -m dev.e2e from the root."""
 import json
+import re
 from pathlib import Path
 from threading import Thread
 from unittest.mock import patch
@@ -20,6 +21,9 @@ def journey(page, base, password):
     page.get_by_label('Password', exact=True).fill(password)
     tap('Log in')
     page.wait_for_url(base + '/feed')
+    dock = page.get_by_role('navigation', name='Main')
+    expect(page.get_by_role('link', name='Comments', exact=True)).to_have_count(0)
+    expect(page.get_by_role('link', name='Saved', exact=True)).to_have_count(0)
     page.get_by_role('link', name='Following', exact=True).click()
     # Opening an archived feed item from Activity keeps its identity and Back destination.
     expect(page).to_have_url(base + '/feed?following=1')
@@ -27,22 +31,28 @@ def journey(page, base, password):
     place = bookmark.get_attribute('aria-label').removeprefix('Save post for ')
     for _ in range(3):
         bookmark.click()
-    page.get_by_role('link', name='Saved', exact=True).click()
+    dock.get_by_role('link', name='You').click()
+    page.get_by_role('link', name=re.compile('^Saved posts')).click()
+    expect(dock.get_by_role('link', name='You')).to_have_attribute('aria-current', 'page')
     expect(page.get_by_role('article')).to_have_count(3)
     page.reload()
     query = page.get_by_label('Search saved activity')
     query.fill(place)
     expect(page.get_by_role('article')).to_have_count(1)
     expect(page.get_by_role('article')).to_contain_text(place)
+    page.get_by_role('article').get_by_role('link', name=re.compile('^@')).click()
+    page.get_by_label('Back', exact=True).first.click()
+    expect(query).to_have_value(place)
+    expect(page.get_by_role('article')).to_have_count(1)
+    page.get_by_role('link', name='Back to You').click()
+    expect(page).to_have_url(base + '/me')
+    dock.get_by_role('link', name='Feed').click()
     page.get_by_role('link', name='Activity', exact=True).click()
     page.get_by_role('link', name=place).first.click()
     expect(page.get_by_role('article')).to_contain_text(place)
     page.get_by_role('link', name='Back to activity').click()
     expect(page).to_have_url(base + '/activity')
-    page.get_by_role('link', name='Back to Saved').click()
-    expect(page).to_have_url(base + '/feed?saved=1')
-    expect(query).to_have_value(place)
-    expect(page.get_by_role('article')).to_have_count(1)
+    dock.get_by_role('link', name='Feed').click()
     page.get_by_role('link', name='Following', exact=True).click()
     page.get_by_role('link', name='Find friends').first.click()
     tap('Followers')

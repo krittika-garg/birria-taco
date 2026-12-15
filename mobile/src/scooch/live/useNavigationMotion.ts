@@ -1,3 +1,4 @@
+import { feedArchive } from './routes';
 import { useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
 import { useHref, useLocation, useNavigationType } from 'react-router-dom';
 
@@ -63,6 +64,7 @@ function destination({ pathname, search }: { pathname: string; search: string })
     const params = new URLSearchParams(search);
     if (params.has('picks')) return pathname + (params.has('manage') ? '?picks=1&manage=1' : '?picks=1');
   }
+  if (/\/feed$/i.test(pathname) && feedArchive(new URLSearchParams(search)) === 'Saved posts') return pathname + '?saved=1';
   return /\/feed$/i.test(pathname) || (/\/friends$/i.test(pathname) && new URLSearchParams(search).has('user'))
     ? pathname + search : pathname;
 }
@@ -92,6 +94,7 @@ export function useNavigationMotion(primary: boolean, section: string) {
     const scroll = link.closest('.screen,.sc__scroll');
     if (!scroll) return;
     if (destination(link) !== url && (/\/(tonight|post|saved|venue|groups|activity|album|friends|settings|privacy|nearby)(\/|$)/i.test(link.pathname) ||
+        (/\/feed$/i.test(link.pathname) && feedArchive(new URLSearchParams(link.search)) && primary) ||
         new URLSearchParams(link.search).has('picks') || (section === 'activity' && link.search))) {
       paint.current = scroll.cloneNode(true) as HTMLElement;
     }

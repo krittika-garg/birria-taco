@@ -163,7 +163,9 @@ def visit_post(page):
     page.get_by_role('dialog').get_by_label('Close').click()
     page.get_by_label('More options').click()
     page.get_by_label('Edit post').click()
-    page.get_by_role('switch', name='Keep private').check()
+    privacy = page.get_by_role('switch', name='Keep private')
+    privacy.click()
+    expect(privacy).to_be_checked()
     tap('Save changes')
     page.wait_for_url('**/feed')
     page.goto(recap)
@@ -252,8 +254,14 @@ def journey(page, origin):
         layout([f'[data-screen="{board}"]'])
         page.evaluate('Promise.all([...document.images].map(i => i.decode()))')
         page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
-        png = page.screenshot(animations='disabled')
-        return Image.open(BytesIO(png)).convert('RGB')
+        # Let the glass compositor settle before comparing the two routes.
+        previous = None
+        for _ in range(8):
+            png = page.screenshot(animations='disabled')
+            if png == previous:
+                return Image.open(BytesIO(png)).convert('RGB')
+            previous = png
+        raise AssertionError(f'{board} did not settle')
 
     for route, board in [('LogCompare', 'LogCompare'),
                          ('MealInvite', 'MealInvite')]:
@@ -307,7 +315,7 @@ def journey(page, origin):
     expect(page.get_by_text('Sunday dumplings')).to_have_count(0)
     page.goto(origin + '/scooch/live/following')
     page.wait_for_url('**/live/feed')
-    expect(page.get_by_role('link', name='Find friends')).to_be_visible()
+    expect(page.get_by_label('Feed views').get_by_role('link', name='Find friends')).to_be_visible()
     expect(page.get_by_text('Friday birria')).to_have_count(0)
     expect(page.get_by_text('Maya', exact=True)).to_have_count(0)
     assert not writes, writes
@@ -516,7 +524,8 @@ def journey(page, origin):
     tap('Show')
     page.get_by_label('Back', exact=True).click()
     expect(page.get_by_text('Mango Bar')).to_be_visible()
-    tap('Saved')
+    tap('You')
+    page.get_by_role('link', name='Saved posts').click()
     expect(page.get_by_label('Remove saved post for Mango Bar')).to_be_visible()
     tap('You')
     tap('Settings')
@@ -524,8 +533,10 @@ def journey(page, origin):
     tap('Clear ranking activity')
     tap('Clear activity')
     expect(page.get_by_text('Ranking activity cleared.')).to_be_visible()
-    tap('Feed')
+    tap('You')
+    page.get_by_role('link', name='Saved posts').click()
     expect(page.get_by_text('No saved posts yet')).to_be_visible()
+    tap('Feed')
     tap('Following')
     comments.click()
     expect(page.get_by_label('Add a comment')).to_have_value('')

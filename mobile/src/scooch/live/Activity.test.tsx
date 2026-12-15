@@ -91,14 +91,30 @@ it('keeps an archived post address when following an old Feed link', async () =>
   expect(api.getFeed).not.toHaveBeenCalled();
 });
 
-it.each(['Saved', 'Comments'])('names and returns to the exact %s archive', async label => {
-  const path = '/feed?' + label.toLowerCase() + '=1';
-  const user = open(path);
-  await user.click(screen.getByRole('link', { name: 'Activity' }));
-  const back = screen.getByRole('link', { name: 'Back to ' + label });
-  expect(back).toHaveAttribute('href', path);
-  await user.click(back);
-  expect(screen.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page');
+it('opens local Comments from Activity and restores its link on Back', async () => {
+  const user = open();
+  await user.click(screen.getByRole('link', { name: 'Comments' }));
+  expect(await screen.findByRole('heading', { name: 'Comments' })).toBeVisible();
+  expect(screen.queryByRole('navigation', { name: 'Feed views' })).toBeNull();
+  await user.click(screen.getByRole('link', { name: 'Back to activity' }));
+  await waitFor(() => expect(screen.getByRole('link', { name: 'Comments' })).toHaveFocus());
+});
+
+it('counts bookmarks on You and returns directly from Likes', async () => {
+  updateReaction('sam', event, 'Cafe', { saved: true });
+  updateReaction('sam', { ...event, restaurantId: 'r2' }, 'Nami', { liked: true });
+  vi.mocked(api.getFollowing).mockResolvedValue([]);
+  vi.mocked(api.getFollowers).mockResolvedValue([]);
+  vi.mocked(api.listRestaurants).mockResolvedValue([]);
+  vi.mocked(api.getRankings).mockResolvedValue([]);
+  const user = open('/me');
+  await user.click(screen.getByRole('link', { name: 'Saved posts 1' }));
+  await screen.findByText('Cafe');
+  await user.click(screen.getByRole('link', { name: 'Likes' }));
+  await screen.findByText('Nami');
+  expect(screen.getByRole('link', { name: 'You' })).toHaveAttribute('aria-current', 'page');
+  await user.click(screen.getByRole('link', { name: 'Back to You' }));
+  await waitFor(() => expect(screen.getByRole('link', { name: 'Saved posts 1' })).toHaveFocus());
 });
 
 it('shows saved plans during a group outage and avoids a second ballot for a fixed table', async () => {
