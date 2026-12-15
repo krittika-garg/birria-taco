@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setSession } from '../api/client';
 import * as endpoints from '../api/endpoints';
@@ -33,6 +33,22 @@ const renderGroups = () =>
   render(<AuthProvider><MemoryRouter><Groups /></MemoryRouter></AuthProvider>);
 
 describe('Groups', () => {
+  it('opens the new live meal in one tap without creating anything on mount', async () => {
+    mocked.listGroups.mockResolvedValue([]);
+    mocked.createGroup.mockResolvedValue(mine);
+    render(<AuthProvider><MemoryRouter initialEntries={['/groups']}>
+      <Routes>
+        <Route path="/groups" element={<Groups live />} />
+        <Route path="/groups/g1" element={<p>New planning room</p>} />
+      </Routes>
+    </MemoryRouter></AuthProvider>);
+    const plan = await screen.findByRole('button', { name: 'Plan a meal' });
+    expect(mocked.createGroup).not.toHaveBeenCalled();
+    await userEvent.click(plan);
+    expect(await screen.findByText('New planning room')).toBeVisible();
+    expect(mocked.createGroup).toHaveBeenCalledTimes(1);
+  });
+
   it('lists active groups with host, members and time left', async () => {
     mocked.listGroups.mockResolvedValue([mine, theirs]);
     renderGroups();

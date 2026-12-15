@@ -1,3 +1,4 @@
+import { PreviewFeed } from '../PreviewFeed';
 import { TabBar } from '../TabBar';
 import { Slot } from '../Slot';
 import type { CSSProperties } from 'react';
@@ -916,32 +917,10 @@ export default {
     </div>
   </div>),
 
-  Comments: (<div className="sc qp-comments" data-theme="light">
-    <i className="pcz pcz--social pcz-b--Main" hidden />
-    {PartScScrollForYouFollowing}
+  Comments: (<div className="sc" data-theme="light">
+    <PreviewFeed comments />
     <div className="sc__fade" />
-    {shared.PartScBottomFridayBirriaVote3}
-    <div className="sc__dim qp-dim" />
-    <div className="sc__sheet qp-csheet" role="dialog" aria-label="Comments"><div className="cr-sheet">
-        <span className="cr-sheet__grabber" />
-        <div className="qp-csheet__title">Comments</div>
-        <div className="qp-csheet__list">
-          {PartCrRowQpRenOk}
-          {PartCrRowQpMayaYes}
-          {PartCrRowQpKrittikaThe}
-          {PartCrRowQpSihanAdding}
-          {PartCrRowQpJonahGo}
-          <p className="qp-end">That's every comment</p>
-        </div>
-        <div className="qp-csheet__composer">
-          <div className="qp-csheet__quick" aria-label="Quick replies"><button>mmm</button><button>need this</button><button>when are we going</button><button>saving it</button></div>
-          <div className="cr-composer__field qp-field">
-            <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-dani.jpg" alt="" /></span>
-            <span className="cr-grow">Add a comment for Maya</span>
-            <span className="cr-composer__send" aria-hidden="true" style={{background: "var(--fill)",color: "var(--label-3)"} as CSSProperties}><i className="ph-bold ph-arrow-up cr-ico--sm" aria-hidden="true" /></span>
-          </div>
-        </div>
-      </div></div>
+    {PartScBottomFeedMealsListsYouSearch2}
   </div>),
 
   FeedEmpty: (<div className="sc" data-theme="light">
@@ -1018,20 +997,9 @@ export default {
   </div>),
 
   FeedFollowing: (<div className="sc" data-theme="light">
-    <i className="pcz pcz--social pcz-b--FeedFollowing" hidden />
-    <div className="sc__scroll" style={{gap: "14px"} as CSSProperties}>
-      {shared.PartScTop2}
-      <nav className="feed-tabs" role="tablist" aria-label="Feed" style={{marginTop: "-6px"} as CSSProperties}>
-        <a href="/scooch/Main" data-go="Main" role="tab" aria-selected="false">For you</a>
-        <a href="/scooch/FeedFollowing" data-go="FeedFollowing" role="tab" aria-selected="true" aria-current="page">Following</a>
-      </nav>
-      <Slot name="following">{shared.PartPostRamenNight}
-      {shared.PartCrCardMatthewIs}
-      {shared.PartPostSihanMade}
-      {PartQpFeedendYouRe}</Slot>
-    </div>
+    <PreviewFeed following />
     <div className="sc__fade" />
-    {shared.PartScBottomFridayBirriaVote3}
+    {PartScBottomFeedMealsListsYouSearch2}
   </div>),
 
   FeedGestures: (<div className="sc" data-theme="light">
@@ -1271,20 +1239,9 @@ export default {
   </div>),
 
   Main: (<div className="sc" data-theme="light">
-    <i className="pcz pcz--social pcz-b--Main" hidden />
-    <div className="sc__scroll" style={{gap: "12px"} as CSSProperties}>
-      {shared.PartScTop}
-      <nav className="feed-tabs" role="tablist" aria-label="Feed" style={{marginTop: "-6px"} as CSSProperties}>
-        <a href="/scooch/Main" data-go="Main" role="tab" aria-selected="true" aria-current="page">For you</a>
-        <a href="/scooch/FeedFollowing" data-go="FeedFollowing" role="tab" aria-selected="false">Following</a>
-      </nav>
-      {shared.PartTonightOutEating}
-      {PartPostMayaRanked2}
-      {shared.PartPostJonahRanked}
-      {PartQpFeedendYouRe}
-    </div>
+    <PreviewFeed />
     <div className="sc__fade" />
-    {shared.PartScBottomFridayBirriaVote3}
+    {PartScBottomFeedMealsListsYouSearch2}
   </div>),
 
   MainSaved: (<div className="sc" data-theme="light">

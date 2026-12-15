@@ -1,0 +1,42 @@
+.sc .activity-feed { gap: 16px; overflow-wrap: anywhere; }
+.activity-head > a, .activity-plan, .activity-bar > a, .activity-actions :is(a, button), .activity-match, .activity-comments button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px;
+}
+.activity-head { flex-wrap: wrap; }
+.activity-head [role=alert] { width: 100%; }
+.activity-head .activity-plan { padding-inline: 14px; font-size: 15px; font-weight: 600; color: var(--bg) !important; background: var(--label); border-radius: 22px; }
+.activity-bar { display: flex; align-items: center; gap: 20px; border-bottom: 1px solid var(--separator); }
+.activity-bar h1 { flex: 1; margin: 0; }
+.activity-bar > a { font-weight: 600; color: var(--label-2); }
+.activity-bar > a:not([aria-current]) { color: var(--label-2) !important; }
+.activity-bar > a[aria-current] { color: var(--label); box-shadow: 0 2px var(--label); }
+.activity-entry { min-height: 100px; }
+.activity-post .post__head { margin-bottom: 12px; }
+.activity-post time { flex: none; }
+.activity-photo img { width: 100%; display: block; border-radius: 18px; aspect-ratio: 4 / 3; object-fit: cover; }
+.activity-actions { display: flex; align-items: center; gap: 2px; margin: 0 -8px; font-size: 14px; }
+.activity-actions > button:first-child { padding-inline: 8px; }
+.activity-actions [aria-pressed=true], .activity-actions .ph-fill { color: var(--plate-blue); }
+.activity-post p { margin: 0 0 6px; color: var(--label); }
+.activity-entry + .activity-entry { border-top: 1px solid var(--separator); padding-top: 16px; }
+.activity-match { font-size: 15px; font-weight: 600; }
+.activity-match[aria-expanded=true] i { transform: rotate(180deg); }
+.activity-detail, .activity-empty { display: flex; flex-direction: column; gap: 6px; }
+.activity-empty { flex: 1; align-items: center; justify-content: center; text-align: center; }
+.activity-empty :is(h1,p) { margin: 0; }
+.activity-empty > :is(a,.pc-seat) { margin-block: 12px; }
+.activity-comments { margin: auto auto 0; width: min(100%, 440px); max-width: 100%; color: var(--label); background: var(--bg); border: 0; border-radius: 24px 24px 0 0; padding: 0; }
+.activity-comments::backdrop { background: #0006; }
+.activity-comments > div { display: flex; flex-direction: column; min-height: min(33dvh, 280px); max-height: min(62dvh, 540px); padding: 6px 16px max(16px, env(safe-area-inset-bottom)); }
+.activity-comments section { flex: 1 1 auto; overflow: auto; margin-bottom: 10px; color: var(--label); }
+.activity-comments section p { margin-bottom: 16px; }
+.activity-comments form { display: flex; align-items: center; border-radius: 24px; background: var(--fill-2); padding: 2px 2px 2px 14px; }
+.activity-comments input { flex: 1; font-size: 16px; color: inherit; border: none; background: transparent; }
+.activity-comments form button { background: var(--plate-blue); color: white; border-radius: 50%; }
+.activity-comments form button:disabled { opacity: .36; }
+.activity-comments small { align-self: center; margin-top: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .activity-comments[open] { animation: comments-in .32s var(--spring-snappy); }
+  .activity-match i { transition: transform .2s; }
+}
+@keyframes comments-in { from { transform: translateY(100%); } }

@@ -25,8 +25,9 @@ export function seed(empty: boolean) {
     { id: 'l1', title: 'Late night', note: '', audience: 'followers', venueIds: ['v1', 'v3'] },
   ];
   const posts: Post[] = empty ? [] : [maya, ren].map((author, i) => ({
-    id: 'post' + i, author, place: places[i ? 6 : 1], caption: i ? 'Get the onions.' : 'Try the hummus.',
-    rank: i + 1, rankedCount: 12, photoUrls: [], tagged: [], reactions: 3,
+    id: 'post' + i, author: { ...author, avatarUrl: `/scooch/a-${author.id}.jpg` },
+    place: places[i ? 6 : 1], caption: i ? 'Try the hummus.' : 'The consomé alone. Get the mulitas.',
+    rank: i + 1, rankedCount: 12, photoUrls: i ? [] : ['/scooch/birria-dip.jpg'], tagged: [], reactions: 3,
     reacted: false, replyCount: 0, publishedAt: '2026-12-10T1' + (8 - i) + ':00:00Z',
   }));
   const plans: Plan[] = empty ? [] : [{

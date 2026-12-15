@@ -26,10 +26,10 @@ export function TasteDiet() {
   }
 
   return (
-    <main className="screen">
-      <header className="screen-head">
+    <main className="screen taste-page">
+      <header className="screen-head account-heading">
+        <Link className="btn small" to="/me" aria-label="Back"><i className="ph ph-caret-left" aria-hidden="true" /><span>Back</span></Link>
         <h1 className="display">Taste & diet</h1>
-        <Link className="btn small" to="/me">Back</Link>
       </header>
       {error ? (
         <>
@@ -48,10 +48,7 @@ export function TasteDiet() {
               <Link className="btn link" to="/onboarding">Retake the quiz</Link>
             </section>
           ) : (
-            <section className="card stack tight">
-              <p className="muted">You haven’t taken the taste quiz yet.</p>
-              <Link className="btn primary" to="/onboarding">Take the taste quiz</Link>
-            </section>
+            <Link className="btn" to="/onboarding">Take the taste quiz</Link>
           )}
           <TasteEditor profile={profile} />
         </>

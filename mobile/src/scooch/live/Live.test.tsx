@@ -81,12 +81,20 @@ it('retries a failed feed without fixtures, loading only visible details on dema
   ] });
   await userEvent.click(screen.getByText('Retry'));
   await screen.findByText('@alex');
-  expect(fetch).toHaveBeenCalledTimes(2);
-  await userEvent.click(screen.getByText('See place & taste match'));
   expect(await screen.findByText('Deli')).toBeVisible();
-  expect(screen.getByText(/5 shared places/)).toBeVisible();
+  expect(fetch).toHaveBeenCalledTimes(3);
+  await userEvent.click(screen.getByText('Taste match'));
+  expect(await screen.findByText(/5 shared places/)).toBeVisible();
   expect(screen.getByText(/8.0\/10/)).toBeVisible();
   expect(fetch).toHaveBeenCalledTimes(4);
+});
+
+it('shows only genuine following activity on a new account', async () => {
+  const fetch = open('/feed', { 'GET /feed': { feed: [] } });
+  expect(await screen.findByText('No rankings yet')).toBeVisible();
+  expect(screen.queryByText(/Maya|Friday birria/)).toBeNull();
+  expect(screen.getByText('Find friends')).toHaveAttribute('href', '/scooch/live/friends');
+  expect(fetch).toHaveBeenCalledTimes(1);
 });
 
 it('keeps links inside the authenticated app, including SVG seats', async () => {
@@ -117,5 +125,21 @@ it.each([null, { source_url: 'https://cafe.test', checked_on: '2026-01-01', item
     expect(screen.getByText('Tea')).toBeVisible();
     expect(screen.getAllByText(/^\$/).map(el => el.textContent)).toEqual(['$3.50']);
   }
+  expect(fetch.mock.calls.every(([, init]) => init.method === 'GET')).toBe(true);
+});
+
+it.each([
+  ['Main', 'Feed'], ['FeedFollowing', 'Feed'], ['Meals', 'Meals'], ['Plan', 'Meals'],
+  ['Lists', 'Lists'], ['ListsWant', 'Lists'], ['Profile', 'You'], ['FindFriends', 'You'],
+])('opens the live tab for the old /%s design link', async (alias, label) => {
+  const fetch = open('/' + alias, {
+    'GET /restaurants': { restaurants: [] }, 'GET /rankings': { rankings: [] },
+    'GET /users/sam/following': { following: [] }, 'GET /users/sam/followers': { followers: [] },
+    'GET /groups': { groups: [] }, 'GET /feed': { feed: [] },
+  });
+  await screen.findByRole('navigation', { name: 'Main' }, { timeout: 4000 });
+  expect(document.querySelectorAll('.cr-tabbar')).toHaveLength(1);
+  expect(document.querySelector('.cr-tab[aria-current]')).toHaveAccessibleName(label);
+  expect(fetch).toHaveBeenCalled();
   expect(fetch.mock.calls.every(([, init]) => init.method === 'GET')).toBe(true);
 });

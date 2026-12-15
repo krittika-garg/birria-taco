@@ -1,0 +1,31 @@
+.sc :is(.my-lists,.places-search) .query { font: 400 17px var(--font-sans); padding-right: 12px; }
+.sc :is(.my-lists,.places-search) .spot-row { gap: 4px; padding: 0 12px; }
+.sc .spot-row > a.cr-grow { padding: 10px 0; gap: 12px; min-height: 64px; }
+.spot-row b { font: 600 16px/21px var(--font-sans); overflow-wrap: anywhere; }
+.spot-row img { flex: none; }
+.spot-row .cr-icon-btn { width: 44px; height: 44px; }
+.places-search .cr-row.cr-t-sub-em { gap: 6px; min-height: 44px; }
+.place-details .place-cover:not(:has(img)) { background: var(--plate-blue); height: 215px; }
+.rank-sheet .cr-sheet { text-align: center; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+.rank-sheet .cr-sheet__head .cr-t-headline { text-align: left; overflow-wrap: anywhere; }
+.rank-sheet .cr-sheet > img { align-self: center; object-fit: cover; }
+.rank-sheet .cr-sheet > :nth-child(2) { margin-top: auto; }
+.rank-sheet .cr-sheet > :last-child { margin-top: auto; }
+.rank-sheet .cr-sheet > * { flex-shrink: 0; }
+.rank-sheet h1 { margin: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.rank-sheet .verdicts { border: none; padding: 0; margin: 0; }
+.rank-sheet .verdicts label { justify-content: space-between; padding: 16px; background: var(--surface-2); border-radius: 16px; cursor: pointer; }
+.rank-sheet .verdicts label:has(:checked) { box-shadow: inset 0 0 0 1.5px var(--label); }
+.rank-sheet .verdicts input { appearance: auto; width: 20px; height: 20px; margin: 0; accent-color: var(--label); }
+.rank-sheet .duel b { overflow-wrap: anywhere; }
+.sc :is(.my-lists,.places-search) .query:focus { outline: none; }
+.sc :is(.my-lists,.places-search) .ql-search:focus-within { outline: 2px solid var(--plate-blue); }
+.sc .places-search :is(.ql-search,.query) { min-height: 44px; }
+.sc .places-search .field :is(select,input) { font-size: 17px; }
+.sc .places-search .field select {
+  appearance: none; height: 48px; padding-right: 36px;
+  background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%236b655c' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center / 16px;
+}
+.sc .places-search .segmented { flex-wrap: wrap; gap: 4px; }
+.places-search .segmented label { display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: 16px; }
+.sc .places-search > button.cr-row { font-size: 16px; }

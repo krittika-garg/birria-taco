@@ -5,7 +5,7 @@ phone's browser and can be added to the home screen.
 
 ## Scooch with your account
 
-Run the API and Vite as described below. Open `/scooch/live` or use **Open Scooch** on the login or Me page. This is the Claude design connected to the same account and data as Crumb. The five tabs share the preview layouts. Account controls write to the configured API. Sample interactions reset when the board session ends. The [handoff](../docs/scooch-backend.md) identifies the live subset and differences from the design preview.
+Run the API and Vite as described below. Open `/scooch/live` or use **Open Scooch** on the login or Me page. Feed, Meals, Lists, You and Search use the same account and API as Crumb. A fresh account starts with the taste quiz. Returning users land on Feed unless they opened a specific page. See the [handoff](../docs/scooch-backend.md) for route aliases, preview boundaries and the disposable NYC demo.
 
 ### Browser journey
 
@@ -17,7 +17,7 @@ python -m pip install playwright Pillow
 PYTHONPATH=. python mobile/e2e_scooch.py
 ~~~
 
-The test compares Welcome and Lists geometry and four screenshot pairs against the standalone preview. Each RGB channel may differ by at most two levels for browser rounding. It checks the RSVP avatar animation and the absence of server writes from a sample vote. It starts a disposable MongoDB 7 container, seeds two venues, serves the production build and Flask on loopback, and drives mobile Chrome with two new accounts. It tests signup, quiz, saving, comparisons, reloads, note undo, voting, invites, following, a simulated 503 and retry, preferences, Wrapped, logout, sign-in and removal. It uses simulated coordinates and removes its container on exit. The normal mobile CI job runs Vitest without Docker.
+The test checks selected layout geometry and compares LogCompare and MealInvite screenshots against the standalone preview. Each RGB channel may differ by at most two levels for browser rounding. It checks the RSVP avatar animation, tab gestures and the absence of server writes from sample votes and comments. It starts a disposable MongoDB 7 container, seeds two venues, serves the production build and Flask on loopback, and drives mobile Chrome with two new accounts. It tests signup, quiz, saving, comparisons, reloads, note undo, voting, invites, following, a simulated 503 and retry, preferences, Wrapped, logout, sign-in and removal. It uses simulated coordinates and removes its container on exit. The normal mobile CI job runs Vitest without Docker.
 
 ## Scooch UI preview
 

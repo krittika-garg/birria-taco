@@ -93,38 +93,6 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
 
   return (
     <div className="stack taste-editor">
-      <section className="card stack" aria-labelledby="taste-cuisines">
-        <h2 id="taste-cuisines" className="display small">Cuisines</h2>
-        <p className="muted small">Set how you feel about a cuisine to override what your rankings say.</p>
-        <ul className="taste-rows">
-          {rows.map((cuisine) => (
-            <li key={cuisine} className="taste-row">
-              <span>{cuisine}</span>
-              <select
-                aria-label={cuisine}
-                value={overrides[cuisine] ?? ''}
-                onChange={(e) => setLevel(cuisine, e.target.value)}
-              >
-                <option value="">No preference</option>
-                {TASTE_LEVELS.map((level) => (
-                  <option key={level} value={level}>{LEVEL_LABELS[level]}</option>
-                ))}
-              </select>
-            </li>
-          ))}
-        </ul>
-        {cuisineSave.error && <p role="alert" className="error">{cuisineSave.error}</p>}
-        {cuisineSave.status === 'saved' && <p role="status" className="muted small">Saved</p>}
-        <button
-          type="button"
-          className="btn primary"
-          disabled={!cuisinesChanged || cuisineSave.status === 'saving'}
-          onClick={saveCuisines}
-        >
-          {cuisineSave.status === 'saving' ? 'Saving…' : 'Save cuisines'}
-        </button>
-      </section>
-
       <section className="card stack" aria-labelledby="taste-restrictions">
         <h2 id="taste-restrictions" className="display small">Diet and allergies</h2>
         <h3 className="small taste-subhead">Diet</h3>
@@ -134,6 +102,7 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
               key={d}
               type="button"
               className="taste-chip"
+              disabled={restrictionSave.status === 'saving'}
               aria-pressed={diet.includes(d)}
               onClick={() => { setRestrictionSave(IDLE); setDiet((list) => toggle(list, d)); }}
             >
@@ -148,6 +117,7 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
               key={a}
               type="button"
               className="taste-chip"
+              disabled={restrictionSave.status === 'saving'}
               aria-pressed={allergies.includes(a)}
               onClick={() => { setRestrictionSave(IDLE); setAllergies((list) => toggle(list, a)); }}
             >
@@ -165,6 +135,43 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
         >
           {restrictionSave.status === 'saving' ? 'Saving…' : 'Save diet and allergies'}
         </button>
+      </section>
+
+      <section className="card stack" aria-labelledby="taste-cuisines">
+        <header className="taste-save">
+          <div className="row">
+            <h2 id="taste-cuisines" className="display small">Cuisines</h2>
+            <button
+              type="button"
+              className="btn primary"
+              disabled={!cuisinesChanged || cuisineSave.status === 'saving'}
+              onClick={saveCuisines}
+            >
+              {cuisineSave.status === 'saving' ? 'Saving…' : 'Save cuisines'}
+            </button>
+          </div>
+          {cuisineSave.error && <p role="alert" className="error">{cuisineSave.error}</p>}
+          {cuisineSave.status === 'saved' && <p role="status" className="muted small">Saved</p>}
+        </header>
+        <p className="muted small">Your choices override your rankings.</p>
+        <ul className="taste-rows">
+          {rows.map((cuisine) => (
+            <li key={cuisine} className="taste-row">
+              <span>{cuisine}</span>
+              <select
+                disabled={cuisineSave.status === 'saving'}
+                aria-label={cuisine}
+                value={overrides[cuisine] ?? ''}
+                onChange={(e) => setLevel(cuisine, e.target.value)}
+              >
+                <option value="">No preference</option>
+                {TASTE_LEVELS.map((level) => (
+                  <option key={level} value={level}>{LEVEL_LABELS[level]}</option>
+                ))}
+              </select>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );

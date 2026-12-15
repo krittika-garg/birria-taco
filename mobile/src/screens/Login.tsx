@@ -26,7 +26,7 @@ export function Login({ live }: { live?: boolean }) {
   const [signedUp, setSignedUp] = useState(false);
   const from = returnTo(useLocation().state);
 
-  if (session) return <Navigate to={signedUp ? afterSignUp(from) : (from ?? '/list')} replace />;
+  if (session) return <Navigate to={signedUp ? afterSignUp(from) : (from ?? (live ? '/feed' : '/list'))} replace />;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -51,13 +51,15 @@ export function Login({ live }: { live?: boolean }) {
     <a className="preview-link" href="/scooch/Main">Explore with sample data</a>
   </Welcome></main>;
 
-  return (
-    <main className={live ? 'scooch account-ui sc screen login pa' : 'screen login'}>
+  const form = (
+    <main className={live ? 'sc screen login pa' : 'screen login'}>
       <div className="logo">
         {!live && <CookieDot size={56} />}
         <h1 className="display">{live ? (mode === 'login' ? 'Welcome back' : 'Create account') : 'Crumb'}</h1>
       </div>
-      <p className="muted">{live ? 'Use a username and password. For You, photos and social plans include examples. Sample actions stay in this session.' : 'Rank where you eat. Leave crumbs for your friends.'}</p>
+      {live ? <button className="cr-icon-btn" aria-label="Back" onClick={() => { setError(''); setPassword(''); showWelcome(true); }}>
+        <i className="ph ph-caret-left cr-ico" aria-hidden="true" />
+      </button> : <p className="muted">Rank where you eat. Leave crumbs for your friends.</p>}
       <form onSubmit={submit} className="stack">
         <label className="field">
           Username
@@ -74,11 +76,12 @@ export function Login({ live }: { live?: boolean }) {
           {mode === 'login' ? 'Log in' : 'Sign up'}
         </button>
       </form>
-      <button type="button" className="btn link" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
+      <button type="button" className="btn link" onClick={() => { setError(''); setMode(mode === 'login' ? 'signup' : 'login'); }}>
         {mode === 'login' ? 'New here? Sign up' : 'Have an account? Log in'}
       </button>
       {!live && <a className="btn link" href="/scooch/live">Open Scooch with my account</a>}
-      {import.meta.env.DEV && <a className="btn link" href="/scooch">Explore Scooch with sample data</a>}
+      {!live && import.meta.env.DEV && <a className="btn link" href="/scooch">Explore Scooch with sample data</a>}
     </main>
   );
+  return live ? <div className="scooch account-ui">{form}</div> : form;
 }

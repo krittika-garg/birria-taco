@@ -15,7 +15,7 @@
 .screen :is(h1,h2,p) { margin: 0; }
 .screen .display { font: 650 28px/1.15 var(--font-serif); letter-spacing: -.04em; }
 .screen .display.small { font: 650 20px/25px var(--font-sans); }
-.login.sc { position: relative; width: min(100%,440px); height: 100dvh; justify-content: center; }
+.login.sc { position: relative; width: min(100%,440px); height: 100dvh; padding-top: 88px; justify-content: safe center; }
 .preview-link { display: grid; place-items: center; height: 62px; font-size: 13px; text-decoration: underline !important; }
 .stack, .field, .cards, .card, .empty, .jar { display: flex; flex-direction: column; gap: 12px; }
 .row, .screen-head, .segmented { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
@@ -39,6 +39,7 @@
 .btn.link { background: none; text-decoration: underline; font-size: 15px; }
 button:disabled { opacity: .55; cursor: default; }
 .field :is(input,select,textarea), .taste-row select { min-height: 44px; padding: 12px; color: var(--label); background: var(--surface); border-radius: 14px; font: inherit; border: 1px solid var(--separator); }
+.login input, .account-page input { font-size: 16px; }
 .field textarea { min-height: 110px; }
 .avatars, .badges { display: flex; flex-wrap: wrap; gap: 8px; }
 .avatar { width: 36px; height: 36px; flex: none; display: grid; place-items: center; background: var(--plate-blue); color: white; border-radius: 50%; }
@@ -47,8 +48,6 @@ button:disabled { opacity: .55; cursor: default; }
 .screen .taste-chip { min-height: 32px; padding: 4px 12px; }
 .screen :is(.quiz-option,.taste-chip)[aria-pressed=true] { background: var(--label); color: var(--bg); }
 .wrapped { background: var(--ink); color: var(--cream); }
-.wrapped .story-bars { display: flex; gap: 4px; }
-.story-bars span { height: 3px; background: var(--cream); flex: 1; }
 .wrapped .display { color: inherit; }
 .sc__top h1 { margin: 0; }
 .sc .pa-seg--tabs { overflow-x: auto; scrollbar-width: none; }
@@ -101,4 +100,64 @@ button:disabled { opacity: .55; cursor: default; }
 .place-details .menu-heading a {
   display: inline-flex; align-items: center; gap: 4px; min-height: 44px;
   font: 500 14px/20px var(--font-sans); color: var(--label-2);
+}
+
+@scope (.account-ui) {
+  .login > .cr-icon-btn { position: absolute; top: max(24px,env(safe-area-inset-top)); left: 16px; }
+  .screen { padding-top: max(56px,env(safe-area-inset-top)); }
+  .account-page { gap: 20px; }
+  .account-page .screen-head { gap: 0; }
+  .account-page h1 { margin-right: auto; }
+  .account-page .screen-head a, .account-heading a {
+    display: grid; place-items: center; min-width: 44px; min-height: 44px;
+  }
+  .account-page .ph, .account-heading .ph { font-size: 23px; }
+  .account-heading { display: grid; align-items: center; grid-template-columns: 44px 1fr 44px; margin: 0 -10px; }
+  .account-heading h1, .account-heading .display { margin: auto; font: 600 17px/22px var(--font-sans); }
+  .connections { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .connections .avatar { width: 76px; height: 76px; font: 600 36px var(--font-serif); }
+  .connections a { flex: 1; text-align: center; font-size: 14px; }
+  .connections b { display: block; font-size: 20px; }
+  .account-page .cr-row-item, .account-page summary { min-height: 54px; font-size: 16px; }
+  .account-page .ph-caret-right { margin-left: auto; color: var(--label-2); font-size: 16px; }
+  .account-page h2 + a { color: var(--label-2); font-size: 14px; }
+  .account-top { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: -16px; }
+  .account-top a { font: 600 14px/18px var(--font-sans); }
+  .account-top div {
+    position: relative; background: var(--surface-2); border-radius: 16px; overflow: hidden;
+    aspect-ratio: 4/5; margin-bottom: 8px; display: grid; place-items: center; font: 600 40px var(--font-serif);
+  }
+  .account-top img { inset: 0; width: 100%; height: 100%; position: absolute; object-fit: cover; }
+  .account-top img + span { position: absolute; inset: auto 0 0; color: white; padding: 20px 10px 4px; background: linear-gradient(transparent,#000b); }
+  .people-tabs { display: flex; border-bottom: 1px solid var(--line); }
+  .people-tabs a { flex: 1; line-height: 44px; text-align: center; color: var(--muted); }
+  .people-tabs [aria-current] { border-bottom: 2px solid; font-weight: 600; color: var(--label); }
+  .account-page .cards { gap: 0; }
+  .account-page .cards .card { background: transparent; border-radius: 0; border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .account-page .cr-search { height: 48px; }
+  .account-page summary { cursor: pointer; padding: 16px; background: var(--surface-2); border-radius: 18px; }
+  .account-page dialog { width: min(340px,90%); border: 0; border-radius: 24px; padding: 24px; background: var(--bg); color: var(--label); }
+  .account-page dialog::backdrop { background: #0005; }
+  .account-page dialog form { margin-top: 24px; }
+  .account-page .small.display, .taste-editor .small.display, .quiz-question legend.display { color: var(--label); }
+  .account-page .btn.small, .screen .taste-chip { min-height: 44px; }
+  .account-page .card-title { overflow-wrap: anywhere; }
+  .account-page .cards button { flex-shrink: 0; }
+  .account-page .jar { margin-top: 8px; }
+  .account-page .badge-meta { color: var(--label-2); }
+  .account-page .badge-icon { font-family: var(--font-serif); }
+  .account-page .jar h2 { display: none; }
+  @media (max-height: 740px) {
+    .account-page { gap: 14px; padding-top: max(32px,env(safe-area-inset-top)); }
+    .account-page .avatar { height: 60px; width: 60px; font-size: 28px; }
+    .account-top div { aspect-ratio: 1; }
+  }
+  .account-page .jar .row { justify-content: center; }
+  .taste-page .account-heading .btn { padding: 0; background: none; }
+  .taste-page .account-heading .btn span { display: none; }
+  .taste-row select { text-align: right; background: none; border: none; }
+  .taste-save { position: sticky; top: env(safe-area-inset-top,0); background: inherit; padding: 4px 0; }
+  .taste-save .btn { font-size: 14px; min-height: 44px; }
+  .taste-row { scroll-margin-top: 80px; }
+  .screen.wrapped .stat { display: flex; justify-content: space-between; gap: 12px; }
 }

@@ -165,8 +165,8 @@ function Result({ result, profile }: { result: QuizResult; profile: TasteProfile
           </ol>
         )}
       </section>
-      <TasteEditor profile={profile} />
       <Link className="btn primary" to="/list">Done</Link>
+      <TasteEditor profile={profile} />
     </main>
   );
 }
