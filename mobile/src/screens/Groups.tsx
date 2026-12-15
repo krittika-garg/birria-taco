@@ -50,18 +50,14 @@ export function Groups({ live }: { live?: boolean }) {
     }
   }
 
-  if (live) return <main className="sc__scroll" style={{ gap: 12 }}>
-    <header className="sc__top"><h1 className="cr-t-large">Meals</h1>
-      <button className="ct-plan qp-plus" disabled={creating} onClick={start} aria-label="Start a group">
-        <i className="ph-bold ph-plus" aria-hidden="true" />
-      </button>
-    </header>
+  if (live) return <div data-account="" className="account-ui stack">
+    <button className="cr-btn cr-btn--primary" disabled={creating} onClick={start}>Start a group</button>
     {createError && <p role="alert" className="error">{createError}</p>}
     {created && <Invite group={created} />}
     {load.state === 'loading' && <p role="status">Loading…</p>}
     {load.state === 'error' && <><p role="alert">{load.message}</p><button className="cr-btn" onClick={retry}>Retry</button></>}
-    {load.state === 'ready' && (load.groups.length ? <>
-      <div className="sec-h"><b>Coming up</b></div>
+    {load.state === 'ready' && load.groups.length > 0 && <>
+      <div className="sec-h"><b>Active groups</b></div>
       {load.groups.map(g =>
         <article key={g.id} className="cr-card cr-meal cr-press mxc">
           <Link className="mxc__cover" to={'/groups/' + g.id}>
@@ -79,12 +75,8 @@ export function Groups({ live }: { live?: boolean }) {
             <Link className="cr-btn cr-btn--primary cr-btn--sm" to={'/groups/' + g.id}>Open</Link>
           </div>
         </article>)}
-    </> : <div className="empty f2-empty f5-empty">
-      <span className="pa-serif cr-t-title3">Get the group to the same table.</span>
-      <span className="cr-t-sub">Start a two-hour vote and share the link with your friends.</span>
-      <button className="cr-btn cr-btn--primary" disabled={creating} onClick={start}>Plan a meal</button>
-    </div>)}
-  </main>;
+    </>}
+  </div>;
 
   return (
     <main className="screen">

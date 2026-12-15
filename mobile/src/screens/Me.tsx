@@ -79,7 +79,7 @@ export function Me() {
   );
 }
 
-export function Friends({ following, onChange }: { following: string[]; onChange: (names: string[]) => void }) {
+export function Friends({ following, onChange, live }: { live?: boolean; following: string[]; onChange: (names: string[]) => void }) {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -101,25 +101,28 @@ export function Friends({ following, onChange }: { following: string[]; onChange
 
   async function add(event: FormEvent) {
     event.preventDefault();
-    const username = name.trim();
+    const username = live ? name.trim().replace(/^@/, '') : name.trim();
+    if (!username) return;
     if (following.includes(username)) return setName('');
     if (await run(() => follow(username), [...following, username].sort())) setName('');
   }
 
   return (
     <section className="stack" aria-labelledby="friends-title">
-      <h2 id="friends-title" className="display small">Friends</h2>
-      <form className="row" onSubmit={add}>
-        <label className="field grow">
+      <h2 id="friends-title" className={live ? 'sr-only' : 'display small'}>Friends</h2>
+      <form className={live ? 'cr-search' : 'row'} onSubmit={add}>
+        {live && <i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" />}
+        <label className={live ? 'cr-row cr-grow' : 'field grow'}>
           <span className="sr-only">Username to follow</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Follow a username"
+          <input className={live ? 'query cr-grow' : undefined} value={name} onChange={(e) => setName(e.target.value)}
+            placeholder={live ? 'Name or @username' : 'Follow a username'}
             autoCapitalize="none" autoComplete="off" required />
         </label>
-        <button className="btn small" disabled={busy}>Follow</button>
+        {(!live || name.trim()) && <button className="btn small" disabled={busy}>Follow</button>}
       </form>
       {error && <p role="alert" className="error">{error}</p>}
       {following.length === 0 ? (
-        <p className="muted small">You're not following anyone yet.</p>
+        !live && <p className="muted small">You're not following anyone yet.</p>
       ) : (
         <ul className="cards">
           {following.map((friend) => (

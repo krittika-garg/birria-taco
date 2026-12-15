@@ -17,7 +17,7 @@ export function Load<T>({ read, children }: { read: () => Promise<T>; children: 
   if (!result) return <p role="status">Loading…</p>;
   if ('error' in result) return <>
     <p role="alert" className="error">{result.error}</p>
-    <button className="btn" onClick={() => { set(undefined); retry(attempt + 1); }}>Retry</button>
+    <button data-account="" className="cr-btn" onClick={() => { set(undefined); retry(attempt + 1); }}>Retry</button>
   </>;
   return children(result.value);
 }

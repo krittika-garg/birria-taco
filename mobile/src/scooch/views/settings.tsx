@@ -1,3 +1,4 @@
+import { Slot } from '../Slot';
 import type { CSSProperties } from 'react';
 import * as shared from './shared';
 
@@ -237,7 +238,7 @@ const PartDivAllergiesAnd = (<div><div className="cr-list">
     <a className="cr-row-item cr-row-item--icon" href="/scooch/Allergies" data-go="Allergies">
       <span className="cr-row-item__icon "><i className="ph ph-shield-check " aria-hidden="true" /></span>
       <span className="cr-grow">Allergies and diet</span>
-      <span className="cr-row-item__value">Shellfish</span>
+      <span className="cr-row-item__value"><Slot name="diet">Shellfish</Slot></span>
       <i className="ph-bold ph-caret-right cr-row-item__chev" aria-hidden="true" />
     </a>
     <a className="cr-row-item cr-row-item--icon" href="/scooch/Personalization" data-go="Personalization">
@@ -1252,7 +1253,7 @@ export default {
     <div className="sc__scroll" style={{paddingTop: "104px",gap: "20px"} as CSSProperties}>
       <a className="cr-list cr-row pc-hero-card" href="/scooch/EditProfile" data-go="EditProfile" style={{padding: "12px 16px",gap: "12px"} as CSSProperties}>
         <span className="cr-avatar cr-avatar--md cr-avatar--photo" aria-hidden="true" style={{width: "52px",height: "52px"} as CSSProperties}><img src="/scooch/a-dani.jpg" alt="" /></span>
-        <span className="cr-col cr-grow"><span className="cr-t-headline pc-serif">Dani Reyes</span><span className="cr-t-foot">@dani</span></span>
+        <span className="cr-col cr-grow"><span className="cr-t-headline pc-serif"><Slot name="name">Dani Reyes</Slot></span><span className="cr-t-foot"><Slot name="handle">@dani</Slot></span></span>
         <i className="ph-bold ph-caret-right cr-row-item__chev" aria-hidden="true" />
       </a>
       {PartDivAllergiesAnd}
@@ -1285,7 +1286,7 @@ export default {
           </a>
         </div></div>
       <div className="cr-list"><a className="cr-row-item cr-row-item--danger cr-row-item--center" href="/scooch/SignOutConfirm" data-go="SignOutConfirm">Sign out</a></div>
-      <span className="pc-signoff">
+      <Slot name="settings" /><span className="pc-signoff">
         <svg className="sco-mark" viewBox="150 250 760 560" role="img" aria-label="scooch" style={{height: "16px",width: "auto",display: "block"} as CSSProperties}>{shared.PartPath4}{shared.PartPath5}</svg>
         <span className="cr-t-cap">scooch 1.0 (42)</span>
       </span>
@@ -1344,7 +1345,7 @@ export default {
     <div className="sc__dim" />
     <div role="dialog" aria-label="Sign out" style={{position: "absolute",left: "8px",right: "8px",bottom: "30px",zIndex: "31",display: "flex",flexDirection: "column",gap: "8px"} as CSSProperties}>
       <div className="cr-glass" style={{background: "var(--glass-fallback)",borderRadius: "24px",overflow: "hidden"} as CSSProperties}>
-        <div className="cr-t-foot" style={{textAlign: "center",padding: "14px 18px"} as CSSProperties}>Sign out of @dani?</div>
+        <div className="cr-t-foot" style={{textAlign: "center",padding: "14px 18px"} as CSSProperties}><Slot name="logout">Sign out of @dani?</Slot></div>
         <a href="/scooch/Welcome" data-go="Welcome" style={{display: "block",padding: "16px",textAlign: "center",fontSize: "17px",color: "var(--label)",borderTop: ".5px solid var(--separator)"} as CSSProperties}>Sign out</a>
       </div>
       <a className="cr-glass" href="/scooch/Settings" data-go="Settings" style={{background: "var(--glass-fallback)",borderRadius: "24px",padding: "16px",textAlign: "center",fontSize: "17px",fontWeight: "600",color: "var(--label)"} as CSSProperties}>Cancel</a>

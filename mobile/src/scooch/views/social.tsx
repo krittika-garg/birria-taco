@@ -1,3 +1,4 @@
+import { Slot } from '../Slot';
 import type { CSSProperties } from 'react';
 import * as shared from './shared';
 
@@ -409,7 +410,7 @@ const PartScScrollDaniDani = (<div className="sc__scroll" style={{gap: "14px"} a
   <nav className="feed-tabs" aria-label="Profile">
     <a aria-current="page" href="/scooch/Profile" data-go="Profile">Posts</a>
     <a href="/scooch/Lists" data-go="Lists">Ranked</a>
-    <a href="/scooch/Lists" data-go="Lists">Want to try</a>
+    <a href="/scooch/ListsWant" data-go="ListsWant">Want to try</a>
   </nav>
   {PartMiniGridRkBirriaLandia}
 </div>);
@@ -524,9 +525,9 @@ const PartScScrollDaniDani2 = (<div className="sc__scroll" style={{gap: "14px"} 
   <div className="cr-row" style={{gap: "16px",marginTop: "-6px"} as CSSProperties}>
     <span className="cr-avatar cr-avatar--lg cr-avatar--photo" aria-hidden="true" style={{width: "84px",height: "84px"} as CSSProperties}><img src="/scooch/a-dani.jpg" alt="" /></span>
     <span className="cr-col cr-grow" style={{gap: "3px"} as CSSProperties}>
-      <span className="sco-title f2-pname">Dani Reyes</span>
-      <span className="cr-t-sub-em">42 ranked</span>
-      <span className="f2-follow"><span>84 following</span><span>91 followers</span></span>
+      <span className="sco-title f2-pname"><Slot name="name">Dani Reyes</Slot></span>
+      <Slot name="stats"><span className="cr-t-sub-em">42 ranked</span>
+      <span className="f2-follow"><span>84 following</span><span>91 followers</span></span></Slot>
     </span>
   </div>
   <span className="cr-t-sub" style={{color: "var(--label)",marginTop: "-4px"} as CSSProperties}>birria evangelist. will travel for consomé</span>
@@ -539,7 +540,7 @@ const PartScScrollDaniDani2 = (<div className="sc__scroll" style={{gap: "14px"} 
   <nav className="feed-tabs" aria-label="Profile">
     <a aria-current="page" href="/scooch/Profile" data-go="Profile">Posts</a>
     <a href="/scooch/Lists" data-go="Lists">Ranked</a>
-    <a href="/scooch/Lists" data-go="Lists">Want to try</a>
+    <a href="/scooch/ListsWant" data-go="ListsWant">Want to try</a>
     <a href="/scooch/ProfileLists" data-go="ProfileLists">Lists</a>
   </nav>
   {PartMiniGridRkBirriaLandia}
@@ -1024,10 +1025,10 @@ export default {
         <a href="/scooch/Main" data-go="Main" role="tab" aria-selected="false">For you</a>
         <a href="/scooch/FeedFollowing" data-go="FeedFollowing" role="tab" aria-selected="true" aria-current="page">Following</a>
       </nav>
-      {shared.PartPostRamenNight}
+      <Slot name="following">{shared.PartPostRamenNight}
       {shared.PartCrCardMatthewIs}
       {shared.PartPostSihanMade}
-      {PartQpFeedendYouRe}
+      {PartQpFeedendYouRe}</Slot>
     </div>
     <div className="sc__fade" />
     {shared.PartScBottomFridayBirriaVote3}
@@ -1116,7 +1117,7 @@ export default {
       <span style={{width: "44px"} as CSSProperties} />
     </div>
     <div className="sc__scroll" style={{paddingTop: "104px",gap: "16px"} as CSSProperties}>
-      <div className="cr-search"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /><span>Name or @username</span></div>
+      <Slot name="friends"><div className="cr-search"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /><span>Name or @username</span></div></Slot>
       <a className="ct-card s2-icard" href="/scooch/ShareProfile" data-go="ShareProfile" aria-label="Save someone a seat. Share your invite link">
         <div className="bn bn--xs" role="img" aria-label="1 going: you. You are hosting. 1 spot open. No place yet." data-t3="mini"><svg xmlns="http://www.w3.org/2000/svg" className="gx" viewBox="0 0 96.0 56.9" width="96.0" height="56.9" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}>
             <defs>
@@ -1263,7 +1264,7 @@ export default {
       <nav className="feed-tabs" role="tablist" aria-label="Profile">
         <a role="tab" aria-selected="true" aria-current="page" href="/scooch/FriendProfile" data-go="FriendProfile">Posts</a>
         <a role="tab" aria-selected="false" href="/scooch/Lists" data-go="Lists">Ranked</a>
-        <a role="tab" aria-selected="false" href="/scooch/Lists" data-go="Lists">Want to try</a>
+        <a role="tab" aria-selected="false" href="/scooch/ListsWant" data-go="ListsWant">Want to try</a>
       </nav>
       {shared.PartMiniGridRkTacombiBirria}
     </div>
@@ -1769,7 +1770,7 @@ export default {
       <nav className="feed-tabs" aria-label="Profile">
         <a aria-current="page" href="/scooch/Profile" data-go="Profile">Posts</a>
         <a href="/scooch/Lists" data-go="Lists">Ranked</a>
-        <a href="/scooch/Lists" data-go="Lists">Want to try</a>
+        <a href="/scooch/ListsWant" data-go="ListsWant">Want to try</a>
       </nav>
       {PartMiniGridRkBirriaLandia}
     </div>
@@ -1799,7 +1800,7 @@ export default {
       <nav className="feed-tabs" aria-label="Profile">
         <a aria-current="page" href="/scooch/Profile" data-go="Profile">Posts</a>
         <a href="/scooch/Lists" data-go="Lists">Ranked</a>
-        <a href="/scooch/Lists" data-go="Lists">Want to try</a>
+        <a href="/scooch/ListsWant" data-go="ListsWant">Want to try</a>
       </nav>
       {PartMiniGridRkBirriaLandia}
     </div>

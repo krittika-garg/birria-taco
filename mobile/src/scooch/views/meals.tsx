@@ -1,3 +1,4 @@
+import { Slot } from '../Slot';
 import type { CSSProperties } from 'react';
 import * as shared from './shared';
 
@@ -182,7 +183,7 @@ const PartScScrollMealsNeeds2 = (<div className="sc__scroll" style={{gap: "10px"
   </article>
   {shared.PartCrCardCrFridayBirria}
   <div className="sec-h"><b>Past</b><a href="/scooch/MealsScrolled" data-go="MealsScrolled">See all</a></div>
-  {shared.PartCrCardPlace}
+  {shared.PartCrCardPlace}<Slot name="start" />
 </div>);
 
 export default {

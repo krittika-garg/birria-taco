@@ -1,5 +1,4 @@
-import { Verdict } from '../Ranking';
-import { Result } from '../Ranking';
+import { RankPhoto, Result, Verdict } from '../Ranking';
 import type { CSSProperties } from 'react';
 
 const PartScSheetScBirriaLandia = (<div className="sc__sheet sc__sheet--large"><div className="cr-sheet" style={{paddingBottom: "34px"} as CSSProperties}>
@@ -54,14 +53,7 @@ const PartScSheetScBirriaLandia = (<div className="sc__sheet sc__sheet--large"><
       </div>
     </div>
   </div></div>);
-const PartCrCelebrateBirriaLandiaWould = (<div className="cr-celebrate" style={{position: "relative",width: "256px",alignSelf: "center",marginTop: "-8px"} as CSSProperties}>
-  <div className="cr-photo " style={{aspectRatio: "4/5",borderRadius: "26px",boxShadow: "var(--shadow-lift)"} as CSSProperties}><img src="/scooch/r-birria-landia.jpg" alt="Birria-Landia truck at night" /></div>
-  <div className="cr-scrim" style={{borderRadius: "26px"} as CSSProperties} />
-  <div className="hero-over" style={{gap: "6px"} as CSSProperties}>
-    <b className="cr-wordmark" style={{fontSize: "24px",textShadow: "none"} as CSSProperties}>Birria-Landia</b>
-    <Verdict />
-  </div>
-</div>);
+const PartCrCelebrateBirriaLandiaWould = (<RankPhoto name="Birria-Landia"><Verdict /></RankPhoto>);
 const PartDivWhenFriDec = (<div><div className="cr-list">
     <div className="cr-row-item">
       <span className="cr-grow">When</span>

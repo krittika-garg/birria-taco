@@ -1,3 +1,4 @@
+import { LibrarySlot, Slot } from '../Slot';
 import { NumberBadge, RankedRows } from '../Ranking';
 import type { CSSProperties } from 'react';
 import { SavedRows, SearchInput } from '../Library';
@@ -176,6 +177,32 @@ const PartCrRowItemPlace6 = (<a className="cr-row-item f5-rrow" href="/scooch/Pl
         <image href="/scooch/a-sihan.jpg" x="2.0" y="2.0" width="24.0" height="24.0" preserveAspectRatio="xMidYMid slice" clipPath="url(#bnc25)" />
       </g></svg></span>
 </a>);
+const PartBnRim15 = (<path className="bn-rim" d="M69.5 36.0 C69.5 37.3 69.5 38.5 69.5 39.8 C69.4 41.0 69.3 42.3 69.1 43.5 C68.8 44.8 68.6 46.0 68.2 47.3 C67.8 48.5 67.4 49.7 66.8 50.8 C66.3 52.0 65.7 53.1 65.0 54.2 C64.3 55.3 63.6 56.4 62.8 57.4 C62.0 58.3 61.1 59.3 60.2 60.2 C59.3 61.1 58.3 61.9 57.3 62.7 C56.3 63.4 55.2 64.2 54.1 64.8 C53.0 65.5 51.9 66.1 50.8 66.7 C49.6 67.2 48.4 67.7 47.3 68.2 C46.1 68.6 44.8 69.0 43.6 69.3 C42.4 69.6 41.1 69.8 39.8 70.0 C38.6 70.1 37.3 70.2 36.0 70.2 C34.7 70.2 33.4 70.2 32.2 70.0 C30.9 69.9 29.6 69.6 28.4 69.3 C27.2 69.0 25.9 68.6 24.7 68.2 C23.5 67.8 22.4 67.2 21.2 66.7 C20.1 66.1 19.0 65.4 17.9 64.7 C16.9 64.1 15.8 63.3 14.9 62.5 C13.9 61.7 12.9 60.9 12.0 60.0 C11.1 59.1 10.2 58.2 9.4 57.2 C8.6 56.2 7.8 55.2 7.1 54.1 C6.4 53.1 5.8 52.0 5.2 50.8 C4.6 49.7 4.1 48.5 3.7 47.3 C3.3 46.1 3.0 44.8 2.7 43.6 C2.4 42.4 2.3 41.1 2.2 39.8 C2.1 38.5 2.1 37.3 2.1 36.0 C2.2 34.7 2.3 33.5 2.5 32.2 C2.7 31.0 3.0 29.8 3.3 28.5 C3.7 27.3 4.1 26.1 4.5 25.0 C4.9 23.8 5.4 22.7 6.0 21.5 C6.5 20.4 7.1 19.3 7.7 18.2 C8.3 17.1 9.0 16.1 9.8 15.1 C10.5 14.0 11.3 13.1 12.1 12.1 C13.0 11.2 13.8 10.3 14.8 9.4 C15.7 8.6 16.8 7.8 17.8 7.0 C18.9 6.3 20.0 5.7 21.1 5.1 C22.2 4.5 23.4 4.0 24.6 3.5 C25.8 3.1 27.1 2.7 28.3 2.4 C29.6 2.1 30.9 1.9 32.1 1.8 C33.4 1.6 34.7 1.6 36.0 1.6 C37.3 1.6 38.6 1.7 39.9 1.8 C41.1 2.0 42.4 2.2 43.7 2.5 C44.9 2.7 46.2 3.1 47.4 3.5 C48.6 3.9 49.8 4.4 50.9 5.0 C52.1 5.6 53.2 6.2 54.3 6.9 C55.4 7.6 56.4 8.4 57.4 9.2 C58.3 10.0 59.3 10.9 60.1 11.9 C61.0 12.8 61.8 13.8 62.5 14.9 C63.2 15.9 63.9 17.0 64.5 18.1 C65.1 19.2 65.6 20.3 66.1 21.5 C66.6 22.6 67.1 23.8 67.4 25.0 C67.8 26.2 68.2 27.4 68.4 28.6 C68.7 29.8 68.9 31.0 69.1 32.3 C69.3 33.5 69.4 34.7 69.5 36.0 Z" strokeWidth="1.53" />);
+const emptyRanked = (<>
+      <div className="empty f2-empty f5-empty">
+        <span className="bn f5-plates " role="img" aria-label="An empty plate"><svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>{PartBnRim15}</g></svg></span>
+        <span className="cr-t-title3 pa-serif">Your list starts with one meal</span>
+        <a className="cr-btn cr-press cr-btn--primary" href="/scooch/LogVisit" data-go="LogVisit">Log a visit</a>
+      </div>
+      <div className="sec-h"><b>Friends ranked lately</b></div>
+      <div className="cr-list">
+        <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-szechuan.jpg" alt="Szechuan Mountain House front windows" /></div>
+          <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-ellipsis">Szechuan Mountain House</span><span className="cr-t-foot cr-ellipsis">Sihan ranked it #1</span></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
+        </a>
+        <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-hamburger.jpg" alt="Double onion burger with fries at Hamburger America" /></div>
+          <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-ellipsis">Hamburger America</span><span className="cr-t-foot cr-ellipsis">Ren ranked it #2</span></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
+        </a>
+        <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
+          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-dhamaka.jpg" alt="Dhamaka storefront on Delancey St" /></div>
+          <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-ellipsis">Dhamaka</span><span className="cr-t-foot cr-ellipsis">Matthew ranked it #3</span></span>
+          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
+        </a>
+      </div>
+</>);
 const PartScScrollListsSearch = (<div className="sc__scroll" style={{paddingBottom: "190px"} as CSSProperties}>
   <div className="sc__top">
     <h1 className="cr-t-large" style={{margin: "0"} as CSSProperties}>Lists</h1>
@@ -186,7 +213,7 @@ const PartScScrollListsSearch = (<div className="sc__scroll" style={{paddingBott
     <a className="ql-search__go" href="/scooch/ListsSearch" data-go="ListsSearch"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /><span className="cr-grow">Search your lists</span></a>
     <a className="ql-filter" href="/scooch/ListsFilter" data-go="ListsFilter" aria-label="Filter and sort"><i className="ph ph-sliders-horizontal cr-ico" aria-hidden="true" /></a>
   </div>
-  {PartPaSegPaLists}
+  <LibrarySlot empty={emptyRanked} cover={PartCrCardF5ProfileLists}>{PartPaSegPaLists}
   {PartCrCardF5ProfileLists}
   <div className="cr-list">
     <RankedRows>
@@ -232,7 +259,7 @@ const PartScScrollListsSearch = (<div className="sc__scroll" style={{paddingBott
     </a>
     {PartCrRowItemPlace5}
     {PartCrRowItemPlace6}
-  </div>
+  </div></LibrarySlot>
 </div>);
 const PartCrNav5 = (<div className="cr-nav" style={{position: "absolute",top: "50px",left: "0",right: "0",zIndex: "20",padding: "0 16px"} as CSSProperties}>
   <a className="cr-icon-btn cr-glass cr-lens" href="/scooch/Lists" data-go="Lists" aria-label="Back"><i className="ph ph-caret-left cr-ico" aria-hidden="true" /></a>
@@ -286,7 +313,6 @@ const PartMiniGrid = (<div className="mini-grid">
     <span style={{position: "absolute",left: "6px",bottom: "6px"} as CSSProperties}><span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-krit.jpg" alt="" /></span></span>
   </a>
 </div>);
-const PartBnRim15 = (<path className="bn-rim" d="M69.5 36.0 C69.5 37.3 69.5 38.5 69.5 39.8 C69.4 41.0 69.3 42.3 69.1 43.5 C68.8 44.8 68.6 46.0 68.2 47.3 C67.8 48.5 67.4 49.7 66.8 50.8 C66.3 52.0 65.7 53.1 65.0 54.2 C64.3 55.3 63.6 56.4 62.8 57.4 C62.0 58.3 61.1 59.3 60.2 60.2 C59.3 61.1 58.3 61.9 57.3 62.7 C56.3 63.4 55.2 64.2 54.1 64.8 C53.0 65.5 51.9 66.1 50.8 66.7 C49.6 67.2 48.4 67.7 47.3 68.2 C46.1 68.6 44.8 69.0 43.6 69.3 C42.4 69.6 41.1 69.8 39.8 70.0 C38.6 70.1 37.3 70.2 36.0 70.2 C34.7 70.2 33.4 70.2 32.2 70.0 C30.9 69.9 29.6 69.6 28.4 69.3 C27.2 69.0 25.9 68.6 24.7 68.2 C23.5 67.8 22.4 67.2 21.2 66.7 C20.1 66.1 19.0 65.4 17.9 64.7 C16.9 64.1 15.8 63.3 14.9 62.5 C13.9 61.7 12.9 60.9 12.0 60.0 C11.1 59.1 10.2 58.2 9.4 57.2 C8.6 56.2 7.8 55.2 7.1 54.1 C6.4 53.1 5.8 52.0 5.2 50.8 C4.6 49.7 4.1 48.5 3.7 47.3 C3.3 46.1 3.0 44.8 2.7 43.6 C2.4 42.4 2.3 41.1 2.2 39.8 C2.1 38.5 2.1 37.3 2.1 36.0 C2.2 34.7 2.3 33.5 2.5 32.2 C2.7 31.0 3.0 29.8 3.3 28.5 C3.7 27.3 4.1 26.1 4.5 25.0 C4.9 23.8 5.4 22.7 6.0 21.5 C6.5 20.4 7.1 19.3 7.7 18.2 C8.3 17.1 9.0 16.1 9.8 15.1 C10.5 14.0 11.3 13.1 12.1 12.1 C13.0 11.2 13.8 10.3 14.8 9.4 C15.7 8.6 16.8 7.8 17.8 7.0 C18.9 6.3 20.0 5.7 21.1 5.1 C22.2 4.5 23.4 4.0 24.6 3.5 C25.8 3.1 27.1 2.7 28.3 2.4 C29.6 2.1 30.9 1.9 32.1 1.8 C33.4 1.6 34.7 1.6 36.0 1.6 C37.3 1.6 38.6 1.7 39.9 1.8 C41.1 2.0 42.4 2.2 43.7 2.5 C44.9 2.7 46.2 3.1 47.4 3.5 C48.6 3.9 49.8 4.4 50.9 5.0 C52.1 5.6 53.2 6.2 54.3 6.9 C55.4 7.6 56.4 8.4 57.4 9.2 C58.3 10.0 59.3 10.9 60.1 11.9 C61.0 12.8 61.8 13.8 62.5 14.9 C63.2 15.9 63.9 17.0 64.5 18.1 C65.1 19.2 65.6 20.3 66.1 21.5 C66.6 22.6 67.1 23.8 67.4 25.0 C67.8 26.2 68.2 27.4 68.4 28.6 C68.7 29.8 68.9 31.0 69.1 32.3 C69.3 33.5 69.4 34.7 69.5 36.0 Z" strokeWidth="1.53" />);
 const PartCrNav6 = (<div className="cr-nav" style={{position: "absolute",top: "50px",left: "0",right: "0",zIndex: "20",padding: "0 16px"} as CSSProperties}>
   <a className="cr-icon-btn cr-glass cr-lens" href="/scooch/FeedFollowing" data-go="FeedFollowing" aria-label="Back"><i className="ph ph-caret-left cr-ico" aria-hidden="true" /></a>
   <span className="cr-nav__title cr-ellipsis" />
@@ -567,6 +593,7 @@ export default {
 
   AddPlace: (<div className="sc sc--plain mx pa" data-theme="light">
     <div className="sc__scroll" style={{gap: "14px"} as CSSProperties}>
+      <Slot name="manual">
       <div style={{padding: "8px 16px 4px",display: "flex",flexDirection: "column",alignItems: "center",textAlign: "center",gap: "6px"} as CSSProperties}>
         <span className="sz-moment" aria-hidden="true"><i className="ph ph-map-pin-simple-area" /></span>
         <span className="cr-t-title3">No “tacos el gordito” near you</span>
@@ -582,13 +609,14 @@ export default {
         </div>
       </div>
       <a className="cr-btn cr-press cr-btn--primary cr-btn--lg" href="/scooch/LogVisit" data-go="LogVisit">Add place</a>
+      </Slot>
     </div>
     <div className="sc__fade" style={{height: "210px"} as CSSProperties} />
     <div className="sc__bottom">
       <div className="cr-search cr-glass pl-field" role="search">
         <i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" />
-        <span className="cr-grow" style={{color: "var(--label)"} as CSSProperties}>tacos el gordito</span>
-        <button aria-label="Clear search" className="pl-clear"><i className="ph-fill ph-x-circle " aria-hidden="true" style={{color: "var(--label-3)",fontSize: "20px"} as CSSProperties} /></button>
+        <Slot name="search"><span className="cr-grow" style={{color: "var(--label)"} as CSSProperties}>tacos el gordito</span>
+        <button aria-label="Clear search" className="pl-clear"><i className="ph-fill ph-x-circle " aria-hidden="true" style={{color: "var(--label-3)",fontSize: "20px"} as CSSProperties} /></button></Slot>
       </div>
       {PartCrTabbarWrapFeedMealsListsYouSearch3}
     </div>
@@ -1274,29 +1302,7 @@ export default {
         <a role="tab" href="/scooch/ListsWantEmpty" data-go="ListsWantEmpty" aria-selected="false"><span>Want to try</span></a>
         <a role="tab" href="/scooch/PicksRankFirst" data-go="PicksRankFirst" aria-selected="false"><span>Picks</span></a>
       </div>
-      <div className="empty f2-empty f5-empty">
-        <span className="bn f5-plates " role="img" aria-label="An empty plate"><svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true" style={{display: "block",overflow: "visible"} as CSSProperties}><g>{PartBnRim15}</g></svg></span>
-        <span className="cr-t-title3 pa-serif">Your list starts with one meal</span>
-        <a className="cr-btn cr-press cr-btn--primary" href="/scooch/LogVisit" data-go="LogVisit">Log a visit</a>
-      </div>
-      <div className="sec-h"><b>Friends ranked lately</b></div>
-      <div className="cr-list">
-        <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-szechuan.jpg" alt="Szechuan Mountain House front windows" /></div>
-          <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-ellipsis">Szechuan Mountain House</span><span className="cr-t-foot cr-ellipsis">Sihan ranked it #1</span></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-sihan.jpg" alt="" /></span>
-        </a>
-        <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-hamburger.jpg" alt="Double onion burger with fries at Hamburger America" /></div>
-          <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-ellipsis">Hamburger America</span><span className="cr-t-foot cr-ellipsis">Ren ranked it #2</span></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-ren.jpg" alt="" /></span>
-        </a>
-        <a className="cr-row-item" href="/scooch/Place" data-go="Place" style={{gap: "12px"} as CSSProperties}>
-          <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-dhamaka.jpg" alt="Dhamaka storefront on Delancey St" /></div>
-          <span className="cr-col cr-grow" style={{minWidth: "0"} as CSSProperties}><span className="cr-ellipsis">Dhamaka</span><span className="cr-t-foot cr-ellipsis">Matthew ranked it #3</span></span>
-          <span className="cr-avatar cr-avatar--photo" aria-hidden="true"><img src="/scooch/a-matt.jpg" alt="" /></span>
-        </a>
-      </div>
+      {emptyRanked}
     </div>
     <div className="sc__fade" />
     {PartScBottomFeedMealsListsYouSearch3}
@@ -1612,7 +1618,7 @@ export default {
   ListsSearch: (<div className="sc pa" data-theme="light">
     <div className="sc__scroll" style={{gap: "6px",paddingBottom: "300px"} as CSSProperties}>
       <div className="ql-focus">
-        <div className="cr-search qp-search ql-search ql-search--focus" role="search"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /><SearchInput /></div>
+        <div className="cr-search qp-search ql-search ql-search--focus" role="search"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /><Slot name="search"><SearchInput /></Slot></div>
         <a className="ql-cancel" href="/scooch/Lists" data-go="Lists">Cancel</a>
       </div>
       <div className="sec-h ql-h"><b>Recent</b></div>
@@ -1642,6 +1648,13 @@ export default {
           <span className="cr-grow">Ramen</span>
           <span className="ql-crow__n">1</span>
         </a>
+      </div>
+    </div>
+    <div className="ql-kb" aria-hidden="true">
+      {['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map(row =>
+        <div className="ql-kb__row" key={row}>{[...row].map(c => <span key={c}>{c}</span>)}</div>)}
+      <div className="ql-kb__row ql-kb__row--b">
+        <span className="ql-kb__w">123</span><span className="ql-kb__sp">space</span><span className="ql-kb__w">search</span>
       </div>
     </div>
     <div className="sc__fade" />
@@ -1852,7 +1865,7 @@ export default {
         <a className="ql-search__go" href="/scooch/ListsSearch" data-go="ListsSearch"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /><span className="cr-grow">Search your lists</span></a>
         <a className="ql-filter" href="/scooch/ListsFilter" data-go="ListsFilter" aria-label="Filter and sort"><i className="ph ph-sliders-horizontal cr-ico" aria-hidden="true" /></a>
       </div>
-      {shared.PartPaSegPaLists2}
+      <LibrarySlot want>{shared.PartPaSegPaLists2}
       <div className="cr-list">
         <SavedRows />
         {shared.PartCrRowItemPlace8}
@@ -1860,7 +1873,7 @@ export default {
         {shared.PartCrRowItemPlace10}
         {shared.PartCrRowItemPlaceSaigon}
         {shared.PartCrRowItemPlace11}
-      </div>
+      </div></LibrarySlot>
       <a className="cr-btn" href="/scooch/PlanFromList" data-go="PlanFromList" style={{background: "var(--fill-2)"} as CSSProperties}><i className="ph ph-fork-knife cr-ico--sm" aria-hidden="true" />Plan a meal from this list</a>
     </div>
     <div className="sc__fade" />
@@ -3397,7 +3410,7 @@ export default {
         <div className="cr-photo " style={{width: "44px",height: "44px",aspectRatio: "1",borderRadius: "10px",flex: "none"} as CSSProperties}><img src="/scooch/r-tacombi.jpg" alt="Tacombi dining room lit up at night" /></div>
         <span className="cr-col cr-grow"><span className="cr-t-sub-em">Taco crawl</span><span className="cr-t-foot">Maya, 4 places</span></span>
         <i className="ph-bold ph-caret-right cr-row-item__chev" aria-hidden="true" />
-      </a>
+      </a><Slot name="nearby" />
     </div>
     <div className="sc__fade" style={{height: "250px"} as CSSProperties} />
     <div className="sc__bottom">
@@ -3408,7 +3421,7 @@ export default {
       </div>
       <div className="cr-search cr-glass pl-field" role="search">
         <i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" />
-        <SearchInput />
+        <Slot name="search"><SearchInput /></Slot>
         <a href="/scooch/SearchZero" data-go="SearchZero" aria-label="Clear search" className="pl-clear"><i className="ph-fill ph-x-circle " aria-hidden="true" style={{color: "var(--label-3)",fontSize: "20px"} as CSSProperties} /></a>
       </div>
       {PartCrTabbarWrapFeedMealsListsYouSearch3}
@@ -3500,7 +3513,7 @@ export default {
     </div>
     <div className="sc__fade" style={{height: "210px"} as CSSProperties} />
     <div className="sc__bottom">
-      <div className="cr-search cr-glass pl-field" role="search"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /><SearchInput /></div>
+      <div className="cr-search cr-glass pl-field" role="search"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /><Slot name="search"><SearchInput /></Slot></div>
       {PartCrTabbarWrapFeedMealsListsYouSearch3}
     </div>
   </div>),
@@ -3530,7 +3543,7 @@ export default {
           </a></div>
       </div>
       <div>
-        <div className="cr-list__head tt-head"><span>Starting point</span><a href="/scooch/OnbCuisines" data-go="OnbCuisines">Edit</a></div>
+        <div className="cr-list__head tt-head"><span>Starting point</span><Slot name="taste"><a href="/scooch/OnbCuisines" data-go="OnbCuisines">Edit</a></Slot></div>
         <div className="cr-list tt-pad"><div className="cr-chips">
             <span className="cr-chip tt-chip">Mexican</span>
             <span className="cr-chip tt-chip">Ramen</span>

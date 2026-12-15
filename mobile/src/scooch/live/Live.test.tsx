@@ -33,7 +33,9 @@ it('filters after joining ranks, including unlinked rows', async () => {
     'GET /rankings': { rankings: [{ restaurant_id: 'other' }, { restaurant_id: 'r1' }] },
   });
   await screen.findByText('Soup');
-  await userEvent.type(screen.getByLabelText('Search your lists'), 'soup');
+  await userEvent.click(screen.getByText('Search your lists'));
+  await userEvent.type(await screen.findByLabelText('Search your lists'), 'soup');
+  await screen.findByText('Soup');
   expect(screen.getByLabelText('Ranked 2')).toBeVisible();
   expect(screen.queryByText('Cafe')).toBeNull();
   expect(screen.getByText('Soup').closest('a')).toHaveAttribute('href', '/scooch/live/saved/r1');
@@ -71,7 +73,7 @@ it('retries a failed feed without fixtures, loading only visible details on dema
     'GET /users/alex/similarity': { similarity: { method: 'tau', score: 0.5, overlap: 5 } },
     'GET /predicted-score?restaurant_id=x': { name: 'Deli', prediction: { score: 8, method: 'neighbors' } },
   };
-  const fetch = open('/feed', routes);
+  const fetch = open('/following', routes);
   expect(await screen.findByRole('alert')).toHaveTextContent('Offline');
   routes['GET /feed'] = Response.json({ feed: [
     { user: 'alex', restaurant_id: 'x', ranked_at: '2026-12-01T12:00:00Z', bucket: 'liked' },
@@ -84,4 +86,15 @@ it('retries a failed feed without fixtures, loading only visible details on dema
   expect(screen.getByText(/5 shared places/)).toBeVisible();
   expect(screen.getByText(/8.0\/10/)).toBeVisible();
   expect(fetch).toHaveBeenCalledTimes(4);
+});
+
+it('keeps links inside the authenticated app, including SVG seats', async () => {
+  const fetch = open('/Crew', {});
+  await screen.findAllByRole('link');
+  const links = [...document.querySelectorAll('a[data-go]')];
+  expect(links.some(a => a instanceof SVGElement)).toBe(true);
+  for (const link of links) {
+    expect(link.getAttribute('href')).toMatch(/^\/scooch\/live\//);
+  }
+  expect(fetch).not.toHaveBeenCalled();
 });

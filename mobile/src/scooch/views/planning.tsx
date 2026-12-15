@@ -1,3 +1,4 @@
+import { Slot } from '../Slot';
 import type { CSSProperties } from 'react';
 import * as shared from './shared';
 
@@ -204,6 +205,7 @@ const PartNmScrollWhoComing = (<div className="nm-scroll">
       <span className="nm-person__t"><b>Invite with a link</b><small>For anyone not on scooch yet</small></span>
     </a>
   </div>
+  <Slot name="start" />
 </div>);
 const PartDivYouRe = (<div style={{position: "relative",height: "300px",margin: "0 -16px",flex: "none"} as CSSProperties}>
   <div className="cr-photo " style={{position: "absolute",inset: "0",aspectRatio: "auto",borderRadius: "0"} as CSSProperties}><img src="/scooch/r-hamburger.jpg" alt="Double onion burger with fries at Hamburger America" /></div>

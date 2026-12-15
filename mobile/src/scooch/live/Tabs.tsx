@@ -11,7 +11,7 @@ const tabs = [
   ['search', 'Search', 'magnifying-glass'],
 ];
 const parents: Record<string, string> = {
-  friends: 'me', settings: 'me', rank: 'list', saved: 'list', venue: 'search', nearby: 'search', wrapped: 'me', onboarding: 'me', join: 'groups',
+  browse: 'search', friends: 'me', settings: 'me', rank: 'list', saved: 'list', venue: 'search', nearby: 'search', wrapped: 'me', onboarding: 'me', join: 'groups',
 };
 
 export function Tabs() {
@@ -26,7 +26,7 @@ export function Tabs() {
   }, [index, pathname, pop]);
   const modal = section === 'rank' || section === 'onboarding' || section === 'wrapped';
   const theme = section === 'groups' ? 'mx pb' : section === 'rank' ? 'pa sc--stacked' : 'pa';
-  return <div className="scooch">
+  return <div className="scooch account-ui">
     <div key={pathname} ref={root} className="layer">
       <div className={'sc ' + theme} data-theme="light">
         <Outlet />

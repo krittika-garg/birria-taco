@@ -43,7 +43,7 @@ export function Login({ live }: { live?: boolean }) {
     }
   }
 
-  if (welcome) return <main className="scooch"><Welcome>
+  if (welcome) return <main className="scooch account-ui"><Welcome>
     <button className="cr-btn cr-btn--lg" style={{ background: '#fff', color: '#000' }}
       onClick={() => { setMode('signup'); showWelcome(false); }}>Create account</button>
     <button className="cr-btn cr-btn--lg cr-glass cr-glass--clear" style={{ color: '#fff' }}
@@ -52,12 +52,12 @@ export function Login({ live }: { live?: boolean }) {
   </Welcome></main>;
 
   return (
-    <main className={live ? 'scooch sc screen login pa' : 'screen login'}>
+    <main className={live ? 'scooch account-ui sc screen login pa' : 'screen login'}>
       <div className="logo">
         {!live && <CookieDot size={56} />}
         <h1 className="display">{live ? (mode === 'login' ? 'Welcome back' : 'Create account') : 'Crumb'}</h1>
       </div>
-      <p className="muted">{live ? 'Use a username and password.' : 'Rank where you eat. Leave crumbs for your friends.'}</p>
+      <p className="muted">{live ? 'Use a username and password. For You, photos and social plans include examples. Sample actions stay in this session.' : 'Rank where you eat. Leave crumbs for your friends.'}</p>
       <form onSubmit={submit} className="stack">
         <label className="field">
           Username

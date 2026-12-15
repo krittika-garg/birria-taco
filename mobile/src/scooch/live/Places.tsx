@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { createPortal } from 'react-dom';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   addRestaurant, getRankings, getRestaurant, getVenue, listRestaurants, removeRestaurant,
   searchVenues, updateRestaurant, type Restaurant, type Status, type Venue,
@@ -14,6 +15,13 @@ import { Load } from './Load';
 const venuePath = (id: string) => '/venue/' + encodeURIComponent(id);
 const savedPath = (id: string) => '/saved/' + encodeURIComponent(id);
 const rankPath = (id: string) => '/rank?id=' + encodeURIComponent(id);
+
+export function ManualPlace() {
+  const navigate = useNavigate();
+  return <div data-account="" className="account-ui">
+    <AddForm live initial="" onAdded={() => navigate('/list')} />
+  </div>;
+}
 
 export function Search() {
   const navigate = useNavigate();
@@ -46,61 +54,60 @@ async function library() {
     .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
 }
 
-export function Lists() {
-  const [params, setParams] = useSearchParams();
-  const [q, search] = useState('');
-  const [sort, setSort] = useState(false);
-  return <main className="sc__scroll">
-    <header className="sc__top">
-      <h1 className="cr-t-large">Lists</h1>
-      <Link className="cr-icon-btn cr-glass cr-glass--tint cr-lens" to="/search" aria-label="Add a place">
-        <i className="ph-bold ph-plus cr-ico" aria-hidden="true" />
-      </Link>
-    </header>
-    <div className="cr-search qp-search ql-search" role="search">
-      <label className="ql-search__go"><i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" />
-        <input type="search" className="query cr-grow" aria-label="Search your lists" placeholder="Search your lists"
-          value={q} onChange={e => search(e.target.value)} />
-      </label>
-      <button className="ql-filter" aria-label="Sort by name" aria-pressed={sort} onClick={() => setSort(!sort)}>
-        <i className="ph ph-sliders-horizontal cr-ico" aria-hidden="true" />
-      </button>
-    </div>
-    <Load read={library}>{rows => {
-      const groups = [
-        ['Ranked', rows.filter(r => r.rank)],
-        ['Want to try', rows.filter(r => !r.rank && r.place.status === 'want_to_try')],
-        ['To rank', rows.filter(r => !r.rank && r.place.status !== 'want_to_try')],
-      ] as const;
-      const tab = groups.find(([title]) => title === params.get('tab')) ??
-        groups.find(([, items]) => items.length) ?? groups[0];
-      const matches = tab[1].filter(({ place }) => place.name.toLowerCase().includes(q.trim().toLowerCase()));
-      if (sort) matches.sort((a, b) => a.place.name.localeCompare(b.place.name));
-      return <>
-        <div className="pa-seg pa-seg--tabs" role="tablist" aria-label="Lists">
-          {groups.map(([title, items]) =>
-            <button role="tab" key={title} aria-selected={tab[0] === title} onClick={() => setParams({ tab: title }, { replace: true })}>
-              <span>{title}</span>{items.length > 0 && <span className="pa-seg__n">{items.length}</span>}
-            </button>)}
-        </div>
-        {matches.length ? <div className="cr-list">{matches.map(({ place, rank }) =>
+export function AccountSearch({ lists }: { lists: boolean }) {
+  const [input, mount] = useState<HTMLInputElement | null>(null);
+  const [query, type] = useState('');
+  const [term, search] = useState('');
+  const parent = input?.closest('.sc');
+  useEffect(() => {
+    const timer = setTimeout(() => search(query.trim()), 150);
+    return () => clearTimeout(timer);
+  }, [query]);
+  const read = async () => lists
+    ? (await library()).filter(({ place }) => place.name.toLowerCase().includes(term.toLowerCase()))
+        .map(({ place, rank }) => ({ path: savedPath(place._id), name: place.name, rank }))
+    : (await searchVenues({ q: term })).map(p => ({ path: venuePath(p.id), name: p.name, rank: undefined }));
+  return <>
+    <input type="search" className="cr-grow query" ref={mount} value={query} onChange={e => type(e.target.value)}
+      aria-label={lists ? 'Search your lists' : 'Find the place'} placeholder={lists ? 'Search your lists' : 'Places, people, lists'} />
+    {parent && term && term === query.trim() && createPortal(
+      <div className={lists ? 'matches in-lists' : 'matches'} aria-live="polite">
+        <Load key={term} read={read}>{results => results.length ? results.map(({ name, path, rank }) =>
+          <Link key={path} className="cr-row-item" to={path}>{rank && <NumberBadge initial={rank} />}{name}</Link>
+        ) : 'No matches'}</Load>
+      </div>, parent)}
+  </>;
+}
+
+export function Lists({ want, empty, children }: { want: boolean; empty?: ReactNode; children?: ReactNode }) {
+  return <Load read={library}>{rows => {
+    const saved = rows.filter(r => !r.rank && r.place.status === 'want_to_try');
+    const ranked = rows.filter(r => r.rank || r.place.status !== 'want_to_try');
+    const matches = want ? saved : ranked;
+    return <>
+      <div className="pa-seg pa-seg--tabs" role="tablist" aria-label="Lists">
+        <Link role="tab" replace to="/list" aria-selected={!want}><span>Ranked</span><span className="pa-seg__n">{ranked.filter(r => r.rank).length}</span></Link>
+        <Link role="tab" replace to="/want" aria-selected={want}><span>Want to try</span><span className="pa-seg__n">{saved.length}</span></Link>
+        <Link role="tab" to="/ForYou" aria-selected={false}><span>Picks</span></Link>
+      </div>
+      {matches.length > 0 && children}
+      {matches.length ? <div className="cr-list">{matches.map(({ place, rank }) =>
           <div key={place._id} className="cr-row-item f5-rrow">
             {rank && <NumberBadge initial={rank} />}
             <Link className="cr-row cr-grow" to={savedPath(place._id)}>
-              <span className="live-plate" aria-hidden="true"><i className="ph ph-fork-knife" /></span>
+              <span className="f5-thumb f5-thumb--plate"><img width="54" height="54" style={{ borderRadius: '50%' }} src="/scooch/r-tacombi.jpg" alt="Illustrative photo" /></span>
               <span className="cr-col cr-grow">
                 <span className="cr-t-headline cr-ellipsis">{place.name}</span>
                 <span className="cr-t-foot cr-ellipsis">{place.cuisine || place.city}</span>
               </span>
             </Link>
             {!rank && place.status !== 'want_to_try' && <Link className="cr-btn cr-btn--sm" to={rankPath(place._id)}>Rank it</Link>}
-          </div>)}</div> :
-          <div className="empty f2-empty f5-empty"><span className="pa-serif cr-t-title3">{q ? 'No matches' : 'No places here yet'}</span>
+          </div>)}</div> : empty ??
+          <div className="empty f2-empty f5-empty"><span className="pa-serif cr-t-title3">No places here yet</span>
             <Link className="cr-btn cr-btn--primary" to="/search">Add a place</Link>
           </div>}
-      </>;
-    }}</Load>
-  </main>;
+    </>;
+  }}</Load>;
 }
 
 export function Place() {
@@ -152,8 +159,8 @@ function Details({ place, row, rank, existing }: Detail) {
     }
   }
   return <>
-    <div className="place-cover">
-      <i className="ph ph-fork-knife" aria-hidden="true" />
+    <div className="place-cover cr-photo">
+      <img src="/scooch/r-birria-landia.jpg" alt="Illustrative photo" />
       <div className="cr-scrim cr-scrim--top" />
       <div className="hero-over">
         <span className="cr-wordmark" style={{ fontSize: 32 }}>{place?.name ?? row?.name}</span>

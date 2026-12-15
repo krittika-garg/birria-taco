@@ -5,19 +5,19 @@ phone's browser and can be added to the home screen.
 
 ## Scooch with your account
 
-Run the API and Vite as described below. Open `/scooch/live` or use **Open Scooch** on the login or Me page. This is the Claude design connected to the same account and data as Crumb. Actions write to the configured API. The [handoff](../docs/scooch-backend.md) identifies the live subset and differences from the design preview.
+Run the API and Vite as described below. Open `/scooch/live` or use **Open Scooch** on the login or Me page. This is the Claude design connected to the same account and data as Crumb. The five tabs share the preview layouts. Account controls write to the configured API. Sample interactions reset when the board session ends. The [handoff](../docs/scooch-backend.md) identifies the live subset and differences from the design preview.
 
 ### Browser journey
 
-With Docker, Google Chrome and the Python dependencies from requirements.txt available, install Playwright in a development environment. From the repo root, run the following with the default relative API URL.
+With Docker, Google Chrome and the Python dependencies from requirements.txt available, install Playwright and Pillow in a development environment. From the repo root, run the following with the default relative API URL.
 
 ~~~sh
-python -m pip install playwright
+python -m pip install playwright Pillow
 (cd mobile && npm ci && VITE_API_URL=/api npm run build)
 PYTHONPATH=. python mobile/e2e_scooch.py
 ~~~
 
-The optional test starts a disposable MongoDB 7 container, seeds two venues, serves the production build and Flask on loopback, and drives mobile Chrome with two new accounts. It tests signup, quiz, saving, comparisons, reloads, note undo, voting, invites, following, a simulated 503 and retry, preferences, Wrapped, logout, sign-in and removal. It uses simulated coordinates and removes its container on exit. The normal mobile CI job runs Vitest without Docker.
+The test compares Welcome and Lists geometry and four screenshot pairs against the standalone preview. Each RGB channel may differ by at most two levels for browser rounding. It checks the RSVP avatar animation and the absence of server writes from a sample vote. It starts a disposable MongoDB 7 container, seeds two venues, serves the production build and Flask on loopback, and drives mobile Chrome with two new accounts. It tests signup, quiz, saving, comparisons, reloads, note undo, voting, invites, following, a simulated 503 and retry, preferences, Wrapped, logout, sign-in and removal. It uses simulated coordinates and removes its container on exit. The normal mobile CI job runs Vitest without Docker.
 
 ## Scooch UI preview
 
@@ -36,7 +36,7 @@ Crumb routes retain their existing authentication and data.
 | /MealVote | Approve, veto, tap again to undo. A second veto requires clearing the first. |
 | /WebRSVP | Confirm age → Going → preferences → guest ballot. No phone prompt. |
 | /Welcome | Continue with a sample identity or switch to the existing username login |
-| /PhotoCredits | Attribution supplied with the design. Preview images were resized and converted to WebP. |
+| /PhotoCredits | Attribution supplied with the design. The app uses the original JPEGs supplied in the export. |
 
 ### How to change it
 
@@ -137,7 +137,7 @@ npm test
 | Me: badges, note count | Real: `/users/<name>/badges`, `/users/<name>/notes/count` |
 | Palate Wrapped | Real: `/users/<name>/wrapped` |
 
-The signed-in screens use `src/api/endpoints.ts`. The separate design preview uses fixtures.
+Signed-in account controls use `src/api/endpoints.ts`. Both the standalone preview and the example content in signed-in layouts use fixtures.
 
 ## How it's laid out
 

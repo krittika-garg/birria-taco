@@ -4,7 +4,8 @@
 
 /* Use the Claude frame, type, controls and motion. Shared forms need only
    their structural rules here. Crumb's global stylesheet stays outside. */
-:root { --line: var(--separator); --muted: var(--label-2); --red: var(--plate-blue); }
+@scope (.account-ui) {
+:scope { --line: var(--separator); --muted: var(--label-2); --red: var(--plate-blue); }
 .screen {
   position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain;
   padding: 56px 16px 120px; display: flex; flex-direction: column; gap: 16px;
@@ -70,14 +71,16 @@ button:disabled { opacity: .55; cursor: default; }
 .verdicts [aria-checked=true] { background: var(--label); color: var(--bg); }
 .duel { display: grid; position: relative; grid-template-columns: 1fr 1fr; gap: 10px; }
 .duel button { overflow: hidden; position: relative; aspect-ratio: 9 / 16; background: var(--plate-blue); border-radius: 22px; }
-.duel button + button { background: var(--cream-ink); }
+.duel .cr-photo { position: absolute; inset: 0; aspect-ratio: auto; height: 100%; border-radius: 0; }
+.duel b { font-size: 17px; line-height: 22px; }
+.duel small { font-size: 13px; opacity: .9; }
 .duel .hero-over { text-align: left; padding: 12px; gap: 2px; }
 .duel .cr-glass { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; pointer-events: none; }
 .banner.tall { display: flex; flex-direction: column; gap: 6px; }
 .sc .place-details { padding-top: 0; gap: 14px; }
 .place-details > .cr-icon-btn { position: absolute; top: 50px; left: 16px; z-index: 10; }
-.place-cover { position: relative; height: 300px; margin: 0 -16px; background: var(--plate-blue); display: grid; place-items: center; overflow-wrap: anywhere; }
-.place-cover > i { font-size: 82px; color: var(--cream); }
+.place-cover.cr-photo { aspect-ratio: auto; border-radius: 0; position: relative; height: 300px; margin: 0 -16px; background: var(--plate-blue); display: grid; place-items: center; overflow-wrap: anywhere; }
+.place-cover img, .duel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .place-details:has([role=alert]) { padding-top: 110px; }
 .place-details:has(.place-cover) { padding-top: 0; }
 .verdicts button:nth-child(2) .pa-dot { background: var(--label-3); }
@@ -85,6 +88,7 @@ button:disabled { opacity: .55; cursor: default; }
 @media (prefers-reduced-motion: no-preference) {
   .sc__sheet--large .cr-sheet { animation: lift-sheet .5s var(--spring-glass); }
   .duel, .rk--moment { animation: land .4s var(--spring-commit); }
+}
 }
 @keyframes lift-sheet { from { transform: translateY(100%); } }
 @keyframes land { from { opacity: 0; scale: .9; } }

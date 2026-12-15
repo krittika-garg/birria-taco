@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { RankPhoto } from '../Ranking';
 import type { Answer, Bucket, Restaurant } from '../../api/endpoints';
 import type { Phase } from '../../screens/Rank';
 
@@ -15,7 +16,13 @@ const labels = { liked: 'Would go back', fine: 'Once was enough', disliked: 'Ski
 export function RankSheet({ phase, busy, begin, answer }: Props) {
   const [choice, select] = useState<Bucket>('liked');
   const step = phase.kind === 'bucket' ? 2 : phase.kind === 'compare' ? 3 : 4;
-  return <main className="sc__sheet sc__sheet--large">
+  return <>
+    <div className="sc__stack" aria-hidden="true">
+      <div className="cr-photo" style={{ height: 300, aspectRatio: 'auto', borderRadius: 0 }}>
+        <img src="/scooch/r-birria-landia.jpg" alt="" />
+      </div>
+    </div>
+    <main className="sc__sheet sc__sheet--large">
     <div className="cr-sheet" style={{ paddingBottom: 34 }}>
       <span className="cr-sheet__grabber" />
       <header className="cr-sheet__head">
@@ -25,11 +32,17 @@ export function RankSheet({ phase, busy, begin, answer }: Props) {
         <span className="cr-t-headline cr-grow cr-ellipsis" style={{ textAlign: 'center' }}>{phase.place.name}</span>
         <Link className="cr-icon-btn cr-glass cr-lens" to="/list" aria-label="Close"><i className="ph-bold ph-x cr-ico" /></Link>
       </header>
-      <div className="cr-progress" aria-label={'Step ' + step + ' of 4'}>
+      {step < 4 && <div className="cr-progress" aria-label={'Step ' + step + ' of 4'}>
         {[1, 2, 3, 4].map(i => <i key={i} style={i <= step ? { background: 'var(--label)' } : undefined} />)}
-      </div>
+      </div>}
       {phase.kind === 'bucket' && <>
-        <span className="cr-t-title2 pa-serif">How was it?</span>
+        <div className="cr-row" style={{ gap: 12 }}>
+          <div className="cr-photo" style={{ width: 56, height: 56, borderRadius: 12 }}>
+            <img src="/scooch/r-birria-landia.jpg" alt="Illustrative photo" />
+          </div>
+          <span className="cr-col"><span className="cr-t-title2 pa-serif">How was it?</span>
+            <span className="cr-t-foot">{phase.place.cuisine || phase.place.city}</span></span>
+        </div>
         <div className="cr-col verdicts" role="radiogroup" aria-label="How was it?">
           {(Object.keys(labels) as Bucket[]).map(bucket =>
             <button className="cr-row cr-press" role="radio" aria-checked={choice === bucket}
@@ -47,6 +60,7 @@ export function RankSheet({ phase, busy, begin, answer }: Props) {
         <div className="duel" key={phase.asked}>
           {[phase.place, phase.other].map((r, i) =>
             <button key={r._id} className="cr-press" disabled={busy} onClick={() => answer(i ? 'worse' : 'better')}>
+              <span className="cr-photo"><img src={i ? '/scooch/r-tacombi.jpg' : '/scooch/r-birria-landia.jpg'} alt="Illustrative photo" /></span>
               <span className="cr-scrim" />
               <span className="hero-over"><b>{r.name}</b><small>{r.cuisine}</small></span>
             </button>)}
@@ -57,12 +71,15 @@ export function RankSheet({ phase, busy, begin, answer }: Props) {
         <Link className="btn link" to="/list">Place it later</Link>
       </>}
       {phase.kind === 'done' && <>
-        <span className="cr-grow" />
+        <RankPhoto name={phase.place.name}>
+          <span className="cr-verdict cr-verdict--back cr-verdict--over">{labels[choice]}</span>
+        </RankPhoto>
         <span className="rk rk--moment"><span className="rk__n">{phase.position + 1}</span></span>
         <strong style={{ textAlign: 'center' }}>{phase.place.name} lands at #{phase.position + 1}</strong>
         <span className="cr-grow" />
         <Link className="cr-btn cr-btn--primary cr-btn--lg" to="/list">Back to my list</Link>
       </>}
     </div>
-  </main>;
+    </main>
+  </>;
 }

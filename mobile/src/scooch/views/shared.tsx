@@ -1,3 +1,4 @@
+import { Slot } from '../Slot';
 import type { CSSProperties } from 'react';
 import { PartSvg, PartScoWmScoScooch } from '../Brand';
 export { PartSvg, PartG, PartPath6, PartScoWmScoScooch } from '../Brand';
@@ -371,7 +372,7 @@ export const PartS2SecNotOn = (<div className="s2-sec">
     </div></div>
 </div>);
 export const PartScTopDani = (<div className="sc__top">
-  <span className="cr-t-headline cr-grow">@dani</span>
+  <span className="cr-t-headline cr-grow"><Slot name="handle">@dani</Slot></span>
   <span className="cr-nav__group cr-glass">
     <a className="cr-icon-btn" href="/scooch/FindFriends" data-go="FindFriends" aria-label="Find friends"><i className="ph ph-user-plus cr-ico" aria-hidden="true" /></a>
     <a className="cr-icon-btn" href="/scooch/ShareSheet" data-go="ShareSheet" aria-label="Share profile"><i className="ph ph-export cr-ico" aria-hidden="true" /></a>

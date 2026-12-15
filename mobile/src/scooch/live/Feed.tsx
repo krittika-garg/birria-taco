@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getFeed, getPrediction, getSimilarity } from '../../api/endpoints';
-import { PartScoWmScoScooch, PartSvg } from '../Brand';
+import { PartSvg } from '../Brand';
 import { Load } from './Load';
 
 const verdict = { liked: 'Would go back', fine: 'Once was enough', disliked: 'Skip it' };
@@ -26,25 +26,17 @@ function TasteMatch({ user }: { user: string }) {
 
 export function Feed() {
   const [open, setOpen] = useState('');
-  return <main className="sc__scroll" style={{ gap: 12 }}>
-    <header className="sc__top">
-      <span className="cr-grow">{PartScoWmScoScooch}</span>
-      <Link className="cr-icon-btn cr-glass cr-lens" to="/friends" aria-label="Find friends">
-        <i className="ph ph-user-plus cr-ico" aria-hidden="true" />
-      </Link>
-      <Link className="ct-plan qp-plus" to="/groups" aria-label="Plan a meal">
-        <i className="ph-bold ph-plus" aria-hidden="true" />
-      </Link>
-    </header>
-    <nav className="feed-tabs" style={{ marginTop: -6 }}><Link to="/feed" aria-current="page">Following</Link></nav>
-    <Load read={getFeed}>{events => events.length ? events.map(({ restaurantId, user, bucket, rankedAt }) =>
-      <article key={restaurantId} className="post">
+  return <Load read={getFeed}>{events => events.length ? events.map(({ restaurantId, user, bucket, rankedAt }) =>
+      <article data-account="" key={restaurantId} className="post">
         <div className="post__head">
           <span className="cr-avatar cr-avatar--md">{user[0].toUpperCase()}</span>
           <span className="cr-t-sub cr-grow"><b>@{user}</b> ranked a place</span>
           <time className="cr-t-foot" dateTime={rankedAt}>{new Date(rankedAt).toLocaleDateString()}</time>
         </div>
-        <div className="cr-card stack" style={{ padding: 16 }}>
+        <div className="post__media" style={{ aspectRatio: '4 / 3' }}>
+          <div className="cr-photo"><img src="/scooch/birria-dip.jpg" alt="Illustrative photo" /></div>
+        </div>
+        <div className="cr-col" style={{ padding: 16, gap: 12 }}>
           <span className="cr-verdict">{verdict[bucket]}</span>
           {open === restaurantId && <>
             <Prediction id={restaurantId} />
@@ -63,6 +55,5 @@ export function Feed() {
           <i className="ph-bold ph-user-plus cr-ico--sm" aria-hidden="true" />Find friends
         </Link>
       </div>}
-    </Load>
-  </main>;
+    </Load>;
 }

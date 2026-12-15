@@ -2,29 +2,38 @@
 
 ## Which UI writes real data?
 
-**/scooch/live** uses the existing Flask API and Crumb session. Start here for integration review. The live screens use the Claude theme, assets, frame and transitions. [AppRoutes](../mobile/src/App.tsx) mounts them under a router basename. Standard Crumb URLs remain available. The app shares one token store and refresh mechanism across both experiences. Signing out affects both.
+**/scooch/live** uses the existing Crumb session and the same 373 React boards as the Claude preview. Standard Crumb URLs remain available. Signing out affects both. No server, schema or SMS changes.
 
-**/scooch** and **/scooch/all** are the full design preview from #76. Their data and actions are illustrative, even when a Crumb session exists. Never supply a real write client to the generated views. They contain example IDs and names. The live implementation in [scooch/live](../mobile/src/scooch/live) calls [typed endpoints](../mobile/src/api/endpoints.ts) directly. An API failure never substitutes sample data. No server, schema or SMS changes.
+**/scooch/all** lists the standalone preview. To inspect a particular state with account bindings, open `/scooch/live/<BoardID>` after signing in. [Route aliases](../mobile/src/scooch/live/routes.ts) keep existing links working. A board ID describes a visual state. It does not guarantee a persistent backend operation.
+
+[LiveBoard](../mobile/src/scooch/live/LiveBoard.tsx) binds specific regions of the shared JSX to real account components. Those components and the explicit utility routes in [AppRoutes](../mobile/src/App.tsx) use [typed endpoints](../mobile/src/api/endpoints.ts). Board actions use the in-memory preview client. Never pass example IDs to an account operation. API failures must surface an error and retry. A fixture is never the fallback for a failed account request.
 
 | Live path under /scooch/live | Supported today | Next boundary |
 |---|---|---|
 | /login, /onboarding | Welcome, username/password registration and login, quiz, authenticated invite return | IDENT. No Apple, phone or guest auth. |
-| /search, /venue/:venue | Prefix or neighborhood, distance with existing permission, venue details, linked save, manual entry | SEARCH, LIB. The client detects a matching venue ID in the current list. Concurrent saves can still duplicate. |
-| /list, /saved/:saved, /rank | Ranked, Want to try and To rank, local filter and sort, private notes, mark visited, rank, compare, tie, confirmed removal | VISIT, COLL, RANK. Visited is a status, not an event log. Delete removes the entire row and rank. |
-| /feed, /friends | Latest 20 followed rankings, on-demand place name and prediction, similarity, follow by username and unfollow | FEED, PEOPLE, POST, STORY, PICKS. No public post projection or For you ranking. |
+| /search, /browse, /AddPlace, /venue/:venue | Prefix or neighborhood, distance with existing permission, venue details, linked save, manual entry | SEARCH, LIB. The client detects a matching venue ID in the current list. Concurrent saves can still duplicate. |
+| /list, /want, /ListsSearch, /saved/:saved, /rank | Ranked, Want to try and unranked rows, local name search, private notes, mark visited, rank, compare, tie, confirmed removal | VISIT, COLL, RANK. Visited is a status, not an event log. Delete removes the entire row and rank. |
+| /following, /friends | Latest 20 followed rankings, on-demand place name and prediction, similarity, follow by username and unfollow | FEED, PEOPLE, POST, STORY, PICKS. No public post projection or For you ranking. |
 | /groups, /join/:token, /groups/:id | Create, copy link, join, leave as guest, location or neighborhood, pick, suggestions, one changeable vote, host decision | PLAN, INV, RSVP, SLATE, BALLOT. Groups expire in two hours. No durable schedule, waitlist, veto or multi-approval. |
 | /nearby | Location notes from followed people, create at current or saved place, undo most recent creation while open | A personal notes history needs a read endpoint. Location permission is required to discover nearby notes. |
 | /me, /settings, /me/taste, /wrapped | Counts, ranks, friends, badges, cuisine overrides, diet and allergies, annual Wrapped, both logout options | PEOPLE, PRIV, TASTE, RECAP. No editable public profile, global privacy preferences or meal recaps. |
 
-**Design differences.** Welcome shares the exported artwork with new password actions. The illustrated search, list and comparison boards include photos, friend faces and place metadata the API does not supply. Live rows use initials or plate icons and comparison cards use color. The feed shows actual ranking events with expandable details. Meals use a generic cover and the current voting rules. The taste quiz, location notes, badges, account forms and year summary adapt existing components to the Scooch shell. They are not pixel-identical copies of the prototype. Missing actions remain in the preview only.
+## Review the data boundaries
 
-**Start the next backend slice with the feed projection.** Return stable event IDs, public venue name and allowed media in one response. Keep private notes out. Then replace the compact event in Feed.tsx with the photo card and add a two-user visibility test. Continue with idempotent saves, visits and plans. The remaining rows below are proposals, not a list of endpoints to implement from scratch.
+- **Feed** opens For you with sample posts, stories, photos, comments and reactions. Following loads real events. Find friends accepts a real username. Suggested people and contact invites are illustrative.
+- **Search** starts with the exported examples. Typing a place name searches venues. Open a returned row to save or log it. The neighborhood browser and Nearby notes are below the examples. Manual entry saves a visited restaurant using city because the existing write contract lacks a street address.
+- **Lists** shows the account library. Search by name across saved rows. Open a real row for notes, rank, comparison and removal. The illustrated Log a visit, filters, picks, collections, quick saves and map use sample records. A sample save never appears as an account save.
+- **Meals** shows the design’s scheduled plans. Start a group below the examples or in New meal for a real two-hour group. Invitations, RSVP, approval and veto on the example plans are local. Real group links use the existing single-choice vote.
+- **You** uses account identity and counts. The bio, photos, social activity and taste narrative are examples. Your taste → Starting point → Edit opens real preferences. Settings includes account badges, notes, annual Wrapped and sign-out.
+- **Release check**. Account signup explains the presence of examples. Before general release, remove sample actions or bind real operations with visible success, retry and authorization tests. The quiz, notes, voting tools, password forms and Wrapped adapt existing components. Native inputs, available data and omitted SMS flows affect geometry. Visual checks at one mobile size do not establish identical rendering across devices or every animation frame.
+
+**Start the next backend slice with the feed projection.** Return stable event IDs, public venue name and allowed media in one response. Keep private notes out. Then replace the illustrative photo in Feed.tsx with the authorized media and add a two-user visibility test. Continue with idempotent saves, visits and plans. The remaining rows below are proposals, not a list of endpoints to implement from scratch.
 
 Use [the board index](scooch-boards.csv) to look up the primary work item and design intent. Stage means first UI milestone. A board can depend on later work, such as a meal reminder on Lists. Hide missing actions in production. All paths below are suggestions unless described as existing. Paths omit Vite's local /api prefix.
 
 ## Preview without a server
 
-The types live in [contracts.ts](../mobile/src/api/scooch/contracts.ts). Pass only the operations a component needs. Create a preview instance once per demo or test and discard it when the account changes. Do not enable it on authenticated routes, catch live failures with sample data, or mix real and simulated writes in one journey.
+The types live in [contracts.ts](../mobile/src/api/scooch/contracts.ts). Pass only the operations a component needs. Create a preview instance once per demo or test and discard it when the account changes. Keep it isolated from the account service. Never retry an account failure through the preview client.
 
 ~~~ts
 import type { LibraryApi } from './api/scooch/contracts';

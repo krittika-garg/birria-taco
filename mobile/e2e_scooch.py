@@ -2,10 +2,12 @@
 import os
 import secrets
 import subprocess
+from io import BytesIO
 from pathlib import Path
 from threading import Thread
 
 from flask import Flask, send_from_directory
+from PIL import Image, ImageChops
 from playwright.sync_api import expect, sync_playwright
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
 from werkzeug.serving import make_server
@@ -91,6 +93,49 @@ def journey(page, origin):
     tap('Done')
     current = layout(list(lists))
     assert current == lists, (current, lists)
+
+    def shot(path, board):
+        page.goto(origin + '/scooch/' + path)
+        layout([f'[data-screen="{board}"]'])
+        page.evaluate('Promise.all([...document.images].map(i => i.decode()))')
+        png = page.screenshot(animations='disabled')
+        return Image.open(BytesIO(png)).convert('RGB')
+
+    for route, board in [('feed', 'Main'), ('groups', 'Meals'),
+                         ('LogCompare', 'LogCompare'),
+                         ('MealInvite', 'MealInvite')]:
+        reference = shot(board, board)
+        live = shot('live/' + route, board)
+        assert reference.size == live.size
+        # Chrome's backdrop blur can round a channel by one level.
+        diff = ImageChops.difference(reference, live)
+        peak = max(hi for _, hi in diff.getextrema())
+        assert peak <= 2, (board, peak, diff.getbbox())
+    writes = []
+    page.on('request', lambda r: writes.append(r.url)
+            if '/api/' in r.url and r.method != 'GET' else None)
+    page.evaluate("""() => {
+        window.flight = new Promise(resolve => {
+            const observer = new MutationObserver(() => {
+                const avatar = document.querySelector(
+                    '[data-screen=RSVPGoing] > img');
+                if (!avatar) return;
+                observer.disconnect();
+                resolve(avatar.getAnimations()[0].effect.getTiming().duration);
+            });
+            observer.observe(document.body, {subtree: true, childList: true});
+        });
+    }""")
+    page.locator('.qr-in').click()
+    page.locator('[data-screen=RSVPGoing]').wait_for()
+    assert page.evaluate('''Promise.race([window.flight,
+        new Promise(resolve => setTimeout(() => resolve(0), 800))])''') == 560
+    page.locator('[data-go=RSVPVoteUnlocked]').first.click()
+    vote = page.locator('button[aria-label^=Approve]').first
+    vote.click()
+    expect(vote).to_have_attribute('aria-pressed', 'true')
+    assert not writes, writes
+    page.goto(origin + '/scooch/live/list')
     find('Mango Cafe')
     tap('Save to Want to try')
     page.get_by_label('Private notes').fill('Window seat')
@@ -133,7 +178,8 @@ def journey(page, origin):
     assert invite.startswith(origin + '/scooch/live/join/')
     tap('You')
     tap('Settings')
-    tap('Log out')
+    tap('Sign out')
+    page.get_by_role('dialog').get_by_text('Sign out', exact=True).click()
     page.get_by_text('Create account', exact=True).wait_for()
     page.goto(invite)
     register('guest')
@@ -147,7 +193,9 @@ def journey(page, origin):
     page.get_by_text('@host').wait_for()
     page.route('**/api/feed', lambda r: r.fulfill(
         status=503, json={'Message': 'Offline'}), times=1)
+    page.get_by_label('Back', exact=True).first.click()
     tap('Feed')
+    tap('Following')
     expect(page.get_by_role('alert')).to_have_text('Offline')
     tap('Retry')
     tap('See place & taste match')
@@ -155,6 +203,7 @@ def journey(page, origin):
     expect(page.get_by_text('Window seat')).to_have_count(0)
     tap('You')
     tap('Your taste')
+    page.get_by_label('Edit preferences').click()
     page.get_by_label('Mexican', exact=True).select_option('love')
     tap('Save cuisines')
     page.get_by_text('Saved', exact=True).wait_for()
@@ -166,6 +215,7 @@ def journey(page, origin):
     expect(page.get_by_text('vegan', exact=True)).to_have_attribute(
         'aria-pressed', 'true')
     tap('You')
+    tap('Settings')
     tap('Your year')
     expect(page.get_by_text('This year you ate at')).to_be_visible()
     tap('Close')
@@ -175,7 +225,9 @@ def journey(page, origin):
     page.get_by_label('Username').fill('host')
     page.get_by_label('Password').fill(password)
     tap('Log in')
-    tap('Lists')
+    page.wait_for_url('**/settings')
+    page.get_by_label('Back', exact=True).first.click()
+    page.locator('.cr-tabbar').get_by_text('Lists', exact=True).click()
     tap('Mango Cafe')
     tap('Remove from Lists')
     tap('Confirm removal')
