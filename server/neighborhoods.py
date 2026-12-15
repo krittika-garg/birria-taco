@@ -19,6 +19,7 @@ from flask_restx import Namespace, Resource
 import data.db_connect as dbc
 from places.load import NEIGHBORHOOD, PLACES_COLLECT, geo_point
 from server import bradley_terry as bt
+from server import caches
 
 ns = Namespace('neighborhoods', path='/')
 
@@ -101,6 +102,21 @@ def parse_borough(text):
         if borough.casefold() == wanted:
             return borough
     return None
+
+
+def all_neighborhoods():
+    """
+    Every neighborhood without its boundary, sorted by name, from the
+    RAM cache when it's fresh.
+    """
+    def load():
+        return sorted(
+            dbc.read(PLACES_COLLECT, filt={'type': NEIGHBORHOOD},
+                     projection={'boundary': 0}),
+            key=lambda hood: hood['name'])
+
+    return caches.cached(caches.reference, 'neighborhoods', load,
+                         caches.REFERENCE_TTL)
 
 
 def find_neighborhood(lat, lon):
@@ -284,21 +300,21 @@ class Neighborhoods(Resource):
     @ns.param('borough', 'Only this borough, ignoring case: '
               + ', '.join(BOROUGHS), type='string')
     @ns.response(200, 'Neighborhoods without boundaries, as '
-                 '{neighborhoods: [...]}')
+                 '{neighborhoods: [...]}', headers=caches.X_CACHE_DOC)
     @ns.response(400, BOROUGH_ERROR)
     def get(self):
         """
         List NYC neighborhoods sorted by name, optionally in one borough.
         """
-        filt = {'type': NEIGHBORHOOD}
+        borough = None
         if 'borough' in request.args:
             borough = parse_borough(request.args['borough'])
             if borough is None:
                 return {MESSAGE: BOROUGH_ERROR}, HTTPStatus.BAD_REQUEST
-            filt['borough'] = borough
-        neighborhoods = dbc.read(
-            PLACES_COLLECT, filt=filt, projection={'boundary': 0})
-        neighborhoods.sort(key=lambda hood: hood['name'])
+        neighborhoods = all_neighborhoods()
+        if borough is not None:
+            neighborhoods = [hood for hood in neighborhoods
+                             if hood.get('borough') == borough]
         return {'neighborhoods': neighborhoods}
 
 

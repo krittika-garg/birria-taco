@@ -16,6 +16,8 @@ TEST_JWT_SECRET = 'test-only-secret-key-at-least-32-characters'
 # Routes anyone may call without logging in.
 PUBLIC_ROUTES = {
     '/',
+    # Only hit, miss and size counts.
+    '/cache/stats',
     '/endpoints',
     # Monitors and deploys poll it without credentials.
     '/health',

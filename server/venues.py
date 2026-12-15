@@ -25,6 +25,7 @@ from data import menus
 from places.load import geo_point
 from places.load_venues import VENUES_COLLECT, name_key
 from security.jwt_auth import login_required
+from server import caches
 from server.docs import AUTH_UNAVAILABLE, UNAUTHORIZED
 from server.neighborhoods import (
     LAT_PARAM, LIMIT_ERROR, LIMIT_PARAM, LON_PARAM, parse_lat_lon,
@@ -40,6 +41,16 @@ VENUE_EP = '/venues/<string:venue_id>'
 VENUE_NOT_FOUND = 'Venue not found'
 SEARCH_REQUIRED = 'Give q, lat and lon, or neighborhood'
 LAT_LON_TOGETHER = 'lat and lon must be given together'
+
+
+def find_venue(venue_id):
+    """
+    The venue with this id, from the RAM cache when it's fresh, or None.
+    """
+    return caches.cached(
+        caches.venues, f'venue:{venue_id}',
+        lambda: dbc.read_one(VENUES_COLLECT, {dbc.MONGO_ID: venue_id}),
+        caches.VENUE_TTL)
 
 
 def search_filter(query, point=None, code=None):
@@ -139,11 +150,12 @@ class Venues(Resource):
 class Venue(Resource):
     method_decorators = [login_required]
 
-    @ns.response(200, 'The venue, as {venue: {...}}')
+    @ns.response(200, 'The venue, as {venue: {...}}',
+                 headers=caches.X_CACHE_DOC)
     @ns.response(404, VENUE_NOT_FOUND)
     def get(self, venue_id):
         """Return one venue from the restaurant catalog."""
-        venue = dbc.read_one(VENUES_COLLECT, {dbc.MONGO_ID: venue_id})
+        venue = find_venue(venue_id)
         if venue is None:
             return {MESSAGE: VENUE_NOT_FOUND}, HTTPStatus.NOT_FOUND
         return {'venue': venue}
@@ -158,11 +170,13 @@ class Menu(Resource):
 
     @ns.response(200, 'The latest menu sample or null if unavailable. '
                  'Includes source_url, checked_on (YYYY-MM-DD), and items '
-                 'with section, name and optional USD price_cents.')
+                 'with section, name and optional USD price_cents. X-Cache '
+                 'covers only the venue lookup; the menu is always read '
+                 'from MongoDB.', headers=caches.X_CACHE_DOC)
     @ns.response(404, VENUE_NOT_FOUND)
     def get(self, venue_id):
         """Look up a menu for one location, independent of private saves."""
-        key = {dbc.MONGO_ID: venue_id}
-        if not dbc.read_one(VENUES_COLLECT, key):
+        if find_venue(venue_id) is None:
             return {MESSAGE: VENUE_NOT_FOUND}, HTTPStatus.NOT_FOUND
-        return {'menu': dbc.read_one(menus.COLLECTION, key)}
+        return {'menu': dbc.read_one(
+            menus.COLLECTION, {dbc.MONGO_ID: venue_id})}

@@ -3,6 +3,7 @@ from unittest.mock import patch
 import pytest
 
 import server.venues as ven
+from server import caches
 from security.tokens import create_access_token
 from server.endpoints import app
 from server.neighborhoods import (
@@ -161,6 +162,7 @@ def test_menu(read):
     assert _client().get(url).status_code == 404
     read.assert_called_once_with('venues', {'_id': 'branch'})
     for snapshot in (None, {'_id': 'branch', 'items': [{'name': 'Taco'}]}):
+        caches.clear_all()
         read.side_effect = [venue('branch'), snapshot]
         assert _client().get(url).get_json() == {'menu': snapshot}
         read.assert_called_with('venue_menus', {'_id': 'branch'})
