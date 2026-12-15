@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { createContext, useContext, useState, type ReactNode, type Dispatch, type SetStateAction } from 'react';
 import { setTasteOverrides, setTasteRestrictions, type TasteProfile } from '../api/endpoints';
 import {
   ALLERGIES,
@@ -6,14 +6,21 @@ import {
   DIETS,
   TASTE_LEVELS,
   vocabLabel,
-  type Allergy,
-  type Diet,
   type TasteLevel,
 } from '../api/vocab';
 import './TasteEditor.css';
 
 type Overrides = Partial<Record<string, TasteLevel>>;
 type SaveState = { status: 'idle' | 'saving' | 'saved'; error: string };
+
+type Draft = Partial<Pick<TasteProfile, 'overrides' | 'restrictions'>>;
+const DraftContext = createContext<[Draft, Dispatch<SetStateAction<Draft>>] | null>(null);
+
+// Mounted inside the signed-in shell, keyed by account. Never persist health data.
+export function TasteDraft({ children }: { children: ReactNode }) {
+  const state = useState<Draft>({});
+  return <DraftContext.Provider value={state}>{children}</DraftContext.Provider>;
+}
 
 const IDLE: SaveState = { status: 'idle', error: '' };
 const LEVEL_LABELS: Record<TasteLevel, string> = { love: 'Love', like: 'Like', meh: 'Meh', avoid: 'Avoid' };
@@ -40,9 +47,10 @@ const toggle = <T,>(list: T[], item: T) =>
 export function TasteEditor({ profile }: { profile: TasteProfile }) {
   // The last profile the server confirmed.
   const [saved, setSaved] = useState(profile);
-  const [overrides, setOverrides] = useState<Overrides>(profile.overrides);
-  const [diet, setDiet] = useState<Diet[]>(profile.restrictions.diet);
-  const [allergies, setAllergies] = useState<Allergy[]>(profile.restrictions.allergies);
+  const standalone = useState<Draft>({});
+  const [draft, update] = useContext(DraftContext) ?? standalone;
+  const { overrides = saved.overrides, restrictions = saved.restrictions } = draft;
+  const { diet, allergies } = restrictions;
   const [cuisineSave, setCuisineSave] = useState<SaveState>(IDLE);
   const [restrictionSave, setRestrictionSave] = useState<SaveState>(IDLE);
 
@@ -57,12 +65,16 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
 
   function setLevel(cuisine: string, level: string) {
     setCuisineSave(IDLE);
-    setOverrides((current) => {
-      const next = { ...current };
-      if (level === '') delete next[cuisine];
-      else next[cuisine] = level as TasteLevel;
-      return next;
-    });
+    const next = { ...overrides };
+    if (level === '') delete next[cuisine];
+    else next[cuisine] = level as TasteLevel;
+    update(d => ({ ...d, overrides: sameOverrides(next, saved.overrides) ? undefined : next }));
+  }
+
+  function changeDiet(next?: TasteProfile['restrictions']) {
+    setRestrictionSave(IDLE);
+    const unchanged = !next || (sameSet(next.diet, saved.restrictions.diet) && sameSet(next.allergies, saved.restrictions.allergies));
+    update(d => ({ ...d, restrictions: unchanged ? undefined : next }));
   }
 
   async function saveCuisines() {
@@ -71,7 +83,7 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
       const body: Overrides = Object.fromEntries(setEntries(overrides));
       const next = await setTasteOverrides(body);
       setSaved((s) => ({ ...next, restrictions: s.restrictions }));
-      setOverrides(next.overrides);
+      update(d => d.overrides === overrides ? { ...d, overrides: undefined } : d);
       setCuisineSave({ status: 'saved', error: '' });
     } catch (err) {
       setCuisineSave({ status: 'idle', error: err instanceof Error ? err.message : 'Could not save' });
@@ -83,8 +95,7 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
     try {
       const next = await setTasteRestrictions({ diet, allergies });
       setSaved((s) => ({ ...next, overrides: s.overrides }));
-      setDiet(next.restrictions.diet);
-      setAllergies(next.restrictions.allergies);
+      update(d => d.restrictions === restrictions ? { ...d, restrictions: undefined } : d);
       setRestrictionSave({ status: 'saved', error: '' });
     } catch (err) {
       setRestrictionSave({ status: 'idle', error: err instanceof Error ? err.message : 'Could not save' });
@@ -97,6 +108,8 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
         <header className="taste-save">
           <div className="row">
             <h2 id="taste-restrictions" className="display small">Diet & allergies</h2>
+            {restrictionsChanged && restrictionSave.status !== 'saving' &&
+              <button type="button" aria-label="Discard diet and allergies" onClick={() => changeDiet()}>Discard</button>}
             <button type="button" className="btn primary" aria-label="Save diet and allergies"
               disabled={!restrictionsChanged || restrictionSave.status === 'saving'}
               aria-busy={restrictionSave.status === 'saving'} onClick={saveRestrictions}>
@@ -115,7 +128,7 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
               className="taste-chip"
               disabled={restrictionSave.status === 'saving'}
               aria-pressed={diet.includes(d)}
-              onClick={() => { setRestrictionSave(IDLE); setDiet((list) => toggle(list, d)); }}
+              onClick={() => changeDiet({ diet: toggle(diet, d), allergies })}
             >
               {vocabLabel(d)}
             </button>
@@ -130,7 +143,7 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
               className="taste-chip"
               disabled={restrictionSave.status === 'saving'}
               aria-pressed={allergies.includes(a)}
-              onClick={() => { setRestrictionSave(IDLE); setAllergies((list) => toggle(list, a)); }}
+              onClick={() => changeDiet({ diet, allergies: toggle(allergies, a) })}
             >
               {vocabLabel(a)}
             </button>
@@ -142,6 +155,11 @@ export function TasteEditor({ profile }: { profile: TasteProfile }) {
         <header className="taste-save">
           <div className="row">
             <h2 id="taste-cuisines" className="display small">Cuisines</h2>
+            {cuisinesChanged && cuisineSave.status !== 'saving' &&
+              <button type="button" aria-label="Discard cuisines" onClick={() => {
+                setCuisineSave(IDLE);
+                update(d => ({ ...d, overrides: undefined }));
+              }}>Discard</button>}
             <button
               type="button"
               className="btn primary"

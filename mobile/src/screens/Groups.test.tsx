@@ -34,9 +34,27 @@ const renderGroups = () =>
   render(<AuthProvider><MemoryRouter><Groups /></MemoryRouter></AuthProvider>);
 
 describe('Groups', () => {
-  it('creates only on explicit confirmation and stores only the host’s draft details', async () => {
+  beforeEach(() => {
     HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     HTMLDialogElement.prototype.close = function () { this.open = false; };
+  });
+
+  it('separates a place idea from the editable title and preserves the custom title when the place changes', async () => {
+    mocked.listGroups.mockResolvedValue([]);
+    render(<AuthProvider><MemoryRouter initialEntries={['/groups?plan=1&name=Zero+Otto+Nove+Trattoria']}>
+      <Groups live />
+    </MemoryRouter></AuthProvider>);
+    const where = await screen.findByLabelText('Where');
+    expect(where).toHaveValue('Zero Otto Nove Trattoria');
+    const title = screen.getByLabelText('Meal name');
+    expect(title).toHaveValue('Dinner');
+    fireEvent.change(title, { target: { value: 'Our first dinner in the new neighborhood' } });
+    fireEvent.change(where, { target: { value: 'A different place' } });
+    expect(title).toHaveValue('Our first dinner in the new neighborhood');
+    expect(mocked.createGroup).not.toHaveBeenCalled();
+  });
+
+  it('creates only on explicit confirmation and stores only the host’s draft details', async () => {
     mocked.listGroups.mockResolvedValue([]);
     mocked.createGroup.mockResolvedValue(mine);
     render(<AuthProvider><MemoryRouter initialEntries={['/groups']}>
@@ -176,7 +194,11 @@ describe('meal snapshots', () => {
     mocked.listGroups.mockResolvedValue([]);
     render(<AuthProvider><MemoryRouter><Groups live /></MemoryRouter></AuthProvider>);
     expect(await screen.findByText(plan.title)).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Calendar' })).toHaveAttribute('download', 'meal.ics');
+    const calendar = screen.getByRole('link', { name: 'Calendar' });
+    expect(calendar).toHaveAttribute('download', 'meal.ics');
+    const file = decodeURIComponent(calendar.getAttribute('href')!);
+    expect(file).toContain('DESCRIPTION:Suggested place: Jing Fong');
+    expect(file).not.toContain('LOCATION:');
     expect(screen.queryByText('Log this meal')).toBeNull();
   });
 

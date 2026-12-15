@@ -36,17 +36,25 @@
   width: 44px; height: 44px; color: white; background: #0009; box-shadow: 0 0 0 1px #fff6;
 }
 .sc .place-cover > .cr-icon-btn { right: 16px; }
-.sc .place-details .place-cover.cr-photo { display: block; height: auto; min-height: clamp(224px, 34dvh, 300px); }
+.sc .place-details .place-cover.cr-photo { display: block; height: auto; min-height: clamp(224px, 34dvh, 300px); background: var(--surface-2); }
 .sc .place-cover .hero-over { position: relative; width: 100%; padding-top: 108px; min-height: inherit; justify-content: flex-end; }
 .sc .place-cover .cr-wordmark { font-size: 32px; line-height: 1.07; margin: 0; text-wrap: balance; }
 .sc .place-cover .cr-scrim { background: linear-gradient(transparent 15%,#0003 48%,#000b); }
 .sc .place-details .place-cover.cr-photo:not(:has(img)) { min-height: 194px; background: var(--surface-2); }
-.place-cover:not(:has(img)) .cr-scrim { display: none; }
-.place-cover:not(:has(img)) .hero-over, .place-cover:not(:has(img)) .hero-over .cr-wordmark {
+.place-cover:not(:has(img[data-loaded])) .cr-scrim { display: none; }
+.place-cover:not(:has(img[data-loaded])) .hero-over, .place-cover:not(:has(img[data-loaded])) .hero-over .cr-wordmark {
   color: var(--label); text-shadow: none;
 }
-.sc .place-details:not(:has(.place-cover img)) .cr-icon-btn { background: var(--surface); color: var(--label); }
-.place-details > .cr-icon-btn + :is([role=status],.error) { margin-top: 100px; }
+.sc .place-details:not(:has(.place-cover img[data-loaded])) .cr-icon-btn { background: var(--surface); color: var(--label); }
+.place-details > .cr-icon-btn + [role=status] {
+  min-height: 194px; margin: 0 -16px; padding: 104px 16px 16px;
+  background: var(--surface-2); color: var(--label-2); font-size: 15px;
+}
+.place-details[data-preview]:has(> .cr-icon-btn + [role=status])::before {
+  content: attr(data-preview); display: block; margin: 0 -16px -14px; padding: 110px 16px 0;
+  background: var(--surface-2); font: 650 32px/1.07 var(--font-serif); overflow-wrap: anywhere;
+}
+.place-details[data-preview] > .cr-icon-btn + [role=status] { min-height: 50px; padding-top: 8px; }
 .place-details .venue-address { min-height: 44px; gap: 12px; font-size: 15px; line-height: 1.35; }
 .place-details .venue-address i { font-size: 22px; }
 .venue-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -81,13 +89,13 @@
 .rank-sheet .venue-actions a { min-height: 44px; display: flex; align-items: center; padding: 0 10px; }
 .sc .places-search > .cr-t-headline { min-height: 44px; }
 .spot-thumb { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--surface-2); }
-.spot-thumb:not(:has(img))::before { content: attr(data-letter); font: 600 21px var(--font-sans); }
+.spot-thumb::before { content: attr(data-letter); font: 600 21px var(--font-sans); }
 .places-search .area-picker > .field { flex: 1; min-width: 0; }
 .places-search .area-picker { align-items: end; }
 .sc .view-map { gap: 6px; min-height: 44px; font-size: 16px; font-weight: 600; }
 .sc .my-lists .pa-seg--tabs { min-height: 44px; align-items: center; margin-left: 0; }
 .sc .my-lists .pa-seg--tabs > * { min-height: 44px; border-radius: 22px !important; }
-.sc .my-lists .ql-search { min-height: 44px; }
+.sc .my-lists :is(.ql-search,.query) { min-height: 44px; }
 .sc .places-search .area-picker .field { gap: 0; font-size: 0; line-height: 0; }
 .sc .places-search .area-picker select { line-height: 20px; border: 0; padding-left: 14px; }
 .sc .places-search a.cr-t-sub-em, .sc .places-search button.cr-t-sub-em { gap: 12px; font-size: 16px; }
@@ -106,3 +114,9 @@
 .rank-sheet .verdicts input { accent-color: var(--plate-blue); }
 .rank-sheet .venue-actions a { gap: 6px; font-weight: 600; font-size: 15px; }
 .rank-sheet .venue-actions i { font-size: 18px; }
+
+.spot-thumb::before, .spot-thumb img { grid-area: 1 / 1; }
+.spot-thumb img { font-size: 0; color: transparent; }
+.spot-row .saved-status { font-weight: 600; color: var(--plate-blue); }
+.place-details .place-cover img:not([data-loaded]) { opacity: 0; }
+.venue-menu img { background: var(--surface-2); color: transparent; font-size: 0; }

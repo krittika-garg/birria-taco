@@ -102,7 +102,7 @@ describe('invite link when logged out', () => {
     await userEvent.type(screen.getByLabelText('Password'), 'secret-pass');
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
     await userEvent.click(await screen.findByText('Join meal'));
-    expect(await screen.findByRole('heading', { name: 'dan’s group' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /With dan/ })).toBeInTheDocument();
     expect(mocked.joinGroup).toHaveBeenCalledWith('t');
     expect(mocked.getGroup).toHaveBeenCalledWith('g1');
   });

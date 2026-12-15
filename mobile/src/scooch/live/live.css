@@ -116,9 +116,11 @@ button:disabled { opacity: .55; cursor: default; }
   .account-heading h1, .account-heading .display { margin: auto; font: 600 17px/22px var(--font-sans); }
   .connections { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
   .connections .avatar { width: 76px; height: 76px; font: 600 36px var(--font-serif); }
-  .connections a { flex: 1; text-align: center; font-size: 14px; }
+  .connections a { min-height: 44px; flex: 1; text-align: center; font-size: 14px; }
   .connections b { display: block; font-size: 20px; }
   .account-page .cr-row-item, .account-page summary { min-height: 54px; font-size: 16px; }
+  .account-page .account-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .account-page .account-count + .ph-caret-right { margin-left: 0; }
   .account-page .ph-caret-right { margin-left: auto; color: var(--label-2); font-size: 16px; }
   .account-page h2 + a { color: var(--label-2); font-size: 14px; }
   .account-top { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: -16px; }
@@ -184,10 +186,25 @@ button:disabled { opacity: .55; cursor: default; }
   .taste-page, .onboarding:has(.taste-editor) { padding-top: 0; }
   .taste-page > :first-child, .onboarding:has(.taste-editor) > :first-child { margin-top: max(56px,env(safe-area-inset-top)); }
   .taste-editor .taste-save { z-index: 1; }
-  .taste-editor .taste-save .row { min-height: 44px; }
+  .taste-editor .taste-save .row { min-height: 44px; gap: 6px; }
+  .taste-editor .taste-save h2 { margin-right: auto; }
+  .taste-editor .taste-save button:not(.btn) { min-height: 44px; padding: 0 4px; font-size: 15px; }
+  .taste-row { position: relative; }
+  .taste-row::after { content: ""; width: 7px; height: 7px; position: absolute; right: 3px;
+    transform: rotate(45deg); border: solid var(--label-2); border-width: 0 1.5px 1.5px 0; pointer-events: none; }
+  .taste-editor .taste-row select { min-height: 48px; font-size: 16px; appearance: none; width: 58%; padding-right: 20px; }
   .taste-editor .taste-chip { background: var(--surface); font-size: 15px; }
   .taste-editor .taste-chip[aria-pressed=true] { color: var(--bg); background: var(--label); }
-  .taste-editor .taste-row select { padding-inline: 4px; max-width: 60%; }
+  .taste-row select:focus-visible { outline: 2px solid var(--plate-blue); }
+  .onboarding { padding-bottom: max(24px,env(safe-area-inset-bottom)); }
+  .onboarding .quiz-nav { margin-top: auto; }
+  @media (pointer: coarse) {
+    .account-page .venue-panel button:focus-visible { outline: none; background: var(--plate-blue-soft); }
+  }
+  .onboarding .quiz-progress { appearance: none; height: 4px; background: var(--fill); border-radius: 3px; overflow: hidden; }
+  .onboarding .quiz-progress::-webkit-progress-bar { background: transparent; }
+  .onboarding .quiz-progress::-webkit-progress-value { background: var(--label); }
+  .onboarding .quiz-option { min-height: 56px; background: var(--surface-2); text-wrap: pretty; }
   .wrapped .error { background: var(--surface); }
   .wrapped .stat { display: flex; justify-content: space-between; gap: 12px; padding-block: 8px; }
   @media (prefers-reduced-motion: no-preference) {

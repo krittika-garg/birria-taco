@@ -27,7 +27,7 @@ export function ActivityPost({ author, avatar, place, to, initial, date, detail,
       { month: 'short', day: 'numeric' })}</time>
   </>;
   return <article className="activity-post">
-    {to ? <Link className="post__head" to={to} state={{ returnBack: true }}>{heading}</Link> :
+    {to ? <Link className="post__head" to={to} state={{ returnBack: true, tab: 'feed' }}>{heading}</Link> :
       <div className="post__head">{heading}</div>}
     <div className="activity-photo">{media}</div>
     {children}

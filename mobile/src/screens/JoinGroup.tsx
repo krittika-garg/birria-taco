@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { joinGroup } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
-import { Cover, plans, readInvite, remember, whenLabel } from './GroupPlan';
+import { Cover, mealTitle, plans, readInvite, remember, whenLabel } from './GroupPlan';
 import './Groups.css';
 
 export function JoinGroup() {
@@ -32,9 +32,9 @@ export function JoinGroup() {
   return <main className="screen meal-join" data-cover={invite?.cover}>
     <span className="muted">Meal invitation</span>
     <div className="meal-cover"><Cover index={invite?.cover ?? 0} venue={!invite?.cover ? invite?.pin.venue : undefined} /></div>
-    <h1 className="display">{invite?.title ?? 'You’re invited'}</h1>
+    <h1 className="display">{invite ? mealTitle(invite) : 'You’re invited'}</h1>
     {invite && <time dateTime={invite.when}>{whenLabel(invite.when)}</time>}
-    {invite?.pin.name && invite.title !== 'Meal at ' + invite.pin.name && <span>{invite.pin.name}</span>}
+    {invite?.pin.name && <span>Suggested · {invite.pin.name}</span>}
     {expired ? <>
       <p role="alert">This invite has expired</p>
       <Link className="btn primary" to="/groups">See your groups</Link>

@@ -16,7 +16,7 @@ type Source = { path: string; href: string; top: number; photo: Picture };
 
 // Keep the photo's crop intact as a thumbnail grows into the header.
 function zoom(root: HTMLElement, from: Picture, to: Picture) {
-  if (!from || !to || from.src !== to.src || reduced()) return;
+  if (!from || !to || from.src !== to.src || reduced() || !root.animate) return;
   const frame = root.getBoundingClientRect();
   const rect = (r: NonNullable<Picture>) => ({
     left: r.left - frame.left + 'px', top: r.top - frame.top + 'px',
@@ -66,7 +66,11 @@ export function useNavigationMotion(primary: boolean, section: string) {
   const leaving = useRef<Picture>(undefined);
 
   function remember(e: MouseEvent) {
-    const link = (e.target as Element).closest('a');
+    const target = e.target as Element;
+    // WebKit doesn't focus tapped buttons. A native modal restores the element
+    // that had focus when it opened, including when the dialog is dismissed by Escape.
+    target.closest<HTMLElement>('button[aria-haspopup=dialog],.post-editor .account-heading button')?.focus({ preventScroll: true });
+    const link = target.closest('a');
     if (!link || link.target || link.closest('.meal-back') || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (link.closest('.cr-tabbar')) {
       if (primary) positions.current.set(url, root.current?.querySelector('main')?.scrollTop ?? 0);
@@ -120,13 +124,16 @@ export function useNavigationMotion(primary: boolean, section: string) {
         page.scrollTop = tabTop;
         return page.scrollTop >= tabTop;
       }
+      // Once the fallback has revealed the destination, a late image must
+      // not start a second transition over a page already in use.
+      if (backdrop && !backdrop.isConnected) return true;
       if (backdrop && !sheet && !backdrop.getAnimations().length) {
         if (page!.querySelector('[role=status]') && !page!.querySelector('h1')) return false;
         const image = page!.querySelector<HTMLImageElement>(cover);
         if (from?.photo && !image?.complete && !page!.querySelector('[role=alert]')) return false;
         const fade = backdrop.animate(reduced() ? { opacity: [1, 0] } : [
-          { opacity: 1, filter: 'blur(0)' }, { opacity: 1, filter: 'blur(7px)', offset: .35 },
-          { opacity: 0, filter: 'blur(8px)' },
+          { opacity: 1, filter: 'blur(0)' }, { opacity: 1, filter: 'blur(4px)', offset: .35 },
+          { opacity: 0, filter: 'blur(4px)' },
         ], { duration: 220 });
         fade.onfinish = () => backdrop.remove();
       }
@@ -150,7 +157,9 @@ export function useNavigationMotion(primary: boolean, section: string) {
     return () => {
       stop?.();
       if (backdrop) backdrop.remove();
-      layer.querySelector('.nav-photo')?.remove();
+      const moving = layer.querySelector<HTMLImageElement>('.nav-photo');
+      if (moving && leaving.current) leaving.current = picture(moving) ?? leaving.current;
+      moving?.remove();
     };
   }, [url, pop, primary, section]);
   return { root, remember };
@@ -175,5 +184,19 @@ export function pullSheet(e: PointerEvent) {
     sheet.style.translate = '';
     if (offset && !reduced()) sheet.animate({ translate: [offset, '0 0'] }, { duration: 320, easing: 'cubic-bezier(.22,1.15,.36,1)' });
     if (end.type === 'pointerup' && end.clientY - start > 86) head.querySelector('button')?.click();
+  };
+}
+
+// Keep a native modal in the top layer until its dismissal finishes. This
+// preserves focus restoration and prevents a second tap reaching the page.
+export function dismissPanel(panel: HTMLDialogElement | null) {
+  if (!panel?.open || panel.inert) return;
+  if (reduced() || !panel.animate) return panel.close();
+  panel.inert = true;
+  const slide = panel.animate([{ translate: getComputedStyle(panel).translate }, { translate: '0 calc(100% + 48px)' }],
+    { duration: 180, easing: 'ease-in' });
+  slide.oncancel = slide.onfinish = () => {
+    panel.inert = false;
+    if (panel.open) panel.close();
   };
 }

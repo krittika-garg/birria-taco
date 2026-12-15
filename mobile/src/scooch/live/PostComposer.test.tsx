@@ -83,3 +83,17 @@ it('posts directly from the editor with the selected dish kept after collapsing 
   expect(await screen.findByText('Feed')).toBeVisible();
   expect(savePost).toHaveBeenCalledWith('sam', expect.objectContaining({ dishes: ['Elote'] }));
 });
+
+it('leaves without prompting when a place was selected but content was cleared', async () => {
+  vi.mocked(api.listRestaurants).mockResolvedValue([{ _id: 'r1', venue_id: 'v1', name: 'Cafe', status: 'visited',
+    city: 'NYC', cuisine: 'Mexican', notes: '', rating: null }]);
+  vi.mocked(api.getRankings).mockResolvedValue([]);
+  const user = open();
+  await user.click(await screen.findByText('Cafe'));
+  const caption = screen.getByLabelText('Caption');
+  await user.type(caption, 'Never mind');
+  await user.clear(caption);
+  await user.click(screen.getByLabelText('Cancel'));
+  expect(await screen.findByText('Feed')).toBeVisible();
+  expect(savePost).not.toHaveBeenCalled();
+});

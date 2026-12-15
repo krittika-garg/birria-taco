@@ -4,6 +4,7 @@ import { getFollowing, getVenueMenu, getRankings, listRestaurants } from '../../
 import { useAuth } from '../../auth/useAuth';
 import { VenuePicker } from '../../components/VenuePicker';
 import type { Session } from '../../api/client';
+import { dismissPanel } from './useNavigationMotion';
 import { Photo } from './Photo';
 import { Load } from './Load';
 import { DevicePostCard, PostPhoto } from './DevicePostCard';
@@ -71,7 +72,12 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
   const [post, setPost] = useState(draft?.post ?? initial);
   const [dish, setDish] = useState(draft?.dish ?? '');
   const [expanded, setExpanded] = useState(false);
-  const dirty = post !== initial || !!dish.trim();
+  const dirty = !!dish.trim() || post.caption.trim() !== initial.caption.trim()
+    || post.companions.trim() !== initial.companions.trim() || post.date !== initial.date
+    || post.private !== initial.private || post.photos.length !== initial.photos.length
+    || post.photos.some((photo, i) => photo !== initial.photos[i])
+    || post.dishes.length !== initial.dishes.length || post.dishes.some((name, i) => name !== initial.dishes[i])
+    || (!!post.id && (post.name !== initial.name || post.venue !== initial.venue || post.saved !== initial.saved));
   useEffect(() => {
     if (dirty) drafts.set(session, { key, post, dish });
     else if (drafts.get(session)?.key === key) drafts.delete(session);
@@ -87,6 +93,7 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
   const discard = useRef<HTMLDialogElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const screen = useRef<HTMLElement>(null);
+  const invalidDate = !post.date || post.date > today();
   const patch = (change: Partial<DevicePost>) => setPost(old => ({ ...old, ...change }));
   function choose(name: string, venue?: string, saved?: string) {
     patch({ name, venue, saved, dishes: name === post.name && venue === post.venue ? post.dishes : [] });
@@ -133,13 +140,13 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
       clearDraft();
       navigate('/feed', { replace: true, state: { posted: post.private ? 'Saved privately' : post.id ? 'Changes saved' : 'Posted' } });
     } catch {
-      setError('Couldn’t save on this device. Check storage and try again.');
+      setError('Couldn’t save. Check storage and retry.');
       setBusy(false);
     }
   }
   const dishes = dish.trim() ? [...new Set([...post.dishes, dish.trim()])] : post.dishes;
   const hasContent = post.caption.trim() || post.photos.length || dishes.length;
-  const ready = post.name && post.date && post.date <= today() && hasContent;
+  const ready = post.name && !invalidDate && hasContent;
   return <main className="post-editor" onKeyDown={e => {
     if (e.key === 'Escape' && !discard.current?.open) cancel();
   }}>
@@ -172,7 +179,7 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
       review ? <DevicePostCard preview={owner} post={{ ...post, dishes }} /> :
       <>
         <button className="post-place" onClick={() => setSelecting(true)}>
-          <i className="ph ph-map-pin cr-ico" /><b>{post.name}</b><span>Change</span>
+          <Photo id={post.venue ?? post.saved} size={40} /><b>{post.name}</b><span>Change</span>
         </button>
         <div className="post-content">
           <div className="post-strip">
@@ -215,7 +222,7 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
         </Load>
         <div className="post-fields">
           <label><i className="ph ph-calendar-blank" />When
-            <input type="date" aria-label="Visit date" max={today()} value={post.date} onChange={e => patch({ date: e.target.value })} />
+            <input type="date" aria-label="Visit date" aria-invalid={invalidDate} max={today()} value={post.date} onChange={e => patch({ date: e.target.value })} />
           </label>
           <label><i className="ph ph-users" />With
             <input aria-label="With whom" list="companions" placeholder="Add names" maxLength={180} value={post.companions}
@@ -228,10 +235,11 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
             <input type="checkbox" role="switch" checked={post.private} onChange={e => patch({ private: e.target.checked })} />
           </label>
         </div>
-        {(!post.date || post.date > today()) && <p role="alert">Choose today or an earlier date.</p>}
       </>}
     </section>
-    {error && <p role="alert" className="error">{error}</p>}
+    {!selecting && (error || invalidDate) && <p role="alert" className="post-error">
+      {error || 'Choose today or an earlier date.'}
+    </p>}
     {!selecting && <footer>
       <p className="cr-t-foot">{!hasContent ? 'Add a dish, photo or caption.' :
         (post.private ? 'Private visit' : 'Your feed') + ', only on this device.'}</p>
@@ -239,10 +247,12 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
         {post.id ? 'Save changes' : post.private ? 'Save privately' : 'Post'}
       </button>
     </footer>}
-    <dialog ref={discard} className="post-confirm" aria-label="Discard changes">
+    <dialog ref={discard} className="post-confirm" aria-label="Discard changes"
+      onClick={e => { if (e.target === e.currentTarget) dismissPanel(e.currentTarget); }}
+      onCancel={e => { e.preventDefault(); dismissPanel(e.currentTarget); }}>
       <h2 className="cr-t-title2">Discard changes?</h2>
       <button onClick={exit}>Discard</button>
-      <button onClick={() => discard.current?.close()}>Keep editing</button>
+      <button onClick={() => dismissPanel(discard.current)}>Keep editing</button>
     </dialog>
   </main>;
 }

@@ -15,6 +15,7 @@ import { AddForm } from '../../screens/List';
 import { NumberBadge } from '../Ranking';
 import { Prediction } from './Feed';
 import { Load } from './Load';
+import { dismissPanel } from './useNavigationMotion';
 
 const PlaceMap = lazy(() => import('./PlaceMap').catch(() => ({ default: MapUnavailable })));
 
@@ -43,9 +44,14 @@ export function ManualPlace() {
   </div>;
 }
 
+function Thumbnail({ name, id }: { name: string; id?: string | null }) {
+  return <span aria-hidden="true" className="spot-thumb" data-letter={name[0]}><Photo id={id} size={50} /></span>;
+}
+
 function Result({ place, saved, onSave }: { place: Venue; saved?: Restaurant; onSave: (row: Restaurant) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const status = saved && (saved.status === 'want_to_try' ? 'Want to try' : 'Visited');
   async function save() {
     setBusy(true);
     setError('');
@@ -57,16 +63,18 @@ function Result({ place, saved, onSave }: { place: Venue; saved?: Restaurant; on
   }
   return <div>
     <div className="cr-row-item spot-row">
-      <Link className="cr-grow cr-row" to={venuePath(place.id)} state={{ returnBack: true }}>
-        <span className="spot-thumb" data-letter={place.name[0]}><Photo id={place.id} size={50} /></span>
+      <Link className="cr-grow cr-row" to={saved ? savedPath(saved._id) : venuePath(place.id)}
+        aria-description={status && place.address + ', ' + status}
+        aria-label={saved ? 'View ' + place.name + ' in Lists' : undefined} state={{ returnBack: true, tab: 'search', previewName: place.name }}>
+        <Thumbnail name={place.name} id={place.id} />
         <span className="cr-col cr-grow">
           <b>{place.name}</b>
           <span className="cr-t-foot">{place.address}</span>
+          {status && <span className="cr-t-foot saved-status">{status}</span>}
         </span>
+        {saved && <i className="ph ph-caret-right cr-row-item__chev" />}
       </Link>
-      {saved ? <Link className="cr-icon-btn" state={{ returnBack: true }} to={savedPath(saved._id)} aria-label={'View ' + place.name + ' in Lists'}>
-        <i className={'cr-ico ph-fill ph-' + (saved.status === 'want_to_try' ? 'bookmark-simple' : 'check-circle')} />
-      </Link> : <button className="cr-icon-btn cr-press" disabled={busy} onClick={save} aria-label={'Save ' + place.name + ' to Want to try'}>
+      {!saved && <button className="cr-icon-btn cr-press" disabled={busy} onClick={save} aria-label={'Save ' + place.name + ' to Want to try'}>
         <i className="ph ph-bookmark-simple cr-ico" />
       </button>}
     </div>
@@ -108,7 +116,7 @@ export function Search() {
         const wants = saved.filter(r => r.status === 'want_to_try');
         if (!query && !area) return wants.length > 0 && <>
           <Link className="cr-row cr-t-headline" to="/want">Want to try <i className="ph ph-caret-right" /></Link>
-          <div className="cr-list">{wants.slice(0, 4).map(place => <SavedRow key={place._id} place={place} />)}</div>
+          <div className="cr-list">{wants.slice(0, 4).map(place => <SavedRow key={place._id} place={place} tab="search" />)}</div>
         </>;
         if (query && (!term || query.trim() !== term)) return null;
         return <Load key={query || area} read={() => searchVenues(query ? { q: term } : { neighborhood: area })}>
@@ -155,11 +163,11 @@ export function AccountSearch({ lists }: { lists: boolean }) {
   </>;
 }
 
-function SavedRow({ place, rank }: { place: Restaurant; rank?: number }) {
+function SavedRow({ place, rank, tab = 'list' }: { place: Restaurant; rank?: number; tab?: string }) {
   return <div className="cr-row-item spot-row">
-    <Link className="cr-row cr-grow" to={savedPath(place._id)} state={{ returnBack: true }}>
+    <Link className="cr-row cr-grow" to={savedPath(place._id)} state={{ returnBack: true, tab, previewName: place.name }}>
       {rank && <NumberBadge initial={rank} />}
-      <span className="spot-thumb" data-letter={place.name[0]}><Photo id={place.venue_id} size={50} /></span>
+      <Thumbnail name={place.name} id={place.venue_id} />
       <span className="cr-col cr-grow">
         <b>{place.name}</b>
         <span className="cr-t-foot">{place.cuisine || place.city}</span>
@@ -229,7 +237,9 @@ export function Place() {
     const ranks = row && row.status !== 'want_to_try' ? await getRankings() : [];
     return { row, place, ranks };
   }
-  return <main className="sc__scroll place-details">
+  return <main className="sc__scroll place-details" data-preview={state?.previewName} onLoadCapture={e => {
+    if (e.target instanceof HTMLImageElement) e.target.dataset.loaded = '';
+  }}>
     <button onClick={back} className="cr-icon-btn cr-glass cr-lens" aria-label="Back">
       <i className="ph ph-caret-left cr-ico" />
     </button>
@@ -361,7 +371,7 @@ function Details({ place, row: initial, ranks, back }: Detail) {
           </div>)}
       </section>}
     </Load>}
-    <dialog ref={dialog} closedby={busy ? 'none' : 'any'} onClose={() => setPanel(undefined)} className="venue-panel" onCancel={e => { if (busy) e.preventDefault(); else setPanel(undefined); }}
+    <dialog ref={dialog} closedby={busy ? 'none' : 'any'} onClose={() => setPanel(undefined)} className="venue-panel" onCancel={e => { e.preventDefault(); if (!busy) dismissPanel(e.currentTarget); }}
       aria-label={panel === 'note' ? 'Edit note' : 'List options'}>
       {panel === 'options' && <h2 className="cr-t-headline">{name}</h2>}
       {panel === 'note' ? <label className="field">Private notes
@@ -369,7 +379,7 @@ function Details({ place, row: initial, ranks, back }: Detail) {
       </label> : panel === 'remove' && <p>Remove {name}, its notes and ranking from your list?</p>}
       {error && panel && <p className="error" role="alert">{error}</p>}
       <div className={panel === 'note' ? 'cr-row' : 'cr-col'}>
-        <button className="cr-btn" disabled={busy} onClick={() => show(undefined)}>Cancel</button>
+        <button className="cr-btn" disabled={busy} onClick={() => dismissPanel(dialog.current)}>Cancel</button>
         {panel === 'note' ? <button className="cr-btn cr-btn--primary" disabled={busy || notes === (row?.notes ?? '')}
           onClick={() => save('note')}>Save note</button> :
           <button className="cr-btn cr-btn--danger" disabled={busy} onClick={() => panel === 'remove' ? save('remove') : show('remove')}>

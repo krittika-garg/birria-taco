@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as endpoints from '../api/endpoints';
 import type { TasteProfile } from '../api/endpoints';
-import { TasteEditor } from './TasteEditor';
+import { TasteDraft, TasteEditor } from './TasteEditor';
 
 vi.mock('../api/endpoints');
 const mocked = vi.mocked(endpoints);
@@ -89,4 +89,32 @@ describe('TasteEditor', () => {
     expect(screen.getByRole('combobox', { name: 'Korean' })).toHaveValue('love');
     expect(screen.getByRole('button', { name: 'Save cuisines' })).toBeEnabled();
   });
+});
+
+it('keeps unsaved choices within one account and discards each section independently', async () => {
+  const route = (owner: string, show = true) => <TasteDraft key={owner}>{show && <TasteEditor profile={profile()} />}</TasteDraft>;
+  const { rerender } = render(route('host'));
+  const dairy = () => screen.getByRole('button', { name: 'dairy' });
+  const mexican = () => screen.getByRole('combobox', { name: 'Mexican' });
+  await userEvent.click(dairy());
+  await userEvent.selectOptions(mexican(), 'like');
+  rerender(route('host', false));
+  rerender(route('host'));
+  expect(dairy()).toHaveAttribute('aria-pressed', 'true');
+  expect(mexican()).toHaveValue('like');
+  await userEvent.click(screen.getByLabelText('Discard cuisines'));
+  expect(mexican()).toHaveValue('');
+  expect(dairy()).toHaveAttribute('aria-pressed', 'true');
+  mocked.setTasteRestrictions.mockRejectedValueOnce(new Error('Offline'));
+  await userEvent.click(screen.getByLabelText('Save diet and allergies'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Offline');
+  expect(dairy()).toHaveAttribute('aria-pressed', 'true');
+  await userEvent.click(screen.getByLabelText('Discard diet and allergies'));
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(dairy()).toHaveAttribute('aria-pressed', 'false');
+  await userEvent.click(dairy());
+  rerender(route('guest'));
+  expect(dairy()).toHaveAttribute('aria-pressed', 'false');
+  expect(mocked.setTasteRestrictions).toHaveBeenCalledTimes(1);
+  expect(mocked.setTasteOverrides).not.toHaveBeenCalled();
 });

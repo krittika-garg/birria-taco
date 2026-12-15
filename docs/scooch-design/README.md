@@ -1,4 +1,4 @@
-# Scooch live design index · V2 integration
+# Scooch live design index · V3 integration
 
 Start with the task or search this page for the route, file, component or control. Routes are relative to `/scooch/live`. Source paths start at [mobile/src](../../mobile/src). The owner named in each row maintains the screen decisions. [Navigation](navigation.md) owns shared appearance, motion and interruption handling. The flow owner documents exceptions and what each action actually does.
 
@@ -7,8 +7,9 @@ Start with the task or search this page for the route, file, component or contro
 | Version | Review status | What can be reproduced |
 | --- | --- | --- |
 | V1 | **HOLD** after frame review | The reviewed frames showed a blank backdrop on post entry, the wrong background on meal creation, and competing text during a place transition. There is no distinct V1 Git snapshot. Earlier screenshots describe observations only. |
-| V2 | **Integration in progress** | This index describes source under review. Compare the same journeys after integration, including intermediate frames. Individual checks do not constitute release approval. |
-| V3 | Future review | Record the V2 commit and review outcome first. Keep the failing frames and exact starting state, list changed component rows, then pair before and after captures at the same sizes. Name the build, browser, fixture, motion setting, unresolved issues and independent reviewer. Change the version record only after review. |
+| V2 | **HOLD** after independent review | Commit `faae27e` is the reproducible checkpoint. The review found that a tab detour dropped the selected map, a shared destination changed the highlighted tab, and some confirmations closed abruptly. |
+| V3 | **Integration in progress** | Restore context across detours, distinguish active-tab reselect from switching tabs, and verify interrupted movement, dismissal, focus and reduced motion. The scoped owner checks below still need independent review on the assembled build. |
+| V4 | Future visual review | Record the V3 commit and outcome. Review each screen's hierarchy, typography, imagery and composition. Keep failing frames and starting state. List changed components and pair before and after captures at matching sizes. Include the build, browser, fixture, motion setting, unresolved issues and reviewer. |
 
 ## Route and source inventory
 
@@ -16,7 +17,7 @@ Start with the task or search this page for the route, file, component or contro
 | --- | --- | --- | --- |
 | Enter or resume an invite, `/login` | [Account](account.md) | `screens/Login.tsx` Login, `scooch/Welcome.tsx` Welcome | Welcome, sign-in alternatives, credentials, error and return destination |
 | Route and protect account screens, `*` | [Navigation](navigation.md) | `App.tsx` App, AppRoutes, LoggedIn | Redirects, session boundary, fallback, basename |
-| Navigate and return | [Navigation](navigation.md) | `scooch/live/Tabs.tsx` Tabs, `scooch/TabBar.tsx` TabBar, `scooch/live/useNavigationMotion.ts` useNavigationMotion, pullSheet | Lens, tab links, safe area, scroll, focus, push, pull and dismissal |
+| Navigate and return | [Navigation](navigation.md) | `scooch/live/Tabs.tsx` Tabs, `scooch/TabBar.tsx` TabBar, `scooch/live/useNavigationMotion.ts` useNavigationMotion, pullSheet, dismissPanel | Lens, tab links, safe area, scroll, focus, push, pull and dismissal |
 | Open old links, `/:page`, `/following`, `/Plan` | [Navigation](navigation.md) | `scooch/live/LiveBoard.tsx` LiveBoard, `scooch/live/routes.ts`, `scooch/Slot.tsx` Bindings, Slot, LibrarySlot, `scooch/Scooch.tsx` Scooch, Layer, Catalogue | Alias resolution and explicit account slots. See board boundary below |
 | Shared visual identity | [Navigation](navigation.md) | `scooch/Brand.tsx` PartSvg, PartPath6, PartG, PartScoWmScooch, `components/Cookie.tsx` Cookie, CookieDot | Wordmark, illustration, decorative state |
 | Resolve data and media | [Navigation](navigation.md) | `scooch/live/Load.tsx` Load, `scooch/live/Photo.tsx` Photo, DemoPhoto | Pending, retry, missing image, development sources |
@@ -25,14 +26,14 @@ Start with the task or search this page for the route, file, component or contro
 | Log or edit a visit, `/post` | [Social](social.md) | `scooch/live/PostComposer.tsx` PostComposer, Editor, `scooch/live/postStore.ts` | Venue, date, companions, photo, caption, visibility, discard |
 | Plan, invite or manage meals, `/groups`, `/groups?plan=1` | [Planning](planning.md) | `screens/Groups.tsx` Groups, Invite, StartGroup, `screens/GroupPlan.tsx` Calendar, Cover, Faces, MealCard, PlanMeal, Composer, Arrival | Meal card, date/time, place, participants, invite, submit. Includes shared Feed entry |
 | Respond and decide, `/groups/:id`, `/join/:token` | [Planning](planning.md) | `screens/GroupDetail.tsx` GroupDetail, `screens/JoinGroup.tsx` JoinGroup | Room, invitation, votes, location, refresh and errors |
-| Search or add, `/search`, `/browse` | [Places](places.md) | `scooch/live/Places.tsx` Search, AccountSearch, Result, ManualPlace, `screens/List.tsx` AddForm | Query, neighborhood, results, manual fallback |
+| Search or add, `/search`, `/browse` | [Places](places.md) | `scooch/live/Places.tsx` Search, AccountSearch, Result, Thumbnail, ManualPlace, `screens/List.tsx` AddForm | Query, neighborhood, results, manual fallback |
 | Pick a location across flows | [Places](places.md) | `components/VenuePicker.tsx` VenuePicker, PickedVenue, `location/NeighborhoodPicker.tsx` NeighborhoodPicker | Suggestions, selection, change place and location permission |
 | Revisit saved places, `/list`, `/want` | [Places](places.md) | `scooch/live/Places.tsx` MyLists, Lists, SavedRow, `scooch/Ranking.tsx` NumberBadge | Visited and Want to try, filters, row, rank |
 | Pan and select, `?map=1` on Lists or Search | [Places](places.md) | `scooch/live/Places.tsx` OpenMap, MapUnavailable, `scooch/live/PlaceMap.tsx` PlaceMap, Canvas | Map, pins, card, return to list |
 | Inspect and act, `/venue/:venue`, `/saved/:saved` | [Places](places.md) | `scooch/live/Places.tsx` Place, Details, LastOrder, `scooch/live/placeActions.ts` | Hero, back, overflow, menu, notes, save, log and plan |
 | Rank a visit, `/rank` | [Places](places.md) | `screens/Rank.tsx` Rank, `scooch/live/RankSheet.tsx` RankSheet | Verdict, comparison, completion, next task |
 | View profile and account, `/me`, `/friends`, `/settings` | [Account](account.md) | `scooch/live/Profile.tsx` Profile, Heading, Row, People, Following, Settings, Diet, `screens/Me.tsx` Friends, `components/MeBadges.tsx` MeBadges | Identity, connections, preferences, account actions and sign-out |
-| Set preferences, `/onboarding`, `/me/taste` | [Account](account.md) | `screens/Onboarding.tsx` Onboarding, Result, `screens/TasteDiet.tsx` TasteDiet, `components/TasteEditor.tsx` TasteEditor | Quiz, preference controls, save state |
+| Set preferences, `/onboarding`, `/me/taste` | [Account](account.md) | `screens/Onboarding.tsx` Onboarding, Result, `screens/TasteDiet.tsx` TasteDiet, `components/TasteEditor.tsx` TasteEditor, TasteDraft | Quiz, account-scoped draft, save and discard |
 | Read or leave local notes, `/nearby` | [Account](account.md) | `screens/Nearby.tsx` Nearby, NearbyHeader, NotesHere, LeaveNote | Location, note, refresh, cooldown |
 | Review the year, `/wrapped` | [Account](account.md) | `screens/Wrapped.tsx` Wrapped, YearStory | Story, progress and exit |
 

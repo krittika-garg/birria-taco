@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/useAuth';
 import { ActivityPost, Comments } from '../ActivityPost';
 import { Load } from './Load';
 import { deletePost, getPosts, savePost, type DevicePost } from './postStore';
+import { dismissPanel } from './useNavigationMotion';
 import { placeActions } from './placeActions';
 import './post.css';
 
@@ -20,9 +21,11 @@ export function PostPhoto({ photo, alt }: { photo: ArrayBuffer; alt: string }) {
 export function DevicePostCard({ post, owner, remove, preview }: { post: DevicePost; owner?: string; preview?: string; remove?: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState('');
+  const [showCaption, setShowCaption] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const { name, saved, venue, date, caption, photos, dishes, companions, id } = post;
+  const shortened = owner && !showCaption && (caption.length > 200 || caption.split('\n').length > 5);
   const path = venue ? '/venue/' + encodeURIComponent(venue) :
     saved ? '/saved/' + encodeURIComponent(saved) : '/search?q=' + encodeURIComponent(name);
 
@@ -43,7 +46,10 @@ export function DevicePostCard({ post, owner, remove, preview }: { post: DeviceP
       {photos.map((photo, i) => <PostPhoto key={i} photo={photo} alt={name + ' photo ' + (i + 1)} />)}
     </div> : null}>
     {dishes.length > 0 && <p className="post-dishes">{dishes.join(', ')}</p>}
-    {caption && <p className="post-caption">{caption}</p>}
+    {caption && <p className="post-caption">{shortened ? <>
+      {[...caption.split('\n').slice(0, 5).join('\n')].slice(0, 180).join('').replace(/\s+\S*$/, '')}…
+      <button onClick={() => setShowCaption(true)}>Read more</button>
+    </> : caption}</p>}
     {owner && <>
       <div className="post-tools">
         <Comments initial={post.comments} save={comments => savePost(owner, { ...post, comments })}>
@@ -56,7 +62,8 @@ export function DevicePostCard({ post, owner, remove, preview }: { post: DeviceP
           onClick={() => { setConfirm(false); dialog.current?.showModal(); }}><i className="ph ph-dots-three" /></button>
       </div>
       <dialog className="post-confirm" ref={dialog} aria-label="Post options"
-        onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
+        onClick={e => { if (e.target === e.currentTarget) dismissPanel(e.currentTarget); }}
+        onCancel={e => { e.preventDefault(); dismissPanel(e.currentTarget); }}>
         {confirm ? <>
           <h2 className="cr-t-title2">Delete this post?</h2>
           <button onClick={() => { dialog.current?.close(); void erase(); }}>Delete</button>
@@ -65,7 +72,7 @@ export function DevicePostCard({ post, owner, remove, preview }: { post: DeviceP
             onClick={() => dialog.current?.close()}>Edit post</Link>
           <button aria-label="Delete post" onClick={() => setConfirm(true)}>Delete post</button>
         </>}
-        <button onClick={() => dialog.current?.close()}>Cancel</button>
+        <button onClick={() => dismissPanel(dialog.current)}>Cancel</button>
       </dialog>
       {error && <p role="alert" className="error">{error}</p>}
     </>}

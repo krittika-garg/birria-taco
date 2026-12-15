@@ -1,3 +1,4 @@
+import { TasteDraft } from '../../components/TasteEditor';
 import { TabBar } from '../TabBar';
 import { useLayoutEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
@@ -16,10 +17,14 @@ const parents: Record<string, string> = {
 };
 
 export function Tabs() {
-  const { pathname, search } = useLocation();
-  const [filters, setFilters] = useState<Record<string, string>>({});
+  const { pathname, search, state, key } = useLocation();
+  const [filters, setFilters] = useState<Record<string, { to: string; mapKey?: string }>>({});
   const section = pathname.split('/')[1].toLowerCase();
-  const index = tabs.findIndex(([path]) => path === (parents[section] ?? section));
+  // A shared detail belongs to the tab it was opened from. Direct links
+  // without history state still use that detail's normal parent.
+  const origin = tabs.findIndex(([path]) => path === state?.tab);
+  const index = origin >= 0 && ['friends', 'venue', 'saved', 'nearby'].includes(section)
+    ? origin : tabs.findIndex(([path]) => path === (parents[section] ?? section));
   const primary = section === 'want' || pathname.toLowerCase() === '/' + tabs[index][0];
   const params = new URLSearchParams(search);
   const map = params.has('map');
@@ -34,18 +39,23 @@ export function Tabs() {
   return <div className="scooch account-ui">
     <div ref={root} className="layer" onClickCapture={remember} onPointerDown={modal ? pullSheet : undefined}>
       <div className={'sc ' + theme} data-theme="light">
-        <Outlet key={pathname} />
+        <TasteDraft><Outlet key={pathname} /></TasteDraft>
         {!modal && <>
           <div className="sc__fade" />
           <div className="sc__bottom"><div className="cr-tabbar-wrap">
             <TabBar selected={index} label="Main">
               {tabs.map(([path, name, icon], i) =>
-                <Link key={path} to={i === index && primary ? current : filters[path] ?? '/' + path} className={'cr-tab cr-tab--' + path}
+                <Link key={path} to={i === index && primary ? current : filters[path]?.to ?? '/' + path}
+                  state={i !== index && filters[path]?.mapKey ? { mapKey: filters[path].mapKey } : undefined}
+                  className={'cr-tab cr-tab--' + path}
                   onClick={e => {
                     if (!primary || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     if (index !== i) {
                       const tab = tabs[index][0];
-                      if (tab === 'list' || tab === 'search') setFilters(old => ({ ...old, [tab]: current }));
+                      if (tab === 'list' || tab === 'search') {
+                        const view = { to: pathname + search, mapKey: map ? key : undefined };
+                        setFilters(old => ({ ...old, [tab]: view }));
+                      }
                       return;
                     }
                     if (map) return;

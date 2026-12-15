@@ -53,8 +53,8 @@
 .meal-people[open] p { margin: 4px 0 12px; }
 .meal-people[open] summary > i { transform: rotate(180deg); }
 .meal-room .meal-rules summary { display: grid; place-items: center; height: 44px; width: 44px; font-size: 22px; }
-.meal-room .row:has(.meal-rules) { align-items: start; flex-wrap: wrap; row-gap: 0; }
-.meal-room .row:has(.meal-rules) h2 { line-height: 44px; color: var(--label); }
+.meal-room .meal-ballot { align-items: start; flex-wrap: wrap; row-gap: 0; }
+.meal-room .meal-ballot h2 { line-height: 44px; color: var(--label); }
 .meal-rules[open] { width: 100%; }
 .meal-rules[open] summary { margin: -44px 0 0 auto; }
 .meal-rules > div { padding: 12px; font-size: 15px; background: var(--surface); border-radius: 14px; }
@@ -85,9 +85,9 @@
 .meal-scroll { scroll-padding: 6px; flex: 1 1 auto; padding: 0 16px 16px; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .meal-sheet .meal-cover { margin: 0 auto 12px; width: min(100%, 29dvh); aspect-ratio: 1; }
 .meal-sheet .meal-cover button { bottom: 8px; right: 8px; border-radius: 50%; background: #140f0bbb; color: white; backdrop-filter: blur(12px); }
-.meal-sheet .meal-name { width: 100%; margin-bottom: 12px; padding: 8px 2px; }
-.meal-sheet .meal-name:placeholder-shown { font-size: 24px; }
-.meal-sheet .meal-name::placeholder { color: var(--label-2); opacity: 1; }
+.meal-sheet .meal-name { width: 100%; margin-bottom: 8px; padding: 2px; }
+.meal-sheet .meal-name:has(:placeholder-shown) { font-size: 24px; }
+.meal-sheet textarea::placeholder { color: var(--label-2); opacity: 1; }
 .meal-sheet input { background: transparent; color: inherit; font: inherit; border: 0; }
 .meal-fields { background: color-mix(in srgb, var(--surface) 68%, transparent); border-radius: 18px; padding: 0 14px; }
 .meal-fields :is(button,label) { display: flex; align-items: center; gap: 10px; min-height: 52px; color: inherit; width: 100%;
@@ -110,12 +110,13 @@
 @media (prefers-reduced-motion: no-preference) {
   .meal-sheet[open] { animation: meal-open 420ms var(--spring-commit); }
   .meal-sheet .meal-cover { transition: width .25s ease; }
-  .meal-sheet .meal-cover i { animation: meal-shuffle 350ms var(--spring-commit); }
-  .meal-art :is(img,svg) { animation: meal-fade 180ms ease; }
+  .meal-sheet .meal-cover i[data-shuffled=true] { animation: meal-shuffle 350ms var(--spring-commit); }
+  .meal-art img, .meal-sheet:has([data-shuffled=true]) .meal-art svg { animation: meal-fade 180ms ease; }
   /* Let the linked restaurant decode before revealing fallback artwork. */
   .meal-sheet .meal-art[data-venue=true] { background: var(--meal-wash); }
   .meal-sheet .meal-art[data-venue=true]::before { background-color: currentColor; }
   .meal-sheet .meal-art[data-venue=true] svg, .meal-sheet .meal-art[data-venue=true]::before { animation: meal-fade .18s .42s backwards; }
+  .meal-room .vote { transition: box-shadow .18s ease, background .18s ease; }
   .meal-room .cards li, .meal-room .meal-cover:has([role=status]) { animation: meal-rise .4s var(--spring-commit) backwards; }
   .meal-room .cards li:nth-child(2) { animation-delay: .04s; }
   .meal-room .cards li:nth-child(3) { animation-delay: .08s; }
@@ -135,7 +136,7 @@
 .meal-time:focus-within { outline: 2px solid var(--plate-blue); outline-offset: -2px; }
 .meal-location { display: flex; align-items: center; gap: 10px; }
 .meal-fields .meal-location button { width: auto; color: var(--plate-blue); font-weight: 600; font-size: 15px; gap: 4px; }
-.meal-fields .meal-location input:not([type=checkbox]) { text-align: left; }
+.meal-location .meal-write { flex: 1; }
 .meal-fields button[aria-expanded=true] .ph-caret-down { transform: rotate(.5turn); }
 .meal-selected { color: var(--plate-blue); }
 .meal-sheet .meal-fields i { flex: none; }
@@ -148,15 +149,39 @@
 
 .meal-heading { position: relative; }
 .meal-heading h1 { overflow-wrap: anywhere; }
-.meal-heading h1 i { font-size: 16px; vertical-align: middle; color: var(--label-2); }
+.meal-pin a > i { color: var(--label-2); font-size: 15px; }
 .meal-heading:has(.btn) { padding-right: 48px; }
 .meal-heading .btn { position: absolute; top: 0; right: 0; width: 44px; height: 44px; font-size: 21px; padding: 0; }
 .meal-heading .btn span { position: absolute; clip-path: inset(50%); }
-.meal-location input::placeholder { opacity: 1; color: var(--label-2); }
+
 .meal-time:has(input:focus-visible) time { visibility: hidden; }
 .meal-time input[type]:focus-visible { opacity: 1; background: var(--bg); }
 .meal-room .meal-pin a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-height: 735px) {
   .sc .meal-room { gap: 8px; }
   .meal-room .meal-cover:not(:has([role=status])) { aspect-ratio: 2.2; }
+}
+
+.meal-write { display: grid; min-width: 0; }
+.meal-write textarea, .meal-write::after {
+  grid-area: 1 / 1; min-width: 0; width: 100%; padding: 0; border: 0; min-height: 44px;
+  font: inherit; letter-spacing: inherit; color: inherit; background: transparent;
+  white-space: pre-wrap; overflow-wrap: anywhere; resize: none; overflow: hidden;
+}
+.meal-write::after { content: attr(data-text) ' '; visibility: hidden; }
+.meal-write textarea:focus { outline: 1px solid var(--plate-blue); outline-offset: 2px; border-radius: 6px; }
+.meal-name textarea, .meal-name::after { padding-block: 6px; }
+.meal-location textarea, .meal-location .meal-write::after { line-height: 20px; padding-block: 12px; }
+.meal-join h1, .meal-join > span, .meal-pin { overflow-wrap: anywhere; }
+
+.meal-heading h1 small { font: 500 14px/1 var(--font-sans); color: var(--label-2); letter-spacing: normal; }
+.meal-pin a { gap: 4px; }
+.meal-room .meal-ballot > button { min-height: 44px; padding: 0; }
+.meal-room .meal-lock { scroll-margin-bottom: 116px; flex-wrap: wrap; column-gap: 10px; row-gap: 0; overflow-wrap: anywhere; }
+.meal-room .meal-lock span:last-child { font-weight: 450; }
+.sc .meal-write textarea { background: transparent !important; box-shadow: none !important; appearance: none; margin: 0; }
+@media (max-height: 735px) {
+  .sc .meal-join { gap: 8px; }
+  .meal-join .meal-cover { aspect-ratio: 1.65; }
+  .meal-sheet .meal-cover { width: min(100%, 24dvh); }
 }

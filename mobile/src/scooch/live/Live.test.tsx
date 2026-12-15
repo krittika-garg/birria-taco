@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -254,7 +254,36 @@ it('stays on the selected restaurant if a ranking cannot start', async () => {
   const user = userEvent.setup();
   await user.click(await screen.findByText('Would go back'));
   await user.click(screen.getByText('Next'));
-  expect(await screen.findByRole('alert')).toBeVisible();
-  expect(await screen.findByText('Cafe')).toBeVisible();
-  expect(screen.getByText('How was it?')).toBeVisible();
+  // The loading view also reports the failure. Check the recovered sheet.
+  await waitFor(() => {
+    expect(screen.getByText('How was it?')).toBeVisible();
+    expect(screen.getByRole('alert')).toBeVisible();
+    expect(screen.getByText('Cafe')).toBeVisible();
+  });
+});
+
+it('replaces the save action with one saved result and returns to the same search', async () => {
+  const venue = { ...place, _id: 'v2', address: '1 Main Street', neighborhood: null };
+  const user = userEvent.setup();
+  open('/search?q=Cafe', {
+    'GET /restaurants': { restaurants: [] },
+    'GET /venues?q=Cafe': { venues: [venue] },
+    'POST /restaurants': { restaurant: place },
+    'GET /restaurants/r2': { restaurant: place },
+    'GET /rankings': { rankings: [] },
+    'GET /venues/v2': { venue },
+    'GET /venues/v2/menu': { menu: null },
+    'GET /predicted-score?restaurant_id=r2': { name: 'Cafe', prediction: { score: null, method: 'none' } },
+  });
+  await user.click(await screen.findByLabelText('Save Cafe to Want to try'));
+  expect(screen.queryByLabelText('Save Cafe to Want to try')).toBeNull();
+  const result = await screen.findByLabelText('View Cafe in Lists');
+  expect(result).toHaveAttribute('href', '/scooch/live/saved/r2');
+  expect(result).toHaveTextContent('Want to try');
+  expect(screen.getByText('Cafe').closest('a')).toBe(result);
+  await user.click(result);
+  expect(await screen.findByText('Log a visit')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Search' })).toHaveAttribute('aria-current', 'page');
+  await user.click(screen.getByLabelText('Back'));
+  expect(await screen.findByLabelText('Find the place')).toHaveValue('Cafe');
 });

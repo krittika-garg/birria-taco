@@ -5,6 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './placeMap.css';
 import { getVenue, searchVenues } from '../../api/endpoints';
 import { Load } from './Load';
+import { useAuth } from '../../auth/useAuth';
 import { Photo } from './Photo';
 import { library } from './Places';
 import { placeActions } from './placeActions';
@@ -42,13 +43,15 @@ export default function PlaceMap({ scope }: { scope: 'search' | 'list' | 'want' 
   return <main className="restaurant-map">
     <Link className="map-list" aria-label="Show list" replace to={'?' + list}><i className="ph ph-list" />List <span className="cr-ellipsis">{label}</span></Link>
     <Load key={String(list)} read={() => points(scope, term, area)}>{pins => pins.length ?
-      <Canvas pins={pins} /> : <p role="status">No places with a location</p>}
+      <Canvas pins={pins} tab={scope === 'search' ? 'search' : 'list'} /> : <p role="status">No places with a location</p>}
     </Load>
   </main>;
 }
 
 // Return from a detail or meal to the same viewport. Stay in memory, never in a URL.
-let last: { key: string; center: [number, number]; zoom: number; id: string | null | undefined } | undefined;
+type MapTab = 'list' | 'search';
+type View = { key: string; owner: string; center: [number, number]; zoom: number; id?: string | null };
+const views: Partial<Record<MapTab, View>> = {};
 
 function fit(m: Map, pins: Pin[]) {
   const bounds = pins.reduce((b, p) => b.extend(p.at), new LngLatBounds());
@@ -59,9 +62,14 @@ function fit(m: Map, pins: Pin[]) {
   m.fitBounds(bounds, { padding: { top: 116, bottom: 54, left: 36, right: 86 }, maxZoom: 15, duration: 0 });
 }
 
-function Canvas({ pins }: { pins: Pin[] }) {
-  const { key } = useLocation();
-  const [prior] = useState(() => last?.key === key ? last : undefined);
+function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
+  const { key, state } = useLocation();
+  const owner = useAuth().session!.username;
+  const [prior] = useState(() => {
+    const view = views[tab];
+    if (!view || view.owner !== owner || (view.key !== key && view.key !== state?.mapKey)) return;
+    return pins.some(p => (p.venue ?? p.saved) === view.id) ? view : undefined;
+  });
   const [index, select] = useState(() => prior ? Math.max(0, pins.findIndex(p => (p.venue ?? p.saved) === prior.id)) : 0);
   const [failed, fail] = useState(false);
   const node = useRef<HTMLDivElement>(null);
@@ -113,7 +121,10 @@ function Canvas({ pins }: { pins: Pin[] }) {
       button.append(badge);
       button.onclick = () => {
         select(i);
-        if (button.dataset.more) m.easeTo({ center: p.at, zoom: m.getZoom() + 2 });
+        if (button.dataset.more) {
+          // Open the stack below the floating controls so adjacent pins can separate.
+          m.easeTo({ center: p.at, zoom: m.getZoom() + 2, offset: [0, Math.min(40, m.getContainer().clientHeight / 10)] });
+        }
       };
       return new Marker({ element: button }).setLngLat(p.at).addTo(m);
     });
@@ -121,12 +132,12 @@ function Canvas({ pins }: { pins: Pin[] }) {
       clearTimeout(timeout);
       const active = markers.current.findIndex(marker => marker.getElement().getAttribute('aria-pressed') === 'true');
       const pin = pins[active] ?? pins[0];
-      last = { key, center: m.getCenter().toArray(), zoom: m.getZoom(), id: pin.venue ?? pin.saved };
+      views[tab] = { key, owner, center: m.getCenter().toArray(), zoom: m.getZoom(), id: pin.venue ?? pin.saved };
       map.current = null;
       markers.current = [];
       m.remove();
     };
-  }, [failed, key, pins, prior]);
+  }, [failed, key, owner, pins, prior, tab]);
 
   useEffect(() => {
     const m = map.current;
@@ -170,7 +181,7 @@ function Canvas({ pins }: { pins: Pin[] }) {
       <button aria-label="Zoom out" onClick={() => map.current?.zoomOut()}><i className="ph ph-minus" /></button>
     </div>
     <section className="map-selection">
-      <Link aria-label={'Open ' + name} to={path} state={{ returnBack: true }}>
+      <Link aria-label={'Open ' + name} to={path} state={{ returnBack: true, tab, previewName: name }}>
         <Photo id={venue} size={52} />
         <span className="cr-col cr-grow" aria-live="polite">
           <b>{name}</b><span className="cr-t-foot cr-ellipsis">{(address && address.id === venue ? address.value : detail).split(',')[0]}</span>

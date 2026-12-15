@@ -55,10 +55,19 @@ function tonight() {
   return localDate(date);
 }
 
-export function mealTitle(plan: Plan, winner = plan.winner) {
-  if (!winner || plan.title !== 'Meal at ' + plan.pin.name) return plan.title;
-  const hour = new Date(plan.when).getHours();
+function mealAt(when: string) {
+  const hour = new Date(when).getHours();
   return hour < 11 ? 'Breakfast' : hour < 16 ? 'Lunch' : 'Dinner';
+}
+
+// Older invitations generated a title from a proposed venue before the vote.
+export function mealTitle(plan: Pick<Plan, 'title' | 'pin' | 'when'>) {
+  return plan.title === 'Meal at ' + plan.pin.name ? mealAt(plan.when) : plan.title;
+}
+
+export function tableName(group: Group, user: string) {
+  const others = group.members.filter(m => m !== user);
+  return others.length ? 'With ' + others.join(', ') : 'Your table';
 }
 
 export function Calendar({ plan }: { plan: Plan }) {
@@ -66,7 +75,8 @@ export function Calendar({ plan }: { plan: Plan }) {
   const escape = (s: string) => s.replace(/[\r\n]+/g, ' ').replace(/[\\,;]/g, '\\$&');
   const file = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Scooch//Meals//EN', 'BEGIN:VEVENT',
     'UID:' + escape(plan.id) + '@scooch', 'DTSTAMP:' + date(new Date()), 'DTSTART:' + date(new Date(plan.when)),
-    'SUMMARY:' + escape(mealTitle(plan)), 'LOCATION:' + escape(plan.winner || plan.pin.name), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+    'SUMMARY:' + escape(mealTitle(plan)), plan.winner ? 'LOCATION:' + escape(plan.winner) :
+      'DESCRIPTION:' + (plan.pin.name ? 'Suggested place: ' + escape(plan.pin.name) : ''), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
   return <a className="btn" download="meal.ics" href={'data:text/calendar;charset=utf-8,' + encodeURIComponent(file)}>
     <i className="ph ph-calendar-plus" aria-hidden="true" /><span>Calendar</span>
   </a>;
@@ -115,7 +125,7 @@ export function MealCard({ group, plan, user }: { group?: Group; plan?: Plan; us
       <strong>{title}{group && !plan && <small> · {group.id.slice(-5).toUpperCase()}</small>}</strong>
       {plan ? <time dateTime={plan.when}>{whenLabel(plan.when)}</time> :
         group && <span>Voting ends {new Date(group.expiresAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span>}
-      {place && title !== 'Meal at ' + place && <span>{place}</span>}
+      {place && <span>{!plan?.winner && 'Suggested · '}{place}</span>}
     </div>
   </>;
   return group ? <Link className="meal-tile cr-press" to={'/groups/' + group.id}>{content}</Link> :
@@ -151,15 +161,12 @@ function Composer({ initial, close }: { initial: Pin; close: () => void }) {
   const navigate = useNavigate();
   const ref = useRef<HTMLDialogElement>(null);
   const start = useRef<number | null>(null);
-  const [title, setTitle] = useState(initial.name ? ('Meal at ' + initial.name).slice(0, 60) : '');
+  const [customTitle, setTitle] = useState<string>();
   const [pin, setPin] = useState(initial);
-  function changePlace(next: Pin) {
-    const automatic = !title.trim() || (pin.name && title === ('Meal at ' + pin.name).slice(0, 60));
-    if (automatic) setTitle(next.name ? ('Meal at ' + next.name).slice(0, 60) : '');
-    setPin(next);
-  }
   const [when, setWhen] = useState(tonight);
-  const [cover, setCover] = useState(0);
+  const [shuffle, setShuffle] = useState(0);
+  const cover = shuffle % covers.length;
+  const title = customTitle ?? (pin.name.trim() && when ? mealAt(when) : '');
   const [guests, setGuests] = useState<string[]>([]);
   const [picker, pick] = useState<'guests' | 'saved'>();
 
@@ -202,7 +209,8 @@ function Composer({ initial, close }: { initial: Pin; close: () => void }) {
     setBusy(true);
     try {
       const group = await createGroup();
-      const stored = remember(user, { id: group.id, title: title.trim(), when: new Date(when).toISOString(), pin, cover, guests });
+      const stored = remember(user, { id: group.id, title: title.trim(), when: new Date(when).toISOString(),
+        pin: { ...pin, name: pin.name.trim() }, cover, guests });
       navigate('/groups/' + group.id, { replace: true, state: { storageFailed: !stored } });
     } catch (err) {
       submitting.current = false;
@@ -235,19 +243,21 @@ function Composer({ initial, close }: { initial: Pin; close: () => void }) {
       <div className="meal-scroll" inert={busy || discard}>
         <div className="meal-cover" inert={!!picker}>
           <Cover index={cover} venue={cover ? undefined : pin.venue} />
-          <button type="button" aria-label="Shuffle cover" onClick={() => { edited.current = true; setCover((cover + 1) % covers.length); }}>
-            <i key={cover} className="ph ph-shuffle" />
+          <button type="button" aria-label="Shuffle cover" onClick={() => { edited.current = true; setShuffle(n => n + 1); }}>
+            <i key={shuffle} className="ph ph-shuffle" data-shuffled={shuffle > 0} />
           </button>
         </div>
-        <input aria-label="Meal name" className="meal-name" placeholder="Meal name (required)" maxLength={60} required
-          value={title} onChange={e => setTitle(e.target.value)} />
+        <div className="meal-write meal-name" data-text={title}>
+          <textarea rows={1} aria-label="Meal name" placeholder="Meal name (required)" maxLength={60} required
+            value={title} onChange={e => setTitle(e.target.value.replace(/[\r\n]+/g, ' '))} />
+        </div>
         <div className="meal-fields">
           <button type="button" aria-expanded={picker === 'guests'} onClick={() => pick(picker === 'guests' ? undefined : 'guests')}>
             <i className="ph ph-users" />Who’s coming?
             {guests.length > 0 && <strong className="meal-selected">{guests.length}</strong>}<i className="ph ph-caret-down" />
           </button>
           {picker === 'guests' && <Load read={() => getFollowing(user)}>{names => names.length ?
-            <div className="meal-choices"><small>Share the invite after creating this meal.</small>{names.map(n => <label key={n}>
+            <div className="meal-choices"><small>Private checklist. Share the link to invite them.</small>{names.map(n => <label key={n}>
               <Faces names={[n]} />{n}
               <input type="checkbox" checked={guests.includes(n)} onChange={e =>
                 setGuests(e.target.checked ? [...guests, n] : guests.filter(g => g !== n))} />
@@ -259,7 +269,10 @@ function Composer({ initial, close }: { initial: Pin; close: () => void }) {
           </label>
           <div className="meal-location">
             <i className="ph ph-map-pin" />
-            <input aria-label="Where" value={pin.name} maxLength={100} placeholder="Decide together" onChange={e => changePlace({ name: e.target.value })} />
+            <div className="meal-write" data-text={pin.name}>
+              <textarea rows={1} aria-label="Where" value={pin.name} maxLength={100} placeholder="Decide together"
+                onChange={e => setPin({ name: e.target.value.replace(/[\r\n]+/g, ' ') })} />
+            </div>
             <button type="button" aria-label="Pick from Lists" aria-expanded={picker === 'saved'} onClick={() => pick(picker === 'saved' ? undefined : 'saved')}>
               <i className="ph ph-bookmark-simple" />Lists
             </button>
@@ -267,11 +280,11 @@ function Composer({ initial, close }: { initial: Pin; close: () => void }) {
           {picker === 'saved' && <Load read={listRestaurants}>{rows => rows.length ?
             <div className="meal-choices">{rows.map(r => <button key={r._id} type="button" onClick={() => {
               edited.current = true;
-              changePlace({ name: r.name, venue: r.venue_id ?? undefined, saved: r._id });
+              setPin({ name: r.name, venue: r.venue_id ?? undefined, saved: r._id });
               pick(undefined);
             }}><Photo id={r.venue_id} size={34} />{r.name}</button>)}</div> : <p>No saved places yet.</p>}</Load>}
         </div>
-        <small>Voting lasts two hours from creation.</small>
+        <small>Voting closes two hours after you start.</small>
         {error && <p role="alert">{error}</p>}
       </div>
       {discard ? <footer role="alert">

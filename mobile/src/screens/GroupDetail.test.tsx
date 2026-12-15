@@ -111,8 +111,15 @@ describe('GroupDetail', () => {
 
   it('returns a guest to groups after leaving succeeds', async () => {
     asGuest();
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    HTMLDialogElement.prototype.close = function () { this.open = false; };
     renderDetail();
-    await userEvent.click(await screen.findByRole('button', { name: 'Leave group' }));
+    const trigger = await screen.findByRole('button', { name: 'Leave group' });
+    await userEvent.click(trigger);
+    await userEvent.click(screen.getByRole('button', { name: 'Stay' }));
+    expect(mocked.leaveGroup).not.toHaveBeenCalled();
+    await userEvent.click(trigger);
+    await userEvent.click(screen.getByRole('button', { name: 'Leave' }));
     expect(mocked.leaveGroup).toHaveBeenCalledWith('g1');
     expect(await screen.findByText('Group list')).toBeInTheDocument();
   });
@@ -120,7 +127,7 @@ describe('GroupDetail', () => {
   it('shows members, the countdown, the pick and vote cards', async () => {
     renderDetail();
     expect(screen.getByText('Loading the group…')).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: 'Your group' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /With dan, matt/ })).toBeInTheDocument();
     expect(screen.getByText('anu, dan, matt')).toBeInTheDocument();
     expect(screen.getByLabelText('How voting works')).toBeInTheDocument();
     expect(screen.getByText(/ends in (59m|1h 0m)/)).toBeInTheDocument();
@@ -195,7 +202,7 @@ describe('GroupDetail', () => {
       renderDetail();
       expect(await screen.findByRole('alert')).toHaveTextContent('Network down');
       await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-      expect(await screen.findByRole('heading', { name: 'Your group' })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: /With dan, matt/ })).toBeInTheDocument();
     });
   });
 
@@ -210,7 +217,7 @@ describe('GroupDetail', () => {
   it('votes and refreshes the tally', async () => {
     mocked.vote.mockResolvedValue({ restaurantId: 'r2' });
     renderDetail();
-    await screen.findByRole('heading', { name: 'Your group' });
+    await screen.findByRole('heading', { name: /With dan, matt/ });
     mocked.getVotes.mockResolvedValue(votes({
       tally: [{ restaurantId: 'r2', name: 'La Esquinita', votes: 2 }, { restaurantId: 'r1', name: 'Birria Corner', votes: 1 }],
       myVote: 'r2',
@@ -228,7 +235,7 @@ describe('GroupDetail', () => {
 
     it('refreshes the tally every 10 s, not before', async () => {
       renderDetail();
-      await screen.findByRole('heading', { name: 'Your group' });
+      await screen.findByRole('heading', { name: /With dan, matt/ });
       expect(mocked.getVotes).toHaveBeenCalledTimes(1);
       await act(() => vi.advanceTimersByTimeAsync(9_000));
       expect(mocked.getVotes).toHaveBeenCalledTimes(1);
@@ -242,7 +249,7 @@ describe('GroupDetail', () => {
 
     it('stops on unmount', async () => {
       const { unmount } = renderDetail();
-      await screen.findByRole('heading', { name: 'Your group' });
+      await screen.findByRole('heading', { name: /With dan, matt/ });
       unmount();
       await act(() => vi.advanceTimersByTimeAsync(30_000));
       expect(mocked.getVotes).toHaveBeenCalledTimes(1);
@@ -266,15 +273,15 @@ describe('GroupDetail', () => {
         { restaurantId: 'r1', name: 'A', votes: 1 }, { restaurantId: 'r2', name: 'B', votes: 1 },
       ] }));
       renderDetail();
-      expect(await screen.findByRole('button', { name: 'Pick the winner' })).toBeEnabled();
+      expect(await screen.findByRole('button', { name: 'Break the tie' })).toBeEnabled();
       expect(screen.queryByRole('button', { name: /^Lock it in:/ })).toBeNull();
     });
 
-    it('the host locks in the leader', async () => {
+    it('the host sends the exact displayed choice even if a later vote changes the lead', async () => {
       mocked.decide.mockResolvedValue(meal('r1', 'Birria Corner'));
       renderDetail();
       await userEvent.click(await screen.findByRole('button', { name: /Lock it in.*Birria Corner/ }));
-      expect(mocked.decide).toHaveBeenCalledWith('g1', undefined);
+      expect(mocked.decide).toHaveBeenCalledWith('g1', 'r1');
       expect(await screen.findByRole('status')).toHaveTextContent('Birria Corner');
       expect(screen.queryByRole('button', { name: /La Esquinita/ })).toBeNull();
       expect(screen.queryByRole('button', { name: /Lock it in/ })).toBeNull();
@@ -283,20 +290,36 @@ describe('GroupDetail', () => {
     it('other members never see the lock controls', async () => {
       asGuest();
       renderDetail();
-      expect(await screen.findByRole('heading', { name: 'anu’s group' })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: /With anu, matt/ })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /lock it in/i })).toBeNull();
     });
 
-    it('a 409 lets the host tap a place instead', async () => {
-      mocked.decide
-        .mockRejectedValueOnce(new ApiError(409, 'Tie: pick a restaurant'))
-        .mockResolvedValueOnce(meal('r2', 'La Esquinita'));
+    it('shows a concurrent decision without treating a conflict as a tie', async () => {
+      mocked.decide.mockRejectedValueOnce(new ApiError(409, 'Already decided'));
+      mocked.getVotes.mockResolvedValueOnce(votes()).mockResolvedValue(votes({ decision: meal('r2', 'La Esquinita') }));
       renderDetail();
       await userEvent.click(await screen.findByRole('button', { name: /Lock it in.*Birria Corner/ }));
-      expect(await screen.findByText(/It’s a tie/)).toBeInTheDocument();
+      expect(await screen.findByRole('status')).toHaveTextContent('La Esquinita');
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('lets a host revise a tie choice or return to voting before finalizing', async () => {
+      mocked.getVotes.mockResolvedValue(votes({ tally: [
+        { restaurantId: 'r1', name: 'Birria Corner', votes: 1 },
+        { restaurantId: 'r2', name: 'La Esquinita', votes: 1 },
+      ] }));
+      mocked.decide.mockResolvedValue(meal('r2', 'La Esquinita'));
+      renderDetail();
+      await userEvent.click(await screen.findByRole('button', { name: 'Break the tie' }));
+      await userEvent.click(card('Birria Corner'));
+      await userEvent.click(screen.getByText('Back to voting'));
+      await userEvent.click(screen.getByText('Break the tie'));
+      await userEvent.click(card('Birria Corner'));
       await userEvent.click(card('La Esquinita'));
-      expect(mocked.decide).toHaveBeenLastCalledWith('g1', 'r2');
+      expect(mocked.decide).not.toHaveBeenCalled();
       expect(mocked.vote).not.toHaveBeenCalled();
+      await userEvent.click(screen.getByRole('button', { name: /Lock it in.*La Esquinita/ }));
+      expect(mocked.decide).toHaveBeenCalledWith('g1', 'r2');
       expect(await screen.findByRole('status')).toHaveTextContent('La Esquinita');
     });
 
@@ -306,6 +329,7 @@ describe('GroupDetail', () => {
       renderDetail();
       await userEvent.click(await screen.findByRole('button', { name: 'Pick the winner' }));
       await userEvent.click(card('Birria Corner'));
+      await userEvent.click(screen.getByText('Lock it in'));
       expect(mocked.decide).toHaveBeenCalledWith('g1', 'r1');
     });
 
