@@ -92,3 +92,13 @@ button:disabled { opacity: .55; cursor: default; }
 }
 @keyframes lift-sheet { from { transform: translateY(100%); } }
 @keyframes land { from { opacity: 0; scale: .9; } }
+
+.place-details .menu-heading {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  padding: 8px 16px 0; column-gap: 8px;
+}
+.place-details .menu-heading h2 { margin: 0; font: 700 19px/24px var(--font-sans); letter-spacing: -.4px; }
+.place-details .menu-heading a {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px;
+  font: 500 14px/20px var(--font-sans); color: var(--label-2);
+}

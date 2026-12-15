@@ -189,8 +189,8 @@ function Details({ place, row, rank, existing }: Detail) {
       </>}
     {place && <Load key={place.id} read={() => getVenueMenu(place.id)}>{menu => menu &&
       <section className="cr-list">
-        <div className="sec-h"><b>Menu highlights</b>
-          <a href={menu.source_url} target="_blank" rel="noreferrer">Source · {menu.checked_on}</a>
+        <div className="menu-heading"><h2>Menu highlights</h2>
+          <a href={menu.source_url} target="_blank" rel="noreferrer">View menu <i className="ph ph-caret-right" aria-hidden="true" /></a>
         </div>
         {menu.items.map(({ section, name, price_cents }) =>
           <div className="cr-row-item" key={section + '/' + name}>

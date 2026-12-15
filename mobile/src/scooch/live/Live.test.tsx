@@ -112,6 +112,8 @@ it.each([null, { source_url: 'https://cafe.test', checked_on: '2026-01-01', item
   await vi.waitFor(() => expect(screen.queryByRole('status')).toBeNull());
   expect(screen.queryAllByText('Menu highlights')).toHaveLength(menu ? 1 : 0);
   if (menu) {
+    expect(screen.getByRole('link', { name: 'View menu' })).toHaveAttribute('href', menu.source_url);
+    expect(screen.queryByText(/2026-01-01/)).toBeNull();
     expect(screen.getByText('Tea')).toBeVisible();
     expect(screen.getAllByText(/^\$/).map(el => el.textContent)).toEqual(['$3.50']);
   }
