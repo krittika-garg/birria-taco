@@ -4,14 +4,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../api/endpoints';
 import { Notes } from './Notes';
 
-vi.mock('./NotesMap', () => ({ default: () => <div>map stub</div> }));
+// Either map engine may load, depending on whether a Google key is set.
+vi.mock('./NotesMap', () => ({ default: ({ notes }: { notes: api.MyNote[] }) => <div>map with {notes.length}</div> }));
+vi.mock('./NotesGoogleMap', () => ({ default: ({ notes }: { notes: api.MyNote[] }) => <div>map with {notes.length}</div> }));
 vi.mock('../location/usePosition', () => ({ usePosition: () => ({ status: 'unavailable', locate: () => {} }), enableHint: () => '' }));
 
-const year = new Date().getFullYear();
-const note = (id: string, createdAt: string): api.MyNote => ({
+const DAY = 86_400_000;
+const at = (daysAgo: number) => new Date(new Date().setHours(12, 0, 0, 0) - daysAgo * DAY);
+const note = (id: string, daysAgo: number, extra: Partial<api.MyNote> = {}): api.MyNote => ({
   id, text: `note ${id}`, restaurantId: null, placeName: `Place ${id}`, neighborhood: null,
-  createdAt, expiresAt: createdAt, lat: 40.7, lon: -73.9,
+  createdAt: at(daysAgo).toISOString(), expiresAt: at(daysAgo - 90).toISOString(),
+  photoUrl: null, lat: 40.7, lon: -73.9, ...extra,
 });
+const dayName = (daysAgo: number) =>
+  at(daysAgo).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -21,16 +27,39 @@ beforeEach(() => {
 });
 
 describe('Notes', () => {
-  it('opens on the map and switches to the year of dots', async () => {
-    vi.spyOn(api, 'listMyNotes').mockResolvedValue([note('a', `${year}-03-04T15:00:00`), note('b', `${year}-03-04T18:00:00`)]);
+  it('maps only active notes', async () => {
+    vi.spyOn(api, 'listMyNotes').mockResolvedValue([note('a', 3), note('old', 400)]);
     render(<Notes />);
-    expect(await screen.findByText('map stub')).toBeInTheDocument();
+    expect(await screen.findByText('1 active note')).toBeInTheDocument();
+    expect(screen.getByText('map with 1')).toBeInTheDocument();
+  });
 
+  it('shows active notes from the last 90 days, with when they move to the archive', async () => {
+    vi.spyOn(api, 'listMyNotes').mockResolvedValue([note('a', 3), note('b', 3, { photoUrl: 'https://x/p.jpg' }), note('old', 400)]);
+    render(<Notes />);
+    await screen.findByText('2 active notes');
     await userEvent.click(screen.getByRole('radio', { name: 'Calendar' }));
-    const day = await screen.findByRole('button', { name: /March 4: 2 notes/ });
-    await userEvent.click(day);
+
+    expect(screen.queryByRole('button', { name: new RegExp(dayName(400)) })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: `${dayName(3)}: 2 notes` }));
     expect(screen.getByText('note a')).toBeInTheDocument();
-    expect(screen.getByText('note b')).toBeInTheDocument();
+    expect(screen.getAllByText('Moves to archive in 87 days')).toHaveLength(2);
+    expect(document.querySelector('.notes-day-photo')).toHaveAttribute('src', 'https://x/p.jpg');
+  });
+
+  it('archives every year, newest first', async () => {
+    vi.spyOn(api, 'listMyNotes').mockResolvedValue([note('a', 3), note('old', 400)]);
+    render(<Notes />);
+    await screen.findByText('1 active note');
+    await userEvent.click(screen.getByRole('radio', { name: 'Calendar' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Archive' }));
+
+    const years = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'));
+    expect(years[0]).toBe(String(new Date().getFullYear()));
+    expect(years).toContain(String(at(400).getFullYear()));
+    await userEvent.click(screen.getByRole('button', { name: `${dayName(400)}: 1 note` }));
+    expect(screen.getByText('note old')).toBeInTheDocument();
+    expect(screen.getByText('Archived')).toBeInTheDocument();
   });
 
   it('says so when the notes cannot load', async () => {

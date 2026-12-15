@@ -9,6 +9,8 @@ import { enableHint, type Position } from '../location/usePosition';
 import { Nearby } from './Nearby';
 
 vi.mock('../api/endpoints');
+// jsdom has no canvas: pretend every photo crops to the same tiny JPEG.
+vi.mock('./notePhoto', () => ({ squarePhoto: () => Promise.resolve('data:image/jpeg;base64,SQ') }));
 vi.mock('../location/usePosition', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../location/usePosition')>()),
   usePosition: vi.fn(),
@@ -54,6 +56,7 @@ const own = (placeName: string): OwnNote => ({
   neighborhood: null,
   createdAt: NOW.toISOString(),
   expiresAt: NOW.toISOString(),
+  photoUrl: null,
 });
 
 beforeEach(() => {
@@ -281,6 +284,19 @@ describe('Leave a note', () => {
     await user.type(box, 'b');
     expect(screen.getByText('281 / 280')).toBeInTheDocument();
     expect(submit).toBeDisabled();
+  });
+
+  it('attaches a square photo to the note', async () => {
+    mocked.createNote.mockResolvedValue(own('Taqueria Uno'));
+    const user = setup();
+    render(<Nearby />);
+    await screen.findByRole('combobox', { name: 'Where' });
+
+    await user.upload(screen.getByLabelText('Add a photo'), new File(['x'], 'p.jpg', { type: 'image/jpeg' }));
+    expect(await screen.findByRole('img', { name: 'Your photo' })).toHaveAttribute('src', 'data:image/jpeg;base64,SQ');
+    await user.type(screen.getByRole('textbox', { name: 'Your note' }), 'Look');
+    await user.click(screen.getByRole('button', { name: 'Leave note' }));
+    expect(mocked.createNote).toHaveBeenCalledWith({ text: 'Look', restaurantId: 'r1', photo: 'data:image/jpeg;base64,SQ' });
   });
 
   it('leaves a note at a saved place and confirms', async () => {

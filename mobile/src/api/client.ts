@@ -8,7 +8,7 @@
  * the user out mid-ranking).
  */
 
-const BASE_URL: string = import.meta.env.VITE_API_URL ?? '/api';
+export const BASE_URL: string = import.meta.env.VITE_API_URL ?? '/api';
 const STORAGE_KEY = 'crumb.session';
 
 export interface Session {
