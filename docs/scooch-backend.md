@@ -2,7 +2,7 @@
 
 ## Which UI writes real data?
 
-**/scooch/live** uses the existing Crumb session and the same 373 React boards as the Claude preview. Standard Crumb URLs remain available. Signing out affects both. No server, schema or SMS changes.
+**/scooch/live** uses the existing Crumb session and the same 373 React boards as the Claude preview. Standard Crumb URLs remain available. Signing out affects both. SMS is deferred. See [menu storage and lookup](../places/README.md#optional-venue-menus).
 
 **/scooch/all** lists the standalone preview. To inspect a particular state with account bindings, open `/scooch/live/<BoardID>` after signing in. [Route aliases](../mobile/src/scooch/live/routes.ts) keep existing links working. A board ID describes a visual state. It does not guarantee a persistent backend operation.
 
@@ -11,12 +11,38 @@
 | Live path under /scooch/live | Supported today | Next boundary |
 |---|---|---|
 | /login, /onboarding | Welcome, username/password registration and login, quiz, authenticated invite return | IDENT. No Apple, phone or guest auth. |
-| /search, /browse, /AddPlace, /venue/:venue | Prefix or neighborhood, distance with existing permission, venue details, linked save, manual entry | SEARCH, LIB. The client detects a matching venue ID in the current list. Concurrent saves can still duplicate. |
+| /search, /browse, /AddPlace, /venue/:venue | Prefix or neighborhood, distance with existing permission, venue details, dated menu highlights, linked save, manual entry | SEARCH, LIB. The client detects a matching venue ID in the current list. Concurrent saves can still duplicate. |
 | /list, /want, /ListsSearch, /saved/:saved, /rank | Ranked, Want to try and unranked rows, local name search, private notes, mark visited, rank, compare, tie, confirmed removal | VISIT, COLL, RANK. Visited is a status, not an event log. Delete removes the entire row and rank. |
 | /following, /friends | Latest 20 followed rankings, on-demand place name and prediction, similarity, follow by username and unfollow | FEED, PEOPLE, POST, STORY, PICKS. No public post projection or For you ranking. |
 | /groups, /join/:token, /groups/:id | Create, copy link, join, leave as guest, location or neighborhood, pick, suggestions, one changeable vote, host decision | PLAN, INV, RSVP, SLATE, BALLOT. Groups expire in two hours. No durable schedule, waitlist, veto or multi-approval. |
 | /nearby | Location notes from followed people, create at current or saved place, undo most recent creation while open | A personal notes history needs a read endpoint. Location permission is required to discover nearby notes. |
 | /me, /settings, /me/taste, /wrapped | Counts, ranks, friends, badges, cuisine overrides, diet and allergies, annual Wrapped, both logout options | PEOPLE, PRIV, TASTE, RECAP. No editable public profile, global privacy preferences or meal recaps. |
+
+## Local NYC demo
+
+With Docker and the project's Python dependencies, run `python -m dev.seed --local`
+from the root. In another terminal run `cd mobile && npm ci && npm run dev`.
+Open `/scooch/live/login` and use **dani** with the printed password. Try
+Lists → Semma → Venue details, Following → See place & taste match, Meals →
+Your group, and Search → Tacombi. The group expires after two hours.
+
+Each run creates a disposable MongoDB 7 container on loopback and runs the menu
+migration first. Stopping the API removes the sandbox. No URI input, deploy
+hook, production client import or change to the standard catalog seed.
+Run `python -m dev.e2e` after the [browser setup](../mobile/README.md#browser-journey)
+to test a separate fresh database and deployment guards.
+
+The [sample](../dev/menus.py) links 14 NYC inspection records across all five
+boroughs to selected dishes. Selection draws on [NYT list coverage](https://secretnyc.co/new-york-times-top-nyc-restaurants-2025/),
+[Michelin](https://guide.michelin.com/us/en/new-york-state/new-york/restaurant/thai-diner)
+and the design. Prices are optional snapshots. Some sources cover a chain,
+catering or delivery. Confirm directly before ordering.
+
+Accounts, rankings, notes, follows and votes are fictional and created through
+the existing Flask routes. The standard loaders handle geography and venues.
+Only menu snapshots are inserted directly by the demo. Backend work remaining
+includes sourcing, validating and refreshing menus, dish matching and
+personalized discovery. The For you board still uses design examples.
 
 ## Review the data boundaries
 
