@@ -572,12 +572,14 @@ export function GroupDetail() {
                       {c.minutes !== undefined && <span aria-label={c.minutes + ' min average trip'}>{(c.cuisine || merged) && ' · '}{c.minutes} min</span>}
                     </span>
                   </span>
-                  {(votes.myVote || isHost) && <span className="meal-count" aria-label={c.votes + (c.votes === 1 ? ' vote' : ' votes')}>
-                    {c.votes} {c.votes === 1 ? 'vote' : 'votes'}
-                  </span>}
+                  <span className="meal-vote-state">
+                    {(votes.myVote || isHost) && <span className="meal-count" aria-label={c.votes + (c.votes === 1 ? ' vote' : ' votes')}>
+                      {c.votes} {c.votes === 1 ? 'vote' : 'votes'}
+                    </span>}
+                    <i aria-hidden="true" className={mine ? 'ph-fill ph-check-circle' : 'meal-unselected'} />
+                  </span>
                   {(votes.myVote || isHost) && c.votes > 0 && <span className="meal-tally" aria-hidden="true"
                     style={{ transform: 'scaleX(' + c.votes / Math.max(1, votes.members) + ')' }} />}
-                  <i aria-hidden="true" className={mine ? 'ph-fill ph-check-circle' : 'meal-unselected'} />
                 </button>
               </li>;
             })}

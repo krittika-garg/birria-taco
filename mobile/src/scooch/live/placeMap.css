@@ -40,3 +40,5 @@
 @keyframes map-choice { from { opacity: .45; translate: 0 3px; } }
 .map-canvas[aria-busy=true] .venue-pin { visibility: hidden !important; }
 .map-progress { position: absolute; align-self: center; top: calc(50% - 140px); pointer-events: none; padding: 8px 12px; background: var(--bg); color: var(--label-2); font-size: 15px; border-radius: 12px; }
+.sc .map-selection button.cr-btn { flex: 1; width: auto; border-radius: 22px; }
+.sc .map-selection .map-away { color: var(--plate-blue); font-weight: 600; }

@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { setSession } from '../../api/client';
@@ -84,8 +84,9 @@ it('retains a pre-join dinner under its promoted meal ID', async () => {
 it('keeps the album usable when the restaurant has already been ranked', async () => {
   vi.mocked(getPost).mockResolvedValue(visit);
   vi.mocked(getRankings).mockResolvedValue([{ restaurant_id: 's2', bucket: 'liked', score: 8, ranked_at: visit.date }]);
-  open();
-  await screen.findByText('View meal');
-  expect(getRankings).toHaveBeenCalled();
+  // The meal link renders before the nested eligibility request has settled.
+  await act(async () => { open(); });
+  expect(screen.getByText('View meal')).toBeVisible();
+  expect(getRankings).toHaveBeenCalledTimes(1);
   expect(screen.queryByText('Rank it')).toBeNull();
 });

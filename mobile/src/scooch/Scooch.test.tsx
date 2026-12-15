@@ -19,6 +19,8 @@ async function go(name: string) {
 
 describe('Scooch journeys', () => {
   it('switches tabs, narrows a cuisine and removes its filter', async () => {
+    // Keep cold module transformation out of the UI wait.
+    await import('./views/social');
     await open('Main');
     await go('Lists');
     await go('ListsSearch');

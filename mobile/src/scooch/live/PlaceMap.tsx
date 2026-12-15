@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { LngLatBounds, Map, Marker } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './placeMap.css';
+import { hasVisiblePin } from './mapViewport';
 import { getVenue, searchVenues, type Venue } from '../../api/endpoints';
 import { Load } from './Load';
 import { useAuth } from '../../auth/useAuth';
@@ -80,6 +81,7 @@ function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
   const [index, select] = useState(() => prior ? Math.max(0, pins.findIndex(p => (p.venue ?? p.saved) === prior.id)) : 0);
   const [failed, fail] = useState(false);
   const [ready, setReady] = useState(false);
+  const [empty, setEmpty] = useState(false);
   const node = useRef<HTMLDivElement>(null);
   const drag = useRef<{ start: number; moved: boolean } | null>(null);
   const map = useRef<Map | null>(null);
@@ -164,11 +166,19 @@ function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
         if (match == null) shown.push(i);
         else buttons[match].dataset.more = String(Number(buttons[match].dataset.more ?? 0) + 1);
       }
+      const container = m.getContainer();
+      setEmpty(!hasVisiblePin(shown.map(i => positions[i]), container.clientWidth, container.clientHeight));
     };
     group();
-    m.on('zoomend', group);
-    return () => { m.off('zoomend', group); };
+    // Settle once after a pan, pinch or interrupted ease. Keep the carousel stable during gestures.
+    m.on('moveend', group);
+    m.on('resize', group);
+    return () => { m.off('moveend', group); m.off('resize', group); };
   }, [index, failed, pins]);
+
+  function showAll() {
+    if (map.current) fit(map.current, pins);
+  }
 
   function step(delta: number) {
     const next = (index + delta + pins.length) % pins.length;
@@ -184,7 +194,7 @@ function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
     <div className="map-canvas" aria-busy={!ready} ref={node} />
     {!ready && <span className="map-progress" role="status">Loading map…</span>}
     <div className="map-tools">
-      <button className="map-fit" aria-label="Show all pins" onClick={() => map.current && fit(map.current, pins)}>
+      <button className="map-fit" aria-label="Show all pins" onClick={showAll}>
         <i className="ph ph-corners-out" /> {pins.length}
       </button>
       <button aria-label="Zoom in" onClick={() => map.current?.zoomIn()}><i className="ph ph-plus" /></button>
@@ -217,7 +227,10 @@ function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
         onClick={e => { if (e.detail && drag.current?.moved) e.preventDefault(); drag.current = null; }}>
         <Thumbnail id={venue} name={name} />
         <span key={path} className="cr-col cr-grow" aria-live="polite">
-          <b>{name}</b><span className="cr-t-foot cr-ellipsis">{(address && address.id === venue ? address.value : detail).split(',')[0]}</span>{dish && <small className="cr-ellipsis">{dish}</small>}
+          <b>{name}</b>
+          {empty ? <span className="cr-t-foot map-away" role="status">No pins in this area</span> :
+            <span className="cr-t-foot cr-ellipsis">{(address && address.id === venue ? address.value : detail).split(',')[0]}</span>}
+          {dish && <small className="cr-ellipsis">{dish}</small>}
         </span>
         {rank ? <span className="pa-serif">#{rank}</span> : want && <i className="ph-fill ph-bookmark-simple" />}
         <i className="ph ph-caret-right" />
@@ -228,7 +241,8 @@ function Canvas({ pins, tab }: { pins: Pin[]; tab: MapTab }) {
           <span className="map-count">{index + 1} of {pins.length}</span>
           <button aria-label="Next place" onClick={() => step(1)}><i className="ph ph-caret-right" /></button>
         </>}
-        <Link className="cr-btn cr-grow" state={{ returnBack: true, dish }} to={placeActions(name, venue, saved).plan}>Plan a meal</Link>
+        {empty ? <button className="cr-btn cr-grow" onClick={showAll}>Show all</button> :
+          <Link className="cr-btn cr-grow" state={{ returnBack: true, dish }} to={placeActions(name, venue, saved).plan}>Plan a meal</Link>}
       </div>
     </section>
   </>;

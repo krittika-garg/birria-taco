@@ -106,6 +106,8 @@ it('shows only genuine following activity on a new account', async () => {
 });
 
 it('keeps links inside the authenticated app, including SVG seats', async () => {
+  // Load the lazy Crew module before timing link rendering on a cold runner.
+  await import('../views/planning');
   const fetch = open('/Crew', {});
   await screen.findAllByRole('link');
   const links = [...document.querySelectorAll('a[data-go]')];

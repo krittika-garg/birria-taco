@@ -503,16 +503,17 @@ it('removes directions in an already open room when a cancellation is accepted i
 });
 
 it('pauses a stale ballot and checks again on return before showing the live decision', async () => {
-  renderDetail();
-  await screen.findByText('Vote on a place');
+  // Let the initial requests and the visibility listener's passive effect settle.
+  await act(async () => { renderDetail(); });
+  expect(screen.getByText('Vote on a place')).toBeVisible();
   mocked.getVotes.mockRejectedValueOnce(new Error('Offline'));
-  document.dispatchEvent(new Event('visibilitychange'));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Voting paused');
+  await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+  expect(screen.getByRole('alert')).toHaveTextContent('Voting paused');
   expect(card('La Esquinita')).toBeDisabled();
   expect(screen.getByRole('button', { name: /Lock it in/ })).toBeDisabled();
   mocked.getVotes.mockResolvedValue(votes({ decision: meal('r2', 'La Esquinita') }));
-  document.dispatchEvent(new Event('visibilitychange'));
-  expect(await screen.findByRole('status')).toHaveTextContent('La Esquinita');
+  await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+  expect(screen.getByRole('status')).toHaveTextContent('La Esquinita');
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
