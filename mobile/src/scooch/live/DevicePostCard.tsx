@@ -5,6 +5,7 @@ import { ActivityPost, Comments } from '../ActivityPost';
 import { Load } from './Load';
 import { deletePost, getPosts, savePost, type DevicePost } from './postStore';
 import { dismissPanel } from './useNavigationMotion';
+import { SharePlace } from './SharePlace';
 import { placeActions } from './placeActions';
 import './post.css';
 
@@ -26,6 +27,9 @@ export function DevicePostCard({ post, owner, remove, preview }: { post: DeviceP
   const [busy, setBusy] = useState(false);
   const { name, saved, venue, date, caption, photos, dishes, companions, id } = post;
   const shortened = owner && !showCaption && (caption.length > 200 || caption.split('\n').length > 5);
+  const { pathname, search } = useLocation();
+  const origin = pathname === '/me' ? 'me' : 'feed';
+  const guests = companions.split(',').map(v => v.trim()).filter(v => /^@[a-z0-9_.-]+$/i.test(v));
   const path = venue ? '/venue/' + encodeURIComponent(venue) :
     saved ? '/saved/' + encodeURIComponent(saved) : '/search?q=' + encodeURIComponent(name);
 
@@ -39,7 +43,7 @@ export function DevicePostCard({ post, owner, remove, preview }: { post: DeviceP
     } catch { setError('Couldn’t delete this visit. Try again.'); }
     finally { setBusy(false); }
   }
-  return <ActivityPost author="You" initial={(owner ?? preview)?.[0]?.toUpperCase()}
+  return <ActivityPost author="You" origin={origin} from={pathname + search} authorTo={owner && origin !== 'me' ? '/me' : undefined} initial={(owner ?? preview)?.[0]?.toUpperCase()}
     detail={companions ? 'with ' + companions : ''} date={date + 'T12:00:00'}
     place={name} to={owner ? path : undefined}
     media={photos.length ? <div className="post-gallery" tabIndex={0} aria-label="Visit photos">
@@ -52,14 +56,21 @@ export function DevicePostCard({ post, owner, remove, preview }: { post: DeviceP
     </> : caption}</p>}
     {owner && <>
       <div className="post-tools">
-        <Comments initial={post.comments} save={comments => savePost(owner, { ...post, comments })}>
+        <Comments thread={'post:' + id} initial={post.comments} save={comments => savePost(owner, { ...post, comments })}>
           <b>{name}</b>{(caption || dishes.length > 0) && <p>{caption || dishes.join(', ')}</p>}
         </Comments>
-        <Link to={placeActions(name, venue, saved).plan} state={{ returnBack: true }} aria-label="Plan another visit">
+        <Link to={placeActions(name, venue, saved).plan} state={{ returnBack: true, companions: guests }} aria-label="Plan another visit">
           <i className="ph ph-calendar-plus" />Plan again
         </Link>
+        {!post.private && <SharePlace name={name} venue={venue} />}
         <button aria-label="More options" aria-haspopup="dialog" disabled={busy}
           onClick={() => { setConfirm(false); dialog.current?.showModal(); }}><i className="ph ph-dots-three" /></button>
+      </div>
+      <div className="visit-actions">
+        {post.fromMeal && <Link to={'/groups/' + encodeURIComponent(post.fromMeal)} state={{ returnBack: true }}>View meal</Link>}
+        {!post.ranked && <Link to={saved ? '/rank?id=' + encodeURIComponent(saved) : path} state={{ returnBack: true, tab: origin }}>
+          {saved ? 'Rank it' : 'Open place'}
+        </Link>}
       </div>
       <dialog className="post-confirm" ref={dialog} aria-label="Post options"
         onClick={e => { if (e.target === e.currentTarget) dismissPanel(e.currentTarget); }}
@@ -79,13 +90,16 @@ export function DevicePostCard({ post, owner, remove, preview }: { post: DeviceP
   </ActivityPost>;
 }
 
-export function MyVisits() {
+export function MyVisits({ id, commented }: { id?: string; commented?: boolean } = {}) {
   const owner = useAuth().session!.username;
   if (typeof indexedDB === 'undefined') return null;
-  return <Load read={() => getPosts(owner)}>{posts => <Visits initial={posts} owner={owner} />}</Load>;
+  return <Load key={owner} read={() => getPosts(owner)}>{posts => {
+    const visible = posts.filter(p => (!id || p.id === id) && (!commented || p.comments.length));
+    return <Visits initial={visible} owner={owner} single={!!id} />;
+  }}</Load>;
 }
 
-function Visits({ initial, owner }: { initial: DevicePost[]; owner: string }) {
+function Visits({ initial, owner, single }: { initial: DevicePost[]; owner: string; single: boolean }) {
   const [posts, setPosts] = useState(initial);
   const { state } = useLocation();
   const posted = useNavigationType() === 'REPLACE' && state?.posted;
@@ -100,6 +114,7 @@ function Visits({ initial, owner }: { initial: DevicePost[]; owner: string }) {
     return <DevicePostCard key={post.id} post={post} owner={owner}
       remove={() => setPosts(rows => rows.filter(item => item.id !== post.id))} />;
   }
+  if (!posts.length && single) return <p className="unavailable" role="status">Visit unavailable on this device.</p>;
   return posts.length > 0 && <section className="my-visits">
     <h2 className="cr-t-foot" role="status"><span>Only on this device</span>{status && <b>{status}</b>}</h2>
     {posts.filter(post => !post.private).map(card)}

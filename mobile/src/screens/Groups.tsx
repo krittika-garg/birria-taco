@@ -150,7 +150,7 @@ function StartGroup({ onCreated }: { onCreated: (group: Group) => void }) {
 }
 
 /** The new group's invite link, with a copy button that also works without the clipboard API. */
-export function Invite({ group, compact, plan }: { group: Group; compact?: boolean; plan?: Plan }) {
+export function Invite({ group, compact, plan, updated }: { updated?: boolean; group: Group; compact?: boolean; plan?: Plan }) {
   const link = `${window.location.origin}${useHref('/join/' + group.inviteToken)}${plan ? invitePreview(plan) : ''}`;
   const input = useRef<HTMLInputElement>(null);
   const [copy, setCopy] = useState<'idle' | 'copied' | 'manual'>('idle');
@@ -185,7 +185,7 @@ export function Invite({ group, compact, plan }: { group: Group; compact?: boole
   return (
     <section className={compact ? 'meal-invite' : 'invite stack'} aria-label="Invite">
       {compact ? <button type="button" className="btn" onClick={share}>
-        <i className="ph ph-export" aria-hidden="true" />{typeof navigator.share === 'function' ? 'Invite friends' : 'Copy invite link'}
+        <i className="ph ph-export" aria-hidden="true" />{updated ? 'Share updated invite' : typeof navigator.share === 'function' ? 'Invite friends' : 'Copy invite link'}
       </button> : <strong>Your group is open. Send this link to everyone coming:</strong>}
       {compact && copy === 'manual' && <a className="meal-back" href={link}>Hold to copy invitation</a>}
       <label className="field" hidden={compact}>

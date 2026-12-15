@@ -129,5 +129,18 @@
 .post-menu form i { color: var(--label-2); }
 .post-menu label:has(:focus-visible) { outline: 1px solid var(--plate-blue); outline-offset: -1px; border-radius: 8px; }
 .post-menu form input { min-width: 0; }
-.my-visits .post-tools { gap: 8px; }
+.my-visits .post-tools { column-gap: 4px; }
+@media (max-width: 359px) {
+  .my-visits .post-tools { column-gap: 0; }
+  .my-visits .post-tools .ph-calendar-plus { display: none; }
+}
 .my-visits article + article { padding-top: 20px; }
+.visit-actions, .post-company { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.visit-actions > :is(a,button), .post-company button {
+  display: inline-flex; min-height: 44px; min-width: 44px; align-items: center; justify-content: center;
+  gap: 5px; font-size: 15px; font-weight: 600;
+}
+.account-ui .sc .visit-actions a, .post-company [aria-pressed=true] { color: var(--plate-blue); }
+.account-ui .place-share textarea { field-sizing: content; max-height: 24dvh; width: 100%; line-height: 20px; resize: none; padding: 10px; background: var(--surface-2); border-radius: 12px; border: none; min-height: 44px; font-size: 16px; }
+.post-company { gap: 0 12px; }
+.feed-history .cr-search, .feed-history .cr-search input { min-height: 44px; }

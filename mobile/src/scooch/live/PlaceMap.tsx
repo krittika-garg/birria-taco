@@ -7,13 +7,14 @@ import { getVenue, searchVenues } from '../../api/endpoints';
 import { Load } from './Load';
 import { useAuth } from '../../auth/useAuth';
 import { library, Thumbnail } from './Places';
-import { placeActions } from './placeActions';
+import type { Collection } from './Collections';
+import { matchesPlace, placeActions } from './placeActions';
 
 type Pin = {
   name: string; detail: string; at: [number, number]; venue?: string | null; saved?: string; rank?: number; want?: boolean;
 };
 
-async function points(scope: string, term: string, area: string | null): Promise<Pin[]> {
+async function points(scope: string, term: string, area: string | null, collection?: Collection): Promise<Pin[]> {
   const rows = await library();
   if (scope === 'search' && (term || area)) {
     const places = await searchVenues(term ? { q: term } : { neighborhood: area! });
@@ -25,23 +26,23 @@ async function points(scope: string, term: string, area: string | null): Promise
   }
   return rows.flatMap(({ place, rank }) => {
     const want = !rank && place.status === 'want_to_try';
-    if (!place.location || (term ? !place.name.toLowerCase().includes(term.toLowerCase()) :
+    if (!place.location || (collection ? !collection.ids.includes(place._id) : term ? !matchesPlace(place, term) :
       scope !== 'search' && want !== (scope === 'want'))) return [];
     const [lon, lat] = place.location.coordinates;
     return [{ name: place.name, detail: place.cuisine || place.city, at: [lon, lat], venue: place.venue_id, saved: place._id, rank, want }];
   });
 }
 
-export default function PlaceMap({ scope }: { scope: 'search' | 'list' | 'want' }) {
+export default function PlaceMap({ scope, collection }: { scope: 'search' | 'list' | 'want'; collection?: Collection }) {
   const [params] = useSearchParams();
   const term = params.get('q')?.trim() ?? '';
   const area = params.get('area');
   const list = new URLSearchParams(params);
   list.delete('map');
-  const label = term || (scope === 'list' ? 'Visited' : scope === 'want' ? 'Want to try' : area ? 'Results' : 'My places');
+  const label = collection?.name || term || (scope === 'list' ? 'Visited' : scope === 'want' ? 'Want to try' : area ? 'Results' : 'My places');
   return <main className="restaurant-map">
     <Link className="map-list" aria-label="Show list" replace to={'?' + list}><i className="ph ph-list" />List <span className="cr-ellipsis">{label}</span></Link>
-    <Load key={String(list)} read={() => points(scope, term, area)}>{pins => pins.length ?
+    <Load key={String(list)} read={() => points(scope, term, area, collection)}>{pins => pins.length ?
       <Canvas pins={pins} tab={scope === 'search' ? 'search' : 'list'} /> : <p role="status">No places with a location</p>}
     </Load>
   </main>;

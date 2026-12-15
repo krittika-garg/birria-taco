@@ -8,8 +8,9 @@ import {
   addRestaurant, getRankings, getRestaurant, getVenue, getVenueMenu, listRestaurants, removeRestaurant,
   searchVenues, updateRestaurant, type Restaurant, type RankingEntry, type Venue,
 } from '../../api/endpoints';
-import { placeActions, verdicts } from './placeActions';
+import { matchesPlace, placeActions, verdicts } from './placeActions';
 import './places.css';
+import { Collections, Membership, useCollections } from './Collections';
 import { NeighborhoodPicker } from '../../location/NeighborhoodPicker';
 import { AddForm } from '../../screens/List';
 import { NumberBadge } from '../Ranking';
@@ -82,6 +83,32 @@ function Result({ place, saved, onSave }: { place: Venue; saved?: Restaurant; on
   </div>;
 }
 
+// React Router transitions can trail the keyboard. Update locally before replacing the URL.
+function PlaceQuery({ lists = false }: { lists?: boolean }) {
+  const [params, replace] = useSearchParams();
+  const [text, type] = useState(params.get('q') ?? '');
+  const ref = useRef<HTMLInputElement>(null);
+  function update(value: string) {
+    type(value);
+    const next = new URLSearchParams(params);
+    next.delete('area');
+    if (value) next.set('q', value); else next.delete('q');
+    replace(next, { replace: true });
+  }
+  return <div className="cr-search qp-search ql-search ql-search--on">
+    <i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" />
+    <input type="search" className="cr-grow query" ref={ref} autoComplete="off"
+      aria-label={lists ? 'Search your lists' : 'Find the place'} placeholder={lists ? 'Name, cuisine or city' : 'Restaurant name'}
+      value={text} onChange={e => update(e.target.value)} onKeyDown={e => {
+        if (e.key === 'Enter') e.currentTarget.blur();
+        if (e.key === 'Escape') { e.preventDefault(); update(''); }
+      }} />
+    {text && <button className="cr-icon-btn" aria-label="Clear search" onClick={() => { update(''); ref.current?.focus(); }}>
+      <i className="ph-fill ph-x-circle" />
+    </button>}
+  </div>;
+}
+
 export function Search() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -102,11 +129,7 @@ export function Search() {
     {manual ? <>
       <AddForm initial={query} onAdded={status => navigate(status === 'visited' ? '/list' : '/want')} />
     </> : <>
-      <label className="cr-search qp-search ql-search ql-search--on">
-        <i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" />
-        <input type="search" className="cr-grow query" aria-label="Find the place" autoComplete="off"
-          placeholder="Restaurant name" value={query} onChange={e => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
-      </label>
+      <PlaceQuery />
       {!query && <div className="cr-row area-picker"><NeighborhoodPicker initial={area} onPick={n => setParams({ area: n.code }, { replace: true })} label="Browse by neighborhood" placeholder="Browse by neighborhood" key={area} />
         {area && <button className="cr-icon-btn" aria-label="Clear neighborhood" onClick={() => setParams({}, { replace: true })}><i className="ph ph-x" /></button>}
       </div>}
@@ -148,7 +171,7 @@ export function AccountSearch({ lists }: { lists: boolean }) {
     return () => clearTimeout(timer);
   }, [query]);
   const read = async () => lists
-    ? (await library()).filter(({ place }) => place.name.toLowerCase().includes(term.toLowerCase()))
+    ? (await library()).filter(({ place }) => matchesPlace(place, term))
         .map(({ place, rank }) => ({ path: savedPath(place._id), name: place.name, rank }))
     : (await searchVenues({ q: term })).map(p => ({ path: venuePath(p.id), name: p.name, rank: undefined }));
   return <>
@@ -179,37 +202,44 @@ function SavedRow({ place, rank, tab = 'list' }: { place: Restaurant; rank?: num
 }
 
 export function MyLists({ want = false }: { want?: boolean }) {
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const query = params.get('q') ?? '';
-  if (params.has('map')) return <Suspense fallback={<main className="sc__scroll" role="status">Loading map…</main>}><PlaceMap scope={want ? 'want' : 'list'} /></Suspense>;
+  const custom = params.get('custom');
+  const store = useCollections();
+  const current = store.items?.find(c => c.id === custom);
+  const detail = custom && custom !== 'all';
+  if (params.has('map') && (!custom || current)) return <Suspense fallback={<main className="sc__scroll" role="status">Loading map…</main>}>
+    <PlaceMap scope={want ? 'want' : 'list'} collection={current} />
+  </Suspense>;
   return <main className="sc__scroll my-lists">
     <header className="sc__top">
+      {detail && <Link className="cr-icon-btn" to="/list?custom=all" replace aria-label="Back to custom lists"><i className="ph ph-caret-left cr-ico" /></Link>}
       <h1 className="cr-t-large">Lists</h1>
-      <OpenMap />
-      <Link className="cr-icon-btn cr-glass cr-glass--tint cr-lens" to="/search" aria-label="Add a place">
+      {(!custom || current) && <OpenMap />}
+      {!custom && <Link className="cr-icon-btn cr-glass cr-glass--tint cr-lens" to="/search" aria-label="Add a place">
         <i className="ph-bold ph-plus cr-ico" />
-      </Link>
+      </Link>}
     </header>
-    <label className="cr-search qp-search ql-search ql-search--on">
-      <i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" />
-      <span className="sr-only">Search your lists</span>
-      <input type="search" className="query cr-grow" placeholder="Search your lists" value={query} onChange={e => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
-    </label>
-    <Lists want={want} query={query.trim()} />
+    {!custom && <PlaceQuery lists key={String(want)} />}
+    {detail && !current ? <p role="status">This list isn’t available on this device.</p> :
+      <Lists want={want} query={custom ? '' : query.trim()} store={store} custom={custom} />}
   </main>;
 }
 
-export function Lists({ want, query = '' }: { want: boolean; query?: string }) {
+export function Lists({ want, query = '', store, custom }: {
+  want: boolean; query?: string; store?: ReturnType<typeof useCollections>; custom?: string | null;
+}) {
   return <Load read={library}>{rows => {
     const saved = rows.filter(r => !r.rank && r.place.status === 'want_to_try');
     const visited = rows.filter(r => r.rank || r.place.status !== 'want_to_try');
-    const matches = query ? rows.filter(({ place }) => place.name.toLowerCase().includes(query.toLowerCase())) : want ? saved : visited;
+    const matches = query ? rows.filter(({ place }) => matchesPlace(place, query)) : want ? saved : visited;
     return <>
-      {!query && <div className="list-switch" role="tablist" aria-label="Lists">
-        <Link role="tab" replace to="/list" aria-selected={!want}><span>Visited</span><span className="list-count">{visited.length}</span></Link>
-        <Link role="tab" replace to="/want" aria-selected={want}><span>Want to try</span><span className="list-count">{saved.length}</span></Link>
+      {!query && (!custom || custom === 'all') && <div className="list-switch" role="tablist" aria-label="Lists">
+        <Link role="tab" replace to="/list" aria-selected={!custom && !want}><span>Visited</span><span className="list-count">{visited.length}</span></Link>
+        <Link role="tab" replace to="/want" aria-selected={!custom && want}><span>Want to try</span><span className="list-count">{saved.length}</span></Link>
+        {store && <Link role="tab" replace to="/list?custom=all" aria-selected={!!custom}>Custom</Link>}
       </div>}
-      {matches.length ? <div className="place-rows">{matches.map(row => <SavedRow key={row.place._id} {...row} />)}</div> :
+      {custom && store ? <Collections store={store} places={rows.map(r => ({ ...r.place, rank: r.rank }))} current={store.items?.find(c => c.id === custom)} /> : matches.length ? <div className="place-rows">{matches.map(row => <SavedRow key={row.place._id} {...row} />)}</div> :
         <div className="empty f5-empty">
           <span className="pa-serif cr-t-title3">{query ? 'No matches' : want ? 'Nothing saved yet' : 'No visits yet'}</span>
           <Link className="cr-btn cr-btn--primary" to={'/search' + (query ? '?q=' + encodeURIComponent(query) : '')}>
@@ -362,6 +392,7 @@ function Details({ place, row: initial, ranks, back, bar }: Detail) {
         <i className="ph-fill ph-bookmark-simple" /><b className="cr-grow">Want to try</b><Prediction id={row._id} />
       </div>}
       {rank && <LastOrder row={row} />}
+      <Membership place={row} />
       <button className="cr-row" aria-haspopup="dialog" disabled={busy} onClick={() => show('note')} aria-label={row.notes ? 'Edit private note' : 'Add private note'}>
         <i className="ph ph-lock-simple" />
         <span className="cr-grow">{row.notes || 'Add private note'}</span>

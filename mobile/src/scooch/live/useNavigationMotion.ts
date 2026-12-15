@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
 import { useHref, useLocation, useNavigationType } from 'react-router-dom';
 
-const cover = '.place-cover img, .meal-room .meal-cover img';
+const cover = '.place-cover img, .meal-room .meal-cover img, .activity-feed:has(> .parent-heading) .activity-photo img';
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 function picture(image: HTMLImageElement | null) {
@@ -54,9 +54,16 @@ function whenReady(root: HTMLElement, ready: () => boolean) {
   return stop;
 }
 
+// Individual posts and profiles are destinations. Typing a search or
+// changing a directory segment must not animate a push.
+function destination({ pathname, search }: { pathname: string; search: string }) {
+  return /\/feed$/i.test(pathname) || (/\/friends$/i.test(pathname) && new URLSearchParams(search).has('user'))
+    ? pathname + search : pathname;
+}
+
 export function useNavigationMotion(primary: boolean, section: string) {
-  const { pathname } = useLocation();
-  const url = useHref(pathname);
+  const { pathname, search } = useLocation();
+  const url = useHref(destination({ pathname, search }));
   const pop = useNavigationType() === 'POP';
   const root = useRef<HTMLDivElement>(null);
   const origin = useRef(new Map<string, Source>());
@@ -71,18 +78,19 @@ export function useNavigationMotion(primary: boolean, section: string) {
     // that had focus when it opened, including when the dialog is dismissed by Escape.
     target.closest<HTMLElement>('button[aria-haspopup=dialog],.post-editor .account-heading button')?.focus({ preventScroll: true });
     const link = target.closest('a');
-    if (!link || link.target || link.closest('.meal-back') || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (!link || link.target || link.closest('.meal-back,.parent-heading') || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (link.closest('.cr-tabbar')) {
       if (primary) positions.current.set(url, root.current?.querySelector('main')?.scrollTop ?? 0);
       return;
     }
     const scroll = link.closest('.screen,.sc__scroll');
     if (!scroll) return;
-    if (/\/(post|saved|venue|groups)(\/|$)/.test(link.pathname)) {
+    if (destination(link) !== url && (/\/(post|saved|venue|groups|activity|friends|settings|nearby)(\/|$)/i.test(link.pathname) ||
+        (section === 'activity' && link.search))) {
       paint.current = scroll.cloneNode(true) as HTMLElement;
     }
     if (origin.current.size >= 32) origin.current.delete(origin.current.keys().next().value!);
-    origin.current.set(link.pathname, {
+    origin.current.set(destination(link), {
       path: url, href: link.href, top: scroll.scrollTop, photo: picture(link.querySelector('img')),
     });
   }
@@ -100,26 +108,38 @@ export function useNavigationMotion(primary: boolean, section: string) {
     const backdrop = changed && from && page && typeof page.animate === 'function' ? paint.current : null;
     paint.current = null;
     const sheet = section === 'post' || (section === 'groups' && primary && from && new URL(from.href).searchParams.has('plan'));
+    const slide = { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' };
+    const push = backdrop && !primary && !sheet && !reduced() &&
+      (['activity', 'friends', 'settings', 'nearby'].includes(section) || (section === 'feed' && !new URL(from!.href).searchParams.has('item')));
     if (backdrop) {
       backdrop.inert = true;
+      backdrop.classList.remove('nav-incoming');
       backdrop.classList.add('nav-previous');
       backdrop.setAttribute('aria-hidden', 'true');
       backdrop.querySelectorAll('dialog').forEach(el => el.remove());
       page!.after(backdrop);
       backdrop.scrollTop = from!.top;
-      if (sheet) backdrop.classList.add('behind-sheet');
+      if (push) {
+        // Keep the source painted under a horizontal detail transition.
+        page!.classList.add('nav-incoming');
+        page!.animate({ translate: ['100% 0', '0 0'] }, slide);
+        backdrop.animate({ translate: ['0 0', '-28% 0'], opacity: [1, .68] }, slide).onfinish = () => {
+          page!.classList.remove('nav-incoming');
+          backdrop.remove();
+        };
+      } else if (sheet) backdrop.classList.add('behind-sheet');
       else window.setTimeout(() => backdrop.remove(), 900);
     }
     const restore = back?.path === url && (pop || (section === 'groups' && primary));
     if (changed && page?.animate && section !== 'rank') {
       if (reduced() || restore || (!backdrop && from?.photo)) page.animate({ opacity: [0, 1] }, { duration: 200 });
-      else if (section === 'post') page.animate({ translate: ['0 100%', '0 0'] }, { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
-      else if (!primary && !backdrop) page.animate({ translate: [pop ? '-28% 0' : '100% 0', '0 0'] },
-        { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
+      else if (section === 'post') page.animate({ translate: ['0 100%', '0 0'] }, slide);
+      else if (!primary && !backdrop) page.animate({ translate: [pop ? '-28% 0' : '100% 0', '0 0'] }, slide);
     }
     const tabTop = changed && primary && !restore && positions.current.get(url);
     positions.current.delete(url);
     const stop = whenReady(layer, () => {
+      if (push) return true;
       if (tabTop && page && !sheet) {
         page.scrollTop = tabTop;
         return page.scrollTop >= tabTop;
@@ -141,7 +161,11 @@ export function useNavigationMotion(primary: boolean, section: string) {
         const link = [...layer.querySelectorAll('a')].find(a => a.href === back.href);
         if (!link) return false;
         const scroll = link.closest('.screen,.sc__scroll');
-        if (scroll) scroll.scrollTop = back.top;
+        if (scroll) {
+          scroll.scrollTop = back.top;
+          // The device timeline can paint before the active tables above it.
+          if (scroll.scrollTop < back.top && page?.querySelector('[role=status]')) return false;
+        }
         if (document.activeElement === document.body) link.focus({ preventScroll: true });
         const img = link.querySelector('img');
         if (old && back.photo && (!img || !img.complete)) return false;
@@ -156,6 +180,7 @@ export function useNavigationMotion(primary: boolean, section: string) {
     });
     return () => {
       stop?.();
+      if (push) page?.classList.remove('nav-incoming');
       if (backdrop) backdrop.remove();
       const moving = layer.querySelector<HTMLImageElement>('.nav-photo');
       if (moving && leaving.current) leaving.current = picture(moving) ?? leaving.current;

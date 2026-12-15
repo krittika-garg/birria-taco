@@ -11,8 +11,8 @@ import { savePost } from './postStore';
 vi.mock('../../api/endpoints');
 vi.mock('./postStore');
 
-function open(query = '') {
-  render(<AuthProvider><MemoryRouter initialEntries={['/post' + query]}>
+function open(query = '', state?: unknown) {
+  render(<AuthProvider><MemoryRouter initialEntries={[{ pathname: '/post', search: query, state }]}>
     <Routes><Route path="/post" element={<PostComposer />} /><Route path="/feed" element={<p>Feed</p>} /></Routes>
   </MemoryRouter></AuthProvider>);
   return userEvent.setup();
@@ -96,4 +96,19 @@ it('leaves without prompting when a place was selected but content was cleared',
   await user.click(screen.getByLabelText('Cancel'));
   expect(await screen.findByText('Feed')).toBeVisible();
   expect(savePost).not.toHaveBeenCalled();
+});
+
+it('dates a past meal and includes only the diners explicitly selected', async () => {
+  const user = open('?name=Cafe&venue=v1', {
+    mealWhen: '2026-01-10T18:30:00', fromMeal: 'm1', companions: ['@sam', '@june', '@riley'],
+  });
+  expect(screen.getByLabelText('Visit date')).toHaveValue('2026-01-10');
+  expect(screen.queryByRole('button', { name: '@sam' })).toBeNull();
+  expect(screen.getByLabelText('With whom')).toHaveValue('');
+  await user.click(screen.getByText('@june'));
+  await user.type(screen.getByLabelText('Caption'), 'Good');
+  await user.click(screen.getByText('Post'));
+  expect(savePost).toHaveBeenCalledWith('sam', expect.objectContaining({
+    date: '2026-01-10', fromMeal: 'm1', companions: '@june', venue: 'v1',
+  }));
 });

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../auth/useAuth';
 import { returnTo } from '../auth/returnTo';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -16,11 +17,40 @@ import './Onboarding.css';
  * nothing; a profile whose quiz is null simply hasn't taken it.
  */
 export function Onboarding() {
+  const { state } = useLocation();
+  return state?.firstRun ? <FirstRun /> : <Quiz />;
+}
+
+function FirstRun() {
+  const { session } = useAuth();
+  return <main className="screen onboarding first-run">
+    <div className="stack tight">
+      <p className="muted">Welcome, @{session!.username}</p>
+      <h1 className="display">Where do you want to start?</h1>
+    </div>
+    <div className="cr-list">
+      {[
+        ['Plan a meal', '/groups?plan=1', 'fork-knife'],
+        ['Find a place', '/search', 'magnifying-glass'],
+        ['Find friends', '/friends', 'user-plus'],
+        ['Take the taste quiz', '/onboarding', 'heart'],
+      ].map(([action, to, icon]) =>
+        <Link key={to} replace to={to} className="cr-row-item">
+          <i className={'ph ph-' + icon} aria-hidden="true" />{action}
+          <i className="ph ph-caret-right" aria-hidden="true" />
+        </Link>)}
+    </div>
+    <Link className="btn link" to="/feed" replace>Go to Feed</Link>
+  </main>;
+}
+
+function Quiz() {
   const back = returnTo(useLocation().state) ?? '/list';
   const [quiz, setQuiz] = useState<TasteQuiz | null>(null);
   const [loadError, setLoadError] = useState('');
   const [reloads, setReloads] = useState(0);
   const [step, setStep] = useState(0);
+  const fieldset = useRef<HTMLFieldSetElement>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -36,6 +66,13 @@ export function Onboarding() {
     };
   }, [reloads]);
 
+  useEffect(() => {
+    const choices = fieldset.current;
+    const previous = choices?.querySelector<HTMLButtonElement>('[aria-pressed=true]');
+    (previous ?? choices?.querySelector('button'))?.focus({ preventScroll: true });
+    choices?.closest('.screen')?.scrollTo?.(0, 0);
+  }, [step]);
+
   function retry() {
     setLoadError('');
     setReloads((n) => n + 1);
@@ -49,7 +86,7 @@ export function Onboarding() {
         <h1 className="display">Taste quiz</h1>
         <p role="alert" className="error">{loadError}</p>
         <button className="btn primary" onClick={retry}>Retry</button>
-        <Link className="btn link" to={back}>Skip</Link>
+        <Link className="btn link" to={back} replace>Skip</Link>
       </main>
     );
   }
@@ -59,6 +96,7 @@ export function Onboarding() {
       <main className="screen">
         <h1 className="display">Taste quiz</h1>
         <p className="muted">Loading the quiz…</p>
+        <Link className="btn link" to={back} replace>Skip</Link>
       </main>
     );
   }
@@ -70,8 +108,8 @@ export function Onboarding() {
         <h1 className="display">Taste quiz</h1>
         <div className="empty">
           <p className="display small">No quiz available</p>
-          <p className="muted">There are no questions right now. You can take it later from Me.</p>
-          <Link className="btn primary" to={back}>Continue</Link>
+          <p className="muted">There are no questions right now. You can take it later from your profile.</p>
+          <Link className="btn primary" to={back} replace>Continue</Link>
         </div>
       </main>
     );
@@ -103,7 +141,7 @@ export function Onboarding() {
     <main className="screen onboarding">
       <header className="screen-head">
         <h1 className="display">Taste quiz</h1>
-        <Link className="btn link" to={back}>Skip</Link>
+        {!submitting && <Link className="btn link" to={back} replace>Skip</Link>}
       </header>
       <div className="stack tight">
         <p className="small muted" id="quiz-progress" aria-live="polite">Question {step + 1} of {questions.length}</p>
@@ -114,7 +152,7 @@ export function Onboarding() {
           aria-labelledby="quiz-progress"
         />
       </div>
-      <fieldset className="quiz-question" key={question.id} disabled={submitting}>
+      <fieldset ref={fieldset} className="quiz-question" key={question.id} disabled={submitting}>
         <legend className="display small">{question.text}</legend>
         <div className="quiz-options">
           {question.options.map((o) => (
@@ -167,7 +205,7 @@ function Result({ back, result, profile }: { back: string; result: QuizResult; p
           </ol>
         )}
       </section>
-      <Link className="btn primary" to={back}>Done</Link>
+      <Link className="btn primary" to={back} replace>Done</Link>
       <TasteEditor profile={profile} />
     </main>
   );

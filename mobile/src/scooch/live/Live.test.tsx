@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -35,7 +35,7 @@ it('filters after joining ranks, including unlinked rows', async () => {
   });
   // The first navigation cold-loads the design boards on CI.
   await screen.findByText('Soup', {}, { timeout: 4000 });
-  await userEvent.click(screen.getByText('Search your lists'));
+  await userEvent.click(screen.getByLabelText('Search your lists'));
   await userEvent.type(await screen.findByLabelText('Search your lists'), 'soup');
   await screen.findByText('Soup');
   expect(screen.getByLabelText('Ranked 2')).toBeVisible();
@@ -297,4 +297,104 @@ it('replaces the save action with one saved result and returns to the same searc
   expect(screen.getByRole('link', { name: 'Search' })).toHaveAttribute('aria-current', 'page');
   await user.click(screen.getByLabelText('Back'));
   expect(await screen.findByLabelText('Find the place')).toHaveValue('Cafe');
+});
+
+const customKey = 'scooch.collections.sam';
+const libraryRoutes = {
+  'GET /restaurants': { restaurants: [place, { ...place, _id: 'r1', name: 'Soup', cuisine: 'Thai', status: 'visited' }] },
+  'GET /rankings': { rankings: [{ restaurant_id: 'r1' }] },
+};
+function customLists() {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new Event('close')); };
+  return open('/list?custom=all', libraryRoutes);
+}
+
+it('filters across both lists by cuisine without changing rank and keeps focus on clear', async () => {
+  open('/list', libraryRoutes);
+  const field = await screen.findByLabelText('Search your lists');
+  await userEvent.type(field, 'french');
+  expect(await screen.findByText('Cafe')).toBeVisible();
+  expect(screen.queryByText('Soup')).toBeNull();
+  await userEvent.click(screen.getByLabelText('Clear search'));
+  expect(field).toHaveFocus();
+  expect(screen.getByLabelText('Ranked 1')).toBeVisible();
+});
+
+it('organizes saved and visited places, plans with the actual ID and deletes only the custom list', async () => {
+  const fetch = customLists();
+  await userEvent.click(await screen.findByText('New list'));
+  const save = screen.getByText('Save');
+  expect(save).toBeDisabled();
+  await userEvent.type(screen.getByLabelText('List name'), 'Friday');
+  await userEvent.click(screen.getByText('Soup'));
+  await userEvent.click(screen.getByText('Cafe'));
+  await userEvent.click(save);
+  expect(await screen.findByLabelText('Plan a meal at Cafe')).toHaveAttribute('href', '/scooch/live/groups?plan=1&name=Cafe&venue=v2&saved=r2');
+  expect(JSON.parse(localStorage.getItem(customKey)!)[0].ids).toEqual(['r1', 'r2']);
+  await userEvent.click(screen.getByText('Edit list'));
+  await userEvent.click(screen.getByText('Delete list'));
+  await userEvent.click(screen.getByText('Confirm deletion'));
+  await screen.findByText('New list');
+  expect(JSON.parse(localStorage.getItem(customKey)!)).toEqual([]);
+  expect(fetch.mock.calls.every(([, init]) => init.method === 'GET')).toBe(true);
+});
+
+it('keeps a private list draft available after storage failure and checks for duplicates', async () => {
+  localStorage.setItem('scooch.collections.other', JSON.stringify([{ id: 'zz', name: 'Private', ids: [] }]));
+  localStorage.setItem(customKey, JSON.stringify([{ id: 'yy', name: 'Friday', ids: [] }]));
+  customLists();
+  await userEvent.click(await screen.findByText('New list'));
+  expect(screen.queryByText('Private')).toBeNull();
+  const input = screen.getByLabelText('List name');
+  await userEvent.type(input, ' friday ');
+  expect(screen.getByText('Save')).toBeDisabled();
+  await userEvent.clear(input);
+  await userEvent.type(input, 'Saturday');
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => { throw new Error('quota'); });
+  await userEvent.click(screen.getByText('Save'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save');
+  expect(input).toHaveValue('Saturday');
+  await userEvent.click(screen.getByText('Save'));
+  await screen.findByText('Saturday');
+  localStorage.removeItem(customKey);
+  localStorage.removeItem('scooch.collections.other');
+});
+
+it('protects list drafts across Escape, Keep editing and explicit discard without writing', async () => {
+  customLists();
+  await userEvent.click(await screen.findByText('New list'));
+  const editor = screen.getByRole('dialog', { name: 'New list' });
+  await userEvent.type(screen.getByLabelText('List name'), 'Friday dinner');
+  await userEvent.type(screen.getByLabelText('List note'), 'Movie');
+  await userEvent.click(screen.getByText('Soup'));
+  fireEvent(editor, new Event('cancel', { cancelable: true }));
+  await userEvent.click(await screen.findByText('Keep editing'));
+  expect(screen.getByLabelText('List name')).toHaveValue('Friday dinner');
+  expect(screen.getByLabelText('List note')).toHaveValue('Movie');
+  expect(screen.getByRole('checkbox', { name: /Soup/ })).toBeChecked();
+  await userEvent.click(screen.getByText('Cancel'));
+  await userEvent.click(screen.getByText('Discard'));
+  expect(editor).not.toBeInTheDocument();
+  expect(localStorage.getItem(customKey)).toBeNull();
+});
+
+it('cancels deletion back into the active edit and refuses to replace a newer version', async () => {
+  const original = [{ id: 'xy', name: 'Friday', ids: ['r2'] }];
+  localStorage.setItem(customKey, JSON.stringify(original));
+  customLists();
+  await userEvent.click(await screen.findByText('Friday'));
+  await userEvent.click(await screen.findByText('Edit list'));
+  await userEvent.type(screen.getByLabelText('List name'), ' dinner');
+  await userEvent.click(screen.getByText('Delete list'));
+  const confirm = screen.getByRole('dialog', { name: /Delete/ });
+  await userEvent.click(within(confirm).getByText('Cancel'));
+  expect(screen.getByLabelText('List name')).toHaveValue('Friday dinner');
+  const newer = JSON.stringify([{ ...original[0], name: 'Weekend' }]);
+  localStorage.setItem(customKey, newer);
+  await userEvent.click(screen.getByText('Save'));
+  expect(screen.getByRole('alert')).toHaveTextContent('Lists changed');
+  expect(localStorage.getItem(customKey)).toBe(newer);
+  expect(screen.getByLabelText('List name')).toHaveValue('Friday dinner');
+  localStorage.removeItem(customKey);
 });

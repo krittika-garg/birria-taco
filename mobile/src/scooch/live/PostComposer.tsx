@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getFollowing, getVenueMenu, getRankings, listRestaurants } from '../../api/endpoints';
 import { useAuth } from '../../auth/useAuth';
 import { VenuePicker } from '../../components/VenuePicker';
@@ -11,8 +11,7 @@ import { DevicePostCard, PostPhoto } from './DevicePostCard';
 import { getPost, savePost, type DevicePost } from './postStore';
 import './post.css';
 
-function today() {
-  const date = new Date();
+function today(date = new Date()) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
@@ -39,20 +38,24 @@ async function visited() {
   const ordered = ranks.map(r => r.restaurant_id);
   return all.filter(row => row.status === 'visited' || ordered.includes(row._id))
     .sort((a, b) => (ordered.indexOf(a._id) + 1 || Infinity) - (ordered.indexOf(b._id) + 1 || Infinity))
-    .slice(0, 6).map(({ _id, name, venue_id, cuisine, city }) => ({ cuisine, city, saved: _id, name, venue: venue_id ?? undefined }));
+    .slice(0, 6).map(({ _id, name, venue_id, cuisine, city }) => ({ cuisine, city, saved: _id, name, venue: venue_id ?? undefined, ranked: ordered.includes(_id) }));
 }
 
 export function PostComposer() {
   const [params] = useSearchParams();
   const owner = useAuth().session!.username;
   const edit = params.get('edit');
+  const { state } = useLocation();
+  const when = new Date(state?.mealWhen);
+  const fromMeal = typeof state?.fromMeal === 'string' ? state.fromMeal : undefined;
   if (edit) return <Load key={edit} read={() => getPost(owner, edit)}>{post =>
     post ? <Editor initial={post} owner={owner} /> :
       <main className="screen"><h1>Post unavailable</h1><Link to="/feed">Back to feed</Link></main>}
   </Load>;
   return <Editor key={params.toString()} owner={owner} initial={{
     id: '', name: params.get('name')?.trim() ?? '', venue: params.get('venue') || undefined,
-    saved: params.get('saved') || undefined, date: today(), caption: '', companions: '',
+    saved: params.get('saved') || undefined, ranked: params.has('rank'), fromMeal,
+    date: fromMeal && state?.mealWhen && when <= new Date() ? today(when) : today(), caption: '', companions: '',
     photos: [], dishes: [], comments: [], private: false,
   }} />;
 }
@@ -64,7 +67,10 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const session = useAuth().session!;
-  const key = params.toString();
+  const { state } = useLocation();
+  const key = JSON.stringify([params.toString(), initial.fromMeal]);
+  const members: string[] = Array.isArray(state?.companions) ? state.companions.filter((handle: unknown) =>
+    typeof handle === 'string' && /^@[a-z0-9_.-]+$/i.test(handle) && handle !== '@' + owner) : [];
   const [draft] = useState(() => {
     const last = drafts.get(session);
     return last?.key === key ? last : undefined;
@@ -95,8 +101,8 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
   const screen = useRef<HTMLElement>(null);
   const invalidDate = !post.date || post.date > today();
   const patch = (change: Partial<DevicePost>) => setPost(old => ({ ...old, ...change }));
-  function choose(name: string, venue?: string, saved?: string) {
-    patch({ name, venue, saved, dishes: name === post.name && venue === post.venue ? post.dishes : [] });
+  function choose(name: string, venue?: string, saved?: string, ranked = false) {
+    patch({ name, venue, saved, ranked, dishes: name === post.name && venue === post.venue ? post.dishes : [] });
     setSelecting(false);
     setExpanded(false);
     setManual(undefined);
@@ -170,7 +176,7 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
         <VenuePicker live onPick={venue => choose(venue.name, venue.id)} onManual={setManual} />
         <Load read={() => visited().catch(() => [])}>{rows => rows.length > 0 && <div className="post-recent">
           <h2 className="cr-t-headline">From your lists</h2>
-          {rows.map(row => <button key={row.saved} onClick={() => choose(row.name, row.venue, row.saved)}>
+          {rows.map(row => <button key={row.saved} onClick={() => choose(row.name, row.venue, row.saved, row.ranked)}>
             <Photo id={row.venue ?? row.saved} size={48} />
             <span><b>{row.name}</b><small>{[row.cuisine, row.city].filter(Boolean).join(', ')}</small></span>
             <i className="ph ph-caret-right" /></button>)}
@@ -234,6 +240,13 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
             <input aria-label="With whom" list="companions" placeholder="Add names" maxLength={180} value={post.companions}
               onChange={e => patch({ companions: e.target.value })} />
           </label>
+          {members.length > 0 && <div className="post-company">{members.map(handle => {
+            const names = post.companions.split(',').map(v => v.trim()).filter(Boolean);
+            const selected = names.includes(handle);
+            const next = (selected ? names.filter(v => v !== handle) : [...names, handle]).join(', ');
+            return <button key={handle} disabled={next.length > 180} aria-pressed={selected}
+              onClick={() => patch({ companions: next })}><i className={'ph ' + (selected ? 'ph-check' : 'ph-plus')} />{handle}</button>;
+          })}</div>}
           <Load read={() => getFollowing(owner).catch(() => [])}>{people =>
             <datalist id="companions">{people.map(name => <option key={name} value={'@' + name} />)}</datalist>}
           </Load>

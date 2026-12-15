@@ -107,3 +107,22 @@ describe('invite link when logged out', () => {
     expect(mocked.getGroup).toHaveBeenCalledWith('g1');
   });
 });
+
+it('previews the meal before live sign-in and waits for explicit consent after login', async () => {
+  setSession(null);
+  const preview = btoa(JSON.stringify(['Dinner with friends', '2099-03-01T15:00:00.000Z', 1, 'Semma', 'v1', true]));
+  render(
+    <AuthProvider>
+      <MemoryRouter initialEntries={['/join/t#meal=' + preview]}>
+        <AppRoutes live />
+      </MemoryRouter>
+    </AuthProvider>,
+  );
+  expect(screen.getByRole('heading', { name: 'Dinner with friends' })).toBeVisible();
+  expect(screen.getByText(/Plans may have changed/)).toBeVisible();
+  expect(screen.getByText('Meeting at Semma')).toBeVisible();
+  expect(screen.queryByText('Join meal')).toBeNull();
+  await userEvent.click(screen.getByRole('link', { name: 'Sign in to join' }));
+  expect(await screen.findByLabelText('Username')).toBeVisible();
+  expect(mocked.joinGroup).not.toHaveBeenCalled();
+});

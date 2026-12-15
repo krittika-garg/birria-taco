@@ -209,3 +209,12 @@ describe('meal snapshots', () => {
     expect(screen.getByRole('link', { name: 'I ate here' })).toHaveAttribute('href', '/post?name=Jing+Fong&saved=private-id');
   });
 });
+
+it('shares updated meeting logistics without the private checklist or a claim of a finalized vote', () => {
+  const invite = invitePreview({ id: 'g1', title: 'Dinner', pin: { name: 'Semma', venue: '123', saved: 'private' },
+    when: '2099-02-14T20:00:00.000Z', guests: ['alex'], note: 'By the door', fixed: true, cover: 2,
+    winner: 'Forged', revision: 4, schedule: 2, hosting: true });
+  const preview = readInvite(invite);
+  expect(preview).toEqual({ title: 'Dinner', pin: { name: 'Semma', venue: '123' }, when: '2099-02-14T20:00:00.000Z',
+    guests: [], note: 'By the door', fixed: true, cover: 2, revision: 4, schedule: 2 });
+});

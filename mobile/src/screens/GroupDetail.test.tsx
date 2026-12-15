@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, setSession } from '../api/client';
 import * as endpoints from '../api/endpoints';
@@ -18,6 +18,9 @@ const getCurrentPosition = vi.fn((ok: Success, fail: Failure) => {
 });
 
 const HOUR = 3_600_000;
+HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+HTMLDialogElement.prototype.close = function () { this.open = false; };
+
 const group = (over: Partial<endpoints.Group> = {}): endpoints.Group => ({
   id: 'g1',
   host: 'anu',
@@ -111,8 +114,6 @@ describe('GroupDetail', () => {
 
   it('returns a guest to groups after leaving succeeds', async () => {
     asGuest();
-    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
-    HTMLDialogElement.prototype.close = function () { this.open = false; };
     renderDetail();
     const trigger = await screen.findByRole('button', { name: 'Leave group' });
     await userEvent.click(trigger);
@@ -128,7 +129,8 @@ describe('GroupDetail', () => {
     renderDetail();
     expect(screen.getByText('Loading the group…')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: /With dan, matt/ })).toBeInTheDocument();
-    expect(screen.getByText('anu, dan, matt')).toBeInTheDocument();
+    await userEvent.click(screen.getByText('You’re hosting'));
+    for (const member of ['anu', 'dan', 'matt']) expect(screen.getByText('@' + member)).toBeVisible();
     expect(screen.getByLabelText('How voting works')).toBeInTheDocument();
     expect(screen.getByText(/ends in (59m|1h 0m)/)).toBeInTheDocument();
     expect(screen.getByText('Mexican', { selector: 'strong' })).toBeInTheDocument();
@@ -418,4 +420,46 @@ it('names a table on this device without changing the shared invitation', async 
   await user.click(screen.getByRole('button', { name: 'Save' }));
   expect(localStorage.getItem('scooch.tables.anu')).toEqual('{}');
   localStorage.removeItem('scooch.tables.anu');
+});
+
+it.each([true, false])('restricts a reply to the host and keeps it through account switching (member %s)', async member => {
+  asGuest();
+  mocked.logout.mockResolvedValue(undefined);
+  if (!member) mocked.getGroup.mockRejectedValue(new ApiError(404, 'Group not found'));
+  const path = '/groups/g1#reply=matt&answer=Going&schedule=0';
+  function AuthTarget() {
+    return <p>{useLocation().state.from}</p>;
+  }
+  render(<AuthProvider>
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/groups/:id" element={<GroupDetail />} />
+        <Route path="/login" element={<AuthTarget />} />
+      </Routes>
+    </MemoryRouter>
+  </AuthProvider>);
+  expect(await screen.findByText('This reply is for the host')).toBeVisible();
+  expect(screen.queryByText(/matt|Going|Birria Corner|Record reply/)).toBeNull();
+  await userEvent.click(screen.getByText('Switch account'));
+  await userEvent.click(screen.getByText('Sign out'));
+  expect(await screen.findByText(path)).toBeVisible();
+});
+
+it('refreshes membership for a same-tab reply and does not invent a ballot without a local plan', async () => {
+  mocked.getGroup.mockResolvedValueOnce(group({ members: ['anu'] }));
+  render(<AuthProvider>
+    <MemoryRouter initialEntries={['/groups/g1']}>
+      <Link to="#reply=dan&answer=Going&schedule=0">Open reply</Link>
+      <Routes><Route path="/groups/:id" element={<GroupDetail />} /></Routes>
+    </MemoryRouter>
+  </AuthProvider>);
+  await screen.findByText('Vote on a place');
+  await userEvent.click(screen.getByText('Open reply'));
+  expect(await screen.findByText('Record reply')).toBeVisible();
+  expect(screen.getByText(/Meal details aren’t/)).toBeVisible();
+  expect(screen.queryByText('Vote on a place')).toBeNull();
+  await userEvent.click(screen.getByText('Record reply'));
+  expect(screen.getByText(/@dan · Going saved here/)).toBeVisible();
+  expect(screen.queryByText('Vote on a place')).toBeNull();
+  localStorage.removeItem('scooch.replies.anu');
 });

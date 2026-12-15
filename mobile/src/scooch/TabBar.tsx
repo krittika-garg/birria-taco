@@ -20,6 +20,21 @@ export function TabBar({ selected, children, label = 'Tabs' }: Props) {
       { duration: 340, easing: 'cubic-bezier(.22,1.25,.36,1)' });
   }, [selected]);
 
+  useLayoutEffect(() => {
+    // App switching can interrupt the gesture without delivering pointerup.
+    function cancel() {
+      if (!drag.current) return;
+      drag.current = null;
+      if (lens.current?.parentElement) settle(lens.current.parentElement);
+    }
+    window.addEventListener('blur', cancel);
+    document.addEventListener('visibilitychange', cancel);
+    return () => {
+      window.removeEventListener('blur', cancel);
+      document.removeEventListener('visibilitychange', cancel);
+    };
+  }, []);
+
   function press(e: PointerEvent<HTMLElement>) {
     if (drag.current || !e.isPrimary || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const bar = e.currentTarget;

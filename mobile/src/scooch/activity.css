@@ -59,31 +59,27 @@
 
 /* People introduce a recommendation. The place is the headline. */
 .account-ui .activity-post .post__head {
-  display: grid; grid-template-columns: auto 1fr auto; gap: 6px 8px; align-items: center;
+  display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center;
 }
-.account-ui .post__head .cr-grow { display: contents; }
+.post-person { display: flex; min-height: 44px; gap: 8px; align-items: center; }
 .account-ui .post__head .cr-avatar {
   width: 32px; height: 32px; font-size: 15px; font-weight: 600;
   color: var(--plate-blue); background: var(--plate-blue-soft);
 }
-.account-ui .post__head .cr-grow .cr-t-foot { grid-column: 2; font-size: 15px; line-height: 20px; }
+.account-ui .post__head .post-person .cr-t-foot { font-size: 15px; line-height: 20px; }
 .account-ui .post__head b { color: var(--label); }
-.account-ui .post__head .cr-grow .cr-t-foot { text-wrap: pretty; }
+.account-ui .post__head .post-person .cr-t-foot { text-wrap: pretty; }
 .account-ui .post__head .cr-t-headline {
   grid-column: 1 / -1; grid-row: 2; font: 640 clamp(24px, 7.4vw, 30px)/1.15 var(--font-serif);
   letter-spacing: -.025em;
 }
 .activity-entry:not(:has(img)) .post__head { margin-bottom: 0; }
-/* Repeat attribution every third row at the latest, and after any photo. */
-.activity-entry:has(.activity-photo:empty) + .activity-entry[data-continuation]:has(.activity-photo:empty):not(:nth-of-type(3n + 2)) .post__head :is(.cr-avatar,.cr-t-foot) {
-  position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden;
-}
 .activity-following .activity-match { font-weight: 500; color: var(--label-2); }
 .activity-following .activity-match[aria-expanded=true] { color: var(--plate-blue); }
 .activity-following .post-tools { margin-top: 4px; }
 .activity-detail { flex-direction: row; flex-wrap: wrap; gap: 4px 12px; }
 .activity-detail b { color: var(--label); }
-.activity-feed > p[role=status] { position: absolute; clip-path: inset(50%); }
+.activity-feed > p[role=status]:not(.unavailable) { position: absolute; clip-path: inset(50%); }
 :is(.activity-entry,.activity-following) > p[role=status] {
   margin: 0; font-size: 0; line-height: 0; padding-block: 8px;
 }
@@ -93,3 +89,50 @@
 .comment-heading button { position: absolute; left: -10px; }
 .comment-context { margin-bottom: 16px; }
 .comment-context p { margin-top: 2px; color: var(--label-2); }
+.account-ui .activity-head { flex-wrap: nowrap; gap: 0; }
+.account-ui .activity-head .activity-plan { margin-left: 6px; padding-inline: 12px; white-space: nowrap; }
+.account-ui .post__head .cr-t-headline { min-height: 44px; display: flex; align-items: center; }
+.account-ui .activity-post .post__head { margin-bottom: 6px; }
+.account-ui .activity-photo { display: block; }
+.feed-sections, .feed-toggle { display: flex; align-items: center; gap: 18px; }
+.feed-sections { border-bottom: 1px solid var(--separator); }
+.feed-sections > a, .feed-toggle > a, .post-receipt, .feed-search, .feed-blank :is(a,button) {
+  display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center;
+  font-size: 15px; font-weight: 600;
+}
+.feed-sections > a:last-child { margin-left: auto; }
+.feed-sections > a[aria-current] { box-shadow: 0 2px var(--label); }
+.account-ui .sc .feed-sections > a:not([aria-current]) { color: var(--label-2); }
+.account-ui .sc :is(.feed-toggle [aria-current],.post-responses [aria-pressed=true],.feed-search,.feed-blank :is(a,button),.post-receipt) { color: var(--plate-blue); }
+.post-receipt { width: 100%; justify-content: space-between; }
+.post-receipt span { color: var(--label-2); font-weight: 400; }
+.feed-blank { margin: 10vh 0; text-align: center; }
+.feed-blank h2 { margin: 0; font-size: 20px; }
+.post-tools.post-responses .ph-fill { font-size: 21px; }
+.post-responses .ph-chat-circle { font-size: 23px; }
+.account-ui .activity-following .post-tools + .post-tools { margin: 0; }
+.account-ui .activity-post .post-tools { flex-wrap: wrap; row-gap: 0; }
+.post-tools > .last-comment { order: 1; width: 100%; color: var(--label-2); font-weight: 400; text-align: left; justify-content: flex-start; }
+.last-comment b { color: var(--label); }
+.last-comment span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comment-line { border-top: 1px solid var(--separator); padding-top: 12px; }
+.activity-comments section .comment-line p { margin: 0; overflow-wrap: anywhere; }
+.comment-line button, .comment-cancel { font-size: 14px; color: var(--label-2); justify-content: flex-start; }
+@media (max-width: 360px) {
+  .feed-sections { gap: 12px; }
+  .account-ui .activity-head .activity-plan { font-size: 14px; padding-inline: 9px; margin-left: 0; }
+  .activity-head > span svg { max-width: 78px; }
+}
+.feed-toggle .cr-t-foot { margin-left: auto; }
+.post-tools .plan-from-post { max-width: 58%; }
+.plan-from-post span { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.feed-blank p { color: var(--label-2); margin: 8px 0; }
+.activity-feed:has(.activity-empty) .feed-sections > a:last-child { display: none; }
+.feed-history .activity-post:has(.activity-photo img) { position: relative; }
+.feed-history .activity-post:has(.activity-photo img) .post__head { padding-right: 86px; min-height: 82px; }
+.feed-history .activity-post .post__head .cr-t-headline { font-size: 22px; }
+.feed-history .activity-photo img { position: absolute; top: 0; right: 0; width: 74px; height: 74px; border-radius: 12px; }
+.feed-history .post__head time { display: none; }
+.feed-history .post__head .post-person { grid-column: 1 / -1; }
+.feed-history .post-person .cr-avatar { display: none; }
+.feed-history .my-visits > h2, .feed-history:has(.my-visits) .feed-blank { display: none; }

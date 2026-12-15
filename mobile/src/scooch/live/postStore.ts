@@ -4,6 +4,8 @@ export interface DevicePost {
   id: string;
   name: string;
   venue?: string;
+  fromMeal?: string;
+  ranked?: boolean;
   saved?: string;
   date: string;
   caption: string;

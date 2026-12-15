@@ -9,3 +9,7 @@ export function placeActions(name: string, venue?: string | null, saved?: string
   if (rank) params.set('rank', String(rank));
   return { plan, post: '/post?' + params };
 }
+
+export function matchesPlace(place: { name: string; cuisine?: string | null; city?: string | null }, text: string) {
+  return [place.name, place.cuisine, place.city].some(value => value?.toLowerCase().includes(text.toLowerCase()));
+}

@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
-import { createGroup, getFollowing, listRestaurants, type Group } from '../api/endpoints';
+import { createGroup, getVenue, listRestaurants, type Group } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import { Load } from '../scooch/live/Load';
 import { placeActions } from '../scooch/live/placeActions';
+import { GroupSheet } from './GroupSheet';
+import { PeoplePicker } from '../scooch/live/People';
+import { SavedReplies, ShareText } from './GroupLogistics';
 import { Photo } from '../scooch/live/Photo';
 
 // Colorways for our illustrated place setting when no venue image exists.
 const covers = ['#b33323', '#2854a0', '#ce6b1a', '#235f43', '#883646'];
 
-type Pin = { name: string; venue?: string; saved?: string };
+export type Pin = { name: string; venue?: string; saved?: string };
 export type Plan = {
   id: string; title: string; when: string; cover: number; guests: string[]; pin: Pin;
-  winner?: string;
+  winner?: string; winningPin?: Pin; fixed?: boolean; note?: string;
+  hosting?: boolean; revision?: number; schedule?: number;
 };
 
 // The group API has no event metadata. Never cache invite tokens, member
@@ -117,12 +121,13 @@ export function TableHeading({ group, user }: { group: Group; user: string }) {
   </>;
 }
 
-export function Calendar({ plan }: { plan: Plan }) {
+export function Calendar({ plan, address }: { plan: Plan; address?: string }) {
   const date = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const escape = (s: string) => s.replace(/[\r\n]+/g, ' ').replace(/[\\,;]/g, '\\$&');
   const file = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Scooch//Meals//EN', 'BEGIN:VEVENT',
     'UID:' + escape(plan.id) + '@scooch', 'DTSTAMP:' + date(new Date()), 'DTSTART:' + date(new Date(plan.when)),
-    'SUMMARY:' + escape(mealTitle(plan)), plan.winner ? 'LOCATION:' + escape(plan.winner) :
+    'SUMMARY:' + escape(mealTitle(plan)), 'SEQUENCE:' + (plan.revision ?? 0),
+    plan.winner || plan.fixed ? 'LOCATION:' + escape([plan.winner || plan.pin.name, address].filter(Boolean).join(', ')) :
       'DESCRIPTION:' + (plan.pin.name ? 'Suggested place: ' + escape(plan.pin.name) : ''), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
   return <a className="btn" download="meal.ics" href={'data:text/calendar;charset=utf-8,' + encodeURIComponent(file)}>
     <i className="ph ph-calendar-plus" aria-hidden="true" /><span>Calendar</span>
@@ -188,12 +193,12 @@ export function MealCard({ group, plan, user, label, featured, privatePlan }: { 
   const content = <>
     <div className="meal-cover">
       <Cover index={plan?.cover ?? defaultCover(group?.id)}
-        venue={!plan?.cover && (!plan?.winner || plan.winner === plan.pin.name) ? plan?.pin.venue : undefined} />
+        venue={plan?.winner ? plan.winningPin?.venue : !plan?.cover ? plan?.pin.venue : undefined} />
     </div>
     <div className="meal-foot">
       {plan && <time dateTime={plan.when}>{whenLabel(plan.when)}</time>}
       <strong>{title}</strong>
-      {place && <span>{!plan?.winner && 'Suggested · '}{place}</span>}
+      {place && <span>{!plan?.winner && !plan?.fixed && 'Suggested · '}{place}</span>}
       {privatePlan && <span>On this device</span>}
       {group && <span className="meal-host">
         {group.members.length > 1 && <Faces names={group.members} />}
@@ -205,7 +210,11 @@ export function MealCard({ group, plan, user, label, featured, privatePlan }: { 
   </>;
   const style = featured ? 'meal-tile meal-next' : 'meal-tile';
   return group ? <Link className={style + ' cr-press'} to={'/groups/' + group.id}>{content}</Link> :
-    <article className={style}>{content}{plan && <Arrival plan={plan} name={place ?? ''} />}</article>;
+    <article className={style}>{content}{plan && <>
+      {plan.note && <p className="meal-note">{plan.note}</p>}
+      <SavedReplies user={user} id={plan.id} schedule={plan.schedule} />
+      <Arrival plan={plan} name={place ?? ''} />
+    </>}</article>;
 }
 
 export function PlanMeal({ className }: { className?: string }) {
@@ -214,6 +223,11 @@ export function PlanMeal({ className }: { className?: string }) {
   const navigate = useNavigate();
   const [fromPlace] = useState(!!state?.returnBack && params.get('plan') === '1');
   const [open, setOpen] = useState(params.get('plan') === '1');
+  const [initialGuests] = useState(() => {
+    const handles: unknown[] = params.has('guest') ? [params.get('guest')] :
+      Array.isArray(state?.companions) ? state.companions : [];
+    return [...new Set(handles.flatMap(n => typeof n === 'string' && /^@?[A-Za-z0-9_-]{3,30}$/.test(n) ? [n.replace(/^@/, '')] : []))];
+  });
   const close = useCallback(() => {
     setOpen(false);
     if (fromPlace) navigate(-1);
@@ -228,22 +242,25 @@ export function PlanMeal({ className }: { className?: string }) {
     <button type="button" className={className ?? 'cr-btn cr-btn--primary'} onClick={() => setOpen(true)} aria-haspopup="dialog">
       <i className="ph-bold ph-plus" aria-hidden="true" />Plan a meal
     </button>
-    {open && params.get('plan') !== '1' && <Composer initial={initial} close={close} />}
+    {open && params.get('plan') !== '1' && <Composer initial={initial} initialGuests={initialGuests} close={close} />}
   </>;
 }
 
-function Composer({ initial, close }: { initial: Pin; close: () => void }) {
+export function Composer({ initial, initialGuests, close, edit, repeat, saved, existing }: {
+  initial: Pin; initialGuests?: string[]; close: () => void; edit?: Plan; repeat?: Plan; existing?: string; saved?: (plan: Plan) => void;
+}) {
   const user = useAuth().session!.username;
   const navigate = useNavigate();
-  const ref = useRef<HTMLDialogElement>(null);
-  const start = useRef<number | null>(null);
-  const [customTitle, setTitle] = useState<string>();
+  const draft = edit ?? repeat;
+  const [customTitle, setTitle] = useState(draft && mealTitle(draft));
+  const [fixed, setFixed] = useState(draft ? !!(draft.winner || draft.fixed) : !!initial.venue);
+  const [note, setNote] = useState(edit?.note ?? '');
   const [pin, setPin] = useState(initial);
-  const [when, setWhen] = useState(tonight);
+  const [when, setWhen] = useState(() => edit ? localDate(new Date(edit.when)) : tonight());
   const [shuffle, setShuffle] = useState(0);
-  const cover = shuffle % covers.length;
+  const cover = (shuffle + (draft?.cover ?? 0)) % covers.length;
   const title = customTitle ?? (pin.name.trim() && when ? mealAt(when) : '');
-  const [guests, setGuests] = useState<string[]>([]);
+  const [guests, setGuests] = useState(draft?.guests ?? initialGuests?.filter(n => n !== user) ?? []);
   const [picker, pick] = useState<'guests' | 'saved'>();
 
   const [error, setError] = useState('');
@@ -252,41 +269,42 @@ function Composer({ initial, close }: { initial: Pin; close: () => void }) {
   const edited = useRef(false);
   const submitting = useRef(false);
 
-  useEffect(() => {
-    const dialog = ref.current!;
-    dialog.showModal();
-    const mark = () => history.pushState({ ...history.state, mealSheet: true }, '');
-    if (!history.state?.mealSheet) mark();
-    function back() {
-      if (submitting.current || edited.current) {
-        mark();
-        if (!submitting.current) ask(true);
-      } else if (dialog.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        dialog.inert = true;
-        dialog.animate({ translate: [dialog.style.translate || '0 0', '0 100%'] },
-          { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { if (dialog.isConnected) close(); };
-      } else close();
-    }
-    window.addEventListener('popstate', back);
-    return () => { window.removeEventListener('popstate', back); dialog.close(); };
-  }, [close]);
-
-  function dismiss() {
-    if (busy) return;
+  const shouldClose = useCallback(() => {
+    if (submitting.current) return false;
     if (edited.current) ask(true);
-    else history.back();
-  }
+    return !edited.current;
+  }, []);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!(e.nativeEvent as SubmitEvent).submitter?.closest('footer') || !title.trim() || submitting.current) return;
-    if (new Date(when).getTime() <= Date.now()) return setError('Choose a future time.');
+    if (!when || new Date(when).getTime() <= Date.now()) return setError('Choose a future time.');
+    const details = { title: title.trim(), when: new Date(when).toISOString(), cover, guests,
+      note: note.trim(), fixed: fixed && !!pin.name.trim(), pin: { ...pin, name: pin.name.trim() } };
+    if (existing && !edit && saved) {
+      const added = { ...details, id: existing, hosting: true };
+      if (!remember(user, added)) return setError('Couldn’t save changes on this device.');
+      saved(added);
+      edited.current = false;
+      history.back();
+      return;
+    }
+    if (edit && saved) {
+      const moved = details.when !== edit.when || details.pin.name !== edit.pin.name ||
+        edit.pin.venue !== details.pin.venue || !!edit.fixed !== details.fixed;
+      const changed = { ...edit, ...details, revision: (edit.revision ?? 0) + 1,
+        schedule: (edit.schedule ?? 0) + Number(moved) };
+      if (!remember(user, changed)) return setError('Couldn’t save changes on this device.');
+      saved(changed);
+      edited.current = false;
+      history.back();
+      return;
+    }
     submitting.current = true;
     setBusy(true);
     try {
       const group = await createGroup();
-      const stored = remember(user, { id: group.id, title: title.trim(), when: new Date(when).toISOString(),
-        pin: { ...pin, name: pin.name.trim() }, cover, guests });
+      const stored = remember(user, { ...details, id: group.id, hosting: true });
       navigate('/groups/' + group.id, { replace: true, state: { storageFailed: !stored } });
     } catch (err) {
       submitting.current = false;
@@ -295,27 +313,9 @@ function Composer({ initial, close }: { initial: Pin; close: () => void }) {
     }
   }
 
-  return <dialog className="meal-sheet" data-cover={cover} aria-label="New meal" ref={ref}
-    onCancel={e => { e.preventDefault(); dismiss(); }}
-    onClick={e => { if (e.target === ref.current) dismiss(); }}>
+  const heading = existing ? 'Edit meal' : 'New meal';
+  return <GroupSheet heading={heading} cover={cover} close={close} busy={busy} shouldClose={shouldClose}>
     <form onSubmit={submit} onChange={() => { edited.current = true; setError(''); }}>
-      <header onPointerDown={e => {
-        if (!e.isPrimary || e.button || (e.target as Element).closest('button')) return;
-        e.preventDefault();
-        e.currentTarget.setPointerCapture(e.pointerId);
-        start.current = e.clientY;
-      }} onPointerMove={e => {
-        if (start.current !== null && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-          ref.current!.style.translate = '0 ' + Math.max(0, e.clientY - start.current) + 'px';
-      }} onPointerUp={e => {
-        const pulled = start.current !== null && e.clientY - start.current > 86;
-        start.current = null;
-        if (!pulled || edited.current || busy) ref.current!.style.translate = '';
-        if (pulled) dismiss();
-      }} onPointerCancel={() => { start.current = null; ref.current!.style.translate = ''; }}>
-        <button type="button" aria-label="Close" disabled={busy} onClick={dismiss}><i className="ph ph-x" /></button>
-        <strong>New meal</strong>
-      </header>
       <div className="meal-scroll" inert={busy || discard}>
         <div className="meal-cover" inert={!!picker}>
           <Cover index={cover} venue={cover ? undefined : pin.venue} />
@@ -330,20 +330,17 @@ function Composer({ initial, close }: { initial: Pin; close: () => void }) {
         <div className="meal-fields">
           <button type="button" aria-expanded={picker === 'guests'} onClick={() => pick(picker === 'guests' ? undefined : 'guests')}>
             <i className="ph ph-users" />Who to invite
-            {guests.length > 0 && <strong className="meal-selected">{guests.length}</strong>}<i className="ph ph-caret-down" />
+            {guests.length > 0 && <><Faces names={guests} /><strong className="meal-selected">{guests.length}</strong></>}<i className="ph ph-caret-down" />
           </button>
-          {picker === 'guests' && <Load read={() => getFollowing(user)}>{names => names.length ?
-            <div className="meal-choices"><small>Only you see this list. Share the link to invite people.</small>{names.map(n => <label key={n}>
-              <Faces names={[n]} />@{n}
-              <input type="checkbox" checked={guests.includes(n)} onChange={e =>
-                setGuests(e.target.checked ? [...guests, n] : guests.filter(g => g !== n))} />
-            </label>)}</div> : <p>Share the link after creating your meal.</p>}</Load>}
+          {picker !== 'guests' && initialGuests?.length && guests.length > 0 ?
+            <p className="meal-intended">Private list · {guests.map(n => '@' + n).join(', ')}</p> : null}
+          {picker === 'guests' && <PeoplePicker selected={guests} onChange={setGuests} />}
           <label className="meal-time">
             <i className="ph ph-calendar-blank" />
             <time dateTime={when}>{when ? whenLabel(when) : 'Choose a time'}</time>
             <input type="datetime-local" aria-label="When" required value={when} onChange={e => setWhen(e.target.value)} />
           </label>
-          <div className="meal-location">
+          {!edit?.winner && <><div className="meal-location">
             <i className="ph ph-map-pin" />
             <div className="meal-write" data-text={pin.name}>
               <textarea rows={1} aria-label="Where" value={pin.name} maxLength={100} placeholder="Decide together"
@@ -359,39 +356,58 @@ function Composer({ initial, close }: { initial: Pin; close: () => void }) {
               setPin({ name: r.name, venue: r.venue_id ?? undefined, saved: r._id });
               pick(undefined);
             }}><Photo id={r.venue_id} size={44} />{r.name}</button>)}</div> : <p>No saved places yet.</p>}</Load>}
+          {pin.name.trim() && <div className="meal-mode" role="group" aria-label="How to decide">
+            <button type="button" aria-pressed={!fixed} onClick={() => { edited.current = true; setFixed(false); }}>Vote together</button>
+            <button type="button" aria-pressed={fixed} onClick={() => { edited.current = true; setFixed(true); }}>Meet here</button>
+          </div>}</>}
+          <div className="meal-location">
+            <i className="ph ph-note" aria-hidden="true" />
+            <div className="meal-write" data-text={note}>
+              <textarea rows={1} aria-label="Note for guests" placeholder="Note for guests" maxLength={180} value={note}
+                onChange={e => setNote(e.target.value.replace(/[\r\n]+/g, ' '))} />
+            </div>
+          </div>
         </div>
-        <small>Voting lasts 2 hours from creation.</small>
-        {error && <p role="alert">{error}</p>}
+
       </div>
-      {discard ? <footer role="alert">
-        <strong>Discard this meal?</strong>
+      {discard ? <footer key="discard" role="alert">
+        <strong>{edit ? 'Discard changes?' : 'Discard this meal?'}</strong>
         <button type="button" className="btn primary" onClick={() => ask(false)}>Keep editing</button>
         <button type="button" className="btn" onClick={() => { edited.current = false; history.back(); }}>Discard</button>
-      </footer> : <footer><button className="btn primary" disabled={busy || !title.trim() || !when}>{busy ? 'Creating…' : 'Create meal'}</button></footer>}
+      </footer> : <footer>
+        {error ? <small role="alert">{error}</small> : <small>{existing ? 'Saved here. Share the new details with your guests.' :
+          fixed && pin.name.trim() ? 'Join link lasts 2 hours. No reservation made.' : 'Voting lasts 2 hours from creation.'}</small>}
+        <button className="btn primary" disabled={busy || !title.trim() || !when}>
+          {busy ? 'Creating…' : existing ? 'Save changes' : 'Create meal'}
+        </button>
+      </footer>}
     </form>
-  </dialog>;
+  </GroupSheet>;
 }
 
 // Supply the share preview without sending draft names to the server. The
 // fragment is user-controlled, never a source of permissions or a decision.
 export function invitePreview(plan: Plan) {
-  const bytes = new TextEncoder().encode(JSON.stringify([plan.title, plan.when, plan.cover, plan.pin.name, plan.pin.venue]));
+  const bytes = new TextEncoder().encode(JSON.stringify([plan.title, plan.when, plan.cover, plan.pin.name, plan.pin.venue, plan.fixed, plan.note, plan.revision, plan.schedule]));
   return '#meal=' + btoa(String.fromCharCode(...bytes));
 }
 
 export function readInvite(hash: string): Omit<Plan, 'id'> | undefined {
-  if (!hash.startsWith('#meal=') || hash.length > 2048) return;
+  if (!hash.startsWith('#meal=') || hash.length > 4096) return;
   try {
     const bytes = Uint8Array.from(atob(hash.slice(6)), c => c.charCodeAt(0));
-    const [title, when, cover, name, venue] = JSON.parse(new TextDecoder().decode(bytes));
+    const [title, when, cover, name, venue, fixed, note, revision, schedule] = JSON.parse(new TextDecoder().decode(bytes));
     if (typeof title !== 'string' || !title.trim() || title.length > 60 || typeof name !== 'string' ||
         name.length > 100 || !Number.isInteger(cover) || !covers[cover] ||
         typeof when !== 'string' || new Date(when).toISOString() !== when) return;
-    return { title, when, cover, pin: { name, venue: typeof venue === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(venue) ? venue : undefined }, guests: [] };
+    return { title, when, cover, fixed: fixed === true && !!name.trim() || undefined,
+      schedule: Number.isSafeInteger(schedule) && schedule > 0 ? schedule : undefined,
+      revision: Number.isSafeInteger(revision) && revision > 0 ? revision : undefined,
+      note: typeof note === 'string' ? note.slice(0, 180) : undefined, pin: { name, venue: typeof venue === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(venue) ? venue : undefined }, guests: [] };
   } catch { return; }
 }
 
-export function Arrival({ plan, name }: { plan?: Plan; name: string }) {
+export function Arrival({ plan, name, companions }: { plan?: Plan; name: string; companions?: string[] }) {
   const [confirm, setConfirm] = useState(false);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -401,18 +417,42 @@ export function Arrival({ plan, name }: { plan?: Plan; name: string }) {
     const id = setTimeout(() => setNow(Date.now()), Math.min(remaining, 86400000));
     return () => clearTimeout(id);
   }, [now, plan]);
-  const pin = name === plan?.pin.name ? plan.pin : undefined;
+  // A decision identifies a saved row. A matching name alone cannot identify its branch.
+  const pin = plan?.winner ? plan.winningPin : name === plan?.pin.name ? plan.pin : undefined;
+  const [again, setAgain] = useState(false);
+  const closeAgain = useCallback(() => setAgain(false), []);
+  const [branch, setBranch] = useState<{ venue: string; address: string }>();
+  const venue = pin?.venue;
+  const address = branch && branch.venue === venue ? branch.address : undefined;
+  useEffect(() => {
+    let active = true;
+    if (venue) getVenue(venue).then(place => {
+      if (active && place.name === name) setBranch({ venue, address: place.address });
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [venue, name]);
+  const directions = 'https://maps.apple.com/?daddr=' + encodeURIComponent(address || name);
+  const chosen = plan?.winner || plan?.fixed || !plan;
+  const message = [plan && mealTitle(plan), plan && whenLabel(plan.when) + ' ' + Intl.DateTimeFormat().resolvedOptions().timeZone, name && (chosen ? name : 'Suggested: ' + name), address, name && directions].filter(Boolean).join('\n');
   return <>
+    {venue && <Link className="meal-pin" to={'/venue/' + encodeURIComponent(venue)} state={{ returnBack: true, tab: 'groups' }}>
+      <i className="ph ph-map-pin" />{address || 'View restaurant'}<i className="ph ph-caret-right" /></Link>}
+    {!venue && name && <p className="meal-note">Check the branch before leaving. Maps will search by name.</p>}
     <div className="meal-actions">
-      {name && <a className="btn primary" href={'https://maps.apple.com/?daddr=' + encodeURIComponent(name)} target="_blank" rel="noreferrer">
+      {name && <a className="btn primary" href={directions} target="_blank" rel="noreferrer">
         <i className="ph ph-navigation-arrow" aria-hidden="true" />Directions
       </a>}
-      {plan && <Calendar plan={plan} />}
+      {plan && <Calendar plan={plan} address={address} />}
     </div>
     {name && (!plan || new Date(plan.when).getTime() <= now) && (confirm ?
       <div className="meal-actions">
-        <Link className="btn primary" to={placeActions(name, pin?.venue, pin?.saved).post}>I ate here</Link>
+        <Link className="btn primary" state={{ mealWhen: plan?.when, fromMeal: plan?.id, companions: companions?.map(n => '@' + n) }} to={placeActions(name, pin?.venue, pin?.saved).post}>I ate here</Link>
         <button className="btn" onClick={() => setConfirm(false)}>Cancel</button>
       </div> : <button className="btn link" onClick={() => setConfirm(true)}>Log this meal</button>)}
+    <div className="meal-followup">
+      <ShareText key={message} label="Share details" text={message} />
+      {plan && <button className="meal-more" aria-haspopup="dialog" onClick={() => setAgain(true)}><i className="ph ph-arrows-clockwise" />Plan again</button>}
+    </div>
+    {again && plan && <Composer initial={pin ?? { name }} repeat={{ ...plan, guests: companions?.length ? companions : plan.guests }} close={closeAgain} />}
   </>;
 }

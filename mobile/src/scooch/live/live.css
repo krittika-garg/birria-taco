@@ -260,3 +260,47 @@ button:disabled { opacity: .55; cursor: default; }
 }
 
 @keyframes question-in { from { opacity: 0; transform: translateY(5px); } }
+
+@scope (.account-ui) {
+  .account-page .avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+  .account-bio { margin-top: -8px; line-height: 1.35; }
+  .account-bio p { white-space: pre-wrap; font-size: 15px; }
+  .profile-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .profile-actions > label { width: 100%; color: var(--label-2); font-size: 14px; }
+  .profile-actions > label input { width: 100%; padding: 10px; background: var(--surface-2); border-radius: 12px; }
+  .btn.edit-profile { flex: 1; padding: 0 4px; min-height: 44px; font-size: 15px; border-radius: 14px; margin-top: -4px; }
+  .profile-editor form { display: grid; gap: 12px; }
+  .profile-editor header { position: sticky; top: -16px; background: var(--bg); z-index: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: -8px; }
+  .profile-editor header .error { grid-column: 1 / -1; margin-bottom: 8px; color: var(--destructive); background: transparent; }
+  .profile-editor h2 { font: 600 17px/22px var(--font-sans); }
+  .profile-editor button { min-height: 44px; color: var(--plate-blue); font-size: 16px; }
+  .profile-editor header button:first-child { text-align: left; color: var(--label); }
+  .profile-editor header button:last-of-type { text-align: right; font-weight: 650; }
+  .profile-editor .avatar { width: 90px; height: 90px; justify-self: center; font: 600 40px var(--font-serif); }
+  @media (max-height: 530px) {
+    .venue-panel.profile-editor .avatar { width: 46px; height: 46px; font-size: 24px; }
+    .profile-editor form { gap: 8px; }
+  }
+  .profile-photo-buttons { display: flex; justify-content: center; gap: 12px; margin-top: -10px; }
+  .profile-photo-buttons button + button { color: var(--destructive); }
+  .venue-panel.profile-editor .field { gap: 6px; color: var(--label); margin: 0; }
+  .venue-panel.profile-editor .field textarea { min-height: 76px; }
+  .profile-editor .muted { text-align: left; font-size: 14px; }
+}
+
+@scope (.account-ui) {
+  .login .password-field { position: relative; margin-top: -6px; }
+  .password-field input { padding-right: 52px; }
+  .password-field button { position: absolute; inset: 0 0 0 auto; width: 48px; font-size: 22px; }
+  .login #handle-help { margin-top: -6px; font-size: 13px; }
+  .first-run { justify-content: safe center; }
+  .first-run .display { font-size: 36px; max-width: 13ch; margin-bottom: 16px; text-wrap: balance; }
+  .first-run .cr-row-item { min-height: 64px; font-weight: 500; }
+  .first-run .btn.link { color: var(--plate-blue); text-decoration: none; }
+  .first-run .ph { font-size: 23px; color: var(--plate-blue); }
+  .first-run .ph-caret-right { margin-left: auto; font-size: 17px; color: var(--label-2); }
+}
+@scope (.account-ui) {
+  .account-page .screen-head h2 + a { min-height: 44px; }
+  .profile-visits:has(> h2:only-child) { display: none; }
+}

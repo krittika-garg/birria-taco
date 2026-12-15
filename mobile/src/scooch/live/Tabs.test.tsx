@@ -51,3 +51,17 @@ it('holds the confirmation until its exit finishes and ignores repeated dismissa
   expect(panel.inert).toBe(false);
   expect(panel.close).toHaveBeenCalledTimes(1);
 });
+
+it('resumes the Feed archive after a tab detour', async () => {
+  open('/feed?comments=1');
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('link', { name: 'Lists' }));
+  await user.click(screen.getByRole('link', { name: 'Feed' }));
+  expect(screen.getByRole('main')).toHaveTextContent('/feed?comments=1');
+});
+
+it.each(['/activity', '/feed?item=abc', '/feed?post=12', '/groups/abc'])('returns to Feed on reselect from %s', async path => {
+  open(path, 'feed');
+  await userEvent.click(screen.getByRole('link', { name: 'Feed', current: 'page' }));
+  expect(screen.getByRole('main')).toHaveTextContent(/^\/feed$/);
+});

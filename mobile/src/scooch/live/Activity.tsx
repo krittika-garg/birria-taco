@@ -1,0 +1,126 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { getVotes, listGroups, type Group, type Votes } from '../../api/endpoints';
+import { useAuth } from '../../auth/useAuth';
+import { Cover, defaultCover, mealTitle, plans, tableLabels, tableName } from '../../screens/GroupPlan';
+import { feedItem, readReactions } from './feedStore';
+import { getPosts } from './postStore';
+import { Load } from './Load';
+import { Heading } from './AccountHeading';
+import { Photo } from './Photo';
+import './inbox.css';
+
+const origin = { from: '/activity', tab: 'feed', returnBack: true };
+const clock = (date: Date) => date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+function day(date: Date) {
+  const now = new Date();
+  if (date.toDateString() === now.toDateString()) return 'Today';
+  now.setDate(now.getDate() - 1);
+  if (date.toDateString() === now.toDateString()) return 'Yesterday';
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+// Fetch the member tally, never inspect individual ballots from a raw group.
+// A delayed or unavailable tally must not block entry into the room.
+function TableUpdate({ group }: { group: Group }) {
+  const [votes, set] = useState<Votes>();
+  useEffect(() => {
+    let active = true;
+    getVotes(group.id).then(value => { if (active) set(value); }).catch(() => {});
+    return () => { active = false; };
+  }, [group.id]);
+  if (votes?.decision) return <small>Chose {votes.decision.name}</small>;
+  const closes = new Date(group.expiresAt);
+  const weekday = day(closes) === 'Today' ? '' : closes.toLocaleDateString('en-US', { weekday: 'short' }) + ' ';
+  return <small>
+    {!!votes?.voted && <>{votes.voted} of {votes.members} voted · </>}
+    <time dateTime={group.expiresAt}>Open until {weekday}{clock(closes)}</time>
+  </small>;
+}
+
+function ActiveTables({ groups, user }: { groups: Group[]; user: string }) {
+  const [now, tick] = useState(Date.now);
+  const active = groups.filter(g => Date.parse(g.expiresAt) > now)
+    .sort((a, b) => Date.parse(a.expiresAt) - Date.parse(b.expiresAt));
+  const next = Date.parse(active[0]?.expiresAt);
+  useEffect(() => {
+    if (!next) return;
+    const timer = setTimeout(() => tick(Date.now()), Math.min(86400000, next - Date.now()));
+    return () => clearTimeout(timer);
+  }, [next, now]);
+  if (!active.length) return null;
+  const local = plans(user);
+  const labels = tableLabels(user);
+  return <section>
+    <h2>Active tables</h2>
+    {active.map(group => {
+      const plan = local.find(p => p.id === group.id);
+      const label = plan ? mealTitle(plan) : labels[group.id]?.title;
+      return <Link className="inbox-row" key={group.id} to={'/groups/' + encodeURIComponent(group.id)} state={origin}>
+        <span className="meal-cover">
+          <Cover index={plan?.cover ?? defaultCover(group.id)}
+            venue={plan?.winner ? plan.winningPin?.venue : !plan?.cover ? plan?.pin.venue : undefined} />
+        </span>
+        <span><strong>{label || tableName(group, user)}</strong>
+          {!label && group.members.length === 1 && <small className="table-id"> {group.id.slice(-5).toUpperCase()}</small>}
+          <TableUpdate group={group} />
+        </span>
+        <i className="ph ph-caret-right" aria-hidden="true" />
+      </Link>;
+    })}
+  </section>;
+}
+
+// A visit date can be backdated. Only the creation ID identifies when the
+// entry was added to this device. Never project captions, guests or replies.
+async function historyFor(user: string) {
+  const posts = await getPosts(user).catch(() => null);
+  const visits = (posts ?? []).filter(p => !p.private && Number.isFinite(new Date(+p.id).getTime())).map(p => ({
+    name: p.name, photo: p.venue ?? p.saved, food: false, time: +p.id, icon: 'pencil-simple',
+    detail: 'Logged a visit', to: '/feed?post=' + encodeURIComponent(p.id),
+  }));
+  const actions = readReactions(user).filter(r => Number.isFinite(new Date(r.updatedAt).getTime())).map(row => ({
+    name: row.name, photo: row.restaurantId, food: true, time: row.updatedAt,
+    icon: row.comments.length ? 'chat-circle' : row.saved ? 'bookmark-simple' : 'heart',
+    detail: [row.comments.length && 'Commented', row.saved && 'Saved', row.liked && 'Liked'].filter(Boolean).join(' · ') + ' · @' + row.user,
+    to: feedItem(row),
+  }));
+  return { rows: [...visits, ...actions].sort((a, b) => b.time - a.time), failed: !posts };
+}
+
+export function Activity() {
+  const user = useAuth().session!.username;
+  return <main className="screen inbox">
+    <Heading title="Activity" />
+    <div className="inbox-tables">
+      <Load pending="Checking active tables…" failure="Couldn’t load active tables." read={listGroups}>
+        {groups => <ActiveTables groups={groups} user={user} />}
+      </Load>
+    </div>
+    <Load pending="Checking this device…" read={() => historyFor(user)}>{({ rows, failed }) => <>
+      {failed && <p role="alert" className="muted">Couldn’t read visits on this device.</p>}
+      {rows.length ? <section>
+        {rows.map((row, i) => {
+          const date = new Date(row.time);
+          return <div key={row.to}>
+            {(!i || day(date) !== day(new Date(rows[i - 1].time))) && <header>
+              <h2>{day(date)}</h2>
+              {!i && <small>Only on this device</small>}
+            </header>}
+            <Link className="inbox-row" to={row.to} state={origin}>
+              <i className={'ph ph-' + row.icon} aria-hidden="true" />
+              <span><strong>{row.name}</strong><small>{row.detail}</small></span>
+              <time dateTime={date.toISOString()}>{clock(date)}</time>
+              <Photo id={row.photo} size={42} food={row.food} />
+            </Link>
+          </div>;
+        })}
+      </section> : !failed && <section className="inbox-empty">
+        <h2>No activity on this device</h2>
+        <p className="muted">Save or like a friend’s post to find it here.</p>
+        <Link to="/friends" state={origin} className="cr-btn cr-press">Find friends</Link>
+      </section>}
+    </>}</Load>
+  </main>;
+}

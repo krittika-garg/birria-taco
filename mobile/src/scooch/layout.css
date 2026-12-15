@@ -203,3 +203,33 @@ body { background: #eee7dc; }
 
 /* Do not freeze a pending read into the inert scene behind a sheet. */
 .nav-previous.behind-sheet [role=status] { color: transparent; }
+
+/* A detail names its one parent. Reserve equal space to keep the title centered. */
+.account-ui .sc > main:has(> .parent-heading) {
+  padding-top: max(var(--root-top), calc(env(safe-area-inset-top) + 8px));
+  scroll-padding-top: calc(64px + env(safe-area-inset-top));
+}
+.account-ui .sc .parent-heading {
+  position: sticky; top: 0; z-index: 4; flex-shrink: 0;
+  display: grid; grid-template-columns: 86px 1fr 86px; align-items: center;
+  margin-inline: -6px;
+}
+.account-ui .sc .parent-heading::before {
+  content: ""; position: absolute; z-index: -1; inset: -64px -10px -12px;
+  background: var(--bg); pointer-events: none; mask-image: linear-gradient(black calc(100% - 12px), transparent);
+}
+.account-ui .sc .parent-heading a {
+  display: inline-flex; align-items: center; justify-content: start; gap: 2px; white-space: nowrap;
+  font: 450 16px/22px var(--font-sans); letter-spacing: -.35px;
+}
+.account-ui .sc .parent-heading a .ph { font-size: 19px; flex-shrink: 0; }
+.account-ui .sc .parent-heading h1 { margin-inline: auto; text-align: center; text-wrap: balance; }
+.account-ui .sc .parent-heading a:active { opacity: .5; }
+
+.account-ui .sc main :where(a:not(.cr-btn,.cr-row-item,.cr-card),summary):active { opacity: .62; }
+@media (prefers-reduced-motion: reduce) {
+  .account-ui .sc :is(button,.cr-btn,.cr-chip,.cr-icon-btn,.cr-press,[role=radio]):active {
+    transition: none; transform: none; opacity: .7;
+  }
+}
+.layer .sc > .nav-incoming { z-index: 9; background-color: var(--bg); box-shadow: -4px 0 18px #24160215; }

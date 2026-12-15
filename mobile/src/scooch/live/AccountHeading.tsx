@@ -1,0 +1,31 @@
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { returnTo } from '../../auth/returnTo';
+
+function parent(from: string | null, directory: boolean, feed: boolean) {
+  if (directory) return ['/friends', 'Friends'];
+  if (from === '/activity') return ['/activity', 'Activity'];
+  if (from?.startsWith('/feed?')) {
+    const params = new URLSearchParams(from.slice(6));
+    if (params.has('item') || params.has('post')) return [from, 'Post'];
+    if (params.has('comments')) return [from, 'Comments'];
+    if (params.has('saved') || params.has('liked')) return [from, 'Saved'];
+  }
+  return feed || from === '/feed' ? ['/feed', 'Feed'] : ['/me', 'You'];
+}
+
+export function Heading({ title }: { title: string }) {
+  const { state, pathname } = useLocation();
+  const navigate = useNavigate();
+  const feed = ['/activity', '/feed'].includes(pathname.toLowerCase());
+  const [back, label] = parent(returnTo(state), state?.directory, feed);
+  return <header className="account-heading parent-heading">
+    <Link to={back} replace aria-label={feed ? 'Back to ' + (label === 'Activity' ? 'activity' : label) : 'Back'} aria-description={feed ? undefined : label}
+      onClick={event => {
+        if (state?.returnBack && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+          event.preventDefault();
+          navigate(-1);
+        }
+      }}><i className="ph ph-caret-left" aria-hidden="true" />{label}</Link>
+    <h1>{title}</h1>
+  </header>;
+}

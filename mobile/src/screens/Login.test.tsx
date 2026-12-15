@@ -20,17 +20,17 @@ beforeEach(() => {
 });
 
 function Where() {
-  const { pathname, search } = useLocation();
-  return <p data-testid="where">{pathname + search}</p>;
+  const { pathname, search, hash } = useLocation();
+  return <p data-testid="where">{pathname + search + hash}</p>;
 }
 
 /** Login on its own, opened with the given route state. */
-const renderLogin = (state?: unknown) =>
+const renderLogin = (state?: unknown, live = false) =>
   render(
     <AuthProvider>
       <MemoryRouter initialEntries={[{ pathname: '/login', state }]}>
         <Routes>
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<Login live={live} />} />
           <Route path="*" element={<Where />} />
         </Routes>
       </MemoryRouter>
@@ -163,5 +163,45 @@ describe('login guard', () => {
     expect(await screen.findByText('Loading the quiz…')).toBeInTheDocument();
     expect(screen.getByTestId('where')).toHaveTextContent(/^\/onboarding$/);
     expect(mocked.listRestaurants).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('live signup', () => {
+  it('keeps a pending reply while changing accounts without exposing its contents', async () => {
+    const from = '/groups/abc#reply=maya&answer=Going&plus=1&schedule=123';
+    renderLogin({ from }, true);
+    expect(screen.getByText('Sign in as the host to review this reply.')).toBeVisible();
+    expect(document.body.innerText ?? document.body.textContent).not.toMatch(/maya|Going/);
+    await logIn();
+    expect(await screen.findByTestId('where')).toHaveTextContent(from);
+  });
+
+  it.each(['/friends?user=maya', '/join/token#meal=Zm9v'])('keeps the original destination %s without taking action', async from => {
+    renderLogin({ from }, true);
+    if (!from.startsWith('/join/')) {
+      await userEvent.click(screen.getByText('Sign in with username'));
+      expect(screen.getByText('Continue to @maya’s profile')).toBeVisible();
+    }
+    await signUp();
+    expect(await screen.findByTestId('where')).toHaveTextContent(from);
+    expect(mocked.follow).not.toHaveBeenCalled();
+    expect(mocked.joinGroup).not.toHaveBeenCalled();
+  });
+
+  it('offers useful destinations before loading quiz data and still lets a slow quiz be skipped', async () => {
+    mocked.getTasteQuiz.mockReturnValue(new Promise(() => {}));
+    render(<AuthProvider><MemoryRouter initialEntries={['/']}>
+      <AppRoutes live />
+      <Where />
+    </MemoryRouter></AuthProvider>);
+    await userEvent.click(screen.getByText('Sign in with username'));
+    await signUp();
+    expect(await screen.findByText('Welcome, @anu')).toBeVisible();
+    expect(screen.getByText('Plan a meal')).toHaveAttribute('href', '/groups?plan=1');
+    expect(screen.getByText('Find friends')).toHaveAttribute('href', '/friends');
+    expect(mocked.getTasteQuiz).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByText('Take the taste quiz'));
+    expect(screen.getByText('Skip')).toHaveAttribute('href', '/list');
   });
 });

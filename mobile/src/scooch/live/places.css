@@ -4,7 +4,7 @@
 .sc :is(.my-lists,.places-search) .query:focus { outline: none; }
 .sc :is(.my-lists,.places-search) .ql-search:focus-within { outline: 2px solid var(--plate-blue); }
 .sc .view-map { gap: 6px; min-height: 44px; font-size: 16px; font-weight: 600; padding-inline: 4px; }
-.sc .list-switch { display: flex; gap: 24px; border-bottom: 1px solid var(--separator); margin: -4px 0 -12px; }
+.sc .list-switch { display: flex; gap: 10px; justify-content: space-between; border-bottom: 1px solid var(--separator); margin: -4px 0 -12px; }
 .sc .list-switch a { display: flex; align-items: center; gap: 6px; color: var(--label-2); font-size: 16px; font-weight: 600; min-height: 44px; border-bottom: 2px solid transparent; }
 .sc .list-switch [aria-selected=true] { color: var(--label); border-bottom-color: currentColor; }
 .list-count { font-size: 14px; font-weight: 500; color: var(--label-2); }
@@ -143,3 +143,56 @@
 .rank-sheet .venue-actions i { font-size: 18px; }
 .venue-bar[data-compact] + .place-cover { opacity: 0; }
 .sc .venue-personal button:focus-visible { outline: 2px solid var(--plate-blue); outline-offset: -2px; border-radius: 10px; }
+.sc :is(.my-lists,.places-search) .query::-webkit-search-cancel-button { display: none; }
+.sc :is(.my-lists,.places-search) .ql-search .cr-icon-btn { width: 44px; height: 44px; margin-right: -10px; color: var(--label-2); font-size: 19px; }
+
+@media (max-width: 355px) {
+  .sc .my-lists .list-switch :is(a,.list-count) { font-size: 14px; gap: 4px; }
+}
+.sc .collections { overflow-wrap: anywhere; }
+.collections header, .list-editor header, .list-editor label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sc .collections > header h2 { margin: 0; font: 650 27px/1.12 var(--font-serif); letter-spacing: -.04em; }
+.sc .collections > header button, .account-ui .sc .collections a.collection-plan, .list-editor header button {
+  display: inline-flex; flex: none; align-items: center; min-height: 44px; min-width: 44px;
+  font: 600 16px var(--font-sans); color: var(--plate-blue);
+}
+.collections small, .list-editor small { display: block; color: var(--label-2); font: 400 14px/20px var(--font-sans); }
+.collections > small { margin: 0 0 12px; }
+.collections > p { color: var(--label-2); margin: 18px 0 8px; }
+.collections > .cr-row { min-height: 76px; border-bottom: 1px solid var(--separator); }
+.sc .collections a.cr-row { gap: 12px; font-size: 17px; font-weight: 600; padding: 12px 0; }
+.collections .list-cover { display: flex; align-items: center; width: 74px; }
+.list-cover .spot-thumb + .spot-thumb { margin-left: -26px; box-shadow: 0 0 0 3px var(--bg); }
+.list-cover .ph-stack { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: var(--surface-2); font-size: 24px; }
+.list-editor form { display: flex; flex-direction: column; max-height: min(78dvh, 590px); gap: 10px; }
+.list-editor h2 { font: 650 17px/22px var(--font-sans); margin: 0; }
+.list-editor header button:last-child { justify-content: flex-end; }
+.list-editor form > b { text-align: left; overflow-wrap: anywhere; }
+.list-editor form > input { appearance: none; background: var(--surface-2); border-radius: 14px; color: var(--label); min-height: 46px; font-size: 16px; padding: 0 12px; border: none; }
+.list-editor .list-choices { overflow-y: auto; overscroll-behavior: contain; }
+.sc .list-editor label { min-height: 56px; padding: 8px 4px; margin: 0; text-align: left; font-weight: 600; border-bottom: 1px solid var(--separator); overflow-wrap: anywhere; }
+.list-editor input[type=checkbox] { flex: none; width: 22px; height: 22px; appearance: auto; accent-color: var(--plate-blue); }
+.list-editor button:disabled { opacity: .45; }
+
+.sc .collections > header { border-bottom: 0; }
+.collections .collection-note { margin: 0 0 8px; color: var(--label); }
+.sc .collections > header button:focus:not(:focus-visible) { outline: none; }
+.sc .list-editor form > header h2 { font: 650 17px var(--font-sans); }
+.sc .list-editor input::placeholder { color: var(--label-2); opacity: 1; }
+.sc .list-editor label:has(:checked) { color: var(--plate-blue); }
+.sc .collections b { font-weight: 620; }
+.sc .collections > header button { border-radius: 10px; }
+.sc .collections > header button:focus-visible { outline: 2px solid var(--plate-blue); }
+.sc .collections .collection-plan { justify-content: flex-end; }
+@media (pointer: coarse) {
+  .sc .collections > header button:focus-visible { outline: none; }
+  .account-ui .sc dialog.list-editor form header button:focus-visible { background: transparent; }
+}
+.sc .collections > h2 { margin: 18px 0 6px; font: 650 20px/26px var(--font-sans); }
+.sc .collections .list-starter { width: 100%; gap: 12px; padding: 12px 0; text-align: left; color: var(--label); font-size: 17px; }
+.list-starter .ph-list-plus { font-size: 22px; color: var(--plate-blue); }
+.list-starter small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+@media (pointer: coarse) {
+  /* WebKit can restore focus to the dialog frame when the nested prompt closes. */
+  .account-ui dialog.list-editor:focus { outline: none; }
+}

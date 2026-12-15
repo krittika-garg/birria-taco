@@ -13,33 +13,43 @@ const tabs = [
   ['search', 'Search', 'magnifying-glass'],
 ];
 const parents: Record<string, string> = {
-  post: 'feed', want: 'list', browse: 'search', friends: 'me', settings: 'me', rank: 'list', saved: 'list', venue: 'search', nearby: 'search', wrapped: 'me', onboarding: 'me', join: 'groups',
+  activity: 'feed', post: 'feed', want: 'list', browse: 'search', friends: 'me', settings: 'me', rank: 'list', saved: 'list', venue: 'search', nearby: 'search', wrapped: 'me', onboarding: 'me', join: 'groups',
 };
 
 export function Tabs() {
   const { pathname, search, state, key } = useLocation();
+  // Search can contain personal comment text. Keep it in the signed-in shell only.
+  const archiveSearch = useState({ view: '', text: '' });
   const [filters, setFilters] = useState<Record<string, { to: string; mapKey?: string }>>({});
   const section = pathname.split('/')[1].toLowerCase();
   // A shared detail belongs to the tab it was opened from. Direct links
   // without history state still use that detail's normal parent.
   const origin = tabs.findIndex(([path]) => path === state?.tab);
-  const index = origin >= 0 && ['friends', 'venue', 'saved', 'nearby'].includes(section)
+  const detail = section === 'groups' && !!pathname.split('/')[2];
+  const index = origin >= 0 && (detail || ['friends', 'venue', 'saved', 'nearby'].includes(section))
     ? origin : tabs.findIndex(([path]) => path === (parents[section] ?? section));
-  const primary = section === 'want' || pathname.toLowerCase() === '/' + tabs[index][0];
   const params = new URLSearchParams(search);
+  const thread = section === 'feed' && (params.has('item') || params.has('post'));
+  const primary = !thread && (section === 'want' || pathname.toLowerCase() === '/' + tabs[index][0]);
   const map = params.has('map');
   params.delete('map');
   const current = pathname + (params.size ? '?' + params : '');
   const { root, remember } = useNavigationMotion(primary, section);
+  const pages: Record<string, string> = {
+    activity: 'Activity', friends: params.has('user') ? 'Profile' : 'Find friends', settings: 'Settings',
+    post: 'Log a visit', rank: 'Rank a visit', wrapped: 'Your year', join: 'Meal invitation',
+    venue: 'Restaurant', saved: 'Restaurant', nearby: 'Nearby notes',
+  };
+  const title = thread ? 'Post' : detail ? 'Meal' : pages[section] ?? tabs[index][1];
   useLayoutEffect(() => {
-    document.title = 'Scooch · ' + tabs[index][1];
-  }, [index]);
+    document.title = 'Scooch · ' + title;
+  }, [title]);
   const modal = section === 'post' || section === 'rank' || section === 'onboarding' || section === 'wrapped';
   const theme = section === 'groups' ? 'mx pb' : section === 'rank' ? 'pa sc--stacked' : 'pa';
   return <div className="scooch account-ui">
     <div ref={root} className="layer" onClickCapture={remember} onPointerDown={modal ? pullSheet : undefined}>
       <div className={'sc ' + theme} data-theme="light">
-        <TasteDraft><Outlet key={pathname} /></TasteDraft>
+        <TasteDraft><Outlet key={pathname} context={archiveSearch} /></TasteDraft>
         {!modal && <>
           <div className="sc__fade" />
           <div className="sc__bottom"><div className="cr-tabbar-wrap">
@@ -52,8 +62,8 @@ export function Tabs() {
                     if (!primary || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     if (index !== i) {
                       const tab = tabs[index][0];
-                      if (tab === 'list' || tab === 'search') {
-                        const view = { to: pathname + search, mapKey: map ? key : undefined };
+                      if (tab === 'list' || tab === 'search' || tab === 'feed') {
+                        const view = { to: pathname + search, mapKey: map ? state?.mapKey ?? key : undefined };
                         setFilters(old => ({ ...old, [tab]: view }));
                       }
                       return;

@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, matchPath, useLocation } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { useAuth } from './auth/useAuth';
 import { BottomNav } from './components/BottomNav';
@@ -17,8 +17,10 @@ import { Wrapped } from './screens/Wrapped';
 import { lazy } from 'react';
 import { Tabs } from './scooch/live/Tabs';
 import { PostComposer } from './scooch/live/PostComposer';
+import { Activity } from './scooch/live/Activity';
 import { Feed } from './scooch/live/Feed';
-import { People, Profile, Settings } from './scooch/live/Profile';
+import { People } from './scooch/live/People';
+import { Profile, Settings } from './scooch/live/Profile';
 import { MyLists, Place, Search } from './scooch/live/Places';
 
 const LiveBoard = lazy(() => import('./scooch/live/LiveBoard'));
@@ -28,6 +30,12 @@ type Mode = { live?: boolean };
 function LoggedIn({ live }: Mode) {
   const { session } = useAuth();
   const { pathname, search, hash } = useLocation();
+  // An invitation can be read before sign-in. Joining still requires an account.
+  if (!session && live && matchPath('/join/:token', pathname)) {
+    return <div className="scooch account-ui"><div className="layer"><div className="sc pa" data-theme="light">
+      <JoinGroup />
+    </div></div></div>;
+  }
   // Remember the page so Login can come back to it (e.g. an invite link).
   if (!session) return <Navigate to="/login" replace state={{ from: pathname + search + hash }} />;
   if (live) return <Outlet key={session.username} />;
@@ -39,6 +47,11 @@ function LoggedIn({ live }: Mode) {
   );
 }
 
+function Alias({ to }: { to: string }) {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: to, search, hash }} replace />;
+}
+
 export function AppRoutes({ live }: Mode) {
   return (
     <Routes>
@@ -46,12 +59,13 @@ export function AppRoutes({ live }: Mode) {
       <Route element={<LoggedIn live={live} />}>
         {live && <>
           <Route path="/:page" element={<LiveBoard />} />
-          <Route path="/following" element={<Navigate to="/feed" replace />} />
-          <Route path="/Plan" element={<Navigate to="/groups" replace />} />
+          <Route path="/following" element={<Alias to="/feed" />} />
+          <Route path="/Plan" element={<Alias to="/groups" />} />
         </>}
         <Route element={live ? <Tabs /> : <Outlet />}>
           {live ? <>
             <Route path="/feed" element={<Feed />} />
+            <Route path="/activity" element={<Activity />} />
             <Route path="/post" element={<PostComposer />} />
             <Route path="/me" element={<Profile />} />
             <Route path="/friends" element={<People />} />

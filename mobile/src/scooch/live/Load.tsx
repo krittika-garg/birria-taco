@@ -3,7 +3,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 type Result<T> = { value: T } | { error: string };
 
 // Key by the resource being viewed. Re-rendering children must not repeat a request.
-export function Load<T>({ read, children }: { read: () => Promise<T>; children: (value: T) => ReactNode }) {
+export function Load<T>({ read, children, pending = 'Loading…', failure }: {
+  pending?: string; failure?: string; read: () => Promise<T>; children: (value: T) => ReactNode;
+}) {
   const [request] = useState(() => read);
   const [attempt, retry] = useState(0);
   const [result, set] = useState<Result<T>>();
@@ -14,9 +16,9 @@ export function Load<T>({ read, children }: { read: () => Promise<T>; children: 
     return () => { active = false; };
   }, [request, attempt]);
 
-  if (!result) return <p role="status">Loading…</p>;
+  if (!result) return <p role="status">{pending}</p>;
   if ('error' in result) return <>
-    <p role="alert" className="error">{result.error}</p>
+    <p role="alert" className="error">{failure ?? result.error}</p>
     <button data-account="" className="cr-btn" onClick={() => { set(undefined); retry(attempt + 1); }}>Retry</button>
   </>;
   return children(result.value);

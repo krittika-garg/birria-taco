@@ -1,29 +1,20 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { getFollowers, getFollowing, getNoteCount, getTasteProfile } from '../../api/endpoints';
 import { useAuth } from '../../auth/useAuth';
 import { MeBadges } from '../../components/MeBadges';
-import { Friends } from '../../screens/Me';
+import { Heading } from './AccountHeading';
 import { Load } from './Load';
 import { library } from './Places';
 import { dismissPanel } from './useNavigationMotion';
+import { InviteFriend } from './People';
+import { MyVisits } from './DevicePostCard';
+import { EditProfile, Portrait, readDetails } from './EditProfile';
 import { Photo } from './Photo';
-
-function Heading({ title }: { title: string }) {
-  const { state } = useLocation();
-  const navigate = useNavigate();
-  const back = state?.from === '/feed' ? '/feed' : '/me';
-  return <header className="account-heading">
-    <Link to={back} replace aria-label="Back" onClick={event => {
-      if (state?.returnBack && !event.metaKey && !event.ctrlKey) { event.preventDefault(); navigate(-1); }
-    }}><i className="ph ph-caret-left" /></Link>
-    <h1>{title}</h1>
-  </header>;
-}
 
 function Row({ to, icon, children }: { to: string; icon: string; children: ReactNode }) {
   const { pathname } = useLocation();
-  return <Link className="cr-row-item" state={{ from: pathname, tab: 'me' }} to={to}>
+  return <Link className="cr-row-item" state={{ from: pathname, tab: 'me', returnBack: to === '/post' }} to={to}>
     <i className={'ph ph-' + icon} aria-hidden="true" />{children}
     <i className="ph ph-caret-right" aria-hidden="true" />
   </Link>;
@@ -31,17 +22,26 @@ function Row({ to, icon, children }: { to: string; icon: string; children: React
 
 export function Profile() {
   const name = useAuth().session!.username;
+  const [details, update] = useState(() => readDetails(name));
   const [savedCount, setSavedCount] = useState<number>();
   return <main className="screen account-page">
     <header className="screen-head sc__top">
       <h1 className="cr-t-large">@{name}</h1>
-      <Link to="/friends" aria-label="Find friends"><i className="ph ph-user-plus" /></Link>
-      <Link to="/settings" aria-label="Settings"><i className="ph ph-gear-six" /></Link>
+      <Link state={{ returnBack: true }} to="/friends" aria-label="Find friends"><i className="ph ph-user-plus" /></Link>
+      <Link state={{ returnBack: true }} to="/settings" aria-label="Settings"><i className="ph ph-gear-six" /></Link>
     </header>
     <div className="connections">
-      <span className="avatar" aria-hidden="true">{name[0].toUpperCase()}</span>
-      <Load read={() => getFollowers(name)}>{people => <Link to="/friends?tab=followers"><b>{people.length}</b>Followers</Link>}</Load>
-      <Load read={() => getFollowing(name)}>{people => <Link to="/friends"><b>{people.length}</b>Following</Link>}</Load>
+      <Portrait name={details.name || name} photo={details.photo} />
+      <Load read={() => getFollowers(name)}>{people => <Link state={{ returnBack: true }} to="/friends?tab=followers"><b>{people.length}</b>Followers</Link>}</Load>
+      <Load read={() => getFollowing(name)}>{people => <Link state={{ returnBack: true }} to="/friends?tab=following"><b>{people.length}</b>Following</Link>}</Load>
+    </div>
+    {(details.name || details.bio) && <div className="account-bio">
+      {details.name && <strong>{details.name}</strong>}
+      {details.bio && <p>{details.bio}</p>}
+    </div>}
+    <div className="profile-actions">
+      <EditProfile username={name} details={details} onSave={update} />
+      <InviteFriend owner={name} compact />
     </div>
     <Load read={async () => {
       const places = await library();
@@ -63,34 +63,16 @@ export function Profile() {
       </>;
     }}</Load>
     <div className="cr-list">
+      <Row to="/post" icon="pencil-simple">Log a visit</Row>
       <Row to="/want" icon="bookmark-simple">Want to try <span className="muted account-count">{savedCount}</span></Row>
       <Row to="/me/taste" icon="fork-knife">Your taste</Row>
       <Row to="/wrapped" icon="calendar-blank">Your year</Row>
     </div>
+    <div className="profile-visits">
+      <h2 className="display small">Your visits</h2>
+      <MyVisits />
+    </div>
   </main>;
-}
-
-export function People() {
-  const name = useAuth().session!.username;
-  const { state } = useLocation();
-  const [params] = useSearchParams();
-  const followers = params.get('tab') === 'followers';
-  return <main className="screen account-page">
-    <Heading title="Find friends" />
-    <nav className="people-tabs" aria-label="Connections">
-      <Link to="/friends" replace state={state} aria-current={!followers ? 'page' : undefined}>Following</Link>
-      <Link to="/friends?tab=followers" replace state={state} aria-current={followers ? 'page' : undefined}>Followers</Link>
-    </nav>
-    {followers ? <Load key="followers" read={() => getFollowers(name)}>{names =>
-      names.length ? <ul className="cards">{names.map(n => <li key={n} className="card row"><span className="avatar" aria-hidden="true">{n[0]?.toUpperCase()}</span>@{n}</li>)}</ul> :
-        <p className="muted">No followers yet.</p>}
-    </Load> : <Load key="following" read={() => getFollowing(name)}>{names => <Following initial={names} />}</Load>}
-  </main>;
-}
-
-function Following({ initial }: { initial: string[] }) {
-  const [names, update] = useState(initial);
-  return <Friends live following={names} onChange={update} />;
 }
 
 export function Settings() {
