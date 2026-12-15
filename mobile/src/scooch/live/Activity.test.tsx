@@ -50,10 +50,45 @@ it('combines completed actions in one dated link without exposing the comment', 
   });
   open();
   const row = await screen.findByRole('link', { name: /Maki/ });
-  expect(row).toHaveTextContent('Saved, liked, and commented on @alex’s post');
+  expect(row).toHaveTextContent('You saved, liked, and commented on @alex’s post');
+  expect(row.querySelector('.ph-chat-circle')).toBeVisible();
   expect(row.querySelector('time')).toHaveAttribute('datetime');
   expect(row).not.toHaveTextContent(/Noodles|Continue draft/);
   expect(screen.getAllByRole('listitem')).toHaveLength(1);
+});
+
+it('groups one chronological list by local date without treating drafts as incoming alerts', async () => {
+  const now = new Date();
+  const when = vi.spyOn(Date, 'now');
+  for (const days of [0, 1, 2, 6, 7]) {
+    when.mockReturnValue(+new Date(now.getFullYear(), now.getMonth(), now.getDate() - days));
+    updateReaction('sam', { ...event, restaurantId: String(days) }, 'Venue ' + days,
+      days === 1 ? { draft: { text: 'Dinner?' } } : { liked: true });
+  }
+  when.mockRestore();
+  open();
+  await screen.findByText('Earlier');
+  expect(screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent))
+    .toEqual(['Today', 'Yesterday', 'Last 7 days', 'Earlier']);
+  expect(screen.getAllByRole('list')).toHaveLength(1);
+  expect(screen.getByText('Continue draft').closest('a')).toHaveAttribute('data-draft');
+  expect(document.body).not.toHaveTextContent(/Dinner\?|Unread|New alerts/);
+});
+
+it('reserves the local portrait for your own visits', async () => {
+  const photo = 'data:image/jpeg;base64,QQ==';
+  localStorage.setItem('scooch.profile.sam', JSON.stringify({ photo }));
+  localStorage.setItem('scooch.profile.alex', JSON.stringify({ photo }));
+  vi.mocked(getPosts).mockResolvedValue([{ name: 'Tacos', id: String(Date.now()), photos: [],
+    comments: [], private: false, date: '', caption: '', companions: '', dishes: [] }]);
+  updateReaction('sam', event, 'Pizza', { liked: true });
+  open();
+  const mine = await screen.findByRole('link', { name: /Tacos/ });
+  expect(mine.querySelector('.avatar img')).toHaveAttribute('src', photo);
+  const other = screen.getByRole('link', { name: /Pizza/ });
+  expect(other.querySelector('.avatar')).toHaveTextContent('A');
+  expect(other.querySelector('img')).toBeNull();
+  expect(other).toHaveTextContent('You liked @alex’s post');
 });
 
 it('never projects private visits, captions, companions or replies into the timeline', async () => {
@@ -140,6 +175,7 @@ it('keeps unfinished conversations behind newer likes without leaking draft text
   const draft = await screen.findByRole('link', { name: /Maki/ });
   expect(screen.getAllByRole('listitem')).toHaveLength(2);
   expect(draft).toHaveTextContent('Continue draft');
+  expect(draft.querySelector('.ph-pencil-simple')).toBeVisible();
   expect(document.body).not.toHaveTextContent('Never on the row');
   expect(draft.compareDocumentPosition(screen.getByRole('link', { name: /Bistro/ })) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
 });
