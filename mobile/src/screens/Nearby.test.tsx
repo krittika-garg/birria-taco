@@ -297,6 +297,9 @@ describe('Leave a note', () => {
       await screen.findByText('Note left at Taqueria Uno. Friends who follow you will see it nearby.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Your note' })).toHaveValue('');
+    await user.click(screen.getByRole('button', { name: 'Undo note' }));
+    expect(mocked.deleteNote).toHaveBeenCalledWith('mine');
+    expect(await screen.findByText('Note removed.')).toBeInTheDocument();
     // Your own notes never show up nearby, so the list isn't refetched.
     expect(mocked.nearbyNotes).toHaveBeenCalledTimes(1);
   });

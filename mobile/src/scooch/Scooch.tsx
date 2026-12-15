@@ -27,6 +27,7 @@ function Catalogue() {
   const [q, setQ] = useState('');
   return <section className="catalogue">
     <Link to="/scooch/Main">← Feed</Link><h1>Scooch screens</h1>
+    <a href="/scooch/live">Open Scooch with my account →</a>
     <input type="search" placeholder="Find a screen" aria-label="Find a screen"
       value={q} onChange={e => setQ(e.target.value)} />
     {Object.entries(screens).filter(([id, group]) => (id + group).toLowerCase().includes(q.toLowerCase()))

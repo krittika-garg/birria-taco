@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { returnTo } from '../auth/returnTo';
 import { useAuth } from '../auth/useAuth';
+import { Welcome } from '../scooch/Welcome';
 import { CookieDot } from '../components/Cookie';
 
 /**
@@ -13,8 +14,9 @@ function afterSignUp(from: string | null): string {
   return from?.startsWith('/join/') ? from : '/onboarding';
 }
 
-export function Login() {
+export function Login({ live }: { live?: boolean }) {
   const { session, logIn, signUp } = useAuth();
+  const [welcome, showWelcome] = useState(live);
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -41,13 +43,21 @@ export function Login() {
     }
   }
 
+  if (welcome) return <main className="scooch"><Welcome>
+    <button className="cr-btn cr-btn--lg" style={{ background: '#fff', color: '#000' }}
+      onClick={() => { setMode('signup'); showWelcome(false); }}>Create account</button>
+    <button className="cr-btn cr-btn--lg cr-glass cr-glass--clear" style={{ color: '#fff' }}
+      onClick={() => showWelcome(false)}>Sign in with username</button>
+    <a className="preview-link" href="/scooch/Main">Explore with sample data</a>
+  </Welcome></main>;
+
   return (
-    <main className="screen login">
+    <main className={live ? 'scooch sc screen login pa' : 'screen login'}>
       <div className="logo">
-        <CookieDot size={56} />
-        <h1 className="display">Crumb</h1>
+        {!live && <CookieDot size={56} />}
+        <h1 className="display">{live ? (mode === 'login' ? 'Welcome back' : 'Create account') : 'Crumb'}</h1>
       </div>
-      <p className="muted">Rank where you eat. Leave crumbs for your friends.</p>
+      <p className="muted">{live ? 'Use a username and password.' : 'Rank where you eat. Leave crumbs for your friends.'}</p>
       <form onSubmit={submit} className="stack">
         <label className="field">
           Username
@@ -67,6 +77,7 @@ export function Login() {
       <button type="button" className="btn link" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
         {mode === 'login' ? 'New here? Sign up' : 'Have an account? Log in'}
       </button>
+      {!live && <a className="btn link" href="/scooch/live">Open Scooch with my account</a>}
       {import.meta.env.DEV && <a className="btn link" href="/scooch">Explore Scooch with sample data</a>}
     </main>
   );

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import {
-  decide, getGroup, getPick, getSuggestions, getVotes, shareLocation, vote,
+  decide, getGroup, getPick, getSuggestions, getVotes, leaveGroup, shareLocation, vote,
   type Group, type GroupPick, type LatLon, type Meal, type Suggestions, type Votes,
 } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
@@ -54,6 +54,7 @@ function cardsFrom(places: Suggestions | null, votes: Votes): Card[] {
 
 /** /groups/:id — members, countdown, location, the pick, and voting on a place. */
 export function GroupDetail() {
+  const navigate = useNavigate();
   const { id = '' } = useParams();
   const { session } = useAuth();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
@@ -182,6 +183,17 @@ export function GroupDetail() {
     }
     await refreshVotes();
     setBusy(false);
+  }
+
+  async function leave() {
+    setBusy(true);
+    try {
+      await leaveGroup(id);
+      if (mounted.current) navigate('/groups', { replace: true });
+    } catch (err) {
+      fail(err, 'Could not leave this group');
+      setBusy(false);
+    }
   }
 
   async function lockIn(restaurantId?: string) {
@@ -379,6 +391,9 @@ export function GroupDetail() {
         >
           Back to voting
         </button>
+      )}
+      {!isHost && !decision && (
+        <button className="btn link" disabled={busy} onClick={leave}>Leave group</button>
       )}
     </main>
   );

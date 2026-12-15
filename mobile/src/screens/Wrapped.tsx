@@ -4,7 +4,7 @@ import { getWrapped, type Wrapped as Year } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import './Wrapped.css';
 
-export function Wrapped() {
+export function Wrapped({ live }: { live?: boolean }) {
   const { session } = useAuth();
   const username = session?.username;
   const [year, setYear] = useState<Year | null>(null);
@@ -32,7 +32,7 @@ export function Wrapped() {
       ) : !year ? (
         <p>Loading…</p>
       ) : (
-        <YearStory year={year} />
+        <YearStory year={year} live={live} />
       )}
       <Link className="btn link light" to="/me">Close</Link>
     </main>
@@ -40,7 +40,7 @@ export function Wrapped() {
 }
 
 /** Each line hides when its field is null, so an empty year never prints "null". */
-function YearStory({ year: w }: { year: Year }) {
+function YearStory({ year: w, live }: { year: Year; live?: boolean }) {
   return (
     <>
       <span className="eyebrow light">Palate Wrapped · {w.year}</span>
@@ -70,7 +70,7 @@ function YearStory({ year: w }: { year: Year }) {
           )}
         </div>
       )}
-      <button type="button" className="btn cookie-btn">Share my year</button>
+      {!live && <button type="button" className="btn cookie-btn">Share my year</button>}
     </>
   );
 }

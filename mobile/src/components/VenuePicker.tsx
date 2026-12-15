@@ -17,8 +17,9 @@ type Search =
  */
 export function VenuePicker({
   onPick,
-  onManual,
+  onManual, live,
 }: {
+  live?: boolean;
   onPick: (venue: Venue) => void;
   /** "Can't find it?": the text typed so far. */
   onManual: (typed: string) => void;
@@ -54,13 +55,15 @@ export function VenuePicker({
 
   return (
     <div className="stack venue-picker">
-      <label className="field">
-        Find the place
+      <label className={live ? 'cr-search cr-glass pl-field' : 'field'}>
+        {live ? <i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /> : 'Find the place'}
         <input
+          className={live ? 'query cr-grow' : undefined}
+          aria-label="Find the place"
           type="search"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Start typing a name"
+          placeholder={live ? 'Places' : 'Start typing a name'}
           autoComplete="off"
         />
       </label>
@@ -73,13 +76,14 @@ export function VenuePicker({
         <ul className="venue-results" aria-label="Matching places">
           {current.venues.map((v) => (
             <li key={v.id}>
-              <button type="button" className="venue-result" onClick={() => onPick(v)}>
-                <span className="card-title">{v.name}</span>
+              <button type="button" className={live ? 'cr-row-item' : 'venue-result'} onClick={() => onPick(v)}>
+                {live && <span className="live-plate"><i className="ph ph-fork-knife" /></span>}
+                <span className="cr-col"><span className="card-title">{v.name}</span>
                 <span className="muted small">
-                  {[v.neighborhood?.name, v.distanceKm !== null ? `${v.distanceKm.toFixed(1)} km` : null]
+                  {[v.neighborhood?.name ?? (live ? v.cuisine : null), v.distanceKm !== null ? `${v.distanceKm.toFixed(1)} km` : null]
                     .filter(Boolean)
                     .join(' · ')}
-                </span>
+                </span></span>
               </button>
             </li>
           ))}

@@ -98,26 +98,29 @@ export function List() {
   );
 }
 
-function AddForm({ onAdded }: { onAdded: () => void }) {
-  const [name, setName] = useState('');
+export function AddForm({ onAdded, initial }: { onAdded: () => void; initial?: string }) {
+  const [name, setName] = useState(initial ?? '');
+  const [saving, setSaving] = useState(false);
   const [city, setCity] = useState('New York');
   const [cuisine, setCuisine] = useState('');
   const [status, setStatus] = useState<Status>('visited');
   const [error, setError] = useState('');
   // Search the catalog by default; manual entry is the fallback.
-  const [manual, setManual] = useState(false);
+  const [manual, setManual] = useState(initial !== undefined);
   const [venue, setVenue] = useState<Venue | null>(null);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     // Enter in the search box isn't a save.
-    if (!venue && !manual) return;
+    if (saving || (!venue && !manual)) return;
+    setSaving(true);
     try {
       await addRestaurant(
         venue ? { name: venue.name, city: 'New York', status, venueId: venue.id } : { name, city, cuisine, status },
       );
       onAdded();
     } catch (err) {
+      setSaving(false);
       setError(err instanceof Error ? err.message : 'Could not save it');
     }
   }
@@ -138,7 +141,7 @@ function AddForm({ onAdded }: { onAdded: () => void }) {
           <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
           <label className="field">City<input value={city} onChange={(e) => setCity(e.target.value)} required /></label>
           <label className="field">Cuisine<input value={cuisine} onChange={(e) => setCuisine(e.target.value)} /></label>
-          <button type="button" className="btn link" onClick={() => setManual(false)}>Search instead</button>
+          {initial === undefined && <button type="button" className="btn link" onClick={() => setManual(false)}>Search instead</button>}
         </>
       )}
       {(venue || manual) && <fieldset className="segmented">
@@ -147,7 +150,7 @@ function AddForm({ onAdded }: { onAdded: () => void }) {
         <label><input type="radio" checked={status === 'want_to_try'} onChange={() => setStatus('want_to_try')} /> Want to try</label>
       </fieldset>}
       {error && <p role="alert" className="error">{error}</p>}
-      {(venue || manual) && <button className="btn primary">Save</button>}
+      {(venue || manual) && <button className="btn primary" disabled={saving}>Save</button>}
     </form>
   );
 }

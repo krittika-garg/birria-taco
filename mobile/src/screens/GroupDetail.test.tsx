@@ -84,6 +84,7 @@ const renderDetail = () =>
     <AuthProvider>
       <MemoryRouter initialEntries={['/groups/g1']}>
         <Routes>
+          <Route path="/groups" element={<p>Group list</p>} />
           <Route path="/groups/:id" element={<GroupDetail />} />
         </Routes>
       </MemoryRouter>
@@ -94,6 +95,14 @@ const card = (name: string | RegExp) => screen.getByRole('button', { name: typeo
 const asGuest = () => setSession({ username: 'dan', accessToken: 'a', refreshToken: 'r' });
 
 describe('GroupDetail', () => {
+  it('returns a guest to groups after leaving succeeds', async () => {
+    asGuest();
+    renderDetail();
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave group' }));
+    expect(mocked.leaveGroup).toHaveBeenCalledWith('g1');
+    expect(await screen.findByText('Group list')).toBeInTheDocument();
+  });
+
   it('shows members, the countdown, the pick and vote cards', async () => {
     renderDetail();
     expect(screen.getByText('Loading the group…')).toBeInTheDocument();

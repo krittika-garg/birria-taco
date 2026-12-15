@@ -72,13 +72,14 @@ export function Me() {
 
       <Link className="btn" to="/me/taste">Taste & diet</Link>
       <Link className="btn primary" to="/wrapped">See my Palate Wrapped</Link>
+      <a className="btn link" href="/scooch/live">Open Scooch</a>
       <button className="btn link" onClick={logOut}>Log out</button>
       <button className="btn link" onClick={everywhere}>Log out on every device</button>
     </main>
   );
 }
 
-function Friends({ following, onChange }: { following: string[]; onChange: (names: string[]) => void }) {
+export function Friends({ following, onChange }: { following: string[]; onChange: (names: string[]) => void }) {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
