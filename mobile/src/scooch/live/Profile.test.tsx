@@ -6,7 +6,9 @@ import { ApiError, setSession } from '../../api/client';
 import * as api from '../../api/endpoints';
 import { AuthProvider } from '../../auth/AuthContext';
 import { People, PeoplePicker } from './People';
-import { Profile } from './Profile';
+import { Profile, Settings } from './Profile';
+import { Privacy } from './Privacy';
+import * as visits from './postStore';
 
 vi.mock('../../api/endpoints');
 const service = vi.mocked(api);
@@ -16,6 +18,8 @@ function open(path = '/me') {
   render(<AuthProvider><MemoryRouter initialEntries={[path]}><Routes>
     <Route path="/me" element={<Profile />} />
     <Route path="/friends" element={<People />} />
+    <Route path="/settings" element={<Settings />} />
+    <Route path="/privacy" element={<Privacy />} />
   </Routes></MemoryRouter></AuthProvider>);
 }
 
@@ -157,4 +161,29 @@ it('keeps the handle through a transient lookup failure and clears without losin
   expect(input).toHaveFocus();
   expect(input).toHaveValue('');
   expect(service.follow).not.toHaveBeenCalled();
+});
+
+it('reviews retained data without signing out or showing private captions', async () => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  service.getNoteCount.mockResolvedValue(0);
+  service.getBadges.mockResolvedValue([]);
+  const read = vi.spyOn(visits, 'getPosts').mockResolvedValue([{
+    id: 'v', private: true, name: 'Semma', caption: 'Personal notes', date: '2026-12-15',
+    companions: 'Guest', dishes: [], photos: [], comments: [],
+  }]);
+  try {
+    open('/settings');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Review privacy' }));
+    expect(read).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByText('Your visits'));
+    const visit = (await screen.findByText('Semma')).closest('a');
+    expect(visit).toHaveAttribute('href', '/album/v');
+    expect(visit).toHaveTextContent('Private');
+    expect(read).toHaveBeenCalledWith('amy');
+    expect(screen.queryByText('Personal notes')).toBeNull();
+    expect(service.logout).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByLabelText('Back'));
+    expect(screen.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  } finally { read.mockRestore(); }
 });

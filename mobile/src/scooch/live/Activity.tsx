@@ -4,9 +4,12 @@ import { getVotes, listGroups, type Group, type Votes } from '../../api/endpoint
 import { useAuth } from '../../auth/useAuth';
 import { Cover, defaultCover, mealTitle, plans, tableLabels, tableName, whenLabel } from '../../screens/GroupPlan';
 import { feedItem, readReactions, useReactionReset } from './feedStore';
+import { messages, visitDraft, type SavedMessage } from './discussion';
 import { getPosts } from './postStore';
 import { Load } from './Load';
 import { Heading } from './AccountHeading';
+import { getSelectedDish } from './FoodStream';
+import { useTonight } from './tonightStore';
 import { Photo } from './Photo';
 import './inbox.css';
 
@@ -83,6 +86,14 @@ function ActiveTables({ groups, user }: { groups: Group[]; user: string }) {
   </>;
 }
 
+// A single return target per thread. An unfinished reply has priority.
+// The address contains no text and old string-only entries still open as posts.
+function discussion(rows: SavedMessage[], draft: boolean) {
+  const latest = messages(rows).find(m => m.at);
+  const label = draft ? 'Continue draft' : latest ? 'View comment' : '';
+  return { label, state: label ? { ...origin, comments: true, commentId: draft ? undefined : latest?.id } : origin };
+}
+
 // A visit date can be backdated. Only the creation ID identifies when the
 // entry was added to this device. Never project captions, guests or replies.
 async function historyFor(user: string) {
@@ -90,22 +101,30 @@ async function historyFor(user: string) {
   const visits = (posts ?? []).filter(p => !p.private && Number.isFinite(new Date(+p.id).getTime())).map(p => ({
     name: p.name, photo: p.venue ?? p.saved, food: false, time: +p.id, icon: 'pencil-simple',
     detail: 'Logged a visit', to: '/feed?post=' + encodeURIComponent(p.id),
+    thread: discussion(p.comments ?? [], !!visitDraft(user, p.id)),
   }));
   const actions = readReactions(user).filter(r => Number.isFinite(new Date(r.updatedAt).getTime())).map(row => ({
     name: row.name, photo: row.restaurantId, food: true, time: row.updatedAt,
-    icon: row.comments.length ? 'chat-circle' : row.saved ? 'bookmark-simple' : 'heart',
-    detail: [row.comments.length && 'Commented', row.saved && 'Saved', row.liked && 'Liked'].filter(Boolean).join(' · ') + ' · @' + row.user,
+    thread: discussion(row.comments, !!row.draft),
+    icon: row.draft || row.comments.length ? 'chat-circle' : row.saved ? 'bookmark-simple' : 'heart',
+    detail: [row.saved && 'Saved', row.liked && 'Liked'].filter(Boolean).concat('@' + row.user).join(' · '),
     to: feedItem(row),
   }));
   return { rows: [...visits, ...actions].sort((a, b) => b.time - a.time), failed: !posts };
 }
 
 export function Activity() {
-  const user = useAuth().session!.username;
+  const session = useAuth().session!;
+  const user = session.username;
+  const { idea } = useTonight(user);
   const [revision, refresh] = useState(0);
   useReactionReset(user, () => refresh(r => r + 1));
   return <main className="screen inbox">
     <Heading title="Activity" />
+    {idea && <Link to="/tonight" state={origin} className="inbox-row">
+      <i className="ph ph-moon" /><span><strong>{idea.name}</strong><small>Tonight · Only on this device</small></span>
+      <i className="ph ph-caret-right" />
+    </Link>}
     <div className="inbox-tables">
       <Load pending="Checking active tables…" failure="Couldn’t load active tables." read={listGroups}
         fallback={<ActiveTables groups={[]} user={user} />}>
@@ -122,15 +141,15 @@ export function Activity() {
               <h2>{day(date)}</h2>
               {!i && <small>Only on this device</small>}
             </header>}
-            <Link className="inbox-row" to={row.to} state={origin}>
+            <Link className="inbox-row" to={row.to} state={row.thread.state}>
               <i className={'ph ph-' + row.icon} aria-hidden="true" />
-              <span><strong>{row.name}</strong><small>{row.detail}</small></span>
+              <span><strong>{row.name}</strong><small>{row.detail}</small>{row.thread.label && <small className="thread-action">{row.thread.label}</small>}</span>
               <time dateTime={date.toISOString()}>{clock(date)}</time>
-              <Photo id={row.photo} size={42} food={row.food} />
+              <Photo id={row.photo} size={42} food={row.food} dish={row.food && row.photo ? getSelectedDish(session, row.photo) : undefined} link={false} />
             </Link>
           </div>;
         })}
-      </section> : !failed && <section className="inbox-empty">
+      </section> : !failed && !idea && <section className="inbox-empty">
         <h2>No activity on this device</h2>
         <p className="muted">Save or like a friend’s post to find it here.</p>
         <Link to="/friends" state={origin} className="cr-btn cr-press">Find friends</Link>

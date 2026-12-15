@@ -1,17 +1,19 @@
 import type { Session } from '../../api/client';
 import { useAuth } from '../../auth/useAuth';
+import { FoodStream, FoodTitle, getSelectedDish, useFeedVenue } from './FoodStream';
 import { Photo } from './Photo';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Heading } from './AccountHeading';
 import { Link, useLocation, useOutletContext, useSearchParams } from 'react-router-dom';
 import { getFeed, getPrediction, getSimilarity } from '../../api/endpoints';
-import { ActivityPost, Comments, FeedHeader } from '../ActivityPost';
+import { LiveComments } from './Comments';
+import { ActivityPost, FeedHeader } from '../ActivityPost';
 import { PlanMeal } from '../../screens/Groups';
 import { PartSvg } from '../Brand';
 import { MyVisits } from './DevicePostCard';
 import { placeActions } from './placeActions';
 import { pulse } from '../motion';
-import { eventKey, readReactions, updateReaction, useReactionReset, type RankingEvent, type Reaction } from './feedStore';
+import { changeRankingComment, eventKey, readReactions, updateReaction, useReactionReset, type RankingEvent, type Reaction } from './feedStore';
 import { SharePlace } from './SharePlace';
 import { RankingOptions, HiddenNotice } from './Privacy';
 import { useHiddenRankings } from './hiddenRankings';
@@ -32,8 +34,8 @@ const comparisons = new WeakMap<Session, Set<string>>();
 
 type Change = Partial<Pick<Reaction, 'saved' | 'liked' | 'comments'>>;
 
-function Ranking({ event, record, update, archive, options }: {
-  options?: ReactNode;
+function Ranking({ event, record, update, archive, options, refresh }: {
+  options?: ReactNode; refresh: () => void;
   event: RankingEvent; record?: Reaction; archive: boolean;
   update: (name: string, change: Change) => void;
 }) {
@@ -57,6 +59,8 @@ function Ranking({ event, record, update, archive, options }: {
     setOpen(!open);
   }
   const [visible, show] = useState(typeof IntersectionObserver === 'undefined');
+  const [dish, selectDish] = useState(() => getSelectedDish(session, restaurantId));
+  const venue = useFeedVenue(restaurantId, visible);
   const row = useRef<HTMLDivElement>(null);
   // /feed omits public names. Resolve only approaching rows, never private restaurant records.
   useEffect(() => {
@@ -70,7 +74,7 @@ function Ranking({ event, record, update, archive, options }: {
   // History still opens after a post rolls off the server feed.
   const read = () => archive && record ? Promise.resolve({ name: record.name, score: null, method: 'none' as const }) :
     getPrediction(restaurantId);
-  return <div ref={row} className="activity-entry">
+  return <div ref={row} data-feed-row={key} className="activity-entry">
     {visible && <Load read={read} failure="Couldn’t load this restaurant.">{({ name, score, method }) => {
       function react(field: 'liked' | 'saved', button: HTMLElement) {
         const active = !record?.[field];
@@ -81,19 +85,25 @@ function Ranking({ event, record, update, archive, options }: {
           if (active) pulse(button, field === 'liked');
         } catch { setError(true); }
       }
-      return <ActivityPost options={options} from={'/feed' + search} author={'@' + user} authorTo={'/friends?user=' + encodeURIComponent(user)}
+      const branch = venue?.name === name ? venue : undefined;
+      const taste = <button className="activity-match" aria-expanded={!!open} onClick={toggle}>
+        Taste match <i aria-hidden="true" className="ph ph-caret-down" />
+      </button>;
+      return <ActivityPost food={!archive && <FoodTitle taste={taste} onDish={selectDish} id={restaurantId} author={user} name={name} venue={branch} from={'/feed' + search} />} options={options} from={'/feed' + search} author={'@' + user} authorTo={'/friends?user=' + encodeURIComponent(user)}
         place={name} to={'/search?q=' + encodeURIComponent(name)} date={rankedAt} detail={reactions[bucket]}
-        media={<Photo id={restaurantId} food />}>
+        media={<Photo id={restaurantId} food dish={dish} link={false} />}>
         <div className="post-tools post-responses">
-          <Comments initial={record?.comments} thread={key} subject={name}
-            save={async comments => update(name, { comments })}>
-            <b>{name}</b><p>@{user} {reactions[bucket]}</p>
-          </Comments>
+          <LiveComments owner={session.username} subject={name} initial={record?.comments} draft={record?.draft}
+            plan={<Link to={placeActions(name, branch?.id).plan} state={{ returnBack: true, dish, companions: [user] }}>Plan with @{user}</Link>}
+            write={draft => updateReaction(session.username, event, name, { draft })}
+            save={async change => changeRankingComment(session.username, event, name, change)} onDismiss={refresh}>
+            <Photo id={restaurantId} food dish={dish} link={false} size={46} /><b>{name}</b><p>@{user} {reactions[bucket]}</p>
+          </LiveComments>
           <button aria-label={'Like ' + name + ' on this device'} aria-pressed={!!record?.liked}
             onClick={e => react('liked', e.currentTarget)}>
             <i className={(record?.liked ? 'ph-fill' : 'ph') + ' ph-heart'} />
           </button>
-          <SharePlace name={name} />
+          <SharePlace name={name} venue={branch?.id} dish={dish} suggest={!archive} />
           <button aria-label={record?.saved ? 'Remove saved post for ' + name : 'Save post for ' + name}
             aria-pressed={!!record?.saved} onClick={e => react('saved', e.currentTarget)}>
             <i className={(record?.saved ? 'ph-fill' : 'ph') + ' ph-bookmark-simple'} />
@@ -103,14 +113,12 @@ function Ranking({ event, record, update, archive, options }: {
         {notice && <Link className="post-receipt" to={'/feed?' + notice + '=1'}>
           <span role="status">{notice === 'saved' ? 'Saved' : 'Liked'} on this device</span> View
         </Link>}
-        <div className="post-tools">
-          <button className="activity-match" aria-expanded={!!open} onClick={toggle}>
-            Taste match <i aria-hidden="true" className="ph ph-caret-down" />
-          </button>
-          <Link className="plan-from-post" to={placeActions(name).plan} state={{ returnBack: true, companions: [user] }} aria-label={'Plan a meal at ' + name}>
+        {archive && <div className="post-tools">
+          {taste}
+          <Link className="plan-from-post" to={placeActions(name, branch?.id).plan} state={{ returnBack: true, dish, companions: [user] }} aria-label={'Plan a meal at ' + name}>
             <i aria-hidden="true" className="ph ph-calendar-plus" /><span>Plan with @{user}</span>
           </Link>
-        </div>
+        </div>}
         <div className="activity-reveal" inert={!open}>
           <div className="activity-detail cr-t-sub">
             {open !== undefined && <>
@@ -127,7 +135,7 @@ function Ranking({ event, record, update, archive, options }: {
   </div>;
 }
 
-const filters = ['following', 'saved', 'liked', 'comments'] as const;
+const filters = ['home', 'following', 'saved', 'liked', 'comments'] as const;
 type Filter = typeof filters[number];
 
 export function Feed() {
@@ -138,8 +146,9 @@ export function Feed() {
 function AccountFeed({ owner }: { owner: string }) {
   const [params] = useSearchParams();
   const friendsOrigin = { from: '/feed' + useLocation().search, tab: 'feed', returnBack: true };
-  const filter = filters.find(key => params.has(key)) ?? 'following';
+  const filter = filters.find(key => params.has(key)) ?? 'home';
   const post = params.get('post');
+  const { state } = useLocation();
   const item = params.get('item');
   const [records, setRecords] = useState(() => readReactions(owner));
   const { names, change } = useHiddenRankings();
@@ -154,10 +163,14 @@ function AccountFeed({ owner }: { owner: string }) {
   });
   const query = !item && draft.view === filter ? draft.text : '';
   function setQuery(text: string) { setDraft({ view: filter, text }); }
-  const archive = filter !== 'following' || !!item;
+  const archive = (filter !== 'home' && filter !== 'following') || !!item;
   const rows = records.filter(r => item ? eventKey(r) === item :
-    filter === 'comments' ? r.comments.length : filter === 'saved' ? r.saved : r.liked);
-  const matches = rows.filter(r => !query || [r.name, '@' + r.user, ...r.comments].some(text =>
+    filter === 'comments' ? r.comments.length || r.draft : filter === 'saved' ? r.saved : r.liked);
+  if (item && !rows.length && !reset && state?.rankingOwner === owner && state.ranking &&
+      eventKey(state.ranking) === item && !names?.includes(state.ranking.user)) {
+    rows.push({ ...state.ranking, liked: false, saved: false, comments: [], updatedAt: 0 });
+  }
+  const matches = rows.filter(r => !query || [r.name, '@' + r.user, ...r.comments.map(m => typeof m === 'string' ? m : m.text)].some(text =>
     text.toLowerCase().includes(query.trim().toLowerCase())));
 
   function card(event: RankingEvent) {
@@ -165,7 +178,8 @@ function AccountFeed({ owner }: { owner: string }) {
     if (!archive && names?.includes(event.user)) {
       return key === undo ? <HiddenNotice key={key} name={event.user} undo={() => change(event.user, false)} /> : null;
     }
-    return <Ranking key={key} event={event} record={records.find(r => eventKey(r) === key)} archive={archive}
+    return <Ranking key={key} event={event} record={(archive ? rows : records).find(r => eventKey(r) === key)} archive={archive}
+      refresh={() => setRecords(readReactions(owner))}
       options={archive ? undefined : <RankingOptions name={event.user} change={hide => {
         if (!change(event.user, hide)) return false;
         setUndo(key);
@@ -175,7 +189,7 @@ function AccountFeed({ owner }: { owner: string }) {
   }
 
   function tab(key: Filter, text: string) {
-    return <Link to={key === 'following' ? '/feed' : '/feed?' + key + '=1'} onClick={() => setQuery('')}
+    return <Link to={key === 'home' ? '/feed' : '/feed?' + key + '=1'} onClick={() => setQuery('')}
       aria-current={key === filter && !item && !post ? 'page' : undefined}>{text}</Link>;
   }
   return <main className="sc__scroll activity-feed" key={reset + params.toString()}>
@@ -186,8 +200,8 @@ function AccountFeed({ owner }: { owner: string }) {
         <PlanMeal className="activity-plan" />
       </FeedHeader>
       <nav className="feed-sections" aria-label="Feed views">
+      {tab('home', 'For you')}
       {tab('following', 'Following')}
-      <Link to="/search?picks=1" state={friendsOrigin}>Picks</Link>
       <Link to="/feed?saved=1" aria-current={!item && !post && (filter === 'saved' || filter === 'liked') ? 'page' : undefined}
         onClick={() => setQuery('')}>Saved</Link>
       {tab('comments', 'Comments')}
@@ -217,19 +231,22 @@ function AccountFeed({ owner }: { owner: string }) {
       <section className="activity-following">
         {names === null ? <div role="alert">Can’t check hidden rankings. Check browser storage and reload.</div> :
         <Load read={getFeed} failure="Couldn’t load friends’ rankings.">{events => {
-          const cards = events.map(card).filter(Boolean);
-          if (cards.length) return cards;
-          if (events.length) return <div className="feed-blank">
+          const visible = events.filter(e => !names.includes(e.user) || eventKey(e) === undo);
+          const empty = events.length ? <div className="feed-blank">
             <h2>All recent rankings are hidden</h2>
             <Link to="/privacy" state={friendsOrigin}>Manage hidden rankings</Link>
-          </div>;
-          return <div className="activity-empty">
+          </div> : filter === 'home' ? <div className="food-friends">
+            <span>No rankings yet</span>
+            <Link to="/friends" state={friendsOrigin}>Find friends</Link>
+          </div> : <div className="activity-empty">
             <span className="pc-seat">{PartSvg}</span>
             <h1 className="cr-t-title2">No rankings yet</h1>
             <p className="cr-t-sub">Follow friends to see where they eat.</p>
             <Link className="cr-btn cr-press cr-btn--primary" to="/friends" state={friendsOrigin}>Find friends</Link>
             <Link className="feed-search" to="/search">Explore restaurants</Link>
           </div>;
+          return filter === 'home' ? <FoodStream owner={owner} events={visible} render={card} empty={empty} /> :
+            visible.length ? visible.map(card) : empty;
         }}</Load>}
       </section>
     </>}

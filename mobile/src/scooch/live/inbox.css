@@ -37,3 +37,4 @@
 }
 
 .inbox-tables:has(section) ~ .inbox-empty { display: none; }
+.inbox-row .thread-action { color: var(--plate-blue); font-weight: 550; }

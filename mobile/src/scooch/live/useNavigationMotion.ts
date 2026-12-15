@@ -12,7 +12,7 @@ function picture(image: HTMLImageElement | null) {
 }
 
 type Picture = ReturnType<typeof picture>;
-type Source = { path: string; href: string; top: number; photo: Picture };
+type Source = { path: string; href: string; top: number; photo: Picture; feed?: { id: string; offset: number; touch: boolean } };
 
 // Keep the photo's crop intact as a thumbnail grows into the header.
 function zoom(root: HTMLElement, from: Picture, to: Picture) {
@@ -44,6 +44,7 @@ function whenReady(root: HTMLElement, ready: () => boolean) {
     clearTimeout(timeout);
     root.removeEventListener('pointerdown', stop, true);
     root.removeEventListener('keydown', stop, true);
+    root.removeEventListener('wheel', stop, true);
     root.removeEventListener('load', check, true);
   }
   function check() { if (ready()) stop(); }
@@ -51,6 +52,7 @@ function whenReady(root: HTMLElement, ready: () => boolean) {
   root.addEventListener('load', check, true);
   root.addEventListener('pointerdown', stop, true);
   root.addEventListener('keydown', stop, true);
+  root.addEventListener('wheel', stop, true);
   return stop;
 }
 
@@ -89,12 +91,14 @@ export function useNavigationMotion(primary: boolean, section: string) {
     }
     const scroll = link.closest('.screen,.sc__scroll');
     if (!scroll) return;
-    if (destination(link) !== url && (/\/(post|saved|venue|groups|activity|album|friends|settings|privacy|nearby)(\/|$)/i.test(link.pathname) ||
+    if (destination(link) !== url && (/\/(tonight|post|saved|venue|groups|activity|album|friends|settings|privacy|nearby)(\/|$)/i.test(link.pathname) ||
         new URLSearchParams(link.search).has('picks') || (section === 'activity' && link.search))) {
       paint.current = scroll.cloneNode(true) as HTMLElement;
     }
     if (origin.current.size >= 32) origin.current.delete(origin.current.keys().next().value!);
+    const row = link.closest<HTMLElement>('[data-feed-row]');
     origin.current.set(destination(link), {
+      feed: row ? { id: row.dataset.feedRow!, offset: row.getBoundingClientRect().top, touch: e.detail > 0 } : undefined,
       path: url, href: link.href, top: scroll.scrollTop, photo: picture(link.querySelector('img')),
     });
   }
@@ -115,8 +119,8 @@ export function useNavigationMotion(primary: boolean, section: string) {
     paint.current = null;
     const slide = { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' };
     const push = backdrop && !primary && !sheet &&
-      (['activity', 'friends', 'settings', 'privacy', 'nearby', 'search', 'album'].includes(section) ||
-        (section === 'groups' && !from?.photo) ||
+      (['tonight', 'activity', 'friends', 'settings', 'privacy', 'nearby', 'search', 'album'].includes(section) ||
+        (section === 'groups' && (!from?.photo || page?.matches('.group-discover'))) ||
         (section === 'feed' && !new URL(from!.href).searchParams.has('item')));
     if (backdrop) {
       // A diner can open the invitation before a remote cover arrives.
@@ -131,6 +135,7 @@ export function useNavigationMotion(primary: boolean, section: string) {
       backdrop.querySelectorAll('dialog').forEach(el => el.remove());
       page!.after(backdrop);
       backdrop.scrollTop = from!.top;
+      backdrop.querySelectorAll<HTMLElement>('.dish-strip').forEach(el => el.scrollLeft = Number(el.dataset.slide) * el.clientWidth);
       if (push) {
         // Keep the source painted under a horizontal detail transition.
         page!.classList.add('nav-incoming');
@@ -150,6 +155,7 @@ export function useNavigationMotion(primary: boolean, section: string) {
     }
     const tabTop = changed && primary && !restore && positions.current.get(url);
     positions.current.delete(url);
+    let aligned: number | undefined;
     const stop = whenReady(layer, () => {
       if (push) return true;
       if (tabTop && page && !sheet) {
@@ -182,6 +188,31 @@ export function useNavigationMotion(primary: boolean, section: string) {
         } else {
           backdrop.animate({ opacity: [1, 0] }, { duration: 155 }).onfinish = () => backdrop.remove();
         }
+      }
+      // Images, picks and thread previews can change every preceding row's
+      // height. Anchor to the exact entry until the reader takes over.
+      if (restore && back.feed && page) {
+        // A scroll command (including assistive technology) can move the
+        // viewport without a wheel, pointer or keyboard event.
+        const clamped = page.scrollTop + page.clientHeight >= page.scrollHeight - 1;
+        if (aligned !== undefined && Math.abs(page.scrollTop - aligned) > 2 &&
+          !(clamped && aligned > page.scrollTop)) return true;
+        const entry = [...page.querySelectorAll<HTMLElement>('[data-feed-row]')].find(row => row.dataset.feedRow === back.feed!.id);
+        if (!entry) page.scrollTop = back.top;
+        else {
+          page.scrollTop += entry.getBoundingClientRect().top - back.feed.offset;
+          aligned = page.scrollTop;
+          if (document.activeElement === document.body) {
+            const links = [...entry.querySelectorAll('a')].filter(a => a.tabIndex >= 0);
+            const target = links.find(a => a.href === back.href) ?? links[0];
+            if (target) {
+              if (back.feed.touch) target.dataset.fromTap = '';
+              target.focus({ preventScroll: true });
+              target.addEventListener('blur', () => delete target.dataset.fromTap, { once: true });
+            }
+          }
+        }
+        return false;
       }
       if (restore) {
         const link = [...layer.querySelectorAll('a')].find(a => a.href === back.href);

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import {
-  decide, listRestaurants, getGroup, getPick, getSuggestions, getVotes, leaveGroup, shareLocation, vote,
+  decide, listRestaurants, getGroup, getPick, getSuggestions, getVotes, leaveGroup, shareLocation,
   type Group, type GroupPick, type LatLon, type Meal, type Suggestions, type Votes,
 } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
@@ -15,7 +15,8 @@ import { MealAccount } from './JoinGroup';
 import { Invite } from './Groups';
 import { Arrival, Calendar, Composer, type Plan, type Pin, Cover, Faces, defaultCover, forget, mealReference, mealTitle, plans, remember, TableHeading, whenLabel } from './GroupPlan';
 import { dismissPanel } from '../scooch/live/useNavigationMotion';
-import { Load } from '../scooch/live/Load';
+import { Shortlist, UndoVote, useGroupPicks } from './GroupVote';
+import { ambiguous, Branch } from '../scooch/live/Branch';
 import { Photo } from '../scooch/live/Photo';
 import './Groups.css';
 
@@ -114,7 +115,10 @@ export function GroupDetail() {
     const timer = setTimeout(() => setNow(Date.now()), Math.min(86400000, end - now));
     return () => clearTimeout(timer);
   }, [end, now, past]);
-  const [busy, setBusy] = useState(false);
+  const [stale, setStale] = useState(false);
+  const [working, setBusy] = useState(false);
+  const picks = useGroupPicks(!past && !plan?.cancelled && !plan?.fixed && !votes?.decision ? group : null, votes, setVotes);
+  const busy = working || picks.busy;
   const [choosing, setChoosing] = useState(false);
   const [finalist, choose] = useState<string>();
   const leavePrompt = useRef<HTMLDialogElement>(null);
@@ -156,6 +160,7 @@ export function GroupDetail() {
         setPick(p);
         setVotes(v);
         setNow(Date.now());
+        setStale(false);
         setLoad({ state: 'ready' });
       })
       .catch((err: unknown) => {
@@ -211,10 +216,14 @@ export function GroupDetail() {
   useEffect(() => {
     if (!open || busy) return;
     let live = true;
-    const timer = setInterval(() => {
+    let pending = false;
+    function poll() {
+      if (pending || document.hidden) return;
+      pending = true;
       getVotes(id)
         .then(async v => {
           if (!live) return;
+          setStale(false);
           setVotes(v);
           const changed = v.members !== group?.members.length;
           if (changed) {
@@ -229,9 +238,16 @@ export function GroupDetail() {
             }
           }
         })
-        .catch((err: unknown) => live && isGone(err) && setLoad({ state: 'gone' }));
-    }, POLL_MS);
+        .catch((err: unknown) => {
+          if (!live) return;
+          if (isGone(err) || (err instanceof ApiError && err.status === 403)) setLoad({ state: 'gone' });
+          else setStale(true);
+        }).finally(() => { pending = false; });
+    }
+    const timer = setInterval(poll, POLL_MS);
+    document.addEventListener('visibilitychange', poll);
     return () => {
+      document.removeEventListener('visibilitychange', poll);
       live = false;
       clearInterval(timer);
     };
@@ -291,17 +307,8 @@ export function GroupDetail() {
   }
 
   async function castVote(restaurantId: string) {
-    setBusy(true);
     setActionError('');
-    try {
-      await vote(id, restaurantId);
-      showSaved(false);
-    } catch (err) {
-      // 409: decided meanwhile; the refresh below shows the decision.
-      if (!(err instanceof ApiError && err.status === 409)) fail(err, 'Could not save your vote');
-    }
-    await refreshVotes();
-    setBusy(false);
+    if (await picks.cast(restaurantId)) showSaved(false);
   }
 
   async function leave() {
@@ -348,7 +355,7 @@ export function GroupDetail() {
     return ok;
   }
   if (!session) return null;
-  const parent = state?.from === '/activity' ? 'Activity' : state?.from === '/feed' ? 'Feed' :
+  const parent = state?.from === '/tonight' ? 'Tonight' : state?.from === '/activity' ? 'Activity' : state?.from === '/feed' ? 'Feed' :
     /^\/album\/[^/]+$/.test(state?.from) ? 'Recap' : null;
   const back = state?.returnBack && parent ?
     <button className="meal-back" onClick={() => navigate(-1)}><i className="ph-bold ph-caret-left" aria-hidden="true" />{parent}</button> :
@@ -427,7 +434,16 @@ export function GroupDetail() {
   const readyToPick = choosing && isHost;
   const chosen = readyToPick ? cards.find(c => c.restaurantId === finalist) : leader;
   const tied = !leader && votes.tally.length > 1;
-  const votePin = !readyToPick && pin?.saved && !cards.some(c => c.restaurantId === pin.saved) ? pin.saved : undefined;
+  const savedPin = pin?.venue ? picks.saved?.find(r => r.venue_id === pin.venue)?._id : pin?.saved;
+  const pinnedVote = savedPin && (picks.selectedRow === savedPin || cards.some(c => c.restaurantId === savedPin));
+  const votePin = !readyToPick && !pinnedVote && savedPin;
+  const participated = votes.voted > 0 && votes.members > 1;
+  const discover = '/groups/' + group.id + '/discover';
+  const origin = { tab: state?.tab === 'feed' ? 'feed' : 'groups', returnBack: true, venue: pin?.venue };
+  const invitation = isHost && <div className="meal-actions">
+    <Invite compact key={plan?.revision} updated={!!updated} plan={plan} group={group} />
+    {plan && <Calendar plan={plan} />}
+  </div>;
   const venuePath = pin?.venue ? '/venue/' + encodeURIComponent(pin.venue) : undefined;
   const coverVenue = decision ? winningPin?.venue ?? decision.restaurantId : !plan?.cover ? pin?.venue : undefined;
   const roster = <div className="meal-guests">
@@ -460,7 +476,7 @@ export function GroupDetail() {
       {destination && details ? <Itinerary plan={details} destination={destination} venue={coverVenue} /> :
       <section className="meal-summary">
         <div className="meal-cover" key={decision?.mealId ?? 'active'}>
-          <Cover index={plan?.cover ?? defaultCover(id)} venue={coverVenue} />
+          <Cover index={plan?.cover ?? defaultCover(id)} venue={coverVenue} dish={decision ? undefined : pin?.dish} priority />
         </div>
         <div className="meal-heading">
           {destination && <div role="status" className="meal-choice"><span>{plan?.moved ? 'Moved to' : decision ? 'The group picked' : 'Meeting at'}</span><strong>{destination}</strong></div>}
@@ -482,21 +498,32 @@ export function GroupDetail() {
         <Arrival name={destination} plan={details} save={save}
           alternatives={[...new Set(cards.map(c => c.name))]} companions={group.members.filter(n => n !== user)} />
       </> : <>
-        {pin?.name && <div className="meal-pin">
+        {pin?.name && !(participated && pinnedVote) && <div className="meal-pin">
           <i className="ph ph-map-pin" aria-hidden="true" />
           {venuePath ? <Link to={venuePath} state={{ returnBack: true, tab: state?.tab === 'feed' ? 'feed' : 'groups' }}>Suggested · {pin.name} <i className="ph ph-caret-right" /></Link> :
             <span>Suggested · {pin.name}</span>}
-          {votePin && <button className="btn" disabled={busy} aria-label={'Vote for ' + pin.name} onClick={() => castVote(votePin)}>Vote</button>}
+          {votePin && <button className="btn" disabled={busy || stale} aria-label={'Vote for ' + pin.name} onClick={() => castVote(votePin)}>Vote</button>}
         </div>}
-        {isHost && <div className="meal-actions">
-          <Invite compact key={plan?.revision} updated={!!updated} plan={plan} group={group} />
-          {plan && <Calendar plan={plan} />}
-        </div>}
+        {!participated && invitation}
       </>}
 
       {!destination && roster}
+      {!destination && !readyToPick && <>
+        <div className="meal-discovery" data-active={participated}>
+          <Link className="meal-browse cr-press" to={discover} state={origin}>
+            {participated ? <i className="ph ph-fork-knife" /> :
+              <span className="meal-cover" aria-hidden="true"><Cover index={1} /><Photo id={pin?.venue || cards[0]?.restaurantId} food /></span>}
+            <span>Explore restaurants</span>
+            <i className="ph ph-caret-right" aria-hidden="true" />
+          </Link>
+          <Shortlist picks={picks} to={discover + '?short=1'} state={origin} />
+        </div>
+      </>}
 
       {saveError && <p role="alert">Couldn’t save changes on this device.</p>}
+      {stale && !destination && <div className="meal-retry"><p role="alert">Voting paused. Can’t refresh the group.</p>
+        <button className="cr-btn" onClick={() => { setLoad({ state: 'loading' }); setAttempt(n => n + 1); }}>Retry</button></div>}
+      {picks.error && !decision && <p role="alert" className="error">{picks.error.message}</p>}
       {actionError && !decision && <p role="alert" className="error">{actionError}</p>}
       {!destination && <>
         {cards.length > 0 && <>
@@ -508,7 +535,7 @@ export function GroupDetail() {
             </button> : <details className="meal-rules">
               <summary aria-label="How voting works"><i className="ph ph-info" aria-hidden="true" /></summary>
               <div><strong>How voting works</strong>
-                <p>Tap a place to vote. Tap another to switch. The host picks the winner. Voting doesn’t RSVP for you.</p>
+                <p>Choose once or tap another place to switch. The group sees counts, not names. Places with the same name in one area can count together. The host picks the winner. Voting doesn’t RSVP for you.</p>
                 {pick && <><strong>{pick.cuisine}</strong><p>{pick.why}{pick.midpoint && ' Fair midpoint: ' + pick.midpoint + '.'}</p></>}
               </div>
             </details>}
@@ -516,31 +543,36 @@ export function GroupDetail() {
           <ul className="cards">
             {cards.map(c => {
               const mine = (readyToPick ? finalist : votes.myVote) === c.restaurantId;
+              const row = picks.saved?.find(r => r._id === (mine && !readyToPick && picks.selectedRow || c.restaurantId));
+              const merged = mine && !readyToPick && picks.selectedRow && picks.selectedRow !== c.restaurantId;
               return <li key={c.restaurantId}>
-                <button className={mine ? 'vote chosen' : 'vote'} aria-pressed={mine} disabled={busy}
+                <button className={mine ? 'vote chosen' : 'vote'} aria-pressed={mine} disabled={busy || stale}
                   onClick={() => readyToPick ? choose(c.restaurantId) : !mine && castVote(c.restaurantId)}>
                   <Photo id={c.restaurantId} size={48} food />
                   <span className="stack tight">
                     <strong>{c.name}</strong>
                     <span className="muted small">
-                      {c.cuisine}
-                      {c.minutes !== undefined && <span aria-label={c.minutes + ' min average trip'}>{c.cuisine && ' · '}{c.minutes} min</span>}
+                      {merged ? 'By name and area' : row && ambiguous(picks.saved!, row) ? <Branch place={row} /> : c.cuisine}
+                      {c.minutes !== undefined && <span aria-label={c.minutes + ' min average trip'}>{(c.cuisine || merged) && ' · '}{c.minutes} min</span>}
                     </span>
                   </span>
                   {(votes.myVote || isHost) && <span className="meal-count" aria-label={c.votes + (c.votes === 1 ? ' vote' : ' votes')}>
                     {c.votes} {c.votes === 1 ? 'vote' : 'votes'}
                   </span>}
+                  {(votes.myVote || isHost) && c.votes > 0 && <span className="meal-tally" aria-hidden="true"
+                    style={{ transform: 'scaleX(' + c.votes / Math.max(1, votes.members) + ')' }} />}
                   <i aria-hidden="true" className={mine ? 'ph-fill ph-check-circle' : 'meal-unselected'} />
                 </button>
               </li>;
             })}
           </ul>
+          {!readyToPick && !stale && <UndoVote picks={picks} />}
           {isHost && <>
-            {chosen && <button className="btn primary meal-lock" disabled={busy} onClick={() => lockIn(chosen.restaurantId)}>
+            {chosen && <button className="btn primary meal-lock" disabled={busy || stale} onClick={() => lockIn(chosen.restaurantId)}>
               <span>Lock it in</span><span>{chosen.name}</span>
             </button>}
-            {!readyToPick && !leader && <button className="btn" disabled={busy} onClick={() => setChoosing(true)}>
-              {tied ? 'Break the tie' : 'Pick the winner'}
+            {!readyToPick && <button className={leader ? 'btn link meal-another' : 'btn'} disabled={busy} onClick={() => setChoosing(true)}>
+              {leader ? 'Choose another winner' : tied ? 'Break the tie' : 'Pick the winner'}
             </button>}
           </>}
         </>}
@@ -550,12 +582,16 @@ export function GroupDetail() {
           {places.radiusKm < 10 && <button className="btn primary" disabled={busy} onClick={widen}>Search within 10 km</button>}
         </>}
         {!readyToPick && <>
-          <button className="meal-more" aria-expanded={manualVote} onClick={() => showSaved(!manualVote)}>
+          {participated && invitation}
+          <button className="meal-more" disabled={stale} aria-expanded={manualVote} onClick={() => showSaved(!manualVote)}>
             <i className="ph ph-bookmark-simple" />Vote from Lists<i className="ph ph-caret-down" />
           </button>
-          {manualVote && <Load read={listRestaurants}>{rows => rows.length ? rows.map(r =>
-            <button className="btn" disabled={busy} key={r._id} onClick={() => castVote(r._id)}>{r.name}</button>) :
-            <Link className="btn primary" to="/search">Find a place</Link>}</Load>}
+          {manualVote && !stale && (picks.failed ? <button className="btn" onClick={picks.retry}>Retry Lists</button> :
+            !picks.saved ? <p role="status">Loading places…</p> : picks.saved.length ? <div className="meal-choices">
+            {picks.saved.map(r => <button key={r._id} disabled={busy} onClick={() => castVote(r._id)}>
+              <Photo id={r.venue_id} size={44} /><span>{r.name}{ambiguous(picks.saved!, r) && <small><Branch place={r} /></small>}</span>
+            </button>)}</div> :
+            <Link className="btn primary" to={'/groups/' + id + '/discover'} state={{ returnBack: true }}>Find a place</Link>)}
           <section className="meal-location-tools" aria-label="Your location">
             {!cards.length && !places && <h2 className="display small">Find a meeting point</h2>}
             <button className="meal-more" disabled={wantShare && status !== 'needs-pick'} onClick={() => {

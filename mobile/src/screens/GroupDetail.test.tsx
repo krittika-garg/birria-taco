@@ -498,3 +498,41 @@ it('removes directions in an already open room when a cancellation is accepted i
   expect(screen.queryByText('Directions')).toBeNull();
   localStorage.removeItem('scooch.plans.v1.anu');
 });
+
+it('pauses a stale ballot and checks again on return before showing the live decision', async () => {
+  renderDetail();
+  await screen.findByText('Vote on a place');
+  mocked.getVotes.mockRejectedValueOnce(new Error('Offline'));
+  document.dispatchEvent(new Event('visibilitychange'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Voting paused');
+  expect(card('La Esquinita')).toBeDisabled();
+  expect(screen.getByRole('button', { name: /Lock it in/ })).toBeDisabled();
+  mocked.getVotes.mockResolvedValue(votes({ decision: meal('r2', 'La Esquinita') }));
+  document.dispatchEvent(new Event('visibilitychange'));
+  expect(await screen.findByRole('status')).toHaveTextContent('La Esquinita');
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+it('recognizes my merged vote on returning from discovery without inferring the winning street', async () => {
+  asGuest();
+  remember('dan', { id: 'g1', title: 'Maya’s lunch', when: '2099-03-01T15:00:00.000Z', cover: 1,
+    pin: { name: 'Birria Corner', venue: 'v2' }, guests: [] });
+  sessionStorage.setItem('scooch.voteRow.dan.g1', JSON.stringify(['r1', 'guest-save']));
+  sessionStorage.setItem('scooch.shortlist.dan.g1', JSON.stringify(['v2']));
+  mocked.listRestaurants.mockResolvedValue([{ _id: 'guest-save', venue_id: 'v2', name: 'Birria Corner',
+    rating: null, city: 'NYC', cuisine: 'Mexican', notes: '' }]);
+  try {
+    renderDetail();
+    expect(await screen.findByRole('link', { name: /Review my shortlist/ })).toHaveAttribute('href', '/groups/g1/discover?short=1');
+    expect(await screen.findByText('By name and area')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Vote for Birria Corner' })).toBeNull();
+    mocked.getVotes.mockResolvedValue(votes({ decision: meal('r1', 'Birria Corner') }));
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(await screen.findByText('Choose the branch')).toBeVisible();
+    expect(screen.queryByText('Directions')).toBeNull();
+    expect(mocked.vote).not.toHaveBeenCalled();
+  } finally {
+    localStorage.removeItem('scooch.plans.v1.dan');
+    sessionStorage.clear();
+  }
+});

@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
+import { ApiError } from '../api/client';
 import { returnTo } from '../auth/returnTo';
 import { useAuth } from '../auth/useAuth';
 import { PartSvg } from '../scooch/Brand';
@@ -18,6 +19,9 @@ export function Login({ live }: { live?: boolean }) {
   const [welcome, showWelcome] = useState(live && !invite && !reply);
   const [visible, reveal] = useState(false);
   const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const handle = useRef<HTMLInputElement>(null);
+  const secret = useRef<HTMLInputElement>(null);
+  const [issue, setIssue] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -29,9 +33,28 @@ export function Login({ live }: { live?: boolean }) {
   if (session && signedUp && !intent) return <Navigate to="/onboarding" state={{ firstRun: live }} replace />;
   if (session) return <Navigate to={from ?? (live ? '/feed' : '/list')} replace />;
 
+  const signup = live && mode === 'signup';
+  const help = 'Use 3–30 letters, numbers, underscores or hyphens';
+  function validHandle() {
+    if (!signup || /^[a-zA-Z0-9_-]{3,30}$/.test(username.trim())) return true;
+    setIssue(help);
+    handle.current?.focus();
+    return false;
+  }
+
+  function switchMode() {
+    setError('');
+    setIssue('');
+    reveal(false);
+    setMode(mode === 'login' ? 'signup' : 'login');
+    if (!live) return;
+    setPassword('');
+    (username.trim() ? secret : handle).current?.focus();
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !validHandle()) return;
     reveal(false);
     setBusy(true);
     setError('');
@@ -40,7 +63,14 @@ export function Login({ live }: { live?: boolean }) {
       await (mode === 'login' ? logIn : signUp)(username.trim(), password);
     } catch (err) {
       setSignedUp(false);
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      if (signup && err instanceof ApiError && err.status === 409) {
+        setIssue('That username is taken. Try another or log in.');
+        handle.current?.focus();
+        handle.current?.select();
+      } else {
+        setError(err instanceof Error ? err.message : 'Something went wrong');
+        if (live && mode === 'login') secret.current?.focus();
+      }
     } finally {
       setBusy(false);
     }
@@ -64,7 +94,7 @@ export function Login({ live }: { live?: boolean }) {
         <Link className="cr-icon-btn" aria-label="Back" aria-disabled={busy} onClick={e => { if (busy) e.preventDefault(); }} to={invite} replace><i className="ph ph-caret-left cr-ico" /></Link>
         <p className="muted">{invite.startsWith('/join/update#') ? 'Sign in to review meal details' :
           meal ? 'Meal invitation · ' + mealTitle(meal) : 'Continue to your meal invitation'}</p>
-      </> : live ? <button className="cr-icon-btn" aria-label="Back" disabled={busy} onClick={() => { setError(''); setPassword(''); reveal(false); showWelcome(true); }}>
+      </> : live ? <button className="cr-icon-btn" aria-label="Back" disabled={busy} onClick={() => { setError(''); setIssue(''); setPassword(''); reveal(false); showWelcome(true); }}>
         <i className="ph ph-caret-left cr-ico" aria-hidden="true" />
       </button> : <p className="muted">Rank where you eat. Leave crumbs for your friends.</p>}
       {reply && <p className="muted">Sign in as the host to review this reply.</p>}
@@ -72,19 +102,20 @@ export function Login({ live }: { live?: boolean }) {
       <form onSubmit={submit} className="stack">
         <label className="field">
           Username
-          <input value={username} onChange={e => { setUsername(e.target.value); setError(''); }}
-            aria-describedby={live && mode === 'signup' ? 'handle-help' : undefined}
+          <input ref={handle} value={username} onChange={e => { setUsername(e.target.value); setIssue(''); setError(''); }}
+            aria-invalid={!!issue}
+            aria-describedby={signup ? 'handle-help' : undefined}
             readOnly={busy} enterKeyHint="next" autoCorrect="off" spellCheck={false} onKeyDown={e => {
               if (live && e.key === 'Enter' && !e.nativeEvent.isComposing) {
                 e.preventDefault();
-                e.currentTarget.form?.querySelector<HTMLInputElement>('#account-password')?.focus();
+                if (validHandle()) secret.current?.focus();
               }
             }} autoComplete="username" autoCapitalize="none" required />
         </label>
-        {live && mode === 'signup' && <small className="muted" id="handle-help">3–30 letters, numbers, underscores or hyphens</small>}
+        {signup && <small className="muted" id="handle-help" role={issue ? 'alert' : undefined}>{issue || help}</small>}
         <label className="field" htmlFor="account-password">Password</label>
         <div className="field password-field">
-          <input id="account-password" type={visible ? 'text' : 'password'} value={password} onChange={e => { setPassword(e.target.value); setError(''); }}
+          <input ref={secret} id="account-password" type={visible ? 'text' : 'password'} value={password} onChange={e => { setPassword(e.target.value); setError(''); }}
             readOnly={busy} autoCorrect="off" spellCheck={false} autoCapitalize="none" enterKeyHint="go"
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required />
           {live && <button type="button" aria-controls="account-password" disabled={busy} aria-label={visible ? 'Hide password' : 'Show password'}
@@ -95,7 +126,7 @@ export function Login({ live }: { live?: boolean }) {
           {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Sign up'}
         </button>
       </form>
-      <button type="button" className="btn link" disabled={busy} onClick={() => { setError(''); reveal(false); setMode(mode === 'login' ? 'signup' : 'login'); }}>
+      <button type="button" className="btn link" disabled={busy} onClick={switchMode}>
         {mode === 'login' ? 'New here? Sign up' : 'Have an account? Log in'}
       </button>
       {!live && <a className="btn link" href="/scooch/live">Open Scooch with my account</a>}

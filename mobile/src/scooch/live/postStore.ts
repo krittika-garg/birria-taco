@@ -1,3 +1,5 @@
+import { applyComment, StaleComment, writeVisitDraft, type Change, type SavedMessage } from './discussion';
+
 // Device-only posts until the API supports post IDs, media and audience enforcement.
 // Accept only public place metadata. A private Restaurant object never enters a draft.
 export interface DevicePost {
@@ -13,7 +15,7 @@ export interface DevicePost {
   dishes: string[];
   // WebKit private sessions can reject Blob writes. Store JPEG bytes instead.
   photos: ArrayBuffer[];
-  comments: string[];
+  comments: SavedMessage[];
   private: boolean;
 }
 
@@ -45,8 +47,40 @@ export const getPosts = (owner: string): Promise<DevicePost[]> =>
 export const getPost = (owner: string, id: string): Promise<DevicePost | undefined> =>
   run('readonly', store => store.get([owner, id]));
 
-export const savePost = (owner: string, post: DevicePost) =>
-  run('readwrite', store => store.put({ ...post, owner }));
+// Read and write in one transaction. Comments may have changed while the
+// visit editor was open, and a removed visit must never be resurrected.
+async function modify(owner: string, id: string, change: (stored: DevicePost | undefined) => DevicePost) {
+  let next: DevicePost | undefined;
+  let failure: unknown;
+  await run('readwrite', store => {
+    const read = store.get([owner, id]);
+    read.onsuccess = () => {
+      try {
+        next = change(read.result);
+        store.put({ ...next, owner });
+      } catch (error) { failure = error; }
+    };
+    return read;
+  });
+  if (failure) throw failure;
+  return next!;
+}
 
-export const deletePost = (owner: string, id: string) =>
-  run('readwrite', store => store.delete([owner, id]));
+export const savePost = (owner: string, post: DevicePost, editing = false) =>
+  modify(owner, post.id, current => {
+    if (!current && editing) throw new StaleComment();
+    return { ...post, comments: current?.comments ?? post.comments };
+  });
+
+export async function changeVisitComment(owner: string, id: string, action: Change) {
+  const post = await modify(owner, id, current => {
+    if (!current) throw new StaleComment();
+    return { ...current, comments: applyComment(current.comments, action) };
+  });
+  return post.comments;
+}
+
+export async function deletePost(owner: string, id: string) {
+  await run('readwrite', store => store.delete([owner, id]));
+  try { writeVisitDraft(owner, id); } catch { /* Browser storage is unavailable. */ }
+}

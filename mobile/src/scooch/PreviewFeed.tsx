@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Post } from '../api/scooch/contracts';
-import { ActivityPost, Comments, FeedHeader } from './ActivityPost';
+import { Comments } from './live/Comments';
+import { ActivityPost, FeedHeader } from './ActivityPost';
 import { Load } from './live/Load';
 import { pulse } from './motion';
 import { useSession } from './session';

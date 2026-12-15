@@ -18,6 +18,8 @@ import { lazy } from 'react';
 import { Tabs } from './scooch/live/Tabs';
 import { PostComposer } from './scooch/live/PostComposer';
 import { Album } from './scooch/live/Album';
+import { GroupDiscover } from './scooch/live/GroupDiscover';
+import { Tonight } from './scooch/live/Tonight';
 import { Activity } from './scooch/live/Activity';
 import { Feed } from './scooch/live/Feed';
 import { People } from './scooch/live/People';
@@ -67,6 +69,7 @@ export function AppRoutes({ live }: Mode) {
         <Route element={live ? <Tabs /> : <Outlet />}>
           {live ? <>
             <Route path="/feed" element={<Feed />} />
+            <Route path="/tonight" element={<Tonight />} />
             <Route path="/activity" element={<Activity />} />
             <Route path="/post" element={<PostComposer />} />
             <Route path="/album/:id" element={<Album />} />
@@ -87,6 +90,7 @@ export function AppRoutes({ live }: Mode) {
           <Route path="/rank" element={<Rank live={live} />} />
           <Route path="/nearby" element={<Nearby live={live} />} />
           <Route path="/groups" element={<Groups live={live} />} />
+          {live && <Route path="/groups/:id/discover" element={<GroupDiscover />} />}
           <Route path="/groups/:id" element={<GroupDetail />} />
           <Route path="/join/:token" element={<JoinGroup />} />
           <Route path="/wrapped" element={<Wrapped live={live} />} />

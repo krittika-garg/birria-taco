@@ -92,7 +92,7 @@ export function ArrivalMessage({ name }: { name: string }) {
   </>;
 }
 
-function OtherBranches({ query, current, select }: { query: string; current?: string; select: (venue: Venue) => void }) {
+export function OtherBranches({ query, current, select }: { query: string; current?: string; select: (venue: Venue) => void }) {
   const [ready, show] = useState(!!current);
   useEffect(() => {
     if (current) return;
@@ -104,7 +104,7 @@ function OtherBranches({ query, current, select }: { query: string; current?: st
     pending="Checking addresses…" failure="Couldn’t load addresses.">{rows => {
     const matches = rows.filter(v => v.address && (!current || (v.id !== current && v.name.toLowerCase() === query.toLowerCase())));
     if (!matches.length) return <p className="meal-note">{current ? 'No other branch found.' : 'No matching branch.'}</p>;
-    return matches.map(v => <button className="meal-place-choice" key={v.id} onClick={() => select(v)}>
+    return matches.map(v => <button type="button" className="meal-place-choice" key={v.id} onClick={() => select(v)}>
       {!current && <strong>{v.name}</strong>}<span>{v.address}</span>
     </button>);
   }}</Load>;
@@ -149,6 +149,9 @@ export function DinnerTools({ plan, name, address, save, members, alternatives }
       ...(changed && { fixed: true, pin, winner: undefined, winningPin: undefined, moved: true }) });
   }
   return <>
+    {!address && <button className={plan.winner ? 'btn primary' : 'meal-more'} aria-haspopup="dialog" onClick={() => setStep('branch')}>
+      <i className="ph ph-map-pin" />Choose the branch<i className="ph ph-caret-right" />
+    </button>}
     {host && <button className="meal-book" aria-haspopup="dialog" onClick={() => {
       count(typeof table === 'number' ? table : partySize);
       setWhen(localDate(new Date(plan.when)));
@@ -161,9 +164,6 @@ export function DinnerTools({ plan, name, address, save, members, alternatives }
       <i className="ph ph-calendar-check" />
       <span><strong>{booking}</strong><small>{!table ? coming.length ? partySize + ' going including you' : 'No guests confirmed' : 'Your private note'}</small></span>
       <i className="ph ph-caret-right" />
-    </button>}
-    {!address && <button className="meal-more" aria-haspopup="dialog" onClick={() => setStep('branch')}>
-      <i className="ph ph-map-pin" />Choose the branch<i className="ph ph-caret-right" />
     </button>}
     {!host && <button className="meal-more" aria-haspopup="dialog" onClick={() => setStep('ask')}>
       <i className="ph ph-chat-circle" />Ask about access or food<i className="ph ph-caret-right" />
@@ -227,7 +227,7 @@ export function DinnerTools({ plan, name, address, save, members, alternatives }
         {step === 'branch' && <>
           <p className="meal-note">Match the street address before choosing. This updates your copy.</p>
           <Load read={() => searchVenues({ q: name, limit: 12 })}>{rows => {
-            const matches = rows.filter(v => v.name.toLowerCase() === name.toLowerCase());
+            const matches = rows.filter(v => v.address && v.name.toLowerCase() === name.toLowerCase());
             return matches.length ? matches.map(v => <button key={v.id} className="meal-more" onClick={() => {
               const pin = { name: v.name, venue: v.id };
               commit(plan.winner ? { ...plan, winningPin: pin } : { ...plan, pin });

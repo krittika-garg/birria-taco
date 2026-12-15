@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/useAuth';
 
-// This is a Following filter. A hidden person still follows and can be followed.
+// This filters For you and Following. A hidden person still follows and can be followed.
 function read(key: string): string[] | null {
   try {
     const names = JSON.parse(localStorage.getItem(key) ?? '[]');

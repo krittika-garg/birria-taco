@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigationType } from 'react-router-dom';
+import type { Session } from '../../api/client';
 import { useAuth } from '../../auth/useAuth';
-import { ActivityPost, Comments } from '../ActivityPost';
+import { LiveComments } from './Comments';
+import { visitDraft, writeVisitDraft } from './discussion';
+import { ActivityPost } from '../ActivityPost';
 import { Load } from './Load';
-import { deletePost, getPosts, savePost, type DevicePost } from './postStore';
+import { deletePost, getPosts, changeVisitComment, type DevicePost } from './postStore';
 import { dismissPanel } from './useNavigationMotion';
 import { placeActions } from './placeActions';
 import { NextMeal } from './NextMeal';
@@ -56,9 +59,12 @@ export function DevicePostCard({ post, owner, remove, preview }: { post: DeviceP
     </> : caption}</p>}
     {owner && <>
       <div className="post-tools">
-        <Comments thread={'post:' + id} initial={post.comments} save={comments => savePost(owner, { ...post, comments })}>
+        <LiveComments owner={owner} initial={post.comments} privateVisit={post.private}
+          draft={visitDraft(owner, id)} write={draft => writeVisitDraft(owner, id, draft)}
+          save={change => changeVisitComment(owner, id, change)}>
+          {photos.length > 0 && <PostPhoto photo={photos[0]} alt="" />}
           <b>{name}</b>{(caption || dishes.length > 0) && <p>{caption || dishes.join(', ')}</p>}
-        </Comments>
+        </LiveComments>
         <Link to={placeActions(name, venue, saved).plan} state={{ returnBack: true, companions: guests }} aria-label="Plan another visit">
           <i className="ph ph-calendar-plus" />Plan again
         </Link>
@@ -96,14 +102,19 @@ export function MyVisits({ id, commented, home }: { id?: string; commented?: boo
   if (typeof indexedDB === 'undefined') return home ? <NextMeal owner={owner} /> : null;
   return <Load key={owner} read={() => getPosts(owner)} failure="Couldn’t read visits on this device."
     fallback={home && <NextMeal owner={owner} />}>{posts => {
-    const visible = posts.filter(p => (!id || p.id === id) && (!commented || p.comments.length));
+    const visible = posts.filter(p => (!id || p.id === id) && (!commented || p.comments.length || visitDraft(owner, p.id)));
     return <Visits initial={visible} owner={owner} single={!!id} home={home} />;
   }}</Load>;
 }
 
+// Only reopen a deliberately expanded journal on return to the same Feed entry.
+const opened = new WeakMap<Session, string>();
+
 function Visits({ initial, owner, single, home }: { home?: boolean; initial: DevicePost[]; owner: string; single: boolean }) {
   const [posts, setPosts] = useState(initial);
-  const { state } = useLocation();
+  const session = useAuth().session!;
+  const { state, key } = useLocation();
+  const [expanded, expand] = useState(opened.get(session) === key);
   const posted = useNavigationType() === 'REPLACE' && state?.posted;
   const [status, setStatus] = useState(posted);
   useEffect(() => {
@@ -112,6 +123,10 @@ function Visits({ initial, owner, single, home }: { home?: boolean; initial: Dev
     return () => clearTimeout(timer);
   }, [posted]);
   const personal = posts.filter(post => post.private);
+  const visible = posts.filter(post => !post.private);
+  const fresh = home && posted ? visible.find(post => post.id === state.postedId) : undefined;
+  const older = visible.filter(post => post !== fresh);
+  const fold = home && visible.length > 1;
   function card(post: DevicePost) {
     return <DevicePostCard key={post.id} post={post} owner={owner}
       remove={() => setPosts(rows => rows.filter(item => item.id !== post.id))} />;
@@ -121,7 +136,16 @@ function Visits({ initial, owner, single, home }: { home?: boolean; initial: Dev
     {home && <NextMeal owner={owner} posts={posts} />}
     {posts.length > 0 && <section className="my-visits">
       <h2 className="cr-t-foot" role="status"><span>Only on this device</span>{status && <b>{status}</b>}</h2>
-      {posts.filter(post => !post.private).map(card)}
+      {fresh && card(fresh)}
+      {fold ? <details open={expanded} onToggle={e => {
+        const open = e.currentTarget.open;
+        if (open) opened.set(session, key);
+        else opened.delete(session);
+        expand(open);
+      }}>
+        <summary>{fresh ? 'Earlier visits' : 'Your visits'} ({older.length})</summary>
+        {expanded && older.map(card)}
+      </details> : older.map(card)}
       {personal.length > 0 && <details><summary>Private visits</summary>{personal.map(card)}</details>}
     </section>}
   </>;

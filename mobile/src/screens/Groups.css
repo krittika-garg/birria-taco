@@ -152,10 +152,7 @@
   .meal-sheet .meal-cover { transition: width .25s ease; }
   .meal-sheet .meal-cover i[data-shuffled=true] { animation: meal-shuffle 350ms var(--spring-commit); }
   .meal-art img, .meal-sheet:has([data-shuffled=true]) .meal-art svg { animation: meal-fade 180ms ease; }
-  /* Let the linked restaurant decode before revealing fallback artwork. */
-  .meal-sheet .meal-cover .meal-art[data-venue=true] { background: var(--meal-wash); }
-  .meal-sheet .meal-cover .meal-art[data-venue=true]::before { background-color: currentColor; }
-  .meal-sheet .meal-cover .meal-art[data-venue=true] svg, .meal-sheet .meal-cover .meal-art[data-venue=true]::before { animation: meal-fade .18s .42s backwards; }
+  .meal-sheet .meal-art img[data-ready] { animation: none; }
   .meal-room .vote { transition: box-shadow .18s ease, background .18s ease; }
   .meal-room .cards li, .meal-result { animation: meal-rise .4s var(--spring-commit) backwards; }
   .meal-room .cards li:nth-child(2) { animation-delay: .04s; }
@@ -239,7 +236,7 @@
 .meal-sheet .meal-mode button { text-align: center; }
 .meal-join .meal-note { margin-block: 2px; }
 @media (max-height: 735px) {
-  .meal-sheet:has(.meal-mode) .meal-cover { max-width: 21dvh; }
+  .meal-sheet:has(.meal-mode) .meal-cover { max-width: 18dvh; }
 }
 .meal-followup { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
 .meal-tile > .meal-followup, .meal-tile > .meal-pin { grid-column: 1/-1; }
@@ -257,7 +254,7 @@
 .meal-copy { width: 100%; min-height: 84px; border: none; border-radius: 12px; padding: 12px; font-size: 16px; background: var(--surface); resize: vertical; }
 
 .meal-intended { padding: 0 0 10px; font-size: 14px; color: var(--label-2); overflow-wrap: anywhere; }
-.meal-fields > .meal-intended { border-top: none; }
+.meal-fields > .meal-intended { border-top: none; margin: 0; padding-left: 29px; }
 .meal-tile > .meal-reply { grid-column: 1/-1; }
 .meal-followup .meal-copy { order: 1; }
 .meal-room .meal-ballot:has(.meal-progress) { gap: 0; }
@@ -409,3 +406,43 @@
 }
 .meal-fields .meal-branch-selected { display: flex; align-items: center; gap: 6px; padding-bottom: 12px; border: none; color: var(--plate-blue); font-size: 15px; font-weight: 550; }
 .meal-place-choice span:only-child { color: var(--plate-blue); font-size: 16px; }
+
+/* Unsent meals stay distinct from appointments and active ballots. */
+.meal-drafts ~ .meal-start { display: none; }
+.meal-drafts { padding: 8px 0 14px; }
+.meal-drafts h2 { font: 600 15px var(--font-sans); color: var(--label-2); }
+.meal-draft { display: grid; width: 100%; align-items: center; grid-template-columns: 62px minmax(0,1fr) 24px; text-align: left; padding-block: 12px; gap: 12px; }
+.meal-draft .meal-cover { aspect-ratio: 1; border-radius: 13px; }
+.meal-draft i { color: var(--plate-blue); font-size: 20px; }
+.meal-sheet footer[role=alert] { text-align: center; }
+.meal-sheet footer[role=alert] .btn.link { color: var(--danger,#b3261e); }
+.meal-fields button.meal-branch { border: none; color: var(--plate-blue); text-align: left; font-size: 14px; min-height: 44px; padding: 0 0 8px 29px; }
+.meal-fields .meal-branch span { overflow-wrap:anywhere; }
+
+.meal-browse { background: var(--surface); display: grid; grid-template-columns: 44px minmax(0,1fr) 20px; gap: 12px; align-items: center;
+  padding: 8px 12px; border-radius: 18px; color: var(--label); font: 600 17px/1.16 var(--font-sans); }
+.meal-browse .meal-cover { border-radius: 12px; aspect-ratio: 1; }
+.meal-browse .meal-cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.meal-room .vote { position: relative; overflow: hidden; }
+.meal-tally { position:absolute; bottom: 1px; left: 0; width: 100%; height: 4px; border-radius: 10px; background: var(--separator); transform-origin: left; }
+.vote.chosen .meal-tally { background: var(--plate-blue); }
+.meal-room .meal-choices button { width: 100%; display: flex; gap: 12px; align-items: center; min-height: 50px; }
+.meal-discovery { display:flex; gap: 6px; }
+.meal-discovery .meal-browse { flex: 1; }
+.meal-discovery[data-active=true] .meal-browse { grid-template-columns: 20px minmax(0,1fr) 20px; background: none; min-height: 44px; padding: 0; color: var(--plate-blue); }
+.meal-discovery:has(.meal-shortlist) .meal-browse { font-size: 15px; gap: 7px; }
+.meal-shortlist { display: flex; justify-content: center; align-items: center; min-width: 54px; min-height: 44px; gap: 4px; background: var(--plate-blue-soft); border-radius: 14px; font-weight: 600; color: var(--plate-blue); }
+.meal-shortlist i { font-size: 20px; }
+.meal-room .meal-another { min-height: 44px; color: var(--plate-blue); }
+.meal-vote-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; color: var(--label); }
+.meal-undo, .meal-vote-tools button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; font: 600 15px var(--font-sans); }
+.meal-vote-tools button { background: var(--surface); color: var(--label); border-radius: 14px; }
+.meal-vote-tools button:nth-child(2) { background: var(--label); color: var(--bg); }
+.meal-vote-tools button[aria-pressed=true] { background: var(--plate-blue-soft); color: var(--plate-blue); }
+.meal-undo,.meal-vote-tools .meal-undo { color: var(--plate-blue); background: none; }
+.meal-vote-tools :is(.meal-undo, small) { grid-column: 1/-1; }
+@media (prefers-reduced-motion: no-preference) {
+  .meal-tally { transition: transform .25s ease; }
+  .meal-vote-tools button { transition: scale .16s ease, background .16s ease; }
+  .meal-vote-tools button:active { scale: .97; }
+}

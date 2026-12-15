@@ -9,13 +9,14 @@ import { ambiguous, Branch } from '../scooch/live/Branch';
 import { PeoplePicker } from '../scooch/live/People';
 import { books, SavedReplies, ShareText } from './GroupLogistics';
 import { MealAlbumLink } from '../scooch/live/MealAlbumLink';
-import { DinnerTools, ArrivalMessage } from './GroupDinner';
+import { DinnerTools, ArrivalMessage, OtherBranches } from './GroupDinner';
+import { useDraft, type Draft } from './GroupDrafts';
 import { Photo } from '../scooch/live/Photo';
 
 // Colorways for our illustrated place setting when no venue image exists.
 const covers = ['#b33323', '#2854a0', '#ce6b1a', '#235f43', '#883646'];
 
-export type Pin = { name: string; venue?: string; saved?: string };
+export type Pin = { name: string; venue?: string; saved?: string; dish?: string };
 export type Plan = {
   id: string; title: string; when: string; cover: number; guests: string[]; pin: Pin;
   winner?: string; winningPin?: Pin; fixed?: boolean; note?: string;
@@ -161,7 +162,7 @@ export function defaultCover(id = '') {
   return Array.from(id).reduce((n, letter) => n + letter.charCodeAt(0), 0) % covers.length;
 }
 
-export function Cover({ index, venue, priority }: { index: number; venue?: string; priority?: boolean }) {
+export function Cover({ index, venue, priority, dish }: { index: number; venue?: string; priority?: boolean; dish?: string }) {
   return <span className="meal-art" data-venue={!!venue && import.meta.env.DEV} style={{ color: covers[index] }} aria-hidden="true">
     <svg key={index} viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
       <g transform="rotate(-12 100 100)">
@@ -199,7 +200,7 @@ export function Cover({ index, venue, priority }: { index: number; venue?: strin
         <path d="M17 53v24q6 14 12 0V53m-6 0v95m152 0V53q-12 7-10 51h10" stroke="#fff7dc" strokeWidth="5" />
       </g>
     </svg>
-    {venue && <Photo id={venue} priority={priority} />}
+    {venue && <Photo id={venue} dish={dish} link={false} priority={priority} />}
   </span>;
 }
 
@@ -216,7 +217,7 @@ export function MealCard({ group, plan, user, label, featured, privatePlan }: { 
   const content = <>
     <div className="meal-cover">
       <Cover index={plan?.cover ?? defaultCover(group?.id)}
-        venue={plan?.winner ? plan.winningPin?.venue : !plan?.cover ? plan?.pin.venue : undefined} />
+        dish={plan?.winner ? undefined : plan?.pin.dish} venue={plan?.winner ? plan.winningPin?.venue : !plan?.cover ? plan?.pin.venue : undefined} />
     </div>
     <div className="meal-foot">
       {plan && <time dateTime={plan.when}>{whenLabel(plan.when)}</time>}
@@ -249,8 +250,7 @@ export function PlanMeal({ className }: { className?: string }) {
   const [fromPlace] = useState(!!state?.returnBack && params.get('plan') === '1');
   const [open, setOpen] = useState(params.get('plan') === '1');
   const [initialGuests] = useState(() => {
-    const handles: unknown[] = params.has('guest') ? [params.get('guest')] :
-      Array.isArray(state?.companions) ? state.companions : [];
+    const handles: unknown[] = [...params.getAll('guest'), ...(Array.isArray(state?.companions) ? state.companions : [])];
     return [...new Set(handles.flatMap(n => typeof n === 'string' && /^@?[A-Za-z0-9_-]{3,30}$/.test(n) ? [n.replace(/^@/, '')] : []))];
   });
   const close = useCallback(() => {
@@ -258,6 +258,7 @@ export function PlanMeal({ className }: { className?: string }) {
     if (fromPlace) navigate(-1);
   }, [fromPlace, navigate]);
   const [initial] = useState(() => ({
+    dish: params.has('venue') && typeof state?.dish === 'string' ? state.dish : undefined,
     name: (params.get('name') ?? '').slice(0, 100), venue: params.get('venue') || undefined, saved: params.get('saved') || undefined,
   }));
   useEffect(() => {
@@ -271,40 +272,45 @@ export function PlanMeal({ className }: { className?: string }) {
   </>;
 }
 
-export function Composer({ initial, initialGuests, close, edit, repeat, saved, existing }: {
-  initial: Pin; initialGuests?: string[]; close: () => void; edit?: Plan; repeat?: Plan; existing?: string; saved?: (plan: Plan) => void;
+export function Composer({ initial, initialGuests, close, edit, repeat, saved, existing, resume }: {
+  resume?: Draft; initial: Pin; initialGuests?: string[]; close: () => void; edit?: Plan; repeat?: Plan; existing?: string; saved?: (plan: Plan) => void;
 }) {
   const user = useAuth().session!.username;
   const navigate = useNavigate();
   const draft = edit ?? repeat;
-  const [customTitle, setTitle] = useState(draft && mealTitle(draft));
-  const [fixed, setFixed] = useState(draft ? !!(draft.winner || draft.fixed) : !!initial.venue);
-  const [note, setNote] = useState(edit?.note ?? '');
+  const [customTitle, setTitle] = useState(resume?.title ?? (draft && mealTitle(draft)));
+  const [fixed, setFixed] = useState(resume?.fixed ?? (draft ? !!(draft.winner || draft.fixed) : !!initial.venue));
+  const [note, setNote] = useState(resume?.note ?? edit?.note ?? '');
   const [pin, setPin] = useState(initial);
   const address = useBranch(pin);
-  const [when, setWhen] = useState(() => edit ? localDate(new Date(edit.when)) : tonight());
+  const [when, setWhen] = useState(() => resume?.when ?? (edit ? localDate(new Date(edit.when)) : tonight()));
   const [shuffle, setShuffle] = useState(0);
-  const cover = (shuffle + (draft?.cover ?? 0)) % covers.length;
+  const cover = (shuffle + (resume?.cover ?? draft?.cover ?? 0)) % covers.length;
   const title = customTitle ?? (pin.name.trim() && when ? mealAt(when) : '');
-  const [guests, setGuests] = useState(draft?.guests ?? initialGuests?.filter(n => n !== user) ?? []);
-  const [picker, pick] = useState<'guests' | 'saved'>();
+  const [guests, setGuests] = useState(resume?.guests ?? draft?.guests ?? initialGuests?.filter(n => n !== user) ?? []);
+  const [picker, pick] = useState<'guests' | 'saved' | 'branch'>();
 
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [discard, ask] = useState(false);
-  const edited = useRef(false);
+  const [dirty, mark] = useState(false);
+  const edited = useRef(!!resume);
+  function change() { mark(true); edited.current = true; setError(''); }
+  const backup = useDraft(user, resume, !existing && dirty ?
+    { title: customTitle, when, guests, pin, note, cover, fixed } : undefined);
+  function dismiss() { edited.current = false; history.back(); }
   const submitting = useRef(false);
 
   const shouldClose = useCallback(() => {
     if (submitting.current) return false;
-    if (edited.current) ask(true);
+    if (edited.current) ask(wasOpen => !wasOpen);
     return !edited.current;
   }, []);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!(e.nativeEvent as SubmitEvent).submitter?.closest('footer') || !title.trim() || submitting.current) return;
-    if (!when || new Date(when).getTime() <= Date.now()) return setError('Choose a future time.');
+    if (!(Date.parse(when) > Date.now())) return setError('Choose a future time.');
     const details = { title: title.trim(), when: new Date(when).toISOString(), cover, guests,
       note: note.trim(), fixed: fixed && !!pin.name.trim(), pin: { ...pin, name: pin.name.trim() } };
     if (existing && !edit && saved) {
@@ -332,6 +338,7 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
     try {
       const group = await createGroup();
       const stored = remember(user, { ...details, id: group.id, hosting: true, reference: mealReference() });
+      if (stored) backup.discard();
       navigate('/groups/' + group.id, { replace: true, state: { storageFailed: !stored } });
     } catch (err) {
       submitting.current = false;
@@ -340,13 +347,13 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
     }
   }
 
-  const heading = existing ? 'Edit meal' : 'New meal';
+  const heading = existing ? 'Edit meal' : resume ? 'Resume meal' : 'New meal';
   return <GroupSheet heading={heading} cover={cover} close={close} busy={busy} shouldClose={shouldClose}>
-    <form onSubmit={submit} onChange={() => { edited.current = true; setError(''); }}>
+    <form onSubmit={submit} onChange={e => { if (e.target.type !== 'search') change(); }}>
       <div className="meal-scroll" inert={busy || discard}>
         <div className="meal-cover" inert={!!picker}>
-          <Cover index={cover} venue={cover ? undefined : pin.venue} />
-          <button type="button" aria-label="Shuffle cover" onClick={() => { edited.current = true; setShuffle(n => n + 1); }}>
+          <Cover priority index={cover} venue={cover ? undefined : pin.venue} dish={pin.dish} />
+          <button type="button" aria-label="Shuffle cover" onClick={() => { change(); setShuffle(n => n + 1); }}>
             <i key={shuffle} className="ph ph-shuffle" data-shuffled={shuffle > 0} />
           </button>
         </div>
@@ -359,7 +366,7 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
             <i className="ph ph-users" />Who to invite
             {guests.length > 0 && <><Faces names={guests} /><strong className="meal-selected">{guests.length}</strong></>}<i className="ph ph-caret-down" />
           </button>
-          {picker !== 'guests' && initialGuests?.length && guests.length > 0 ?
+          {picker !== 'guests' && guests.length > 0 ?
             <p className="meal-intended">Private list · {guests.map(n => '@' + n).join(', ')}</p> : null}
           {picker === 'guests' && <PeoplePicker selected={guests} onChange={setGuests} />}
           <label className="meal-time">
@@ -371,23 +378,28 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
             <i className="ph ph-map-pin" />
             <div className="meal-write" data-text={pin.name}>
               <textarea rows={1} aria-label="Where" value={pin.name} maxLength={100} placeholder="Decide together"
-                onChange={e => setPin({ name: e.target.value.replace(/[\r\n]+/g, ' ') })} />
+                onChange={e => { setPin({ name: e.target.value.replace(/[\r\n]+/g, ' ') }); pick(undefined); }} />
             </div>
             <button type="button" aria-label="Pick from Lists" aria-expanded={picker === 'saved'} onClick={() => pick(picker === 'saved' ? undefined : 'saved')}>
               <i className="ph ph-bookmark-simple" />Lists
             </button>
           </div>
-          {address && <p className="meal-intended">{address}</p>}
+          {pin.name.trim() && <button type="button" className="meal-branch" aria-expanded={picker === 'branch'}
+            onClick={() => pick(picker === 'branch' ? undefined : 'branch')}>
+            <span>{address || 'Choose a street address'}</span><i className="ph ph-caret-down" />
+          </button>}
+          {picker === 'branch' && <OtherBranches key={pin.name} query={pin.name.trim()} current={address ? pin.venue : undefined}
+            select={v => { change(); setPin({ name: v.name, venue: v.id }); pick(undefined); }} />}
           {picker === 'saved' && <Load read={listRestaurants}>{rows => rows.length ?
             <div className="meal-choices">{rows.map(r => <button key={r._id} type="button" onClick={() => {
-              edited.current = true;
+              change();
               setPin({ name: r.name, venue: r.venue_id ?? undefined, saved: r._id });
               pick(undefined);
             }}><Photo id={r.venue_id} size={44} /><span>{r.name}
                 {ambiguous(rows, r) && <small><Branch place={r} /></small>}</span></button>)}</div> : <p>No saved places yet.</p>}</Load>}
           {pin.name.trim() && <div className="meal-mode" role="group" aria-label="How to decide">
-            <button type="button" aria-pressed={!fixed} onClick={() => { edited.current = true; setFixed(false); }}>Vote together</button>
-            <button type="button" aria-pressed={fixed} onClick={() => { edited.current = true; setFixed(true); }}>Meet here</button>
+            <button type="button" aria-pressed={!fixed} onClick={() => { change(); setFixed(false); }}>Vote together</button>
+            <button type="button" aria-pressed={fixed} onClick={() => { change(); setFixed(true); }}>Meet here</button>
           </div>}</>}
           <div className="meal-location">
             <i className="ph ph-note" aria-hidden="true" />
@@ -400,11 +412,16 @@ export function Composer({ initial, initialGuests, close, edit, repeat, saved, e
 
       </div>
       {discard ? <footer key="discard" role="alert">
-        <strong>{edit ? 'Discard changes?' : 'Discard this meal?'}</strong>
-        <button type="button" className="btn primary" onClick={() => ask(false)}>Keep editing</button>
-        <button type="button" className="btn" onClick={() => { edited.current = false; history.back(); }}>Discard</button>
+        <strong>{edit ? 'Discard changes?' : 'Keep this meal?'}</strong>
+        {!existing && !backup.issue && <small>Drafts stay on this device. No one is invited.</small>}
+        {backup.issue && <small role="alert">{backup.issue}</small>}
+        {!existing && <button type="button" className="btn primary" onClick={() => {
+          if (!dirty || backup.keep()) dismiss();
+        }}>{backup.issue ? 'Save a copy' : 'Save as draft'}</button>}
+        <button autoFocus type="button" className="btn" onClick={() => ask(false)}>Keep editing</button>
+        <button type="button" className="btn link" onClick={() => { backup.discard(); dismiss(); }}>Discard</button>
       </footer> : <footer>
-        {error ? <small role="alert">{error}</small> : <small>{existing ? 'Saved here. Share the new details with your guests.' :
+        {error || backup.issue ? <small role="alert">{error || backup.issue}</small> : <small>{existing ? 'Saved here. Share the new details with your guests.' :
           fixed && pin.name.trim() ? 'Join link lasts 2 hours. No reservation made.' : 'Voting lasts 2 hours from creation.'}</small>}
         <button className="btn primary" disabled={busy || !title.trim() || !when}>
           {busy ? 'Creating…' : existing ? 'Save changes' : 'Create meal'}
@@ -480,22 +497,26 @@ export function Arrival({ plan, name, companions, save, alternatives }: {
   const directions = 'https://maps.apple.com/?daddr=' + encodeURIComponent(address || name);
   const until = plan ? Date.parse(plan.when) - now : 0;
   const chosen = plan?.winner || plan?.fixed || !plan;
+  const needsBranch = !!plan?.winner && !address && !!save;
   const imminent = until <= 3600000 && until > -10800000;
-  const message = [plan && mealTitle(plan), plan && whenLabel(plan.when) + ' ' + Intl.DateTimeFormat().resolvedOptions().timeZone, name && (chosen ? name : 'Suggested: ' + name), address, name && directions].filter(Boolean).join('\n');
+  const message = [plan && mealTitle(plan), plan && whenLabel(plan.when) + ' ' + Intl.DateTimeFormat().resolvedOptions().timeZone, name && (chosen ? name : 'Suggested: ' + name), address, !needsBranch && name && directions].filter(Boolean).join('\n');
   return <>
     {until > -10800000 && <>
     {venue && <Link className="meal-pin" to={'/venue/' + encodeURIComponent(venue)} state={{ returnBack: true, tab }}>
       <i className="ph ph-map-pin" />{address || 'View restaurant'}<i className="ph ph-caret-right" /></Link>}
-    {!address && name && <p className="meal-note">Check the branch before leaving. Maps will search by name.</p>}
-    <div className="meal-actions meal-route">
+    {!address && name && <p className="meal-note">{needsBranch ?
+      'The vote groups places by name and area. Confirm the street with your group.' :
+      'Check the branch before leaving. Maps will search by name.'}</p>}
+    {!needsBranch && <div className="meal-actions meal-route">
       {name && <a className="btn primary" href={directions} target="_blank" rel="noreferrer">
         <i className="ph ph-navigation-arrow" aria-hidden="true" />Directions
       </a>}
       {plan && <Calendar plan={plan} address={address} />}
-    </div>
+    </div>}
     {plan && !declined && imminent && chosen && <ArrivalMessage name={name} />}
-    {chosen && plan && save && until > -10800000 &&
+    {chosen && plan && save &&
       <DinnerTools plan={plan} name={name} address={address} save={save} members={companions} alternatives={alternatives} />}
+    {needsBranch && <Calendar plan={plan} />}
     </>}
     {name && !declined && until <= 0 && <MealAlbumLink meal={plan?.id} alias={plan?.localId}>{confirm ?
       <div className="meal-actions">

@@ -63,7 +63,7 @@ function Recap({ initial, owner }: { initial: DevicePost; owner: string }) {
     try {
       if (files) return preview(await addVisitPhotos(next, files));
       const updated = { ...post, photos: next };
-      await savePost(owner, updated);
+      await savePost(owner, updated, true);
       setPost(updated);
       select(picks?.filter(photo => next.includes(photo)));
       preview(undefined);

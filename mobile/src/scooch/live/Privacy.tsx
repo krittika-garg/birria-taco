@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
+import { Load } from './Load';
+import { getPosts } from './postStore';
 import { Heading } from './AccountHeading';
 import { clearReactions, readReactions } from './feedStore';
 import { useHiddenRankings } from './hiddenRankings';
@@ -27,7 +29,7 @@ export function RankingOptions({ name, change, hidden = false, profile }: {
       closedby="any" onClick={e => { if (e.target === e.currentTarget) dismissPanel(e.currentTarget); }}
       onCancel={e => { e.preventDefault(); dismissPanel(e.currentTarget); }}>
       <h2>{action} from @{name}?</h2>
-      <p>This only changes your Following feed on this device. You’ll still follow @{name} and keep saved posts.</p>
+      <p>This changes For you and Following on this device. Your follows and saved posts stay the same.</p>
       {failed && <p role="alert">{failure}</p>}
       <div className="cr-col">
         <button className="cr-btn" onClick={() => dismissPanel(panel.current)}>Cancel</button>
@@ -54,6 +56,7 @@ export function Privacy() {
   const modal = useRef<HTMLDialogElement>(null);
   const [clearError, setClearError] = useState('');
   const [cleared, setCleared] = useState(false);
+  const [review, setReview] = useState(false);
   const archive = useOutletContext<[unknown, (value: { view: string; text: string }) => void] | null>();
   function clear() {
     try {
@@ -72,7 +75,7 @@ export function Privacy() {
     <Heading title="Privacy" />
     <section>
       <h2 className="display small">Hidden rankings</h2>
-      <p>Hide someone’s rankings from Following on this device. They can still see yours if they follow you.</p>
+      <p>Hide someone’s rankings from For you and Following on this device. They can still see yours if they follow you.</p>
       {names === null ? <p role="alert">Can’t read the hidden list on this device.</p> :
         names.length === 0 ? !shown && <small>No one hidden</small> :
         <ul>{names.map(name => <li key={name}>
@@ -97,15 +100,32 @@ export function Privacy() {
     </div>
     <section>
       <h2 className="display small">Ranking activity</h2>
-      <p>Bookmarks, likes and comments on rankings stay on this device after sign-out.</p>
+      <p>Bookmarks, likes, drafts and comments on rankings stay on this device after sign-out.</p>
       {records.length ? <button aria-haspopup="dialog" onClick={() => { setClearError(''); modal.current?.showModal(); }}>Clear ranking activity</button>
         : <small role="status">{cleared ? 'Ranking activity cleared.' : 'No ranking activity saved here.'}</small>}
+    </section>
+    <section>
+      <h2 className="display small">Visits and drafts</h2>
+      <p>Review visits, photos and unfinished meals before sharing this device.</p>
+      <div className="cr-list">
+        <details onToggle={e => setReview(e.currentTarget.open)}>
+          <summary className="cr-row-item"><i className="ph ph-camera" aria-hidden="true" />Your visits<i className="ph ph-caret-right" aria-hidden="true" /></summary>
+          {review && <Load read={() => getPosts(owner)} failure="Couldn’t read visits on this device.">{posts =>
+            posts.length ? posts.map(post =>
+              <Link key={post.id} className="privacy-visit" to={'/album/' + encodeURIComponent(post.id)}
+                state={{ from: '/privacy', returnBack: true, tab: 'me' }}>
+                <span>{post.name}</span><small>{post.private && 'Private · '}{post.date}</small>
+              </Link>) : <p>No visits saved here.</p>}
+          </Load>}
+        </details>
+        <Link className="cr-row-item" to="/groups"><i className="ph ph-calendar-blank" aria-hidden="true" />Meals and drafts<i className="ph ph-caret-right" aria-hidden="true" /></Link>
+      </div>
     </section>
     <dialog className="venue-panel privacy-panel" ref={modal} aria-labelledby="clear-title"
       closedby="any" onClick={e => { if (e.target === e.currentTarget) dismissPanel(e.currentTarget); }}
       onCancel={e => { e.preventDefault(); dismissPanel(e.currentTarget); }}>
       <h2 id="clear-title">Clear ranking activity for @{owner}?</h2>
-      <p>This permanently removes bookmarks, likes and comments on {records.length} {records.length === 1 ? 'ranking' : 'rankings'} from this device. Your lists and visits stay.</p>
+      <p>This permanently removes bookmarks, likes, drafts and comments on {records.length} {records.length === 1 ? 'ranking' : 'rankings'} from this device. Your lists and visits stay.</p>
       {clearError && <p role="alert">{clearError}</p>}
       <div className="cr-col">
         <button className="cr-btn" onClick={() => dismissPanel(modal.current)}>Cancel</button>

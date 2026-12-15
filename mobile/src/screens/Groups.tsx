@@ -4,6 +4,7 @@ import { createGroup, listGroups, type Group } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import { msLeft, timeLeft } from './groupTime';
 import { Cover, MealCard, PlanMeal, invitePreview, plans, tableLabels, type Plan } from './GroupPlan';
+import { DraftRows } from './GroupDrafts';
 import { SharePreview } from './GroupDinner';
 import './Groups.css';
 export { PlanMeal } from './GroupPlan';
@@ -54,6 +55,7 @@ export function Groups({ live }: { live?: boolean }) {
         <h1 className="cr-t-large">Meals</h1>
         <PlanMeal />
       </header>
+      <DraftRows key={user} user={user} />
       {empty && <section className="meal-start">
         <div className="meal-montage" aria-hidden="true">
           <div className="meal-cover"><Cover index={1} /></div>

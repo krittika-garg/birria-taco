@@ -1,0 +1,31 @@
+.account-ui .sc .dinner-idea { gap: 12px; padding-bottom: max(18px,env(safe-area-inset-bottom)); overflow-wrap: anywhere; }
+.dinner-idea > :is(.cr-btn,textarea) { min-height: 48px; flex-shrink: 0; }
+.dinner-idea .cr-search, .dinner-idea .cr-search :is(button,input) { min-height: 44px; }
+.dinner-idea .cr-search button { min-width: 44px; }
+.dinner-idea > h2 { font: 630 28px/1.1 var(--font-serif); margin: 6px 0; }
+.dinner-idea > p { font-size: 15px; margin: 0; text-align: center; color: var(--label-2); }
+.account-ui .sc .dinner-idea textarea {
+  font: 500 18px/1.3 var(--font-sans); background: var(--fill-2) !important;
+  border: 0; border-radius: 14px; padding: 12px; resize: none; appearance: none;
+}
+.dinner-idea textarea:focus { outline: 2px solid var(--plate-blue); }
+.idea-poster {
+  display: flex; flex-direction: column; justify-content: end; isolation: isolate; overflow: hidden;
+  border-radius: 24px; padding: 22px; position: relative; min-height: 28dvh; color: white;
+  background: repeating-conic-gradient(#fff2 0 25%,transparent 0 50%) 0 0 / 48px 48px, #344985; flex: 1 0 auto;
+}
+.idea-poster > img, .idea-poster::after { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; z-index: -2; }
+.idea-poster::after { content: ''; z-index: -1; background: linear-gradient(transparent,#000a); }
+.idea-poster b { font: 620 clamp(26px,8vw,36px)/1.1 var(--font-serif); letter-spacing: -.03em; }
+.idea-poster small, .idea-row small { display: block; color: inherit; font-size: 14px; line-height: 1.3; margin-top: 5px; }
+.idea-poster a { display: flex; gap: 6px; margin-top: 16px; align-items: baseline; min-height: 44px; }
+.idea-row, .idea-edit, .idea-edit button { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 550; font-size: 15px; }
+.idea-row { text-align: left; flex-shrink: 0; }
+.idea-row small, .idea-edit small { color: var(--label-2); font-size: 14px; font-weight: 400; }
+.idea-edit button { min-width: 44px; justify-content: center; color: var(--plate-blue); }
+.idea-edit { justify-content: space-between; }
+.idea-edit .ph { font-size: 20px; }
+.idea-row span { flex: 1; }
+.idea-share p { white-space: pre-wrap; user-select: text; max-height: 18dvh; overflow: auto; }
+.idea-share small { color: var(--label-2); }
+.idea-share img { max-height: 16dvh; max-width: 100%; border-radius: 14px; }

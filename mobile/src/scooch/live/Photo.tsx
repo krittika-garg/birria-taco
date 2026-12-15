@@ -4,6 +4,7 @@ import { api } from '../../api/client';
 type Props = {
   id?: string | null;
   dish?: string;
+  link?: boolean;
   food?: boolean;
   priority?: boolean;
   size?: number;
@@ -17,13 +18,18 @@ type Catalog = {
 
 let request: Promise<Catalog | null> | undefined;
 
-function DemoPhoto({ id, dish, food, size, priority, children }: Props) {
+// Seed metadata never enters a production request or bundle.
+export async function demoCatalog() {
+  if (!import.meta.env.DEV || import.meta.env.TEST) return null;
+  return request ??= api<Catalog>('/dev/photos').catch(() => null);
+}
+
+function DemoPhoto({ id, dish, food, size, priority, children, link = true }: Props) {
   const [catalog, set] = useState<Catalog | null>();
   const [failed, fail] = useState('');
   useEffect(() => {
     if (!id) return;
-    request ??= api<Catalog>('/dev/photos').catch(() => null);
-    request.then(set);
+    demoCatalog().then(set);
   }, [id]);
   if (!id || catalog === null) return children;
   if (!catalog) return null;
@@ -38,7 +44,7 @@ function DemoPhoto({ id, dish, food, size, priority, children }: Props) {
     onLoad={priority ? e => { e.currentTarget.dataset.ready = ''; } : undefined}
     title={new URL(photo[1]).hostname}
     style={size ? { width: size, height: size, objectFit: 'cover', borderRadius: size <= 64 ? 12 : '50%' } : undefined} />;
-  return dish ? <a href={photo[1]} target="_blank" rel="noreferrer" style={{ display: 'flex' }}>{image}</a> : image;
+  return dish && link ? <a href={photo[1]} target="_blank" rel="noreferrer" style={{ display: 'flex' }}>{image}</a> : image;
 }
 
 export const Photo = import.meta.env.DEV && !import.meta.env.TEST

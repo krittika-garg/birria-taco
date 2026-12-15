@@ -20,12 +20,13 @@ def journey(page, base, password):
     page.get_by_label('Password', exact=True).fill(password)
     tap('Log in')
     page.wait_for_url(base + '/feed')
+    page.get_by_role('link', name='Following', exact=True).click()
     # Opening an archived feed item from Activity keeps its identity and Back destination.
-    post = page.get_by_role('article').first
-    bookmark = post.get_by_role('button', name='Save post for')
+    expect(page).to_have_url(base + '/feed?following=1')
+    bookmark = page.get_by_role('button', name='Save post for').first
     place = bookmark.get_attribute('aria-label').removeprefix('Save post for ')
-    for index in range(3):
-        page.get_by_role('article').nth(index).get_by_role('button', name='Save post for').click()
+    for _ in range(3):
+        bookmark.click()
     page.get_by_role('link', name='Saved', exact=True).click()
     expect(page.get_by_role('article')).to_have_count(3)
     page.reload()
@@ -46,7 +47,7 @@ def journey(page, base, password):
     page.get_by_role('link', name='Find friends').first.click()
     tap('Followers')
     page.get_by_label('Back', exact=True).first.click()
-    expect(page).to_have_url(base + '/feed')
+    expect(page).to_have_url(base + '/feed?following=1')
     page.get_by_role('link', name='You', exact=True).click()
     page.get_by_role('link', name='Semma').click()
     expect(page.get_by_text('Gunpowder Dosa')).to_be_visible()
@@ -112,6 +113,18 @@ def journey(page, base, password):
     expect(page.get_by_text('Vote on a place')).to_be_visible()
     expect(page.get_by_label('1 vote', exact=True)).to_have_count(1)
     expect(page.get_by_label('Invite link')).to_have_count(1)
+    tap('Explore restaurants')
+    actions = page.locator('.meal-vote-tools').first.get_by_role('button')
+    expect(actions).to_have_count(2)
+    shortlist, vote = [b.bounding_box() for b in actions.all()]
+    assert abs(shortlist['y'] - vote['y']) <= 2, (shortlist, vote)
+    assert min(shortlist['width'], vote['width']) >= 120, (shortlist, vote)
+    assert min(shortlist['height'], vote['height']) >= 44, (shortlist, vote)
+    actions.first.click()
+    expect(actions.first).to_have_text('Shortlisted')
+    page.get_by_label('Back to meal').click()
+    expect(page.get_by_label('Review my shortlist, 1 place')).to_be_visible()
+    expect(page.get_by_label('1 vote', exact=True)).to_have_count(1)
     page.goto(base + '/search')
     page.get_by_label('Find the place').fill('Tacombi')
     page.get_by_label('Show map').click()

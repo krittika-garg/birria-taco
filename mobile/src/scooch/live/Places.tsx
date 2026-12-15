@@ -338,6 +338,7 @@ function LastOrder({ row }: { row: Restaurant }) {
 function Details({ place, row: initial, ranks, back, bar }: Detail) {
   const { state } = useLocation();
   const navigate = useNavigate();
+  const choosing = state?.returnBack && /^\/groups\/[^/?]+\/discover(?:\?|$)/.test(state.from);
   const [row, setRow] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -386,6 +387,19 @@ function Details({ place, row: initial, ranks, back, bar }: Detail) {
       setError(e instanceof Error ? e.message : 'Could not save changes.');
     } finally { setBusy(false); }
   }
+  const menuSection = venue && <Load key={venue} read={() => getVenueMenu(venue)}>{menu => menu &&
+      <section className="venue-menu">
+        <div className="menu-heading"><h2>Menu highlights</h2>
+          <a href={menu.source_url} target="_blank" rel="noreferrer">View menu <i className="ph ph-arrow-up-right" aria-hidden="true" /></a>
+        </div>
+        {menu.items.slice().sort((a, b) => Number(b.name === state?.dish) - Number(a.name === state?.dish)).map(({ section, name, price_cents }) =>
+          <div className="cr-row" key={section + '/' + name}>
+            <Photo id={venue} dish={name} size={64} />
+            <span className="cr-col cr-grow"><b>{name}</b><span className="cr-t-foot">{section}</span></span>
+            {price_cents != null && <span>${(price_cents / 100).toFixed(2)}</span>}
+          </div>)}
+      </section>}
+    </Load>;
   return <>
     {bar && createPortal(<>
       <span aria-hidden="true" className="cr-ellipsis" data-name={name} />
@@ -411,13 +425,15 @@ function Details({ place, row: initial, ranks, back, bar }: Detail) {
     {hidden && <div className="pick-undo cr-row"><span>{hidden.kind === 'hide' ? 'Hidden from Picks' : 'Skipped in Picks today'}</span>
       <button onClick={() => picks.change(hidden, true)}>Restore</button></div>}
     <div className="venue-actions">
-      <Link className="cr-btn cr-btn--primary" state={{ returnBack: true }} to={plan}>Plan a meal</Link>
+      {choosing ? <button className="cr-btn cr-btn--primary" onClick={back}>Back to vote</button> :
+        <Link className="cr-btn cr-btn--primary" state={{ returnBack: true }} to={plan}>Plan a meal</Link>}
       {!rank && (row && row.status !== 'want_to_try' ?
         <Link className="cr-btn" state={{ returnBack: true }} to={rankPath(row._id)}>Rank it</Link> :
         <button disabled={busy} className="cr-btn" onClick={() => save('visit')}>Log a visit</button>)}
       {rank && <Link className="cr-btn" state={{ returnBack: true }} to={post}>Write a post</Link>}
     </div>
     {error && !panel && <p className="error" role="alert">{error}</p>}
+    {(state?.dish || choosing) && menuSection}
     {row && <section className="venue-personal">
       {rank ? <div className="cr-row venue-rank">
         <span className="pa-serif">{index + 1}</span>
@@ -442,19 +458,7 @@ function Details({ place, row: initial, ranks, back, bar }: Detail) {
         <i className="ph ph-pencil-simple" />
       </button>
     </section>}
-    {venue && <Load key={venue} read={() => getVenueMenu(venue)}>{menu => menu &&
-      <section className="venue-menu">
-        <div className="menu-heading"><h2>Menu highlights</h2>
-          <a href={menu.source_url} target="_blank" rel="noreferrer">View menu <i className="ph ph-arrow-up-right" aria-hidden="true" /></a>
-        </div>
-        {menu.items.map(({ section, name, price_cents }) =>
-          <div className="cr-row" key={section + '/' + name}>
-            <Photo id={venue} dish={name} size={64} />
-            <span className="cr-col cr-grow"><b>{name}</b><span className="cr-t-foot">{section}</span></span>
-            {price_cents != null && <span>${(price_cents / 100).toFixed(2)}</span>}
-          </div>)}
-      </section>}
-    </Load>}
+    {!state?.dish && !choosing && menuSection}
     {place && <Link className="pick-entry cr-row" state={{ returnBack: true, tab: state?.tab ?? (initial ? 'list' : 'search') }}
       to={'/search?picks=1&around=' + encodeURIComponent(place.id)}>
       <i className="ph ph-compass" />Explore from here<i className="ph ph-caret-right" />

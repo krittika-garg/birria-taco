@@ -1,0 +1,70 @@
+/* Let food lead. Keep the author separate from the catalog photo credit. */
+.food-post .food-photos {
+  position: relative; margin: 0 -16px; isolation: isolate; color: white;
+}
+.dish-strip {
+  display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.dish-strip > div {
+  flex: 0 0 100%; scroll-snap-align: start; position: relative; background: var(--fill-2);
+}
+.food-photos .dish-strip img {
+  width: 100%; aspect-ratio: 1.34; object-fit: cover; display: block; border-radius: 0;
+}
+.dish-strip > div::after {
+  content: ''; position: absolute; inset: 46% 0 0; background: linear-gradient(transparent, #140b02b5); pointer-events: none;
+}
+.sc .dish-strip > div > a:last-child, .sc .food-photos > button {
+  position: absolute; bottom: 6px; z-index: 1; color: white; display: flex; align-items: center;
+  gap: 6px; font: 550 14px/19px var(--font-sans); min-height: 44px; text-shadow: 0 1px 4px #0007;
+}
+.sc .dish-strip > div > a:last-child { left: 16px; max-width: calc(100% - 90px); }
+.sc .food-photos > button { min-width: 44px; right: 10px; justify-content: center; font-variant-numeric: tabular-nums; }
+.food-post .food-info { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+.food-info > a:first-child { flex: 1; display: grid; align-content: center; min-height: 44px; gap: 4px; }
+.food-info b { font: 625 clamp(21px,5.8vw,26px)/1.08 var(--font-serif); letter-spacing: -.025em; }
+.food-detail small { font-size: 14px; color: var(--label-2); }
+.account-ui .sc .food-info .plan-from-post {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding-inline: 13px; color: var(--bg); background: var(--label);
+  border-radius: 24px; font-weight: 600; font-size: 15px;
+}
+.food-source, .more-picks { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 550; min-height: 44px; margin-bottom: 6px; }
+.food-source > i:first-child { color: var(--plate-blue); font-size: 22px; }
+.food-source > i:last-child { margin-left: auto; }
+.more-picks { justify-content: center; color: var(--plate-blue); }
+.activity-entry:not(:has(.activity-post,.food-source)) { min-height: 280px; }
+.activity-entry:has(.food-post) .post-responses { gap: 0; }
+
+.food-detail { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.food-detail button { min-height: 44px; font-size: 14px; flex-shrink: 0; }
+.food-detail:has(button) { margin: -5px 0; }
+.account-ui .activity-feed .activity-head .activity-plan { background: var(--fill-2); color: var(--label) !important; }
+.food-post :is(a,button):active { opacity: .68; }
+.activity-feed [data-from-tap]:focus { outline: none; }
+.activity-feed { overflow-anchor: none; }
+.food-post > .post-tools { flex-wrap: wrap; gap: 4px; }
+.food-detail a { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; min-height: 44px; }
+.account-ui .sc .food-post:not(:has(.food-photos)) .food-info .plan-from-post {
+  color: var(--plate-blue); background: transparent; padding-inline: 6px;
+}
+.food-post:not(:has(.food-photos)) .food-info { margin-top: 0; }
+.food-post:not(:has(.food-photos)) .food-detail { color: var(--label-2); }
+
+.food-area { display: grid; gap: 12px; margin-top: 14px; }
+.food-area h2 { font: 630 clamp(25px, 7.4vw, 30px)/1.12 var(--font-serif); letter-spacing: -.8px; }
+.food-area button { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+.food-area small { color: var(--label-2); }
+.food-area:has(input:not(:placeholder-shown)) ~ :is(.food-friends,.more-picks) { display: none; }
+.food-friends { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; font-size: 15px; color: var(--label-2); margin-top: 18px; }
+.food-friends a { display: flex; align-items: center; min-height: 44px; color: var(--plate-blue); font-weight: 550; }
+.food-friends + .more-picks { justify-content: flex-start; border-top: 1px solid var(--separator); }
+
+.food-area h2 { margin: 0; }
+.food-area small { flex: none; }
+.food-area input, .food-area .cr-search { min-height: 44px; }
+.food-area .cr-search:focus-within { box-shadow: 0 0 0 2px var(--plate-blue); }
+.food-area input:focus { outline: none; }
+.food-area button { padding-block: 8px; border-bottom: 1px solid var(--separator); }
+button.food-source { text-align: left; }

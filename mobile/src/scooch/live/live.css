@@ -294,9 +294,17 @@ button:disabled { opacity: .55; cursor: default; }
   .password-field button { position: absolute; inset: 0 0 0 auto; width: 48px; font-size: 22px; }
   .login #handle-help { margin-top: -6px; font-size: 13px; }
   .first-run { justify-content: safe center; }
-  .first-run .display { font-size: 36px; max-width: 13ch; margin-bottom: 16px; text-wrap: balance; }
-  .first-run .cr-row-item { min-height: 64px; font-weight: 500; }
-  .first-run .btn.link { color: var(--plate-blue); text-decoration: none; }
+  .login #handle-help[role=alert], .login input[aria-invalid=true] { color: var(--destructive,#ac301f); }
+  .login input[aria-invalid=true] { outline: 2px solid currentColor; }
+  .first-run h1 { font-weight: 500; }
+  .first-run .food-area { margin: -6px 0 6px; gap: 16px; }
+  .first-run .food-area h2 { font-size: clamp(30px,8.5vw,38px); }
+  .first-run .food-area .cr-search, .first-run .food-area input { min-height: 50px; font-size: 17px; }
+  .first-run .food-area:has(input:not(:placeholder-shown)) ~ .cr-list { display: none; }
+  .first-run .food-area button { min-width: 0; }
+  .first-run .food-area small { max-width: 40%; text-align: right; }
+  .first-run .cr-row-item { min-height: 56px; font-weight: 500; }
+  .first-run .btn.primary { min-height: 52px; }
   .first-run .ph { font-size: 23px; color: var(--plate-blue); }
   .first-run .ph-caret-right { margin-left: auto; font-size: 17px; color: var(--label-2); }
 }

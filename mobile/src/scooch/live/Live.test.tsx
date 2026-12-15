@@ -85,11 +85,14 @@ it('retries a failed feed without fixtures, loading only visible details on dema
   await userEvent.click(screen.getByText('Retry'));
   await screen.findByText('@alex');
   expect(await screen.findByText('Deli')).toBeVisible();
-  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(expect.arrayContaining([
+    '/api/restaurants', '/api/rankings', '/api/taste-profile', '/api/predicted-score?restaurant_id=x',
+  ]));
+  expect(fetch).toHaveBeenCalledTimes(6);
   await userEvent.click(screen.getByText('Taste match'));
   expect(await screen.findByText(/5 shared places/)).toBeVisible();
   expect(screen.getByText(/8.0\/10/)).toBeVisible();
-  expect(fetch).toHaveBeenCalledTimes(4);
+  expect(fetch).toHaveBeenCalledTimes(7);
 });
 
 it('shows only genuine following activity on a new account', async () => {
@@ -97,7 +100,9 @@ it('shows only genuine following activity on a new account', async () => {
   expect(await screen.findByText('No rankings yet')).toBeVisible();
   expect(screen.queryByText(/Maya|Friday birria/)).toBeNull();
   expect(screen.getByText('Find friends')).toHaveAttribute('href', '/scooch/live/friends');
-  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+    '/api/feed', '/api/restaurants', '/api/rankings', '/api/taste-profile',
+  ]);
 });
 
 it('keeps links inside the authenticated app, including SVG seats', async () => {

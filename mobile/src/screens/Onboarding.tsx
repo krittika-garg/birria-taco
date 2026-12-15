@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/useAuth';
 import { returnTo } from '../auth/returnTo';
-import { Link, useLocation } from 'react-router-dom';
+import { Around, areas } from '../scooch/live/FoodStream';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   getTasteQuiz,
   submitTasteQuiz,
@@ -22,12 +23,14 @@ export function Onboarding() {
 }
 
 function FirstRun() {
-  const { session } = useAuth();
+  const session = useAuth().session!;
+  const navigate = useNavigate();
   return <main className="screen onboarding first-run">
-    <div className="stack tight">
-      <p className="muted">Welcome, @{session!.username}</p>
-      <h1 className="display">Where do you want to start?</h1>
-    </div>
+    <h1 className="muted">Welcome, @{session.username}</h1>
+    <Around choose={n => {
+      areas.set(session, n);
+      navigate('/feed', { replace: true });
+    }} />
     <div className="cr-list">
       {[
         ['Plan a meal', '/groups?plan=1', 'fork-knife'],
@@ -40,7 +43,7 @@ function FirstRun() {
           <i className="ph ph-caret-right" aria-hidden="true" />
         </Link>)}
     </div>
-    <Link className="btn link" to="/feed" replace>Go to Feed</Link>
+    <Link className="btn primary" to="/feed" replace>Go to Feed</Link>
   </main>;
 }
 

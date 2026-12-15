@@ -33,3 +33,8 @@
 @media (pointer: coarse) {
   .ranking-hidden button:focus-visible { outline-color: transparent; background: var(--plate-blue-soft); }
 }
+.account-ui .signout-scope { font-size: 15px; line-height: 1.4; color: var(--label-2); text-wrap: balance; }
+.account-ui .review-privacy { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--plate-blue); }
+.privacy-page .privacy-visit { display: grid; padding: 10px 16px; gap: 3px; }
+.privacy-page details p { padding: 0 16px; }
+.account-ui .sc .venue-panel .review-privacy { color: var(--plate-blue); padding-inline: 14px; border-radius: 14px; margin-block: 8px 0; }

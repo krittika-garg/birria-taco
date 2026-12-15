@@ -16,7 +16,7 @@ const ranking = { user: 'alex', restaurantId: 'r1', rankedAt: '2026-12-10T12:00:
 
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () { this.open = true; };
-  HTMLDialogElement.prototype.close = function () { this.open = false; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new Event('close')); };
   localStorage.clear();
   vi.resetAllMocks();
   setSession({ username: 'sam', accessToken: 'a', refreshToken: 'b' });
@@ -61,7 +61,8 @@ it('edits and removes a local comment without losing the bookmark', async () => 
   await user.click(await screen.findByText('Edit'));
   await user.type(screen.getByLabelText('Edit comment'), ' tonight');
   await user.click(screen.getByLabelText('Save comment'));
-  expect(readReactions('sam')[0].comments).toEqual(['Try it tonight']);
+  expect(readReactions('sam')[0].comments).toMatchObject([{ text: 'Try it tonight', edited: true }]);
+  await user.click(screen.getByLabelText('Comment options'));
   await user.click(screen.getByText('Delete'));
   await user.click(screen.getByText('Confirm delete'));
   expect(readReactions('sam')[0]).toMatchObject({ saved: true, comments: [] });
@@ -190,4 +191,37 @@ it('recovers from a malformed feed with retry without revealing internal errors'
   await user.click(screen.getByText('Retry'));
   expect(await screen.findByText('Cafe')).toBeVisible();
   expect(api.getFeed).toHaveBeenCalledTimes(2);
+});
+
+it('recovers an interrupted reply from the comments archive, then undoes removal', async () => {
+  updateReaction('sam', ranking, 'Cafe', { comments: ['Want to try the noodles'] });
+  const user = open('/feed?comments=1');
+  await user.click(await screen.findByLabelText('Comments (1) on Cafe'));
+  await user.click(screen.getByText('Reply'));
+  await user.type(screen.getByLabelText('Add a comment'), 'Go early');
+  await user.click(screen.getByLabelText('Close comments'));
+  await user.click(await screen.findByText('Continue draft'));
+  expect(screen.getByLabelText('Add a comment')).toHaveValue('Go early');
+  await user.click(screen.getByLabelText('Add'));
+  expect(readReactions('sam')[0].comments[0]).toMatchObject({ text: 'Go early', parent: 'legacy-0' });
+  await user.click(screen.getAllByLabelText('Comment options')[1]);
+  await user.click(screen.getByText('Delete'));
+  await user.click(screen.getByText('Confirm delete'));
+  await user.click(await screen.findByText('Undo'));
+  expect(readReactions('sam')[0].comments).toHaveLength(2);
+});
+
+it('keeps a surviving comment usable when its parent has been removed', async () => {
+  const child = { id: 'answer', text: 'Try the deli', parent: 'question' };
+  updateReaction('sam', ranking, 'Cafe', { comments: [child, { id: 'question', text: 'Lunch?' }] });
+  const user = open('/feed?comments=1');
+  await user.click(await screen.findByLabelText('Comments (2) on Cafe'));
+  await user.click(screen.getAllByLabelText('Comment options')[0]);
+  await user.click(screen.getByText('Delete'));
+  await user.click(screen.getByText('Confirm delete'));
+  await user.click(await screen.findByText('Reply'));
+  await user.type(screen.getByLabelText('Add a comment'), 'What time?');
+  await user.click(screen.getByLabelText('Add'));
+  expect(readReactions('sam')[0].comments[0]).toMatchObject({ parent: 'answer', text: 'What time?' });
+  expect(screen.getByText('What time?').closest('article')).toHaveAttribute('data-reply', 'true');
 });

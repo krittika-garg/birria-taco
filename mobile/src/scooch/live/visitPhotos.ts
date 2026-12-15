@@ -1,11 +1,11 @@
 // Decode once, limit storage cost and strip the original file's GPS metadata.
-async function photoBlob(file: File) {
+export async function photoBlob(file: File, limit = 1600) {
   const img = new Image();
   img.src = URL.createObjectURL(file);
   try {
     await img.decode();
     const canvas = document.createElement('canvas');
-    const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const scale = Math.min(1, limit / Math.max(img.width, img.height));
     canvas.width = Math.round(img.width * scale);
     canvas.height = Math.round(img.height * scale);
     canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);

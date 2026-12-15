@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { setSession } from '../api/client';
+import { ApiError, setSession } from '../api/client';
 import * as endpoints from '../api/endpoints';
 import { AppRoutes } from '../App';
 import { AuthProvider } from '../auth/AuthContext';
@@ -168,6 +168,43 @@ describe('login guard', () => {
 
 
 describe('live signup', () => {
+  it('repairs an invalid handle without sending it, including IME confirmation', async () => {
+    renderLogin({ from: '/join/table' }, true);
+    await userEvent.click(screen.getByText('New here? Sign up'));
+    const name = screen.getByLabelText('Username');
+    await userEvent.type(name, 'a!');
+    fireEvent.keyDown(name, { key: 'Enter', isComposing: true });
+    expect(screen.queryByRole('alert')).toBeNull();
+    await userEvent.keyboard('{Enter}');
+    expect(name).toHaveFocus();
+    expect(name).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent('3–30');
+    expect(mocked.register).not.toHaveBeenCalled();
+    await userEvent.clear(name);
+    await userEvent.type(name, 'maya{Enter}');
+    expect(screen.getByLabelText('Password')).toHaveFocus();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('keeps the invite after a real collision and does not reuse the signup password for login', async () => {
+    const from = '/join/table#meal=Zm9v';
+    renderLogin({ from }, true);
+    mocked.register.mockRejectedValueOnce(new ApiError(409, 'username taken'));
+    await signUp();
+    expect(await screen.findByRole('alert')).toHaveTextContent('taken');
+    const name = screen.getByLabelText('Username') as HTMLInputElement;
+    expect(name).toHaveFocus();
+    expect(name.selectionEnd).toBe(3);
+    await userEvent.click(screen.getByText('Have an account? Log in'));
+    expect(name).toHaveValue('anu');
+    expect(screen.getByLabelText('Password')).toHaveValue('');
+    expect(screen.getByLabelText('Password')).toHaveFocus();
+    await userEvent.keyboard('new-password{Enter}');
+    expect(mocked.login).toHaveBeenCalledWith('anu', 'new-password');
+    expect(await screen.findByTestId('where')).toHaveTextContent(from);
+    expect(mocked.joinGroup).not.toHaveBeenCalled();
+  });
+
   it('keeps a pending reply while changing accounts without exposing its contents', async () => {
     const from = '/groups/abc#reply=maya&answer=Going&plus=1&schedule=123';
     renderLogin({ from }, true);
@@ -188,6 +225,28 @@ describe('live signup', () => {
     expect(await screen.findByTestId('where')).toHaveTextContent(from);
     expect(mocked.follow).not.toHaveBeenCalled();
     expect(mocked.joinGroup).not.toHaveBeenCalled();
+  });
+
+  it('opens For you in the chosen neighborhood without a prerequisite quiz', async () => {
+    mocked.listNeighborhoods.mockResolvedValue([{
+      name: 'Greenwich Village', borough: 'Manhattan', code: 'nyc', center: { lat: 40, lon: -74 }, residential: true,
+    }]);
+    mocked.getFeed.mockResolvedValue([]);
+    mocked.getRankings.mockResolvedValue([]);
+    mocked.listRestaurants.mockResolvedValue([]);
+    mocked.getTasteProfile.mockRejectedValueOnce(new Error('no taste yet'));
+    render(<AuthProvider><MemoryRouter initialEntries={['/']}>
+      <AppRoutes live />
+      <Where />
+    </MemoryRouter></AuthProvider>);
+    await userEvent.click(screen.getByText('Sign in with username'));
+    await signUp();
+    expect(mocked.listNeighborhoods).not.toHaveBeenCalled();
+    await userEvent.type(await screen.findByLabelText('Find a neighborhood'), 'Greenwich');
+    await userEvent.click(await screen.findByText('Greenwich Village'));
+    expect(await screen.findByTestId('where')).toHaveTextContent('/feed');
+    expect(await screen.findByText(/Around Greenwich Village/)).toBeVisible();
+    expect(mocked.getTasteQuiz).not.toHaveBeenCalled();
   });
 
   it('offers useful destinations before loading quiz data and still lets a slow quiz be skipped', async () => {

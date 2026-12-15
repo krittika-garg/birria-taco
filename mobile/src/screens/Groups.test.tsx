@@ -7,6 +7,7 @@ import * as endpoints from '../api/endpoints';
 import { AuthProvider } from '../auth/AuthContext';
 import * as postStore from '../scooch/live/postStore';
 import { Groups } from './Groups';
+import { drafts } from './GroupDrafts';
 import { DinnerTools, ShareChange } from './GroupDinner';
 import { Arrival, invitePreview, plans, readInvite, remember, type Plan } from './GroupPlan';
 
@@ -30,7 +31,10 @@ beforeEach(() => {
   setSession({ username: 'anu', accessToken: 'a', refreshToken: 'r' });
 });
 
-afterEach(() => stubClipboard(undefined));
+afterEach(() => {
+  stubClipboard(undefined);
+  for (const draft of drafts('anu')) localStorage.removeItem(draft.key);
+});
 
 const renderGroups = () =>
   render(<AuthProvider><MemoryRouter><Groups /></MemoryRouter></AuthProvider>);
@@ -323,4 +327,45 @@ it('makes an overnight meal about logging the visit, with no navigation or invit
   expect(screen.getByText('Plan again')).toBeVisible();
   expect(screen.queryByText(/Directions|Calendar|Share details|Running late/)).toBeNull();
   visits.mockRestore();
+});
+
+it('resumes just this account’s unsent meal with changed guests, selected dish and exact branch', async () => {
+  mocked.listGroups.mockResolvedValue([]);
+  mocked.getFollowing.mockResolvedValue(['maya', 'dan']);
+  mocked.getVenue.mockResolvedValue({ id: 'v2', name: 'Cafe', address: '20 East St', cuisine: null,
+    neighborhood: null, distanceKm: null, location: { lat: 40, lon: -74 } });
+  const start = render(<AuthProvider><MemoryRouter initialEntries={[{
+    pathname: '/groups', search: '?plan=1&venue=v2&name=Cafe&guest=maya',
+    state: { companions: ['maya', '@anu'], dish: 'Margherita' },
+  }]}><Groups live /></MemoryRouter></AuthProvider>);
+  await userEvent.click(await screen.findByText('Who to invite'));
+  await userEvent.click(await screen.findByLabelText('@maya'));
+  await userEvent.click(screen.getByLabelText('@dan'));
+  await userEvent.type(screen.getByLabelText('Note for guests'), 'Window');
+  start.unmount();
+  expect(drafts('anu')).toMatchObject([{ pin: { name: 'Cafe', venue: 'v2', dish: 'Margherita' }, guests: ['dan'] }]);
+  expect(drafts('dan')).toEqual([]);
+  render(<AuthProvider><MemoryRouter><Groups live /></MemoryRouter></AuthProvider>);
+  await userEvent.click(await screen.findByText('Cafe'));
+  expect(await screen.findByText('20 East St')).toBeVisible();
+  expect(screen.getByLabelText('Note for guests')).toHaveValue('Window');
+  expect(mocked.createGroup).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByLabelText('Close'));
+  await userEvent.click(screen.getByText('Discard'));
+  expect(drafts('anu')).toEqual([]);
+});
+
+it('keeps both private drafts when an interrupted editor finds newer changes', async () => {
+  mocked.listGroups.mockResolvedValue([]);
+  render(<AuthProvider><MemoryRouter><Groups live /></MemoryRouter></AuthProvider>);
+  await userEvent.click(await screen.findByText('Plan a meal'));
+  await userEvent.type(screen.getByLabelText('Meal name'), 'Mine');
+  const [draft] = drafts('anu');
+  localStorage.setItem(draft.key, JSON.stringify({ ...draft, title: 'Other tab' }));
+  await userEvent.type(screen.getByLabelText('Meal name'), '!');
+  await screen.findByText(/Draft changed elsewhere/);
+  await userEvent.click(screen.getByLabelText('Close'));
+  await userEvent.click(screen.getByText('Save a copy'));
+  expect(drafts('anu').map(d => d.title).sort()).toEqual(['Mine!', 'Other tab']);
+  expect(mocked.createGroup).not.toHaveBeenCalled();
 });

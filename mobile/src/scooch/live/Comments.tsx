@@ -1,0 +1,238 @@
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { flushSync } from 'react-dom';
+import { applyComment, messages, StaleComment, type Change, type Draft, type Message, type SavedMessage } from './discussion';
+import { useCommentSheet } from './useCommentSheet';
+import { Conversation, type Action } from './CommentLine';
+import './comments.css';
+
+type Props = {
+  children: ReactNode; owner?: string; subject?: string; initial?: SavedMessage[]; draft?: Draft;
+  save?: (change: Change) => Promise<SavedMessage[]>; write?: (draft?: Draft) => void;
+  startOpen?: boolean; target?: string; onDismiss?: () => void; plan?: ReactNode; privateVisit?: boolean;
+};
+
+export function LiveComments(props: Props) {
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  return <Comments {...props} startOpen={state?.comments} target={state?.commentId} onDismiss={() => {
+    props.onDismiss?.();
+    if (state?.comments && state.returnBack) navigate(-1);
+  }} />;
+}
+
+// The catalogue uses the same controls in memory, without reading a signed-in account.
+export function Comments(props: Props) {
+  const { startOpen, initial, save, subject, onDismiss } = props;
+  const [open, show] = useState<'tap' | 'key' | null>(startOpen ? 'key' : null);
+  const launch = (e: { detail: number }) => show(e.detail ? 'tap' : 'key');
+  const [rows, update] = useState(() => messages(initial ?? []));
+  const [draft, setDraft] = useState<Draft>(props.draft ?? { text: '' });
+  const [blocked, setBlocked] = useState(false);
+  const resume = draft.text || draft.edit;
+  const opener = useRef<HTMLButtonElement>(null);
+  const label = 'Comments' + (rows.length ? ' (' + rows.length + ')' : '');
+  function write(next: Draft) {
+    setDraft(next);
+    try {
+      props.write?.(next.text || next.edit || next.reply ? next : undefined);
+      setBlocked(false);
+    } catch { setBlocked(true); }
+  }
+  return <>
+    <button ref={opener} aria-label={subject ? label + ' on ' + subject : save ? label : 'Comments'}
+      aria-haspopup="dialog" onClick={launch}>
+      <i aria-hidden="true" className="ph ph-chat-circle cr-ico" />
+      {save ? label : rows.length || null}
+    </button>
+    {save && !open && (resume || rows.length > 0) && <button className="last-comment" onClick={launch}>
+      {resume ? <span className="continue-draft">Continue draft</span> : <span><b>You</b> {rows[0].text}</span>}
+    </button>}
+    {open && <Sheet {...props} tapped={open === 'tap'} draft={draft} write={write} rows={rows} update={update} blocked={blocked}
+      close={() => { show(null); opener.current?.focus({ preventScroll: true }); onDismiss?.(); }} />}
+  </>;
+}
+
+type SheetProps = Omit<Props, 'write' | 'draft'> & {
+  tapped: boolean; rows: Message[]; update: (rows: Message[]) => void; close: () => void; blocked: boolean;
+  draft: Draft; write: (draft: Draft) => void;
+};
+
+function Sheet({ tapped, rows, owner, children, close, update, blocked, privateVisit, save, draft, write, plan, target }: SheetProps) {
+  const { ref, full, grip, dismiss } = useCommentSheet();
+  const input = useRef<HTMLTextAreaElement>(null);
+  const scroll = useRef<HTMLElement>(null);
+  const [busy, wait] = useState(false);
+  const [hint, notify] = useState('');
+  const [undo, remember] = useState<Message>();
+  const [error, fail] = useState('');
+  const [focus, highlight] = useState(target);
+  const [menu, choose] = useState<{ row: Message; mode: 'more' | 'delete' | 'share' | 'copy' }>();
+  const selected = menu?.row;
+  const text = draft.edit?.text ?? draft.text;
+  const reply = rows.find(m => m.id === draft.reply);
+  const active = selected?.id ?? draft.edit?.id ?? reply?.id ?? focus;
+  const stale = 'Comment changed elsewhere. Reload to see the latest.';
+  function focusEditor() { input.current?.focus({ preventScroll: true }); }
+  function reveal(id: string) {
+    const match = Array.from(scroll.current?.querySelectorAll<HTMLElement>('[data-id]') ?? []).find(el => el.dataset.id === id);
+    match?.scrollIntoView?.({ block: 'nearest' });
+  }
+  useLayoutEffect(() => {
+    if (target) reveal(target);
+    else if (!rows.length || text) focusEditor();
+    // Only on first open. The reader can scroll without the composer stealing focus.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useLayoutEffect(() => {
+    const field = input.current;
+    if (!field) return;
+    const top = field.scrollTop;
+    field.removeAttribute('data-multi');
+    field.style.height = '0';
+    if (field.scrollHeight > 45) field.setAttribute('data-multi', '');
+    field.style.height = field.scrollHeight + 'px';
+    field.scrollTop = field.selectionStart === text.length ? field.scrollHeight : top;
+  }, [text, menu]);
+  function change(value: string) {
+    fail('');
+    notify('');
+    write(draft.edit ? { ...draft, edit: { ...draft.edit, text: value } } : { ...draft, text: value });
+  }
+  function act(row: Message, action: Action) {
+    fail('');
+    notify('');
+    if (action === 'mark') return void commit({ type: 'mark', row });
+    if (action === 'more') {
+      input.current?.blur();
+      choose({ row, mode: 'more' });
+      return;
+    }
+    flushSync(() => {
+      choose(undefined);
+      write(action === 'edit' ? { ...draft, edit: { id: row.id, text: row.text, before: row.text } } :
+        { ...draft, reply: row.id });
+    });
+    focusEditor();
+    input.current?.setSelectionRange(input.current.value.length, input.current.value.length);
+    reveal(row.id);
+  }
+  async function commit(change: Change) {
+    if (busy) return;
+    wait(true);
+    fail('');
+    try {
+      const next = save ? messages(await save(change)) : applyComment(rows, change);
+      const { type, row } = change;
+      update(next);
+      if (type === 'add') write({ text: '' });
+      if (type === 'edit') write({ ...draft, edit: undefined });
+      if (type === 'delete' && draft.reply === row.id) write({ ...draft, reply: undefined });
+      remember(type === 'delete' ? row : undefined);
+      choose(undefined);
+      notify(type === 'delete' ? 'Comment deleted' : type === 'restore' ? 'Restored' : '');
+      highlight(type === 'mark' || type === 'delete' ? undefined : row.id);
+      if (type === 'edit' || type === 'add') focusEditor();
+      if (type !== 'mark' && type !== 'delete') requestAnimationFrame(() => reveal(row.id));
+    } catch (e) {
+      if (e instanceof StaleComment && draft.edit) write(draft);
+      fail(e instanceof StaleComment ? stale : 'Couldn’t save. Check storage and retry.');
+    } finally { wait(false); }
+  }
+  function submit() {
+    const body = text.trim();
+    if (!body || busy) return;
+    if (draft.edit) {
+      const row = rows.find(m => m.id === draft.edit!.id);
+      if (!row || row.text !== draft.edit.before) return fail(stale);
+      return void commit({ type: 'edit', row, text: body });
+    }
+    if (draft.reply && !reply) return fail(stale);
+    void commit({ type: 'add', row: { text: body, id: crypto.getRandomValues(new Uint32Array(3)).join('-'), at: Date.now(), parent: reply?.id } });
+  }
+  async function copy(row: Message) {
+    try {
+      await navigator.clipboard.writeText(row.text);
+      notify('Copied');
+      choose(undefined);
+    } catch { choose({ row, mode: 'copy' }); }
+  }
+  function cancel() {
+    if (!menu) return dismiss();
+    fail('');
+    flushSync(() => choose(undefined));
+    const line = Array.from(scroll.current?.querySelectorAll<HTMLElement>('[data-id]') ?? [])
+      .find(el => el.dataset.id === menu.row.id);
+    line?.querySelector<HTMLButtonElement>('[aria-label="Comment options"]')?.focus({ preventScroll: true });
+  }
+  return <dialog ref={ref} className="discussion" data-full={!menu && full} aria-label="Comments"
+    data-tapped={tapped || undefined}
+    onKeyDown={e => { e.stopPropagation(); delete e.currentTarget.dataset.tapped; }} onClose={close}
+    onCancel={e => { e.preventDefault(); cancel(); }}
+    onClick={e => { if (e.target === e.currentTarget) cancel(); }}>
+    <div className="thread-body">
+      <header>
+        {menu ? <>
+          <button aria-label="Back to comments" onClick={cancel}><i className="ph ph-caret-left" /></button>
+          <strong>Comment options</strong>
+        </> : <><button type="button" aria-label={save ? 'Close comments' : 'Close'} onClick={dismiss}><i className="ph ph-x" /></button>
+        <button className="thread-grip" aria-expanded={full} aria-label={full ? 'Collapse comments' : 'Expand comments'} {...grip}>
+          Comments
+        </button>
+        </>}
+      </header>
+      <section ref={scroll} hidden={!!menu} aria-live="polite">
+        <div className="thread-context">{children}</div>
+        <Conversation rows={rows} active={active} owner={owner ?? 'You'} act={act} disabled={busy || !!draft.edit || !!menu} />
+      </section>
+      {error || blocked ? <p className="thread-feedback" role="alert">{error || 'Draft not saved. Check device storage.'}</p> :
+        hint && <div className="thread-feedback" role="status">{hint}
+          {undo && <button disabled={busy} onClick={() => commit({ type: 'restore', row: undo })}>Undo</button>}
+        </div>}
+      {menu && selected ? <div className="thread-options">
+        {menu.mode === 'copy' ? <textarea readOnly aria-label="Copy this comment" value={selected.text} onFocus={e => e.target.select()} /> :
+          <blockquote>{selected.text}</blockquote>}
+        {menu.mode === 'more' ? <>
+          <button onClick={() => act(selected, 'reply')}><i className="ph ph-arrow-bend-up-left" aria-hidden="true" />Reply</button>
+          <button onClick={() => act(selected, 'edit')}><i className="ph ph-pencil-simple" aria-hidden="true" />Edit</button>
+          <button onClick={() => copy(selected)}><i className="ph ph-copy" aria-hidden="true" />Copy</button>
+          {!privateVisit && save && <button onClick={() => choose({ row: selected, mode: 'share' })}><i className="ph ph-export" aria-hidden="true" />Share</button>}
+          {plan && <div className="comment-plan"><i className="ph ph-calendar-plus" />{plan}</div>}
+          <button className="thread-delete" onClick={() => choose({ row: selected, mode: 'delete' })}><i className="ph ph-trash" aria-hidden="true" />Delete</button>
+        </> : menu.mode === 'delete' ?
+          <button disabled={busy} className="thread-delete" onClick={() => commit({ type: 'delete', row: selected })}>Confirm delete</button> :
+          menu.mode === 'share' ? <>
+            <p>Share only this comment</p>
+            <button onClick={() => copy(selected)}>Copy text</button>
+            {!!navigator.share && <button onClick={async () => {
+              try { await navigator.share({ text: selected.text }); choose(undefined); }
+              catch (e) { if ((e as Error).name !== 'AbortError') fail('Couldn’t share. Copy the text instead.'); }
+            }}>Share text</button>}
+          </> : <p>Select and copy the text above.</p>}
+        <button disabled={busy} onClick={cancel}>{menu.mode === 'delete' ? 'Keep' : 'Cancel'}</button>
+      </div> : <footer>
+        {save && <small><i className="ph ph-lock-simple" />{!!text && !blocked && 'Draft saved · '}Only you on this device</small>}
+        {(draft.edit || draft.reply) && <div className="thread-target">
+          <span>{draft.edit ? 'Editing comment' : 'Replying to'} <b>{draft.edit?.before ?? reply?.text ?? 'Removed comment'}</b></span>
+          <button aria-label={draft.edit ? 'Cancel edit' : 'Cancel reply'}
+            onClick={() => { write(draft.edit ? { ...draft, edit: undefined } : { text: draft.text }); fail(''); focusEditor(); }}>
+            <i className="ph ph-x" />
+          </button>
+        </div>}
+        <form aria-busy={busy} onClick={e => { if (e.target === e.currentTarget) focusEditor(); }} onSubmit={e => { e.preventDefault(); submit(); }}>
+          <textarea ref={input} rows={1} maxLength={500} readOnly={busy} aria-label={draft.edit ? 'Edit comment' : 'Add a comment'}
+            value={text} placeholder={draft.reply ? 'Add a reply' : 'Add a comment'} onChange={e => change(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing && (e.metaKey || e.ctrlKey)) {
+                e.preventDefault(); submit();
+              }
+            }} />
+          {text.length > 449 && <output>{500 - text.length}</output>}
+          <button aria-label={draft.edit ? 'Save comment' : save ? 'Add' : 'Post comment'} disabled={busy || !text.trim()}>
+            <i className={'ph-bold ' + (draft.edit ? 'ph-check' : 'ph-arrow-up')} />
+          </button>
+        </form>
+      </footer>}
+    </div>
+  </dialog>;
+}

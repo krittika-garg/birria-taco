@@ -13,7 +13,7 @@ const tabs = [
   ['search', 'Search', 'magnifying-glass'],
 ];
 const parents: Record<string, string> = {
-  activity: 'feed', album: 'feed', post: 'feed', want: 'list', browse: 'search', friends: 'me', settings: 'me', privacy: 'me', rank: 'list', saved: 'list', venue: 'search', nearby: 'search', wrapped: 'me', onboarding: 'me', join: 'groups',
+  tonight: 'feed', activity: 'feed', album: 'feed', post: 'feed', want: 'list', browse: 'search', friends: 'me', settings: 'me', privacy: 'me', rank: 'list', saved: 'list', venue: 'search', nearby: 'search', wrapped: 'me', onboarding: 'me', join: 'groups',
 };
 
 export function Tabs() {
@@ -27,6 +27,7 @@ export function Tabs() {
   const origin = tabs.findIndex(([path]) => path === state?.tab);
   const params = new URLSearchParams(search);
   const picks = section === 'search' && params.has('picks');
+  const discover = section === 'groups' && pathname.endsWith('/discover');
   const detail = section === 'groups' && !!pathname.split('/')[2];
   const index = origin >= 0 && (picks || detail || ['album', 'friends', 'privacy', 'venue', 'saved', 'nearby'].includes(section))
     ? origin : tabs.findIndex(([path]) => path === (parents[section] ?? section));
@@ -37,12 +38,12 @@ export function Tabs() {
   const current = pathname + (params.size ? '?' + params : '');
   const { root, remember } = useNavigationMotion(primary, section);
   const pages: Record<string, string> = {
-    activity: 'Activity', album: 'Meal recap', friends: params.has('user') ? 'Profile' : 'Find friends', settings: 'Settings', privacy: 'Privacy',
+    tonight: 'Tonight', activity: 'Activity', album: 'Meal recap', friends: params.has('user') ? 'Profile' : 'Find friends', settings: 'Settings', privacy: 'Privacy',
     post: 'Log a visit', rank: 'Rank a visit', wrapped: 'Your year', join: 'Meal invitation',
     venue: 'Restaurant', saved: 'Restaurant', nearby: 'Nearby notes',
   };
   if (picks) pages.search = params.has('manage') ? 'Manage Picks' : 'Picks';
-  const title = thread ? 'Post' : detail ? 'Meal' : pages[section] ?? tabs[index][1];
+  const title = discover ? 'Browse places' : thread ? 'Post' : detail ? 'Meal' : pages[section] ?? tabs[index][1];
   useLayoutEffect(() => {
     document.title = 'Scooch · ' + title;
   }, [title]);
@@ -52,7 +53,7 @@ export function Tabs() {
     <div ref={root} className="layer" onClickCapture={remember} onPointerDown={modal ? pullSheet : undefined}>
       <div className={'sc ' + theme} data-theme="light">
         <TasteDraft><Outlet key={pathname} context={archiveSearch} /></TasteDraft>
-        {!modal && section !== 'album' && <>
+        {!modal && !discover && section !== 'album' && section !== 'tonight' && <>
           <div className="sc__fade" />
           <div className="sc__bottom"><div className="cr-tabbar-wrap">
             <TabBar selected={index} label="Main">

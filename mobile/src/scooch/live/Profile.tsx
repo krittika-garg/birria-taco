@@ -119,6 +119,9 @@ export function Settings() {
       closedby={busy ? 'none' : 'any'} onCancel={e => { e.preventDefault(); if (!busy) dismissPanel(e.currentTarget); }}
       onClick={e => { if (e.target === e.currentTarget && !busy) dismissPanel(e.currentTarget); }}>
       <h2 id="signout-title" className="cr-t-headline">Sign out of @{session!.username}{everywhere && ' on every device'}?</h2>
+      <p className="signout-scope">Your visits, comments and drafts stay on this device.</p>
+      <Link className="review-privacy" to="/privacy" state={{ from: '/settings', returnBack: true, tab: 'me' }}
+        aria-disabled={busy} onClick={e => { if (busy) e.preventDefault(); }}>Review privacy</Link>
       {error && <p role="alert" className="error">{error}</p>}
       <div className="cr-col">
         <button className="cr-btn" disabled={busy} onClick={() => dismissPanel(confirmation.current)}>Cancel</button>

@@ -135,14 +135,16 @@ function Editor({ initial, owner }: { initial: DevicePost; owner: string }) {
     setError('');
     try {
       const id = post.id || String(Date.now());
-      await savePost(owner, { ...post, id, caption: post.caption.trim(),
-        companions: post.companions.trim(), dishes, comments: initial.comments });
+      const updated = { ...post, id, caption: post.caption.trim(),
+        companions: post.companions.trim(), dishes, comments: initial.comments };
+      if (post.id) await savePost(owner, updated, true);
+      else await savePost(owner, updated);
       clearDraft();
       if (state?.editRecap && post.id) return navigate(-1);
       if (post.fromMeal && !post.id) return navigate('/album/' + id, {
         replace: true, state: { tab: state?.tab ?? 'groups', from: '/groups/' + encodeURIComponent(post.fromMeal), returnBack: true },
       });
-      navigate('/feed', { replace: true, state: { posted: post.private ? 'Saved privately' : post.id ? 'Changes saved' : 'Posted' } });
+      navigate('/feed', { replace: true, state: { postedId: id, posted: post.private ? 'Saved privately' : post.id ? 'Changes saved' : 'Posted' } });
     } catch {
       setError('Couldn’t save. Check storage and retry.');
       setBusy(false);

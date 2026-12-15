@@ -69,3 +69,4 @@
 .recap-meal > span { position: relative; width: 96px; aspect-ratio: 1; border-radius: 20px; overflow: hidden; flex: none; }
 .recap-meal b { font: 620 21px/1.2 var(--font-serif); flex: 1; }
 .recap-meal small { display: block; margin-top: 4px; }
+.recap-page > h2 a { display: inline-block; min-height: 44px; }
