@@ -19,7 +19,9 @@ def serve(port):
     from data import db_connect as db
     from server.endpoints import app
 
+    from data import menus
     db.initialize_indexes()
+    menus.migrate()
     for i, name in enumerate(['Mango Cafe', 'Mango Bar']):
         db.create('venues', {
             '_id': f'v{i}', 'name': name, 'name_key': name.lower(),
@@ -28,6 +30,11 @@ def serve(port):
             'location': {'type': 'Point', 'coordinates': [-73.98, 40.7]},
         })
 
+    db.create(menus.COLLECTION, {
+        '_id': 'v0', 'source_url': 'https://cafe.test/menu',
+        'checked_on': '2026-01-01',
+        'items': [{'section': 'Sides', 'name': 'Mango salad'}],
+    })
     dist = Path(__file__).resolve().parent / 'dist'
     web = Flask(__name__, static_folder=None)
 
@@ -137,6 +144,7 @@ def journey(page, origin):
     assert not writes, writes
     page.goto(origin + '/scooch/live/list')
     find('Mango Cafe')
+    expect(page.get_by_text('Mango salad')).to_be_visible()
     tap('Save to Want to try')
     page.get_by_label('Private notes').fill('Window seat')
     tap('Mark visited & rank')

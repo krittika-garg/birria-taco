@@ -803,3 +803,12 @@ export const updateRestaurant = (row: Restaurant) => {
 
 export const removeRestaurant = (id: string) =>
   api<unknown>(`/restaurants/${enc(id)}`, { method: 'DELETE' });
+
+interface VenueMenu {
+  source_url: string;
+  checked_on: string;
+  items: { name: string; section: string; price_cents?: number }[];
+}
+
+export const getVenueMenu = (venueId: string) =>
+  api<{ menu: VenueMenu | null }>(`/venues/${enc(venueId)}/menu`).then(r => r.menu);

@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  addRestaurant, getRankings, getRestaurant, getVenue, listRestaurants, removeRestaurant,
+  addRestaurant, getRankings, getRestaurant, getVenue, getVenueMenu, listRestaurants, removeRestaurant,
   searchVenues, updateRestaurant, type Restaurant, type Status, type Venue,
 } from '../../api/endpoints';
 import { VenuePicker } from '../../components/VenuePicker';
@@ -186,6 +186,18 @@ function Details({ place, row, rank, existing }: Detail) {
         <button className="btn primary" disabled={busy} onClick={() => save('want_to_try')}>Save to Want to try</button>
         <button className="btn" disabled={busy} onClick={() => save('visited')}>Been there</button>
       </>}
+    {place && <Load key={place.id} read={() => getVenueMenu(place.id)}>{menu => menu &&
+      <section className="cr-list">
+        <div className="sec-h"><b>Menu highlights</b>
+          <a href={menu.source_url} target="_blank" rel="noreferrer">Source · {menu.checked_on}</a>
+        </div>
+        {menu.items.map(({ section, name, price_cents }) =>
+          <div className="cr-row-item" key={section + '/' + name}>
+            <span className="cr-col cr-grow"><b>{name}</b><small>{section}</small></span>
+            {price_cents != null && <span>${(price_cents / 100).toFixed(2)}</span>}
+          </div>)}
+      </section>}
+    </Load>}
     {error && <p className="error" role="alert">{error}</p>}
   </>;
 }

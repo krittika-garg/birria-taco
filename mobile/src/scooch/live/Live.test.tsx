@@ -98,3 +98,21 @@ it('keeps links inside the authenticated app, including SVG seats', async () => 
   }
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it.each([null, { source_url: 'https://cafe.test', checked_on: '2026-01-01', items: [
+  { section: 'Sides', name: 'Toast', price_cents: 350 }, { section: 'Drinks', name: 'Tea' },
+] }])('reads an optional menu without guessing prices (%j)', async menu => {
+  const fetch = open('/venue/v1', {
+    'GET /venues/v1': { venue: { ...place, _id: 'v1', address: 'NYC', neighborhood: null } },
+    'GET /restaurants': { restaurants: [] },
+    'GET /venues/v1/menu': { menu },
+  });
+  await screen.findByText('Save to Want to try');
+  await vi.waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+  expect(screen.queryAllByText('Menu highlights')).toHaveLength(menu ? 1 : 0);
+  if (menu) {
+    expect(screen.getByText('Tea')).toBeVisible();
+    expect(screen.getAllByText(/^\$/).map(el => el.textContent)).toEqual(['$3.50']);
+  }
+  expect(fetch.mock.calls.every(([, init]) => init.method === 'GET')).toBe(true);
+});
