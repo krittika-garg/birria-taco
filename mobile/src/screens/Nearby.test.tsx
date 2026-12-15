@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/client';
@@ -189,12 +189,15 @@ describe('Nearby notes', () => {
   });
 
   it('restarts the 60 s timer after a manual refresh', async () => {
-    const user = setup();
     render(<Nearby />);
     await screen.findByText('No notes here. Leave the first one.');
 
     await advance(30_000);
-    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    // Let the refresh settle inside act, so the timer restarts now. user.click can
+    // return before that, and act would then hold the restart until after the 59 s.
+    await advance(0);
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled();
     expect(mocked.nearbyNotes).toHaveBeenCalledTimes(2);
 
     await advance(59_000);
