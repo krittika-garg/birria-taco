@@ -88,14 +88,17 @@ def test_neighborhoods_empty_is_ok(mock_read):
     ('brooklyn', 'Brooklyn'),
     ('  staten   ISLAND ', 'Staten Island'),
 ])
-@patch('data.db_connect.read', autospec=True, return_value=[])
+@patch('data.db_connect.read', autospec=True, return_value=[
+    {'name': borough, 'borough': borough} for borough in nb.BOROUGHS])
 def test_neighborhoods_borough_filter(mock_read, given, canonical):
     resp = TEST_CLIENT.get(
         nb.NEIGHBORHOODS_EP, query_string={'borough': given})
     assert resp.status_code == OK
+    assert resp.get_json() == {
+        'neighborhoods': [{'name': canonical, 'borough': canonical}]}
+    # Every borough is read and cached; the filter applies in memory.
     mock_read.assert_called_once_with(
-        nb.PLACES_COLLECT,
-        filt={'type': nb.NEIGHBORHOOD, 'borough': canonical},
+        nb.PLACES_COLLECT, filt={'type': nb.NEIGHBORHOOD},
         projection={'boundary': 0})
 
 

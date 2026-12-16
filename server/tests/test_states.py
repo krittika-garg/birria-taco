@@ -27,18 +27,17 @@ CA = {'Abbrev': 'CA', 'Name': 'California',
 
 
 @patch('data.db_connect.connect_db', autospec=True)
-@patch('data.db_connect.read_one',
-       return_value={'_id': 'abc', **NY}, autospec=True)
-def test_state_by_abbrev(mock_read_one, mock_connect):
+@patch('data.db_connect.read', return_value=[CA, NY], autospec=True)
+def test_state_by_abbrev(mock_read, mock_connect):
     resp = TEST_CLIENT.get(f'{st.STATES_EP}/ny')
     assert resp.status_code == OK
     assert resp.get_json() == {'state': NY}
-    mock_read_one.assert_called_once_with(st.STATES_COLLECT, {'Abbrev': 'NY'})
+    mock_read.assert_called_once_with(st.STATES_COLLECT)
 
 
 @patch('data.db_connect.connect_db', autospec=True)
-@patch('data.db_connect.read_one', return_value=None, autospec=True)
-def test_state_by_abbrev_not_found(mock_read_one, mock_connect):
+@patch('data.db_connect.read', return_value=[CA, NY], autospec=True)
+def test_state_by_abbrev_not_found(mock_read, mock_connect):
     resp = TEST_CLIENT.get(f'{st.STATES_EP}/ZZ')
     assert resp.status_code == NOT_FOUND
 

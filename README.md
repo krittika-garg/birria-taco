@@ -75,6 +75,27 @@ its own test file in `server/tests/`. `server/endpoints.py` only creates the app
 and registers each namespace. Add a new feature as a new module rather than
 growing an existing one.
 
+### RAM cache for reference data
+Data that is read often but only changes when a loader script runs is kept
+in each server process's memory (`server/cache.py`, `server/caches.py`):
+
+| Data | Kept for | Used by |
+|---|---|---|
+| All states | 1 hour | `/states`, `/states/<abbrev>`, `/states/nearest` |
+| All neighborhoods, without boundaries | 1 hour | `/neighborhoods` |
+| Venues by id, the 5,000 most recently used | 10 minutes | `/venues/<id>`, and the venue check in `/venues/<id>/menu` |
+
+These endpoints send an `X-Cache: hit` or `X-Cache: miss` header, and
+`GET /cache/stats` returns hits, misses and sizes. Each worker process has its
+own cache and counts, so the first few requests after a restart can all miss.
+
+The loaders (`make seed`, `states/load.py`, `places/load.py`,
+`places/load_venues.py`) run as separate processes and can't clear the server's
+memory, so new data can take up to the times above to appear. **Restart or
+reload the web app to pick up a reload immediately**: on PythonAnywhere, use
+the Reload button on the Web tab. Missing venues and empty collections are
+never cached.
+
 ### Deploy
 Every green commit on `main` deploys to PythonAnywhere automatically, once
 the repo owner switches deploys on. `deploy.sh` also works by hand: it SSHes

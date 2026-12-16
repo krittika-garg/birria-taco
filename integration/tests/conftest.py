@@ -17,6 +17,7 @@ import pytest
 
 import data.db_connect as dbc
 from integration.tests.support import PASSWORD, TEST_JWT_SECRET
+from server import caches
 from server.endpoints import app
 
 
@@ -73,9 +74,12 @@ def db(mongo, monkeypatch):
     monkeypatch.setattr(dbc, 'client', _ThrowawayClient(mongo, name))
     monkeypatch.setitem(app.config, 'JWT_SECRET_KEY', TEST_JWT_SECRET)
     dbc.initialize_indexes()
+    # The RAM caches outlive a test; its database doesn't.
+    caches.clear_all()
     try:
         yield mongo[name]
     finally:
+        caches.clear_all()
         mongo.drop_database(name)
 
 

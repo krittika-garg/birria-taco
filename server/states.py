@@ -7,6 +7,7 @@ from math import atan2, cos, radians, sin, sqrt
 from flask_restx import Namespace, Resource
 
 import data.db_connect as dbc
+from server import caches
 from server.neighborhoods import LAT_PARAM, LON_PARAM, parse_lat_lon
 
 ns = Namespace('states', path='/')
@@ -15,6 +16,13 @@ MESSAGE = 'Message'
 STATES_EP = '/states'
 STATES_RESP = 'states'
 STATES_COLLECT = 'states'
+
+
+def all_states():
+    """Every state, without _id, from the RAM cache when it's fresh."""
+    return caches.cached(
+        caches.reference, 'states',
+        lambda: dbc.read(STATES_COLLECT), caches.REFERENCE_TTL)
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
@@ -35,28 +43,28 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
 @ns.route(STATES_EP)
 class States(Resource):
-    @ns.response(200, 'Every state, as {states: [...]}')
+    @ns.response(200, 'Every state, as {states: [...]}',
+                 headers=caches.X_CACHE_DOC)
     def get(self):
         """
         Return all states loaded by states/load.py.
         """
-        return {STATES_RESP: dbc.read(STATES_COLLECT)}
+        return {STATES_RESP: all_states()}
 
 
 @ns.route('/states/<string:abbrev>')
 class State(Resource):
     @ns.param('abbrev', 'Two-letter state abbreviation, any case, e.g. ny')
-    @ns.response(200, 'The state, as {state: {...}}')
+    @ns.response(200, 'The state, as {state: {...}}',
+                 headers=caches.X_CACHE_DOC)
     @ns.response(404, 'State not found')
     def get(self, abbrev):
         """Return one state by its abbreviation."""
-        state = dbc.read_one(
-            STATES_COLLECT,
-            {'Abbrev': abbrev.upper()},
-        )
+        wanted = abbrev.upper()
+        state = next((state for state in all_states()
+                      if state.get('Abbrev') == wanted), None)
         if state is None:
             return {MESSAGE: 'State not found'}, HTTPStatus.NOT_FOUND
-        state.pop('_id', None)
         return {'state': state}
 
 
@@ -64,7 +72,8 @@ class State(Resource):
 class NearestState(Resource):
     @ns.param('lat', LAT_PARAM, type='number', required=True)
     @ns.param('lon', LON_PARAM, type='number', required=True)
-    @ns.response(200, 'The nearest state, as {state: {...}, distance_km}')
+    @ns.response(200, 'The nearest state, as {state: {...}, distance_km}',
+                 headers=caches.X_CACHE_DOC)
     @ns.response(400, 'lat or lon is missing, not a number or out of range')
     @ns.response(404, 'No state coordinates available')
     def get(self):
@@ -77,7 +86,7 @@ class NearestState(Resource):
             return {MESSAGE: error}, HTTPStatus.BAD_REQUEST
         lat, lon = coords
 
-        states = dbc.read(STATES_COLLECT)
+        states = all_states()
 
         if not states:
             return {
