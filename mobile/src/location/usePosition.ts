@@ -33,6 +33,8 @@ export interface UsePositionOptions {
    * never prompts; call locate() to ask.
    */
   prompt?: boolean;
+  /** Set false to wait for an explicit tap even when already authorized. */
+  autoLocate?: boolean;
 }
 
 export interface Position {
@@ -86,7 +88,7 @@ async function alreadyGranted(): Promise<boolean> {
   }
 }
 
-export function usePosition({ allowPicker = true, prompt = true }: UsePositionOptions = {}): Position {
+export function usePosition({ allowPicker = true, prompt = true, autoLocate = true }: UsePositionOptions = {}): Position {
   // A page that can't use GPS at all fails from the start, without waiting.
   const [state, setState] = useState<Omit<Position, 'locate' | 'pick'>>(() => {
     const problem = prompt ? blocked() : null;
@@ -153,7 +155,7 @@ export function usePosition({ allowPicker = true, prompt = true }: UsePositionOp
     alive.current = live;
     if (prompt) {
       if (!blocked()) ask(++request.current);
-    } else {
+    } else if (autoLocate) {
       void alreadyGranted().then((granted) => {
         if (live.current && granted) locate();
       });

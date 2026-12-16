@@ -96,7 +96,7 @@ describe('Nearby notes', () => {
     expect(first).toHaveTextContent('Note number 1');
     expect(first).toHaveTextContent('@friend1');
     expect(first).toHaveTextContent('left today');
-    expect(first).toHaveTextContent('about 100 m away');
+    expect(first).toHaveTextContent('About 100 m away');
   });
 
   it('says how many days ago each note was left', async () => {
@@ -223,13 +223,14 @@ describe('Nearby without GPS', () => {
     expect(screen.getByRole('heading', { name: 'Nearby needs your location' })).toBeInTheDocument();
     expect(screen.getByText(enableHint('denied'))).toBeInTheDocument();
     expect(screen.queryByText(/neighborhood/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole('combobox', { name: /neighborhood/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /neighborhood/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(locate).toHaveBeenCalled();
 
-    const where = await screen.findByRole('combobox', { name: 'Where' });
-    expect(within(where).queryByRole('option', { name: /Here/ })).not.toBeInTheDocument();
+    const where = await screen.findByRole('button', { name: 'Where' });
+    await setup().click(where);
+    expect(screen.queryByRole('button', { name: /Here/ })).not.toBeInTheDocument();
     expect(mocked.nearbyNotes).not.toHaveBeenCalled();
   });
 
@@ -238,7 +239,7 @@ describe('Nearby without GPS', () => {
     const user = setup();
     render(<Nearby />);
 
-    await screen.findByRole('combobox', { name: 'Where' });
+    await screen.findByRole('button', { name: 'Where' });
     await user.type(screen.getByRole('textbox', { name: 'Your note' }), 'Try the consome');
     await user.click(screen.getByRole('button', { name: 'Leave note' }));
 
@@ -259,16 +260,17 @@ describe('Nearby without GPS', () => {
 describe('Leave a note', () => {
   it('lists only saved places with a location, plus here', async () => {
     render(<Nearby />);
-    const where = await screen.findByRole('combobox', { name: 'Where' });
-    const options = within(where).getAllByRole('option').map((o) => o.textContent);
+    const where = await screen.findByRole('button', { name: 'Where' });
+    await setup().click(where);
+    const options = within(screen.getByRole('dialog')).getAllByRole('button').slice(1).map(o => o.getAttribute('aria-label'));
     expect(options).toEqual(['Taqueria Uno', 'Here (your current location)']);
-    expect(where).toHaveValue('r1');
+    expect(where).toHaveTextContent('Taqueria Uno');
   });
 
   it('counts characters and only allows 1 to 280 non-blank', async () => {
     const user = setup();
     render(<Nearby />);
-    await screen.findByRole('combobox', { name: 'Where' });
+    await screen.findByRole('button', { name: 'Where' });
     const box = screen.getByRole('textbox', { name: 'Your note' });
     const submit = screen.getByRole('button', { name: 'Leave note' });
 
@@ -294,7 +296,7 @@ describe('Leave a note', () => {
     mocked.createNote.mockResolvedValue(own('Taqueria Uno'));
     const user = setup();
     render(<Nearby />);
-    await screen.findByRole('combobox', { name: 'Where' });
+    await screen.findByRole('button', { name: 'Where' });
 
     await user.type(screen.getByRole('textbox', { name: 'Your note' }), 'Ask for the salsa');
     await user.click(screen.getByRole('button', { name: 'Leave note' }));
@@ -315,9 +317,10 @@ describe('Leave a note', () => {
     mocked.createNote.mockResolvedValue(own('Corner bench'));
     const user = setup();
     render(<Nearby />);
-    const where = await screen.findByRole('combobox', { name: 'Where' });
+    const where = await screen.findByRole('button', { name: 'Where' });
 
-    await user.selectOptions(where, 'here');
+    await user.click(where);
+    await user.click(screen.getByRole('button', { name: /Here \(your current/ }));
     await user.type(screen.getByRole('textbox', { name: 'Your note' }), 'Great view');
     const submit = screen.getByRole('button', { name: 'Leave note' });
     expect(submit).toBeDisabled();
@@ -338,7 +341,7 @@ describe('Leave a note', () => {
     mocked.createNote.mockRejectedValue(new ApiError(400, 'Note text is too long'));
     const user = setup();
     render(<Nearby />);
-    await screen.findByRole('combobox', { name: 'Where' });
+    await screen.findByRole('button', { name: 'Where' });
 
     await user.type(screen.getByRole('textbox', { name: 'Your note' }), 'Hello');
     await user.click(screen.getByRole('button', { name: 'Leave note' }));
@@ -351,7 +354,7 @@ describe('Leave a note', () => {
     mocked.createNote.mockRejectedValue(new ApiError(429, 'Too many requests', 12));
     const user = setup();
     render(<Nearby />);
-    await screen.findByRole('combobox', { name: 'Where' });
+    await screen.findByRole('button', { name: 'Where' });
 
     await user.type(screen.getByRole('textbox', { name: 'Your note' }), 'Hello');
     await user.click(screen.getByRole('button', { name: 'Leave note' }));
@@ -367,7 +370,7 @@ describe('Leave a note', () => {
     expect(await screen.findByText('Places broke')).toBeInTheDocument();
     expect(await screen.findByText('Note number 1')).toBeInTheDocument();
     // "Here" still works without saved places.
-    const where = screen.getByRole('combobox', { name: 'Where' });
-    expect(within(where).getAllByRole('option').map((o) => o.textContent)).toEqual(['Here (your current location)']);
+    const where = screen.getByRole('button', { name: 'Where' });
+    expect(where).toHaveTextContent('Here (your current location)');
   });
 });

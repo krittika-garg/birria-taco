@@ -1,6 +1,8 @@
+import { Branch } from './Branch';
 import { Photo } from './Photo';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { placeActions, verdicts as labels } from './placeActions';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { Answer, Bucket, Restaurant } from '../../api/endpoints';
 import type { Phase } from '../../screens/Rank';
 
@@ -9,24 +11,34 @@ type Props = {
   busy: boolean;
   begin: (place: Restaurant, bucket: Bucket) => void;
   answer: (answer: Answer) => void;
+  initial?: Bucket;
+  another?: Restaurant;
+  error: string;
 };
 
-const labels = { liked: 'Would go back', fine: 'Once was enough', disliked: 'Skip it' };
-
-export function RankSheet({ phase, busy, begin, answer }: Props) {
-  const [choice, select] = useState<Bucket>();
+export function RankSheet({ phase, busy, begin, answer, error, initial, another }: Props) {
+  const [choice, select] = useState(initial);
   const { place } = phase;
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const prompt = useRef<HTMLDialogElement>(null);
+  const leave = () => state?.returnBack ? navigate(-1) : navigate('/list', { replace: true });
+  const { plan, post } = placeActions(place.name, place.venue_id, place._id, phase.kind === 'done' ? phase.position + 1 : undefined);
   return <>
     <div className="sc__stack" aria-hidden="true"><Photo id={place.venue_id} /></div>
     <main className="sc__sheet sc__sheet--large rank-sheet">
-      <div className="cr-sheet">
+      <div className="cr-sheet" aria-busy={busy} data-phase={phase.kind}>
         <header className="cr-sheet__head">
-          <span className="cr-t-headline cr-grow">{place.name}</span>
-          <Link className="cr-icon-btn" to="/list" aria-label="Close" replace><i className="ph-bold ph-x cr-ico" /></Link>
+          <button className="cr-icon-btn" aria-label="Close" disabled={busy} onClick={() => phase.kind === 'compare' ? prompt.current?.showModal() : leave()}>
+            <i className="ph-bold ph-x cr-ico" />
+          </button>
+          <span className="cr-t-headline">{phase.kind === 'done' ? 'Rank saved' : phase.kind === 'compare' ? 'Compare visits' : place.name}</span>
         </header>
+        {error && <p role="alert" className="error">{error}</p>}
         {phase.kind === 'bucket' && <>
-          <Photo id={place.venue_id} size={108} />
+          <div className="rank-image"><Photo id={place.venue_id} /></div>
           <h1 className="pa-serif cr-t-title2">How was it?</h1>
+          <small className="rank-address">{place.venue_id ? <Branch place={place} /> : [place.cuisine, place.city].filter(Boolean).join(", ")}</small>
           <fieldset className="cr-col verdicts" aria-label="How was it?">
             {(Object.keys(labels) as Bucket[]).map(bucket =>
               <label className="cr-row cr-t-headline" key={bucket}>
@@ -41,21 +53,33 @@ export function RankSheet({ phase, busy, begin, answer }: Props) {
           <h1 className="pa-serif cr-t-title2">Which was better?</h1>
           <div className="duel" key={phase.asked}>
             {[place, phase.other].map((r, i) =>
-              <button key={r._id} className="cr-press" disabled={busy} onClick={() => answer(i ? 'worse' : 'better')}>
-                <span className="cr-photo"><Photo id={r.venue_id} /></span>
-                <span className="cr-scrim" />
-                <span className="hero-over"><b>{r.name}</b><small>{r.cuisine}</small></span>
+              <button key={r._id} className="cr-press" aria-pressed={phase.bitten === (i ? 'old' : 'new')} disabled={busy} onClick={() => answer(i ? 'worse' : 'better')}>
+                <span className="cr-photo" data-initial={r.name.trim().charAt(0)} aria-hidden="true"><Photo id={r.venue_id} /></span>
+                <span className="duel-name"><b>{r.name}</b><small>{place.name === phase.other.name ? <Branch place={r} /> : r.cuisine}</small></span>
               </button>)}
           </div>
           <button className="cr-btn cr-btn--lg" disabled={busy} onClick={() => answer('same')}>Too close to call</button>
         </>}
         {phase.kind === 'done' && <>
-          <Photo id={place.venue_id} size={140} />
-          <span className="rk rk--moment" aria-hidden="true"><span className="rk__n">{phase.position + 1}</span></span>
-          <h1 className="pa-serif cr-t-title2" role="status">{place.name} lands at #{phase.position + 1}</h1>
+          <div className="rank-image"><Photo id={place.venue_id} /></div>
+          <h1 className="pa-serif cr-t-title2 rk--moment" role="status">{place.name} lands at #{phase.position + 1}</h1>
+          <div className="venue-actions">
+            <Link replace to={post} state={{ returnBack: true }}><i className="ph ph-pencil-simple" />Write a post</Link>
+            <Link replace to={plan} state={{ returnBack: true }}><i className="ph ph-calendar-blank" />Plan a meal</Link>
+          </div>
+          {another && <Link className="cr-btn" to={'/rank?id=' + encodeURIComponent(another._id)}
+            state={{ returnBack: true }} replace>Rank {another.name}</Link>}
           <Link className="cr-btn cr-btn--primary cr-btn--lg" to="/list" replace>Back to my list</Link>
         </>}
       </div>
+      <dialog ref={prompt} className="venue-panel" aria-label="Stop comparing?" closedby="any">
+        <h2>Stop comparing?</h2>
+        <p>The visit stays in Lists. You’ll start the comparisons over next time.</p>
+        <div className="cr-col">
+          <button className="cr-btn" onClick={() => prompt.current?.close()}>Keep comparing</button>
+          <button className="cr-btn cr-btn--danger" onClick={leave}>Stop for now</button>
+        </div>
+      </dialog>
     </main>
   </>;
 }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { api, getSession, setSession } from './client';
+import { api, getSession, onSessionChange, setSession } from './client';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -77,5 +77,59 @@ describe('api', () => {
 
     await expect(api('/register', { method: 'POST', body: {}, auth: false }))
       .rejects.toMatchObject({ status: 409, message: 'username taken' });
+  });
+});
+
+describe('account changes while another tab is open', () => {
+  const first = { username: 'sam', accessToken: 'a', refreshToken: 'one' };
+  const second = { username: 'lee', accessToken: 'b', refreshToken: 'two' };
+
+  it('fails a stale write before the queued storage event, including a suspended tab', async () => {
+    setSession(first);
+    const switched = vi.fn();
+    const stop = onSessionChange(vi.fn(), switched);
+    vi.stubGlobal('fetch', vi.fn());
+    try {
+      localStorage.setItem('crumb.session', JSON.stringify(second));
+      await expect(api('/restaurants', { method: 'POST' })).rejects.toMatchObject({ status: 401 });
+      expect(fetch).not.toHaveBeenCalled();
+      window.dispatchEvent(new Event('pageshow'));
+      expect(switched).toHaveBeenCalledOnce();
+    } finally { stop(); }
+  });
+
+  it('never retries an old request with the next diner’s credentials', async () => {
+    setSession(first);
+    const send = vi.fn(async () => {
+      setSession(second);
+      return json(401, {});
+    });
+    vi.stubGlobal('fetch', send);
+    await expect(api('/restaurants')).rejects.toMatchObject({ status: 401 });
+    expect(send).toHaveBeenCalledOnce();
+    expect(getSession()).toEqual(second);
+  });
+
+  it('drops a late sign-in response if another account already signed in', async () => {
+    setSession(null);
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      setSession(second);
+      return json(200, tokens(2));
+    }));
+    await expect(api('/login', { method: 'POST', auth: false })).rejects.toMatchObject({ status: 401 });
+    expect(getSession()).toEqual(second);
+  });
+
+  it.each([200, 401])('ignores late refresh status %s after switching accounts', async status => {
+    setSession(first);
+    const send = vi.fn(async (url: string) => {
+      if (!url.endsWith('/refresh')) return json(401, {});
+      setSession(second);
+      return json(status, tokens(2));
+    });
+    vi.stubGlobal('fetch', send);
+    await expect(api('/restaurants')).rejects.toMatchObject({ status: 401 });
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(getSession()).toEqual(second);
   });
 });

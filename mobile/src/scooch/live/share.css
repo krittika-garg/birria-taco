@@ -1,0 +1,23 @@
+.account-ui dialog.venue-panel.place-share { text-align: left; padding: 18px; }
+.share-heading { display:flex; text-align:left; align-items:center; gap:12px; margin-bottom:16px; }
+.share-heading > div { flex:1; min-width:0; overflow-wrap:anywhere; }
+.share-heading h2, .account-ui dialog.profile-share > h2 {
+  font:620 26px/1.08 var(--font-serif); margin:0; letter-spacing:-.04em;
+}
+.share-heading small { display:block; margin-top:5px; color:var(--label-2); font:500 13px/1.35 var(--font-sans); }
+.share-cover { position:relative; display:grid; place-items:center; width:74px; height:86px; flex:none; overflow:hidden; border-radius:14px; background:var(--tomato); color:white; font-size:28px; }
+.share-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.share-heading button { align-self:flex-start; display:grid; place-items:center; width:44px; height:44px; font-size:18px; margin:-7px -7px 0 0; }
+.share-heading button i { background:var(--fill-2); padding:7px; border-radius:50%; }
+.share-actions { display:grid; gap:6px; }
+.account-ui dialog .share-actions > :is(button,a) { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; min-height:48px; padding:8px 12px; text-decoration:none; font:600 16px/1.25 var(--font-sans); letter-spacing:-.025em; }
+.share-actions i { font-size:21px; }
+.account-ui dialog.venue-panel .share-actions > button:first-child { color:var(--on-ink); background:var(--ink); border-radius:24px; }
+.share-actions > a { color:var(--plate-blue); }
+.place-share > p { margin:0 0 6px; font-size:14px; }
+.account-ui .place-share textarea { margin-bottom:12px; font-family:var(--font-sans); }
+@media (max-width:350px) {
+  .share-heading { gap:9px; }
+  .share-cover { width:60px; height:78px; }
+  .share-heading h2 { font-size:23px; }
+}

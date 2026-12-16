@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as endpoints from '../api/endpoints';
@@ -30,9 +30,11 @@ describe('NeighborhoodPicker', () => {
     const onPick = vi.fn();
     render(<NeighborhoodPicker onPick={onPick} />);
     const select = await screen.findByLabelText('Choose your neighborhood');
-    expect(screen.getAllByRole('group').map((g) => g.getAttribute('label'))).toEqual(['Manhattan', 'Queens']);
-    expect(within(select).queryByText('Prospect Park')).toBeNull();
-    await userEvent.selectOptions(select, 'MN13');
+    await userEvent.click(select);
+    expect(screen.getByText('Manhattan')).toBeVisible();
+    expect(screen.getByText('Queens')).toBeVisible();
+    expect(screen.queryByText('Prospect Park')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Chelsea' }));
     expect(onPick).toHaveBeenCalledWith(chelsea);
   });
 

@@ -1,51 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { Post } from '../api/scooch/contracts';
+import { Comments } from './live/Comments';
 import { ActivityPost, FeedHeader } from './ActivityPost';
 import { Load } from './live/Load';
 import { pulse } from './motion';
 import { useSession } from './session';
-
-function Comments({ post, startOpen }: { post: Post; startOpen: boolean }) {
-  const sheet = useRef<HTMLDialogElement>(null);
-  const [draft, setDraft] = useState('');
-  const [comments, setComments] = useState<string[]>([]);
-  useEffect(() => { if (startOpen) sheet.current?.showModal(); }, [startOpen]);
-  return <>
-    <button aria-label="Comments" aria-haspopup="dialog" onClick={() => sheet.current?.showModal()}>
-      <i aria-hidden="true" className="ph ph-chat-circle cr-ico" />
-      {comments.length || null}
-    </button>
-    <dialog ref={sheet} className="activity-comments" aria-label="Comments"
-      onKeyDown={e => e.stopPropagation()}
-      onClick={e => { if (e.target === e.currentTarget) sheet.current?.close(); }}>
-      <div>
-        <header className="cr-sheet__head"><strong className="cr-t-headline">Comments</strong>
-          <button aria-label="Close" onClick={() => sheet.current?.close()}><i className="ph ph-x cr-ico" /></button>
-        </header>
-        <section className="cr-t-sub">
-          <b>{post.author.name}</b> at <b>{post.place.name}</b>
-          <p>{post.caption}</p>
-          <div aria-live="polite">
-            {comments.map((text, i) => <p key={i}><b>You</b> {text}</p>)}
-          </div>
-        </section>
-        <form onSubmit={e => {
-          e.preventDefault();
-          if (!draft.trim()) return;
-          setComments([draft.trim(), ...comments]);
-          setDraft('');
-          sheet.current?.querySelector('section')?.scrollTo(0, 0);
-          sheet.current?.querySelector('input')?.focus();
-        }}>
-          <input aria-label="Add a comment" placeholder="Add a comment" maxLength={500}
-            value={draft} onChange={e => setDraft(e.target.value)} />
-          <button aria-label="Post comment" disabled={!draft.trim()}><i className="ph-bold ph-arrow-up cr-ico" /></button>
-        </form>
-        <small className="cr-t-foot">Preview only. Comments stay on this screen.</small>
-      </div>
-    </dialog>
-  </>;
-}
 
 function SamplePost({ initial, startOpen }: { initial: Post; startOpen: boolean }) {
   const { api, notify, added } = useSession();
@@ -63,7 +22,7 @@ function SamplePost({ initial, startOpen }: { initial: Post; startOpen: boolean 
           pulse(target, true);
         } catch { notify('Could not update reaction.'); }
       }}><i aria-hidden="true" className={(reacted ? 'ph-fill' : 'ph') + ' ph-fork-knife cr-ico'} />{reactions}</button>
-      <span data-account=""><Comments post={post} startOpen={startOpen} /></span>
+      <span data-account=""><Comments startOpen={startOpen}><b>{author.name}</b> at <b>{place.name}</b><p>{caption}</p></Comments></span>
       {typeof navigator.share === 'function' && <button data-account="" aria-label="Share" onClick={() => {
         navigator.share({ text: place.name }).catch(error => {
           if (error.name !== 'AbortError') notify('Could not share this place.');

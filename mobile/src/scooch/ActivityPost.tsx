@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { PartScoWmScoScooch } from './Brand';
 import './activity.css';
 
@@ -9,24 +10,30 @@ export function FeedHeader({ children }: { children: ReactNode }) {
 }
 
 type Props = {
-  author: string; avatar?: string; place: ReactNode; date: string; detail: string;
-  media: ReactNode; children: ReactNode;
+  author: string; dish?: string; authorTo?: string; origin?: string; from?: string; avatar?: string; place: ReactNode; to?: string; initial?: string; date: string; detail: string;
+  food?: ReactNode; media: ReactNode; options?: ReactNode; children: ReactNode;
 };
 
-export function ActivityPost({ author, avatar, place, date, detail, media, children }: Props) {
-  return <article className="activity-post">
+export function ActivityPost({ dish, author, authorTo, origin = 'feed', from, avatar, place, to, initial, date, detail, media, options, food, children }: Props) {
+  const person = <>
+    <span aria-hidden="true" className={'cr-avatar cr-avatar--md' + (avatar ? ' cr-avatar--photo' : '')}>
+      {avatar ? <img src={avatar} alt="" /> : initial ?? author.replace(/^@/, '')[0]?.toUpperCase()}
+    </span>
+    <span className="cr-t-foot"><b>{author}</b> {detail}</span>
+  </>;
+  const state = { dish, returnBack: true, tab: origin, from: from ?? '/' + origin };
+  return <article className={food ? 'activity-post food-post' : 'activity-post'}>
     <div className="post__head">
-      <span aria-hidden="true" className={'cr-avatar cr-avatar--md' + (avatar ? ' cr-avatar--photo' : '')}>
-        {avatar ? <img src={avatar} alt="" /> : author.replace(/^@/, '')[0]?.toUpperCase()}
-      </span>
-      <div className="cr-grow">
-        <div className="cr-t-headline">{place}</div>
-        <div className="cr-t-foot"><b>{author}</b> · {detail}</div>
-      </div>
+      {authorTo ? <Link to={authorTo} state={state} className="post-person">{person}</Link> :
+        <div className="post-person">{person}</div>}
       <time className="cr-t-foot" dateTime={date}>{new Date(date).toLocaleDateString(undefined,
-        { month: 'short', day: 'numeric' })}</time>
+      { month: 'short', day: 'numeric' })}</time>
+      {options}
+      {food ? null : to ? <Link className="cr-t-headline" to={to} state={state}>{place}</Link> :
+        <div className="cr-t-headline">{place}</div>}
     </div>
-    <div className="activity-photo">{media}</div>
+    {food ? food : authorTo && to && author.startsWith('@') ? <Link tabIndex={-1} aria-hidden="true" className="activity-photo" to={to} state={state}>{media}</Link> :
+      <div className="activity-photo">{media}</div>}
     {children}
   </article>;
 }

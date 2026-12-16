@@ -82,14 +82,16 @@ export function Me() {
   );
 }
 
-export function Friends({ following, onChange, live }: { live?: boolean; following: string[]; onChange: (names: string[]) => void }) {
+function Friends({ following, onChange }: { following: string[]; onChange: (names: string[]) => void }) {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const [removed, setRemoved] = useState('');
   async function run(action: () => Promise<unknown>, next: string[]) {
     setBusy(true);
     setError('');
+    setRemoved('');
     try {
       await action();
       onChange(next);
@@ -104,26 +106,29 @@ export function Friends({ following, onChange, live }: { live?: boolean; followi
 
   async function add(event: FormEvent) {
     event.preventDefault();
-    const username = live ? name.trim().replace(/^@/, '') : name.trim();
+    const username = name.trim();
     if (!username) return;
-    if (following.includes(username)) return setName('');
+    if (following.includes(username)) return setError(`You already follow @${username}.`);
     if (await run(() => follow(username), [...following, username].sort())) setName('');
   }
 
   return (
     <section className="stack" aria-labelledby="friends-title">
-      <h2 id="friends-title" className={live ? 'sr-only' : 'display small'}>Friends</h2>
-      <form className={live ? 'cr-search' : 'row'} onSubmit={add}>
-        {live && <i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" />}
-        <label className={live ? 'cr-row cr-grow' : 'field grow'}>
+      <h2 id="friends-title" className="display small">Friends</h2>
+      <form className="row" onSubmit={add}>
+        <label className="field grow">
           <span className="sr-only">Username to follow</span>
-          <input className={live ? 'query cr-grow' : undefined} value={name} onChange={(e) => setName(e.target.value)}
-            placeholder={live ? '@username' : 'Follow a username'}
-            autoCapitalize="none" autoComplete="off" required />
+          <input value={name} onChange={(e) => { setName(e.target.value); setError(''); }}
+            placeholder="Follow a username"
+            autoCorrect="off" spellCheck={false} autoCapitalize="none" autoComplete="off" required />
         </label>
-        {(!live || name.trim()) && <button className="btn small" disabled={busy}>Follow</button>}
+        <button className="btn small" disabled={busy}>Follow</button>
       </form>
       {error && <p role="alert" className="error">{error}</p>}
+      {removed && <div className="row" role="status">
+        <span>Unfollowed @{removed}</span>
+        <button className="btn small" disabled={busy} onClick={() => run(() => follow(removed), [...following, removed].sort())}>Undo</button>
+      </div>}
       {following.length === 0 ? (
         <p className="muted small">You're not following anyone yet.</p>
       ) : (
@@ -132,7 +137,10 @@ export function Friends({ following, onChange, live }: { live?: boolean; followi
             <li key={friend} className="card row">
               <span className="card-title">@{friend}</span>
               <button className="btn small" disabled={busy} aria-label={`Unfollow ${friend}`}
-                onClick={() => run(() => unfollow(friend), following.filter((f) => f !== friend))}>
+                onClick={async () => {
+                  const ok = await run(() => unfollow(friend), following.filter((f) => f !== friend));
+                  if (ok) setRemoved(friend);
+                }}>
                 Unfollow
               </button>
             </li>

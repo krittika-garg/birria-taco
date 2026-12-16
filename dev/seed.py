@@ -56,6 +56,7 @@ def sandbox():
 
 def _populate(app, password):
     from data import db_connect as db, menus
+    from dev.activity import register_activity
     from places import load, load_venues as catalog
     from security.jwt_auth import login_required
 
@@ -72,6 +73,8 @@ def _populate(app, password):
     if photos.keys() != MENUS.keys() or by_id.keys() != MENUS.keys():
         raise ValueError('Catalog, photo and menu IDs must match')
     saved = {}
+    feed = []
+    register_activity(app, feed, saved, {v['_id']: v for v in venues})
 
     @app.get('/dev/photos')
     @login_required
@@ -130,11 +133,15 @@ def _populate(app, password):
                 step = call(client, path, answer='worse')
             if i == 0:
                 call(client, '/notes', restaurant_id=rid,
-                     text='Demo · Try with friends')
+                     text='Try with friends')
         if name == 'maya':
             path = '/groups/' + group['_id']
             call(client, path + '/location', 'PUT', lat=40.73, lon=-74.0)
             call(client, path + '/vote', 'PUT', restaurant_id=rid)
+
+    feed.extend(call(host, '/feed', 'GET')['feed'])
+    # Dani's published posts as seen by a follower.
+    feed.extend(call(client, '/feed', 'GET')['feed'])
 
 
 if __name__ == '__main__':

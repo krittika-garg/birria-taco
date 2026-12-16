@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { setSession } from '../api/client';
+import { ApiError, setSession } from '../api/client';
 import * as endpoints from '../api/endpoints';
 import { AppRoutes } from '../App';
 import { AuthProvider } from '../auth/AuthContext';
@@ -20,17 +20,17 @@ beforeEach(() => {
 });
 
 function Where() {
-  const { pathname, search } = useLocation();
-  return <p data-testid="where">{pathname + search}</p>;
+  const { pathname, search, hash } = useLocation();
+  return <p data-testid="where">{pathname + search + hash}</p>;
 }
 
 /** Login on its own, opened with the given route state. */
-const renderLogin = (state?: unknown) =>
+const renderLogin = (state?: unknown, live = false) =>
   render(
     <AuthProvider>
       <MemoryRouter initialEntries={[{ pathname: '/login', state }]}>
         <Routes>
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<Login live={live} />} />
           <Route path="*" element={<Where />} />
         </Routes>
       </MemoryRouter>
@@ -164,4 +164,128 @@ describe('login guard', () => {
     expect(screen.getByTestId('where')).toHaveTextContent(/^\/onboarding$/);
     expect(mocked.listRestaurants).not.toHaveBeenCalled();
   });
+});
+
+
+describe('live signup', () => {
+  it('repairs an invalid handle without sending it, including IME confirmation', async () => {
+    renderLogin({ from: '/join/table' }, true);
+    await userEvent.click(screen.getByText('New here? Sign up'));
+    const name = screen.getByLabelText('Username');
+    await userEvent.type(name, 'a!');
+    fireEvent.keyDown(name, { key: 'Enter', isComposing: true });
+    expect(screen.queryByRole('alert')).toBeNull();
+    await userEvent.keyboard('{Enter}');
+    expect(name).toHaveFocus();
+    expect(name).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent('3–30');
+    expect(mocked.register).not.toHaveBeenCalled();
+    await userEvent.clear(name);
+    await userEvent.type(name, 'maya{Enter}');
+    expect(screen.getByLabelText('Password')).toHaveFocus();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('keeps the invite after a real collision and does not reuse the signup password for login', async () => {
+    const from = '/join/table#meal=Zm9v';
+    renderLogin({ from }, true);
+    mocked.register.mockRejectedValueOnce(new ApiError(409, 'username taken'));
+    await signUp();
+    expect(await screen.findByRole('alert')).toHaveTextContent('taken');
+    const name = screen.getByLabelText('Username') as HTMLInputElement;
+    expect(name).toHaveFocus();
+    expect(name.selectionEnd).toBe(3);
+    await userEvent.click(screen.getByText('Have an account? Log in'));
+    expect(name).toHaveValue('anu');
+    expect(screen.getByLabelText('Password')).toHaveValue('');
+    expect(screen.getByLabelText('Password')).toHaveFocus();
+    await userEvent.keyboard('new-password{Enter}');
+    expect(mocked.login).toHaveBeenCalledWith('anu', 'new-password');
+    expect(await screen.findByTestId('where')).toHaveTextContent(from);
+    expect(mocked.joinGroup).not.toHaveBeenCalled();
+  });
+
+  it('returns to a shared guide without revealing its fragment on the login screen', async () => {
+    const from = '/list?guide=1#guide=WyJQaXp6YSIsW1sidjEiXV1d';
+    renderLogin({ from }, true);
+    expect(screen.getByText(/shared dining guide/)).toBeVisible();
+    expect(screen.queryByText(/WyJQaXp6/)).toBeNull();
+    await signUp();
+    expect(await screen.findByTestId('where')).toHaveTextContent(from);
+  });
+
+  it.each([
+    '/groups/abc#reply=maya&answer=Going&plus=1&schedule=123',
+    '/groups/abc#reply=~times&ref=poll&version=1&source=adfe143423765987&revision=1&times=2027-05-01T19%3A30%3A00.000Z',
+  ])('keeps a pending reply while changing accounts without exposing its contents', async from => {
+    renderLogin({ from }, true);
+    expect(screen.getByText('Sign in as the host to review this reply.')).toBeVisible();
+    expect(document.body.innerText ?? document.body.textContent).not.toMatch(/maya|Going|adfe1434|2027-05-01/);
+    await logIn();
+    expect(await screen.findByTestId('where')).toHaveTextContent(from);
+  });
+
+  it.each(['/friends?user=maya', '/join/token#meal=Zm9v', '/join/update#meal=Zm9v'])('keeps the original destination %s without taking action', async from => {
+    renderLogin({ from }, true);
+    if (from.startsWith('/join/update#')) expect(screen.getByText('Sign in to review meal details')).toBeVisible();
+    if (!from.startsWith('/join/')) {
+      await userEvent.click(screen.getByText('Sign in with username'));
+      expect(screen.getByText('Continue to @maya’s profile')).toBeVisible();
+    }
+    await signUp();
+    expect(await screen.findByTestId('where')).toHaveTextContent(from);
+    expect(mocked.follow).not.toHaveBeenCalled();
+    expect(mocked.joinGroup).not.toHaveBeenCalled();
+  });
+
+  it('opens For you in the chosen neighborhood without a prerequisite quiz', async () => {
+    mocked.listNeighborhoods.mockResolvedValue([{
+      name: 'Greenwich Village', borough: 'Manhattan', code: 'nyc', center: { lat: 40, lon: -74 }, residential: true,
+    }]);
+    mocked.getFeed.mockResolvedValue([]);
+    mocked.getRankings.mockResolvedValue([]);
+    mocked.listRestaurants.mockResolvedValue([]);
+    mocked.getTasteProfile.mockRejectedValueOnce(new Error('no taste yet'));
+    render(<AuthProvider><MemoryRouter initialEntries={['/']}>
+      <AppRoutes live />
+      <Where />
+    </MemoryRouter></AuthProvider>);
+    await userEvent.click(screen.getByText('Sign in with username'));
+    await signUp();
+    expect(mocked.listNeighborhoods).not.toHaveBeenCalled();
+    await userEvent.type(await screen.findByLabelText('Find a neighborhood'), 'Greenwich');
+    await userEvent.click(await screen.findByText('Greenwich Village'));
+    expect(await screen.findByTestId('where')).toHaveTextContent('/feed');
+    expect(await screen.findByText(/Around Greenwich Village/)).toBeVisible();
+    expect(mocked.getTasteQuiz).not.toHaveBeenCalled();
+  });
+
+  it('offers useful destinations before loading quiz data and still lets a slow quiz be skipped', async () => {
+    mocked.getTasteQuiz.mockReturnValue(new Promise(() => {}));
+    render(<AuthProvider><MemoryRouter initialEntries={['/']}>
+      <AppRoutes live />
+      <Where />
+    </MemoryRouter></AuthProvider>);
+    await userEvent.click(screen.getByText('Sign in with username'));
+    await signUp();
+    expect(await screen.findByText('Welcome, @anu')).toBeVisible();
+    expect(screen.getByText('Plan a meal')).toHaveAttribute('href', '/groups?plan=1');
+    expect(screen.getByText('Find friends')).toHaveAttribute('href', '/friends');
+    expect(mocked.getTasteQuiz).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByText('Take the taste quiz'));
+    expect(screen.getByText('Skip')).toHaveAttribute('href', '/list');
+  });
+});
+
+it('can forget a login shortcut without granting access or preloading a password', async () => {
+  localStorage.setItem('scooch.rememberHandle', 'maya');
+  renderLogin(undefined, true);
+  await userEvent.click(screen.getByText('Continue as @maya'));
+  expect(screen.getByLabelText('Username')).toHaveValue('maya');
+  expect(screen.getByLabelText('Password')).toHaveValue('');
+  expect(screen.getByRole('button', { name: 'Log in' })).toBeDisabled();
+  await userEvent.click(screen.getByLabelText('Back'));
+  await userEvent.click(screen.getByText('Forget username'));
+  expect(localStorage.getItem('scooch.rememberHandle')).toBeNull();
+  expect(mocked.login).not.toHaveBeenCalled();
 });

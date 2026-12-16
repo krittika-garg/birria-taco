@@ -21,7 +21,7 @@ const BUCKETS: { bucket: Bucket; label: string }[] = [
   { bucket: 'disliked', label: "Didn't like it" },
 ];
 
-const place = (r: Restaurant) => [r.cuisine, r.city].filter(Boolean).join(' · ');
+const place = (r: Restaurant) => [r.cuisine, r.city].filter(Boolean).join(' in ');
 
 export function Rank({ live }: { live?: boolean }) {
   const [busy, setBusy] = useState(false);
@@ -30,6 +30,7 @@ export function Rank({ live }: { live?: boolean }) {
   const [unranked, setUnranked] = useState<Restaurant[]>([]);
   const [error, setError] = useState('');
   const [reloads, setReloads] = useState(0);
+  const [verdict, retain] = useState<{ id: string; bucket: Bucket }>();
   const chosenId = params.get('id');
 
   useEffect(() => {
@@ -51,7 +52,7 @@ export function Rank({ live }: { live?: boolean }) {
 
   function restart(message = '') {
     setError(message);
-    setParams({});
+    if (!live) setParams({});
     setPhase({ kind: 'loading' });
     setReloads((n) => n + 1);
   }
@@ -62,13 +63,16 @@ export function Rank({ live }: { live?: boolean }) {
       return;
     }
     setPhase({ kind: 'done', place: current, position: step.position });
+    if (live) return;
     const rankings = await getRankings().catch(() => []);
     const score = rankings.find((r) => r.restaurant_id === current._id)?.score;
     setPhase({ kind: 'done', place: current, position: step.position, score });
   }
 
   async function begin(current: Restaurant, bucket: Bucket) {
+    if (live) retain({ id: current._id, bucket });
     setBusy(true);
+    setError('');
     try {
       await handle(await startRanking(current._id, bucket), current, 0);
     } catch (err) {
@@ -90,23 +94,27 @@ export function Rank({ live }: { live?: boolean }) {
   }
 
   if (live && phase.kind !== 'pick' && phase.kind !== 'loading') {
-    return <RankSheet phase={phase} busy={busy} begin={begin} answer={answer} />;
+    return <RankSheet key={phase.place._id} phase={phase} busy={busy} begin={begin} answer={answer} error={error}
+      initial={verdict?.id === phase.place._id ? verdict.bucket : undefined}
+      another={unranked.find(r => r._id !== phase.place._id)} />;
   }
 
   return (
-    <main className="screen">
+    <main className={live ? 'screen rank-picker' : 'screen'}>
       {error && <p role="alert" className="error">{error}</p>}
 
-      {phase.kind === 'loading' && <p className="muted">Warming up the oven…</p>}
+      {phase.kind === 'loading' && (live ? error ?
+        <><button className="btn primary" onClick={() => restart()}>Try again</button><Link className="btn" to="/list">Back to my list</Link></> :
+        <p role="status">Loading…</p> : <p className="muted">Warming up the oven…</p>)}
 
       {phase.kind === 'pick' && (
         <>
-          {live && <Link to="/list">← Lists</Link>}
-          <h1 className="display">What did you eat?</h1>
+          {live && <Link className="cr-row cr-t-headline" to="/list"><i className="ph ph-caret-left" /> Lists</Link>}
+          <h1 className="display">{live ? 'Rank a visit' : 'What did you eat?'}</h1>
           {unranked.length === 0 ? (
             <div className="empty">
               <p className="muted">Everything you've been to is ranked.</p>
-              <Link className="btn primary" to="/list">Add a place</Link>
+              <Link className="btn primary" to={live ? '/search' : '/list'}>Add a place</Link>
             </div>
           ) : (
             <ul className="cards">
@@ -117,7 +125,7 @@ export function Rank({ live }: { live?: boolean }) {
                       <span className="card-title">{r.name}</span>
                       <span className="muted small">{place(r)}</span>
                     </span>
-                    <span className="pill">Rank</span>
+                    {live ? <i className="ph ph-caret-right" /> : <span className="pill">Rank</span>}
                   </button>
                 </li>
               ))}
@@ -143,7 +151,7 @@ export function Rank({ live }: { live?: boolean }) {
       {phase.kind === 'compare' && (
         <>
           <div className="row">
-            <span className="eyebrow">Ranking · round {phase.asked}</span>
+            <span className="eyebrow">Ranking round {phase.asked}</span>
             <span className="row tight">
               {[1, 2, 3].map((n) => <CookieDot key={n} filled={n <= phase.asked} />)}
             </span>
@@ -174,7 +182,7 @@ export function Rank({ live }: { live?: boolean }) {
             <CookieDot size={34} />
             <span className="stack tight">
               <strong>{phase.place.name} lands at #{phase.position + 1}</strong>
-              {phase.score !== undefined && <span>Score {phase.score.toFixed(1)} · +1 crumb</span>}
+              {phase.score !== undefined && <><span>Score {phase.score.toFixed(1)}</span><span>+1 crumb</span></>}
             </span>
           </div>
           <div className="stack">

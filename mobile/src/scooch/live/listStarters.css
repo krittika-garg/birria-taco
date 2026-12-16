@@ -1,0 +1,16 @@
+.list-starters > div { border-top: 1px solid var(--separator); }
+.list-starters .starter-toggle { display: flex; align-items: center; gap: 12px; color: var(--label); width: 100%; min-height: 54px; font: 600 16px var(--font-sans); }
+.list-starters .starter-toggle i:first-child { color: var(--plate-blue); font-size: 22px; }
+.list-starters label, .list-starters small { display: block; color: var(--label-2); font-size: 14px; overflow-wrap: anywhere; }
+.list-starters textarea { display: block; margin-block: 8px; width: 100%; padding: 12px; border: none; border-radius: 14px; background: var(--surface-2); color: var(--label); font: 16px/1.35 var(--font-sans); }
+.list-starters button { min-height: 44px; }
+.list-starters .review-matches { color: var(--plate-blue); font-weight: 600; }
+.list-starters .review-matches:disabled { color: var(--label-2); }
+
+.list-starters textarea:focus { outline: 2px solid var(--plate-blue); outline-offset: 1px; }
+.list-starters .starter-toggle { scroll-margin-top: max(20px, env(safe-area-inset-top)); }
+.list-source { overflow-y: auto; text-align: left; }
+.list-source button { width: 100%; text-align: left; padding: 10px 0; }
+.list-occasion { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-bottom: 8px; }
+.sc .list-occasion button { min-height: 44px; border: 1px solid var(--separator); border-radius: 12px; font: 550 14px var(--font-sans); }
+.sc .list-occasion button[aria-pressed=true] { color: var(--plate-blue); background: var(--plate-blue-soft); border-color: currentColor; }

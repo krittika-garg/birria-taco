@@ -134,3 +134,6 @@
 .ph-wrench::before { content: "\e5d4"; }
 .ph-x::before { content: "\e4f6"; }
 .ph-x-circle::before { content: "\e4f8"; }
+.ph-arrow-up-right::before { content: "\e092"; }
+.ph-corners-out::before { content: "\e1d0"; }
+.ph-list::before { content: "\e2f0"; }
