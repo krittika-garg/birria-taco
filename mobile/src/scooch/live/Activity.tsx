@@ -1,11 +1,11 @@
-import { activityPortraits } from './activityPortraits';
+import { preview, type Notice } from './activityPortraits';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
-import { api, type Session } from '../../api/client';
+import type { Session } from '../../api/client';
 import { useHiddenRankings } from './hiddenRankings';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
-import { eventKey, feedItem, readReactions, useReactionReset, type Reaction, type RankingEvent } from './feedStore';
-import { messages, visitDraft, type Message, type SavedMessage } from './discussion';
+import { eventKey, feedItem, readReactions, useReactionReset, type Reaction } from './feedStore';
+import { messages, visitDraft, type SavedMessage } from './discussion';
 import { watchVisits, getPosts } from './postStore';
 import { Load } from './Load';
 import { Heading } from './AccountHeading';
@@ -50,34 +50,6 @@ function reactionDetail({ saved, liked, comments, user }: Reaction, owner: strin
   if (comments.length) actions.push('commented on');
   const label = actionsList.format(actions);
   return <>{label && 'You ' + label + ' '}<span className="event-handle">{user === owner ? 'your' : '@' + user + '’s'}</span> post</>;
-}
-
-type Notice = {
-  id: string; user: string; time: number; read: boolean;
-} & ({ kind: 'follow'; ranking?: never } | { kind: 'rank' | 'like' | 'comment'; comments?: Message[]; commentId?: string; ranking: RankingEvent & { name: string } });
-type Demo = { incoming: Notice[]; next?: Notice; portraits: Record<string, string> };
-
-// Reuse the immutable demo during a detail push, so Back can paint immediately.
-// Receipts, local posts, and reactions are always read again. A new login gets
-// a different session object, even when the username stays the same.
-const previews = new WeakMap<Session, Promise<Demo | null>>();
-
-// Only seeded development accounts can supply notifications. Keep identities, photos
-// and ranking payloads out of persistent storage. Opening a row never updates a server.
-async function preview(session: Session) {
-  if (!import.meta.env.DEV || import.meta.env.TEST) return;
-  const request = previews.get(session) ?? api<Demo>('/dev/activity').catch(() => null);
-  previews.set(session, request);
-  const demo = await request;
-  if (!demo) previews.delete(session);
-  if (!demo?.incoming?.length) return;
-  activityPortraits.set(session, demo.portraits);
-  return demo;
-}
-
-export async function threadPreview(session: Session, key: string) {
-  const event = (await preview(session))?.incoming.find(n => n.kind === 'comment' && eventKey(n.ranking) === key);
-  return event?.kind === 'comment' ? event.comments : undefined;
 }
 
 async function sample(session: Session) {

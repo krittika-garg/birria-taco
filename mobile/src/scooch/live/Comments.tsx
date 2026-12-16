@@ -10,7 +10,7 @@ import { Load } from './Load';
 import './comments.css';
 
 type Props = {
-  portraits?: Record<string, string>; postAuthor?: string;
+  portraits?: Record<string, string>; postAuthor?: string; compact?: boolean;
   children: ReactNode; owner?: string; subject?: string; initial?: SavedMessage[]; draft?: Draft;
   save?: (change: Change) => Promise<SavedMessage[]>; write?: (draft?: Draft) => void;
   onOpen?: () => void; startOpen?: boolean; target?: string; onDismiss?: () => void; plan?: ReactNode; privateVisit?: boolean;
@@ -22,11 +22,13 @@ export function LiveComments({ thread, ...props }: Props & { thread: string }) {
   // Native dialogs do not consume browser Back on iOS. Retain only the thread
   // identity in history so returning from planning restores the same discussion.
   const here = state?.thread === thread && state.owner === props.owner;
-  return <Comments {...props} startOpen={!!state?.comments || here} target={state?.commentId}
+  const params = new URLSearchParams(search);
+  const incoming = state?.comments && (params.has('item') ? thread === 'ranking:' + params.get('item') : thread === params.get('post'));
+  return <Comments {...props} startOpen={incoming || here} target={incoming ? state?.commentId : undefined}
     onOpen={() => navigate({ pathname, search }, { state: { ...state, thread, owner: props.owner }, preventScrollReset: true })}
     onDismiss={() => {
       props.onDismiss?.();
-      if (here || (state?.comments && state.returnBack)) navigate(-1);
+      if (here || (incoming && state.returnBack)) navigate(-1);
     }} />;
 }
 
@@ -56,7 +58,7 @@ export function Comments(props: Props) {
     <button ref={opener} aria-label={subject ? label + ' on ' + subject : save ? label : 'Comments'}
       aria-haspopup="dialog" onClick={launch}>
       <i aria-hidden="true" className="ph ph-chat-circle cr-ico" />
-      {save ? label : rows.length || null}
+      {save && !props.compact ? label : rows.length || null}
     </button>
     {save && !open && (resume || rows.length > 0) && <button className="last-comment" onClick={launch}>
       {resume ? <span className="continue-draft">Continue draft</span> : <span><b>{rows[0].author || 'You'}</b> {rows[0].text}</span>}

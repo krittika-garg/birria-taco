@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { api } from '../../api/client';
+import type { RankingEvent } from './feedStore';
 import focus from '../../../../dev/square-focus.json';
 
 type Props = {
@@ -14,7 +15,10 @@ type Props = {
 };
 
 type Catalog = {
-  venues: Record<string, { images: Record<string, [string, string]> }>;
+  venues: Record<string, {
+    images: Record<string, [string, string, number?, number?]>;
+    caption?: RankingEvent & { text: string };
+  }>;
   saved: Record<string, string>;
 };
 

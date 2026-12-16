@@ -13,7 +13,7 @@ function picture(image: HTMLImageElement | null) {
 }
 
 type Picture = ReturnType<typeof picture>;
-type Source = { path: string; href: string; top: number; photo: Picture; touch: boolean; feed?: { id: string; offset: number } };
+type Source = { path: string; href: string; top: number; photo: Picture; touch: boolean; feed?: { id: string; offset: number; heights: Map<string, number> } };
 
 function restoreFocus(link: HTMLAnchorElement, touch: boolean) {
   if (touch) {
@@ -65,7 +65,7 @@ function whenReady(root: HTMLElement, ready: () => boolean) {
   return stop;
 }
 
-// Individual posts and profiles are destinations. Typing a search or
+// Anchored feeds and profiles keep separate return positions. Typing a search or
 // changing a directory segment must not animate a push.
 function destination({ pathname, search }: { pathname: string; search: string }) {
   if (/\/search$/i.test(pathname)) {
@@ -109,8 +109,15 @@ export function useNavigationMotion(primary: boolean, section: string) {
     }
     if (origin.current.size >= 32) origin.current.delete(origin.current.keys().next().value!);
     const row = link.closest<HTMLElement>('[data-feed-row]');
+    // Off-screen rows above a return target can still be awaiting their first
+    // intersection. Keep their last measured space until their content arrives.
+    const heights = new Map<string, number>();
+    if (row) for (const item of scroll.querySelectorAll<HTMLElement>('[data-feed-row]')) {
+      if (item === row) break;
+      heights.set(item.dataset.feedRow!, item.getBoundingClientRect().height);
+    }
     origin.current.set(destination(link), {
-      feed: row ? { id: row.dataset.feedRow!, offset: row.getBoundingClientRect().top } : undefined,
+      feed: row ? { id: row.dataset.feedRow!, offset: row.getBoundingClientRect().top, heights } : undefined,
       path: url, href: link.href, touch: e.detail > 0, top: scroll.scrollTop,
       // Activity badges stay in their row while the post and discussion appear.
       photo: section === 'activity' ? undefined : picture(link.querySelector('img')),
@@ -151,7 +158,7 @@ export function useNavigationMotion(primary: boolean, section: string) {
       backdrop.querySelectorAll('dialog').forEach(el => el.remove());
       page!.after(backdrop);
       backdrop.scrollTop = from!.top;
-      backdrop.querySelectorAll<HTMLElement>('.dish-strip').forEach(el => el.scrollLeft = Number(el.dataset.slide) * el.clientWidth);
+      backdrop.querySelectorAll<HTMLElement>('[data-slide]').forEach(el => el.scrollLeft = Number(el.dataset.slide) * el.clientWidth);
       if (push) {
         // Keep the source painted under a horizontal detail transition.
         page!.classList.add('nav-incoming');
@@ -234,7 +241,12 @@ export function useNavigationMotion(primary: boolean, section: string) {
         const clamped = page.scrollTop + page.clientHeight >= page.scrollHeight - 1;
         if (aligned !== undefined && Math.abs(page.scrollTop - aligned) > 2 &&
           !(clamped && aligned > page.scrollTop)) return true;
-        const entry = [...page.querySelectorAll<HTMLElement>('[data-feed-row]')].find(row => row.dataset.feedRow === back.feed!.id);
+        const entries = page.querySelectorAll<HTMLElement>('[data-feed-row]');
+        for (const row of entries) {
+          const height = back.feed.heights.get(row.dataset.feedRow!);
+          if (height) row.style.setProperty('--return-height', height + 'px');
+        }
+        const entry = [...entries].find(row => row.dataset.feedRow === back.feed!.id);
         if (!entry) page.scrollTop = back.top;
         else {
           page.scrollTop += entry.getBoundingClientRect().top - back.feed.offset;

@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from playwright.sync_api import expect, sync_playwright
 
+from dev.activity import CAPTIONS, sample_captions
 from dev.seed import check_local, sandbox
 from mobile.e2e_scooch import serve_app
 
@@ -96,7 +97,8 @@ def journey(page, base, password):
     dock.get_by_role('link', name='Feed').click()
     page.get_by_role('link', name='Activity', exact=True).click()
     page.get_by_role('link', name=place).first.click()
-    expect(page.get_by_role('article')).to_contain_text(place)
+    expect(page.get_by_role('article').first).to_contain_text(place)
+    expect(page.get_by_role('link', name='For you', exact=True)).to_be_visible()
     page.get_by_role('link', name='Back to activity').click()
     expect(page).to_have_url(base + '/activity')
     dock.get_by_role('link', name='Feed').click()
@@ -213,7 +215,9 @@ if __name__ == '__main__':
     assert scripts and '/dev/photos' not in scripts
     assert '/dev/activity' not in scripts and 'scooch.dev.activity' not in scripts
     for menu in photos.values():
-        for url, source in menu.values():
+        for name, (url, source, *size) in menu.items():
+            if name != "cover":
+                assert len(size) == 2 and min(size) > 0
             assert url.startswith('https://') and source.startswith('https://')
             assert url not in scripts
     with sandbox() as (app, password), serve_app(app) as server, \
@@ -226,7 +230,13 @@ if __name__ == '__main__':
         client.environ_base['HTTP_AUTHORIZATION'] = 'Bearer ' + token
         data = client.get('/dev/photos').json
         check_activity(app, client, password, data['saved'], scripts)
+        captions = dict(sample_captions(client.get('/feed').json['feed'],
+                                        data['saved']))
+        assert len(captions) == len(CAPTIONS)
         for key, venue in data['venues'].items():
+            assert venue.get('caption') == captions.get(key)
+            if key in captions:
+                assert captions[key]['text'] not in scripts
             assert venue['images'] == photos[key.removeprefix('dohmh-')]
         for event in client.get('/feed').json['feed']:
             assert data['saved'][event['restaurant_id']] in data['venues']

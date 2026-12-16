@@ -238,3 +238,39 @@ The Mobbin stills inform arrangement. The following timings are Scooch choices. 
 A 480 ms hold or the ellipsis opens options. Moving more than 8 px cancels the hold. Only a press starting on the backdrop can dismiss the menu from outside. This matters on touch browsers where touchend can issue a click on the dialog after the held comment disappears. The selected quote uses at most three lines, two above a short keyboard. The full text stays available in the thread.
 
 `Feed.test.tsx` covers read-only guest actions, nested replies, whose name appears in a reply, first likes, reaction counts, typed emoji and a missing target with a draft. Review the seeded path at 390 px in Chromium and 320 px in WebKit, including holds, interruption, keyboard-height layout, return and reduced motion. Browser emulation does not establish physical iPhone keyboard or haptic behavior.
+
+## Pass 3 — Posts in Home
+
+A diner sees a friend’s verdict, swipes the menu and plans dinner from the selected plate. Activity raises the matching card in Home with a way back. A comment notification opens its thread directly. Closing that thread returns to Activity. The post has no separate reader screen. The location, source, person, replies and meal each have their own destination.
+
+### Evidence behind the layout
+
+These Mobbin iOS captures measure 1179 or 1180 pixels across. Measurements assume a 393 × 852 viewport at 3× and exclude the 120-pixel Mobbin footer. Heights are rounded independently. The full post starts at the first visible author pixel and ends where the next item first appears, including the gap after the date. These are visible distances. The screenshots cannot establish tap targets, timing or internal layout rules.
+
+| Reference | Author to media | Media | Media to next item | Full post |
+| --- | ---: | ---: | ---: | ---: |
+| [Instagram landscape](https://mobbin.com/screens/f64b5021-945a-4700-b715-df2e60ed0789?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) with social proof and two caption lines | 43 | 221 | 167 | 431 |
+| [Owner carousel](https://mobbin.com/screens/f61a1993-7c6a-43f6-b4b5-bb5f6c9f166d?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) with a 48-point management row | 42 | 491 | 153 | 686 |
+| [Portrait](https://mobbin.com/screens/feeb443c-7840-4025-81a7-848fa0b828a2?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) with location, Follow and a collapsed caption | 43 | 524 | 132 | 699 |
+
+The [scheduled owner post](https://mobbin.com/screens/f8fa1b7f-ff05-44e7-9377-221f011514c3?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) has 488 points of visible media between y288 and y776. Its bottom is offscreen. Even the same shirt appears with a slightly different visible height in the other capture. We used independent measurements.
+
+### Scooch implementation
+
+| Surface | Target in CSS pixels and rationale |
+| --- | --- |
+| Person and source | The 36 px portrait starts at x16. The verdict and name share x62. Text uses 14/18 px and the quieter date is 12 px. A 44 px row plus 5 px before media leaves 45 px from portrait top to image. The small lead-in stays stable when the image changes. [Luma Home](https://mobbin.com/flows/28989b23-08a6-4ef9-a16b-1176512bee7b?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) aligns its organizer and title at x112 independently of its x20 poster. Here a compass takes the portrait position on discovery entries. It never implies a friend endorsed the place. |
+| Food and location | Each menu takes its first image’s shape between 4:5 and 8:5. The same frame persists through a horizontal swipe. An owner upload uses its first image between 3:4 and 16:9, capped at 54% of the small viewport height. Missing media leaves the person, venue and actions in flow. The menu title is 26–30 px Fraunces above a lower gradient, 16 px from the left and 19 px from the bottom. A separate 44 px camera target opens the source. The restaurant uses 18/22 px Inter to distinguish the linked place from the photographed dish. Long census areas fall back to the street. |
+| Decision and response | A 44 px Plan link aligns with the venue. It carries the selected dish and any known companion. Rankings keep predicted or personal scores and shared-place counts secondary at 13/18 px. Heart, comments and share start at the left. Bookmark sits at the right. The filled heart describes the device’s state without inventing a community count. The View saved link uses the gap before the bookmark. Earlier receipts shifted the next item or covered Plan. A failed Want to try action offers Retry on that same row. |
+| Personal visits | The current owner photo takes priority over a seeded portrait. The confirmation temporarily replaces the date. This removes a 44 px jump after posting. Longer notes collapse at a word boundary and retain a 44 px Read more control on the text baseline. The public visit links to its own recap. Private visit content stays outside the feed. |
+| Feedback | Press scales the author, Plan or response to 96% with a 180 ms spring transition and 130 ms opacity transition. The existing success pulse lasts 450 ms for like and 320 ms for bookmark. The saved link enters over 180 ms. These are Scooch timings. Reduced motion omits these effects and uses immediate gallery movement. |
+
+### Verification and boundaries
+
+Feed and Discovery tests cover the text-only visit, collapsed note, private note isolation, absent score, saved shortcut, the exact restaurant branch and recovery from a failed list save. In touch-enabled Chromium at 390 × 844 and WebKit at 320 × 700, check both ends of the dish strip and return from comments, Plan and the restaurant. For personal visits, save a long note with two photos, change the photo, expand and collapse the note, open options, close comments, plan again and open the recap. Confirm the picture stays full width when vertical space is constrained. Browser emulation leaves iPhone hardware, keyboard behavior and haptics unverified.
+
+Menu credit and device visit authorship are separate. The development catalog carries photo dimensions. Public upload delivery, durable discussion and cross-account engagement still need server support. No access to another diner’s private record is required.
+
+### Authored captions on Home
+
+[corner](https://mobbin.com/screens/47f8a837-ebe5-4b71-af06-6370e5a5925b?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) puts a friend’s words near their portrait. [Beli](https://mobbin.com/screens/3ee1c49d-56c5-45e6-9ec5-b6cf2e059ffa?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) gives post notes a longer measure below photos. Of three placements tried on Home, the full-width line between byline and photo kept the voice attached to the author while swiping menu images. At x16, 15 px Inter on a 20 px line plus 11 px before the image adds 31 px for one line or 51 for two. A blank caption adds nothing. Collapsed notes condense whitespace. Expansion restores the original line breaks. Returning from a venue or Plan remembers only open post IDs for this login. A public caption has its own source and never uses a private note.

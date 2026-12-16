@@ -7,7 +7,9 @@ import * as client from '../../api/client';
 import { setSession } from '../../api/client';
 import * as api from '../../api/endpoints';
 import { AuthProvider } from '../../auth/AuthContext';
-import { feedItem, updateReaction } from './feedStore';
+import { postPreview } from './activityPortraits';
+import * as photos from './Photo';
+import { eventKey, feedItem, updateReaction } from './feedStore';
 import { getPosts } from './postStore';
 
 vi.mock('../../api/endpoints');
@@ -20,6 +22,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(api.getSimilarity).mockResolvedValue({ method: 'none', score: 0, overlap: 0 });
   setSession({ username: 'sam', accessToken: 'a', refreshToken: 'r' });
+  vi.mocked(api.getFeed).mockResolvedValue([]);
   vi.mocked(api.listGroups).mockResolvedValue([]);
   vi.mocked(api.getFollowing).mockResolvedValue([]);
   vi.mocked(api.getFollowers).mockResolvedValue([]);
@@ -39,10 +42,46 @@ it('opens the exact ranking, restores the link on Back and keeps the thread loca
   expect(row).toHaveAttribute('href', feedItem(event));
   expect(screen.queryByText(/Not mine|Hidden text/)).toBeNull();
   await user.click(row);
-  expect(await screen.findByRole('heading', { name: 'Post' })).toBeVisible();
+  expect(await screen.findByRole('link', { name: 'For you' })).toBeVisible();
+  expect(screen.queryByRole('heading', { name: 'Post' })).toBeNull();
   await user.click(screen.getByRole('link', { name: 'Back to activity' }));
   await waitFor(() => expect(screen.getByRole('link', { name: /Maki/ })).toHaveFocus());
-  expect(api.getFeed).not.toHaveBeenCalled();
+  expect(api.getFeed).toHaveBeenCalledOnce();
+});
+
+it('leads with the exact linked event once and keeps other cards in the feed', async () => {
+  const next = { ...event, user: 'max', restaurantId: 'r2' };
+  vi.mocked(api.getFeed).mockResolvedValue([next, event]);
+  vi.mocked(api.getPrediction).mockImplementation(async id =>
+    ({ name: id === 'r1' ? 'Maki' : 'Tea', method: 'none', score: null }));
+  open(feedItem(event));
+  await screen.findByLabelText('Comments on Tea');
+  expect(screen.getAllByRole('article').map(card => card.querySelector('.food-info b')?.textContent))
+    .toEqual(['Maki', 'Tea']);
+  expect(api.getRestaurant).not.toHaveBeenCalled();
+});
+
+it('never promotes hidden rankings or another account’s history through a stale link', async () => {
+  updateReaction('sam', event, 'Hidden place', { liked: true });
+  updateReaction('other', event, 'Someone else', { saved: true });
+  localStorage.setItem('scooch.hidden.sam', JSON.stringify([event.user]));
+  vi.mocked(api.getFeed).mockResolvedValue([event]);
+  open(feedItem(event));
+  expect(await screen.findByText('Post unavailable')).toBeVisible();
+  expect(document.body).not.toHaveTextContent(/Hidden place|Someone else/);
+  expect(api.getPrediction).not.toHaveBeenCalled();
+});
+
+it('keeps private visits out of stale links and shows other rankings below', async () => {
+  vi.stubGlobal('indexedDB', {});
+  vi.mocked(getPosts).mockResolvedValue([{ name: 'Private meal', id: 'private', photos: [],
+    comments: [], private: true, date: '', caption: 'Secret', companions: '', dishes: [] }]);
+  vi.mocked(api.getFeed).mockResolvedValue([event]);
+  vi.mocked(api.getPrediction).mockResolvedValue({ name: 'Maki', method: 'none', score: null });
+  open('/feed?post=private');
+  expect(await screen.findByText('Visit unavailable on this device.')).toBeVisible();
+  expect(await screen.findByLabelText('Comments on Maki')).toBeVisible();
+  expect(document.body).not.toHaveTextContent(/Private meal|Secret/);
 });
 
 it('combines completed actions in one dated link without exposing the comment', async () => {
@@ -113,10 +152,11 @@ it('retains reactions when the visit database is unavailable', async () => {
 it('keeps an archived post address when following an old Feed link', async () => {
   updateReaction('sam', event, 'Cafe', { liked: true });
   open(feedItem(event).replace('/feed', '/following'));
-  expect(await screen.findByRole('heading', { name: 'Post' })).toBeVisible();
   expect(await screen.findByRole('link', { name: 'Cafe' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'For you' })).toBeVisible();
+  expect(screen.queryByRole('heading', { name: 'Post' })).toBeNull();
   expect(screen.getByRole('link', { name: 'Back to Feed' })).toHaveAttribute('href', '/feed');
-  expect(api.getFeed).not.toHaveBeenCalled();
+  expect(api.getFeed).toHaveBeenCalledOnce();
 });
 
 it('retains old comments links without a nested Activity gateway', async () => {
@@ -196,6 +236,7 @@ it('distinguishes followers from suggested diners and allows restoring a dismiss
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
@@ -227,6 +268,19 @@ it('opens the right simulated post, clears only that tint on Back and preserves 
   expect(pending).toHaveAttribute('href', '/friends?user=jin');
   expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ arrival, opened: ['like'] });
   expect(vi.mocked(client.api).mock.calls.filter(([path]) => path === '/dev/activity')).toHaveLength(1);
+});
+
+it('keeps a sample caption on one event even when the place repeats', async () => {
+  vi.stubEnv('TEST', undefined);
+  const session = client.getSession()!;
+  vi.spyOn(client, 'api').mockResolvedValue({ incoming: [{ kind: 'follow' }], portraits: {} });
+  vi.spyOn(photos, 'demoCatalog').mockResolvedValue({ saved: { r1: 'place', r2: 'place' },
+    venues: { place: { images: {}, caption: { ...event, text: 'Save me a slice' } } } });
+  const read = (e: Parameters<typeof eventKey>[0]) => postPreview(session, eventKey(e), e.restaurantId);
+  expect((await read(event)).caption).toBe('Save me a slice');
+  expect((await read({ ...event, user: 'ren' })).caption).toBeUndefined();
+  expect((await read({ ...event, restaurantId: 'r2' })).caption).toBeUndefined();
+  expect((await read({ ...event, rankedAt: '2026-10-02T08:00:00Z' })).caption).toBeUndefined();
 });
 
 it('never requests simulated incoming activity outside development', async () => {

@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import type { Session } from '../../api/client';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigationType } from 'react-router-dom';
 import { getRankings } from '../../api/endpoints';
+import { activityPortraits, preview as loadPortraits } from './activityPortraits';
+import { readDetails } from './EditProfile';
 import { Heading } from './AccountHeading';
 import { useAuth } from '../../auth/useAuth';
 import { LiveComments } from './Comments';
 import { visitDraft, writeVisitDraft } from './discussion';
+import { PostCaption } from './PostCaption';
 import { ActivityPost } from '../ActivityPost';
 import { Load } from './Load';
 import { watchVisits, deletePost, getPosts, changeVisitComment, VisitConflict, type DevicePost } from './postStore';
@@ -22,16 +26,38 @@ export function PostPhoto({ photo, alt }: { photo: ArrayBuffer; alt: string }) {
   return <img ref={ref} alt={alt} loading="lazy" />;
 }
 
-export function DevicePostCard({ post, owner, remove, preview, count, score }: { count?: number; score?: number; post: DevicePost; owner?: string; preview?: string; remove?: () => void }) {
+// A planning round trip can remount Home. Retain only the last public frame,
+// never a photo, and discard the position when the visit is edited.
+const lastFrame = new WeakMap<Session, { id: string; revision?: number; index: number; ratio: number }>();
+
+export function DevicePostCard({ post, owner, remove, preview, count, score, inline, status }: { status?: string; inline?: boolean; count?: number; score?: number; post: DevicePost; owner?: string; preview?: string; remove?: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState('');
   const gallery = useRef<HTMLDivElement>(null);
-  const [photoIndex, selectPhoto] = useState(0);
-  const [showCaption, setShowCaption] = useState(false);
+  const session = useAuth().session;
+  const [avatar, setAvatar] = useState(() => inline && owner && session
+    ? readDetails(owner).photo || activityPortraits.get(session)?.[owner] : undefined);
+  useEffect(() => {
+    if (inline && owner && session && !avatar) {
+      loadPortraits(session).then(demo => setAvatar(demo?.portraits[owner]));
+    }
+  }, [session, owner, inline, avatar]);
+  const frame = inline && session && !post.private ? lastFrame.get(session) : undefined;
+  const [initial] = useState(frame?.id === post.id && frame.revision === post.revision ? frame : undefined);
+  const [photoIndex, selectPhoto] = useState(initial?.index ?? 0);
+  const [ratio, setRatio] = useState(initial?.ratio ?? 1);
+  useLayoutEffect(() => {
+    const el = gallery.current;
+    if (el && initial) el.scrollLeft = initial.index * el.clientWidth;
+  }, [initial]);
+  useEffect(() => {
+    if (inline && session && !post.private && post.photos.length) {
+      lastFrame.set(session, { id: post.id, revision: post.revision, index: photoIndex, ratio });
+    }
+  }, [inline, session, post, photoIndex, ratio]);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const { name, saved, venue, date, caption, photos, dishes, companions, id } = post;
-  const lengthy = owner && (caption.length > 200 || caption.split('\n').length > 5);
   const { pathname, search } = useLocation();
   const origin = pathname === '/me' ? 'me' : 'feed';
   const guests = companions.split(',').map(v => v.trim()).filter(v => /^@[a-z0-9_.-]+$/i.test(v));
@@ -48,16 +74,23 @@ export function DevicePostCard({ post, owner, remove, preview, count, score }: {
     } catch (e) { setError(e instanceof VisitConflict ? e.message : 'Couldn’t delete this visit. Try again.'); }
     finally { setBusy(false); }
   }
-  return <ActivityPost author="You" origin={origin} from={pathname + search} authorTo={owner && origin !== 'me' ? '/me' : undefined} initial={(owner ?? preview)?.[0]?.toUpperCase()}
-    detail={companions ? 'with ' + companions : ''} date={date + 'T12:00:00'}
-    place={<>{name}{!!count && <small className="visit-stats">
-      {count === 1 ? '1 visit' : count + ' visits'}{score != null && <b>Your score {score.toFixed(1)}</b>}
-    </small>}</>} to={owner ? path : undefined}
-    media={photos.length ? <div className="visit-photos">
-      <div ref={gallery} className="post-gallery" tabIndex={0} aria-label="Visit photos" onScroll={e => {
+  const plan = <Link className={inline ? 'plan-from-post' : undefined} to={placeActions(name, venue, saved).plan} state={{ returnBack: true, companions: guests }} aria-label="Plan another visit">
+    <i className="ph ph-calendar-plus" /><span>{inline ? 'Plan' : 'Plan again'}</span>
+  </Link>;
+  const more = <button className={inline ? 'ranking-more' : undefined} aria-label="More options" aria-haspopup="dialog" disabled={busy}
+    onClick={() => { setConfirm(false); dialog.current?.showModal(); }}><i className="ph ph-dots-three" /></button>;
+  const media = photos.length ? <div className="visit-photos">
+      <div ref={gallery} data-slide={inline ? photoIndex : undefined} className="post-gallery" tabIndex={0} aria-label="Visit photos"
+        style={inline ? { aspectRatio: ratio } : undefined}
+        onLoad={e => {
+          const img = e.target;
+          if (inline && img instanceof HTMLImageElement && img === e.currentTarget.firstElementChild && img.naturalHeight) {
+            setRatio(Math.max(.75, Math.min(16 / 9, img.naturalWidth / img.naturalHeight)));
+          }
+        }} onScroll={e => {
         const el = e.currentTarget;
         const step = (el.scrollWidth - el.clientWidth) / (photos.length - 1);
-        if (step > 0) selectPhoto(Math.round(el.scrollLeft / step));
+        if (step > 0) selectPhoto(Math.max(0, Math.min(photos.length - 1, Math.round(el.scrollLeft / step))));
       }}>
         {photos.map((photo, i) => <PostPhoto key={i} photo={photo} alt={name + ' photo ' + (i + 1)} />)}
       </div>
@@ -66,37 +99,44 @@ export function DevicePostCard({ post, owner, remove, preview, count, score }: {
         el.scrollTo({ left: ((photoIndex + 1) % photos.length) * (el.scrollWidth - el.clientWidth) / (photos.length - 1),
           behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
       }}><span>{photoIndex + 1} / {photos.length}</span></button>}
-    </div> : null}>
+    </div> : null;
+  const stats = !!count && <small className="visit-stats">
+    {count === 1 ? '1 visit' : count + ' visits'}{score != null && <b>Your score {score.toFixed(1)}</b>}
+  </small>;
+  return <ActivityPost author="You" caption={<PostCaption text={caption} feedId={id} />} origin={origin} from={pathname + search} authorTo={owner && origin !== 'me' ? '/me' : undefined}
+    initial={(owner ?? preview)?.[0]?.toUpperCase()} avatar={avatar} status={status}
+    detail={companions ? 'with ' + companions : ''} date={date + 'T12:00:00'}
+    place={<>{name}{stats}</>} to={owner ? path : undefined} options={inline && more} media={media}
+    food={inline && <>
+      {media}
+      <div className="food-info">
+        <Link to={path} state={{ returnBack: true, from: pathname + search, tab: origin }}><b>{name}</b>{stats}</Link>
+        {plan}
+      </div>
+    </>}>
     {post.photoNotes?.[photoIndex] && <p className="photo-note" aria-live="polite">
       {post.photoNotes[photoIndex]?.favorite && <strong>Favorite dish </strong>}{post.photoNotes[photoIndex]?.caption}
     </p>}
     {dishes.length > 0 && <p className="post-dishes">{dishes.join(', ')}</p>}
-    {caption && <p className="post-caption">{lengthy && !showCaption ? <>
-      {[...caption.split('\n').slice(0, 5).join('\n')].slice(0, 180).join('').replace(/\s+\S*$/, '')}…
-      <button onClick={() => setShowCaption(true)}>Read more</button>
-    </> : <>{caption}{lengthy && <button onClick={() => setShowCaption(false)}>Show less</button>}</>}</p>}
+    {!inline && caption && <PostCaption text={caption} preview={!owner} />}
     {post.labels?.trim() && <small className="visit-labels">{post.labels}</small>}
     {owner && <>
       <div className="post-tools">
-        <LiveComments thread={id} owner={owner} initial={post.comments} privateVisit={post.private}
+        <LiveComments compact={inline} thread={id} owner={owner} initial={post.comments} privateVisit={post.private}
           draft={visitDraft(owner, id)} write={draft => writeVisitDraft(owner, id, draft)}
           save={change => changeVisitComment(owner, id, change)}>
           {photos.length > 0 && <PostPhoto photo={photos[photoIndex] ?? photos[0]} alt="" />}
           <b>{name}</b>{(caption || dishes.length > 0) && <p>{caption || dishes.join(', ')}</p>}
         </LiveComments>
-        <Link to={placeActions(name, venue, saved).plan} state={{ returnBack: true, companions: guests }} aria-label="Plan another visit">
-          <i className="ph ph-calendar-plus" />Plan again
-        </Link>
-        <button aria-label="More options" aria-haspopup="dialog" disabled={busy}
-          onClick={() => { setConfirm(false); dialog.current?.showModal(); }}><i className="ph ph-dots-three" /></button>
-      </div>
-      <div className="visit-actions">
+        {!inline && <>{plan}{more}</>}
+        <div className="visit-actions">
         <Link aria-label="View recap" to={'/album/' + id} state={{ returnBack: true, from: pathname + search, tab: origin }}>
           <i aria-hidden="true" className="ph ph-images" />View recap
         </Link>
-        {!post.ranked && <Link to={saved ? '/rank?id=' + encodeURIComponent(saved) : path} state={{ returnBack: true, tab: origin }}>
+        {!post.ranked && (!inline || saved) && <Link to={saved ? '/rank?id=' + encodeURIComponent(saved) : path} state={{ returnBack: true, tab: origin }}>
           {saved ? 'Rank it' : 'Open place'}
         </Link>}
+        </div>
       </div>
       <dialog className="post-confirm" ref={dialog} aria-label="Post options"
         onClick={e => { if (e.target === e.currentTarget) dismissPanel(e.currentTarget); }}
@@ -169,7 +209,7 @@ function Visits({ initial, owner, single, home, filtered, history }: {
   const counts = new Map<string, number>();
   for (const p of posts) counts.set(placeKey(p), (counts.get(placeKey(p)) ?? 0) + 1);
   function card(post: DevicePost) {
-    return <DevicePostCard key={post.id} post={post} owner={owner}
+    return <DevicePostCard key={post.id} post={post} owner={owner} inline={home} status={state?.postedId === post.id ? status : undefined}
       count={single || filtered || !(post.venue || post.saved) ? undefined : counts.get(placeKey(post))}
       score={post.saved ? scores?.get(post.saved) : undefined}
       remove={() => setPosts(rows => rows.filter(item => item.id !== post.id))} />;
@@ -181,7 +221,7 @@ function Visits({ initial, owner, single, home, filtered, history }: {
     </div>;
   if (!posts.length) return null;
   return <section className="my-visits">
-    {status && <p className="cr-t-foot" role="status">{status}</p>}
+    {status && primary?.id !== state?.postedId && <p className="cr-t-foot" role="status">{status}</p>}
     {profile && <header className="visit-switch">
       <h2 className="display small">Your visits <span>{visible.length}</span></h2>
       {photos && <nav aria-label="Visit view">

@@ -48,15 +48,20 @@ it('does not guess location and only widens an empty area to eligible places wit
 
 it('opens a cold-start catalog branch and saves only after a deliberate tap', async () => {
   vi.mocked(api.listNeighborhoods).mockResolvedValue([area]);
-  vi.mocked(api.searchVenues).mockResolvedValue([place]);
-  vi.mocked(api.addRestaurant).mockResolvedValue({ _id: 'mine', name: place.name, city: 'NYC', cuisine: '', rating: null, notes: '' });
+  vi.mocked(api.searchVenues).mockResolvedValue([{ ...place, neighborhood: { ...area, name: 'North-South' } }]);
+  vi.mocked(api.addRestaurant).mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ _id: 'mine', name: place.name, city: 'NYC', cuisine: '', rating: null, notes: '' });
   render(<AuthProvider><MemoryRouter initialEntries={['/feed']}><Feed /></MemoryRouter></AuthProvider>);
   await userEvent.type(await screen.findByLabelText('Find a neighborhood'), 'trib');
   await userEvent.click(await screen.findByText('Manhattan'));
   expect(await screen.findByLabelText('Plan a meal at Cafe')).toHaveAttribute('href', '/groups?plan=1&name=Cafe&venue=public');
   expect(api.addRestaurant).not.toHaveBeenCalled();
   await userEvent.click(screen.getByLabelText('Save Cafe to Want to try'));
-  expect(await screen.findByText('Want to try')).toHaveAttribute('href', '/saved/mine');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t save');
+  expect(screen.getByText(place.address)).toBeVisible();
+  expect(screen.queryByText('North-South')).toBeNull();
+  await userEvent.click(screen.getByLabelText('Retry saving Cafe to Want to try'));
+  expect(await screen.findByRole('link', { name: 'In your lists' })).toHaveAttribute('href', '/saved/mine');
+  expect(screen.queryByRole('alert')).toBeNull();
   expect(api.addRestaurant).toHaveBeenCalledWith(expect.objectContaining({ venueId: place.id, status: 'want_to_try' }));
   await userEvent.click(screen.getByText('Following'));
   expect(await screen.findByText('No rankings yet')).toBeVisible();

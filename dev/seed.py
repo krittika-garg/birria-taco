@@ -56,7 +56,7 @@ def sandbox():
 
 def _populate(app, password):
     from data import db_connect as db, menus
-    from dev.activity import register_activity
+    from dev.activity import register_activity, sample_captions
     from places import load, load_venues as catalog
     from security.jwt_auth import login_required
 
@@ -140,6 +140,8 @@ def _populate(app, password):
             call(client, path + '/vote', 'PUT', restaurant_id=rid)
 
     feed.extend(call(host, '/feed', 'GET')['feed'])
+    for venue, caption in sample_captions(feed, saved):
+        db.update('demo_photos', {'_id': venue}, {'caption': caption})
     # Dani's published posts as seen by a follower.
     feed.extend(call(client, '/feed', 'GET')['feed'])
 

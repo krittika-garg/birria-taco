@@ -68,16 +68,14 @@
 .account-ui .activity-photo { display: block; }
 .feed-sections, .feed-toggle { display: flex; align-items: center; gap: 18px; }
 .feed-sections { border-bottom: 1px solid var(--separator); gap: 24px; flex-wrap: wrap; margin-top: -8px; }
-.feed-sections > a, .feed-toggle > a, .post-receipt, .feed-search, .feed-blank :is(a,button) {
+.feed-sections > a, .feed-toggle > a, .feed-search, .feed-blank :is(a,button) {
   display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center;
   font-size: 15px; font-weight: 600;
 }
 .feed-sections > a:last-child { margin-left: auto; }
 .feed-sections > a[aria-current] { box-shadow: 0 2px var(--label); }
 .account-ui .sc .feed-sections > a:not([aria-current]) { color: var(--label-2); }
-.account-ui .sc :is(.feed-toggle [aria-current],.post-responses [aria-pressed=true],.feed-search,.feed-blank :is(a,button),.post-receipt) { color: var(--plate-blue); }
-.post-receipt { width: 100%; justify-content: space-between; }
-.post-receipt span { color: var(--label-2); font-weight: 400; }
+.account-ui .sc :is(.feed-toggle [aria-current],.post-responses [aria-pressed=true],.feed-search,.feed-blank :is(a,button)) { color: var(--plate-blue); }
 .feed-blank { margin: 10vh 0; text-align: center; }
 .feed-blank h2 { margin: 0; font-size: 20px; }
 .post-tools.post-responses .ph-fill { font-size: 21px; }
