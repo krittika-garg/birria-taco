@@ -26,10 +26,14 @@
   background: none; color: inherit; border: none; font: inherit; cursor: pointer;
 }
 .thread-body > header button:first-child { border-radius: 50%; }
-.thread-body > header .thread-grip { grid-area: 1 / 2; gap: 8px; }
+.thread-body > header .thread-grip { grid-area: 1 / 2; }
+.thread-body .thread-grip:has(b) {
+  display: grid; grid-template-columns: minmax(0,max-content) max-content; gap: 8px;
+  align-items: baseline; align-content: center;
+}
 .thread-grip b { font: 640 19px/24px var(--font-serif); letter-spacing: -.6px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
-.thread-grip b + span { flex: none; font-weight: 460; color: var(--label-2); font-size: 13px; }
-.thread-body > header:has(.thread-grip) button:first-child { grid-area: 1 / 3; }
+.thread-grip b + span { font-weight: 460; color: var(--label-2); font-size: 13px; }
+.thread-body > header:has(.thread-grip) button:first-child { grid-area: 1 / 3; padding-top: 8px; }
 .thread-body > header button:first-child i { border-radius: 50%; padding: 7px; font-size: 16px; background: var(--fill-2); }
 .discussion button[hidden] { display: none; }
 .discussion[data-tapped] .thread-body > header button:first-child:focus,
@@ -38,7 +42,7 @@
 .thread-body :is(button,a):active { opacity: .62; }
 .thread-body .ph, .thread-body .ph-fill, .thread-body .ph-bold { font-size: 20px; }
 .thread-body .thread-grip { min-height: 56px; position: relative; padding-top: 8px; touch-action: none; font-weight: 670; font-size: 16px; user-select:none; -webkit-user-select:none; }
-.thread-grip::before { position: absolute; top: 7px; width: 34px; height: 5px; border-radius: 5px; background: var(--label-2); opacity: .32; content: ''; }
+.thread-grip::before { position: absolute; top: 7px; left: calc(50% - 17px); width: 34px; height: 5px; border-radius: 5px; background: var(--label-2); opacity: .32; content: ''; }
 .thread-context { padding: 6px 16px 16px; font-size: 15px; }
 .thread-empty { display: grid; align-content: center; text-align: center; padding: 12px 18px 24px; min-height: 20dvh; gap: 6px; color: var(--label-2); }
 .thread-empty b { color: var(--label); font: 640 22px/26px var(--font-serif); letter-spacing: -.6px; }
