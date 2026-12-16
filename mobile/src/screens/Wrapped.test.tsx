@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setSession } from '../api/client';
 import * as endpoints from '../api/endpoints';
 import type { Wrapped as Year } from '../api/endpoints';
@@ -67,11 +67,53 @@ describe('Wrapped', () => {
     expect(mocked.getWrapped).toHaveBeenCalledWith('anu');
   });
 
-  it('labels the share button "Share my year"', async () => {
-    mocked.getWrapped.mockResolvedValue(full);
+  describe('Share my year', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    async function tapShare(year = full) {
+      mocked.getWrapped.mockResolvedValue(year);
+      renderWrapped();
+      const button = await screen.findByRole('button', { name: 'Share my year' });
+      expect(button).toHaveAttribute('type', 'button');
+      fireEvent.click(button);
+    }
+
+    it('shares only the year and count, without names or location', async () => {
+      const share = vi.fn();
+      vi.stubGlobal('navigator', { share });
+      await tapShare();
+      expect(share).toHaveBeenCalledWith({ text: 'I logged 23 places on Crumb in 2026.' });
+    });
+
+    it('does not copy or show a fallback after canceling', async () => {
+      const share = vi.fn().mockRejectedValue(new DOMException('Canceled', 'AbortError'));
+      const writeText = vi.fn();
+      vi.stubGlobal('navigator', { share, clipboard: { writeText } });
+      await tapShare();
+      expect(share).toHaveBeenCalledOnce();
+      expect(writeText).not.toHaveBeenCalled();
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
+    it('copies when native sharing is unavailable', async () => {
+      const writeText = vi.fn();
+      vi.stubGlobal('navigator', { clipboard: { writeText } });
+      await tapShare({ ...empty, places: 1 });
+      expect(await screen.findByRole('status')).toHaveTextContent('Copied');
+      expect(writeText).toHaveBeenCalledWith('I logged 1 place on Crumb in 2026.');
+    });
+
+    it('offers selectable text if neither API is available', async () => {
+      vi.stubGlobal('navigator', {});
+      await tapShare(empty);
+      expect(await screen.findByRole('status')).toHaveTextContent('I logged 0 places on Crumb in 2026.');
+    });
+  });
+
+  it('uses the singular for one place of the top cuisine', async () => {
+    mocked.getWrapped.mockResolvedValue({ ...full, topCuisineCount: 1 });
     renderWrapped();
-    const share = await screen.findByRole('button', { name: 'Share my year' });
-    expect(share).toHaveAttribute('type', 'button');
+    expect(await screen.findByText('places. 1 of them was Mexican.')).toBeInTheDocument();
   });
 
   it('hides the cuisine line when there is no top cuisine', async () => {

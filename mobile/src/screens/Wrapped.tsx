@@ -40,6 +40,26 @@ export function Wrapped() {
 
 /** Each line hides when its field is null, so an empty year never prints "null". */
 function YearStory({ year: w }: { year: Year }) {
+  const [fallback, setFallback] = useState<'copied' | 'manual'>();
+  const text = `I logged ${w.places} ${w.places === 1 ? 'place' : 'places'} on Crumb in ${w.year}.`;
+
+  async function share() {
+    if (navigator.share) {
+      try {
+        await navigator.share({ text });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      setFallback('copied');
+    } catch {
+      setFallback('manual');
+    }
+  }
+
   return (
     <>
       <span className="eyebrow light">Palate Wrapped · {w.year}</span>
@@ -48,7 +68,7 @@ function YearStory({ year: w }: { year: Year }) {
         <strong className="huge">{w.places}</strong>
         <span className="display">
           {w.places === 1 ? 'place.' : 'places.'}
-          {w.topCuisine !== null && ` ${w.topCuisineCount} of them were ${w.topCuisine}.`}
+          {w.topCuisine !== null && ` ${w.topCuisineCount} of them ${w.topCuisineCount === 1 ? 'was' : 'were'} ${w.topCuisine}.`}
         </span>
       </div>
       {w.places === 0 && <p>Rank a few places and your year fills in here.</p>}
@@ -69,7 +89,17 @@ function YearStory({ year: w }: { year: Year }) {
           )}
         </div>
       )}
-      <button type="button" className="btn cookie-btn">Share my year</button>
+      <button type="button" className="btn cookie-btn" onClick={share}>Share my year</button>
+      {fallback && (
+        <div role="status" ref={el => el?.scrollIntoView?.({ block: 'center' })}>
+          {fallback === 'copied' ? <div className="small center">Copied</div> : (
+            <div className="card">
+              <span className="muted small">Press and hold to copy</span>
+              <span style={{ WebkitUserSelect: 'all', userSelect: 'all' }}>{text}</span>
+            </div>
+          )}
+        </div>
+      )}
     </>
   );
 }
