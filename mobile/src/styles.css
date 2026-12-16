@@ -40,7 +40,7 @@ a { color: var(--red); }
 .row.tight { gap: 6px; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .stack.tight { gap: 2px; }
-.grow { flex: 1; }
+.grow { flex: 1; min-width: 0; }
 .center { text-align: center; }
 
 .display { font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1.05; margin: 0; }

@@ -151,16 +151,3 @@ def test_get_missing_venue(read_one, connect):
     response = _client().get(ven.VENUES_EP + '/dohmh-0')
     assert response.status_code == 404
     assert response.get_json() == {ven.MESSAGE: ven.VENUE_NOT_FOUND}
-
-
-@patch('data.db_connect.read_one', autospec=True)
-def test_menu(read):
-    url = '/venues/branch/menu'
-    assert app.test_client().post(url).status_code == 405
-    read.return_value = None
-    assert _client().get(url).status_code == 404
-    read.assert_called_once_with('venues', {'_id': 'branch'})
-    for snapshot in (None, {'_id': 'branch', 'items': [{'name': 'Taco'}]}):
-        read.side_effect = [venue('branch'), snapshot]
-        assert _client().get(url).get_json() == {'menu': snapshot}
-        read.assert_called_with('venue_menus', {'_id': 'branch'})

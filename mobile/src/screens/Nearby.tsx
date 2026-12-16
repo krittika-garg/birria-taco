@@ -1,12 +1,8 @@
-import { SearchPicker } from '../scooch/live/SearchPicker';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { returnTo } from '../auth/returnTo';
 import { ApiError } from '../api/client';
 import {
   MAX_NOTE_LENGTH,
   createNote,
-  deleteNote,
   listRestaurants,
   nearbyNotes,
   type FoundNote,
@@ -47,29 +43,23 @@ function leftAgo(createdAt: string, now: number): string {
  * Needs real GPS: there's no neighborhood fallback here, so notes can't be
  * read or left "here" from a location you didn't actually visit.
  */
-function NearbyHeader() {
-  const back = returnTo(useLocation().state) ?? '/search';
-  return <header className="account-heading">
-    <Link to={back} aria-label="Back"><i className="ph ph-caret-left" aria-hidden="true" /></Link>
-    <h1>Nearby notes</h1>
-  </header>;
-}
-
-export function Nearby({ live }: { live?: boolean }) {
+export function Nearby() {
   const position = usePosition({ allowPicker: false });
   const here = position.status === 'ready' ? position.where : null;
 
   return (
     <main className="screen nearby">
-      {live ? <NearbyHeader /> : <h1 className="display">Nearby</h1>}
-      {(here || !live) && <p className="muted">Notes from people you follow, left within 150 m of you.</p>}
+      <header className="stack tight">
+        <h1 className="display">Nearby</h1>
+        <p className="muted">Notes from people you follow, left within 150 m of you.</p>
+      </header>
 
       <section className="stack" aria-labelledby="nearby-notes-title">
         {here ? (
           <NotesHere where={here} />
         ) : position.status === 'unavailable' || position.status === 'needs-pick' ? (
-          <div className={live ? 'stack nearby-access' : 'stack'}>
-            <h2 id="nearby-notes-title" className="display small">{live ? 'Read notes near you' : 'Nearby needs your location'}</h2>
+          <div className="stack">
+            <h2 id="nearby-notes-title" className="display small">Nearby needs your location</h2>
             <p className="muted">{enableHint(position.problem)}</p>
             <button className="btn" onClick={position.locate}>Try again</button>
           </div>
@@ -186,11 +176,11 @@ function NotesHere({ where }: { where: LatLon }) {
             <li key={note.id} className="card nearby-note">
               <span className="card-title">
                 {note.placeName}
-                {note.neighborhood && <span className="muted nearby-hood"> in {note.neighborhood.name}</span>}
+                {note.neighborhood && <span className="muted nearby-hood"> · {note.neighborhood.name}</span>}
               </span>
               <p className="nearby-note-text">{note.text}</p>
               <span className="muted small">
-                by @{note.author} {leftAgo(note.createdAt, fetchedAt)}<br />About {note.distanceM} m away
+                by @{note.author} · {leftAgo(note.createdAt, fetchedAt)} · about {note.distanceM} m away
               </span>
             </li>
           ))}
@@ -211,21 +201,6 @@ function LeaveNote({ here }: { here: LatLon | null }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
-  const [lastId, setLastId] = useState('');
-
-  async function undo() {
-    setSending(true);
-    setError('');
-    try {
-      await deleteNote(lastId);
-      setDone('Note removed.');
-      setLastId('');
-    } catch (err) {
-      setError(messageOf(err, 'Could not remove the note'));
-    } finally {
-      setSending(false);
-    }
-  }
 
   useEffect(() => {
     let active = true;
@@ -266,7 +241,6 @@ function LeaveNote({ here }: { here: LatLon | null }) {
     setSending(true);
     setError('');
     setDone('');
-    setLastId('');
     try {
       const note =
         atHere && here
@@ -274,7 +248,6 @@ function LeaveNote({ here }: { here: LatLon | null }) {
           : await createNote({ text: trimmed, restaurantId: selected });
       setText('');
       setPlaceName('');
-      setLastId(note.id);
       setDone(`Note left at ${note.placeName}. Friends who follow you will see it nearby.`);
     } catch (err) {
       const seconds = waitOf(err);
@@ -303,12 +276,15 @@ function LeaveNote({ here }: { here: LatLon | null }) {
 
       {options.length > 0 && (
         <form className="stack" onSubmit={submit}>
-          <div className="field nearby-field">
+          <label className="field nearby-field">
             Where
-            <SearchPicker title="Where" value={selected} change={setChoice} prompt="Choose a place"
-              options={[...(places ?? []).map(p => ({ id: p._id, name: p.name, detail: p.city })),
-                ...(here ? [{ id: HERE, name: 'Here (your current location)' }] : [])]} />
-          </div>
+            <select value={selected} onChange={(e) => setChoice(e.target.value)}>
+              {(places ?? []).map((p) => (
+                <option key={p._id} value={p._id}>{p.name}</option>
+              ))}
+              {here && <option value={HERE}>Here (your current location)</option>}
+            </select>
+          </label>
 
           {atHere && (
             <label className="field nearby-field">
@@ -324,7 +300,7 @@ function LeaveNote({ here }: { here: LatLon | null }) {
 
           <label className="field nearby-field">
             Your note
-            <textarea placeholder="What should friends try?" value={text} onChange={(e) => setText(e.target.value)} rows={4} />
+            <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} />
           </label>
           <span className={over ? 'small nearby-counter over' : 'small nearby-counter'} aria-live="polite">
             {text.length} / {MAX_NOTE_LENGTH}
@@ -333,7 +309,6 @@ function LeaveNote({ here }: { here: LatLon | null }) {
           {error && <p className="error" role="alert">{error}</p>}
           {done && <p className="nearby-done" role="status">{done}</p>}
 
-          {lastId && <button className="btn link" type="button" disabled={sending} onClick={undo}>Undo note</button>}
           <button className="btn primary" type="submit" disabled={!canSend}>
             {sending ? 'Leaving…' : 'Leave note'}
           </button>

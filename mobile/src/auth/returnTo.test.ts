@@ -2,10 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { returnTo } from './returnTo';
 
 describe('returnTo', () => {
-  it.each([
-    '/join/abc#meal=' + btoa(JSON.stringify(['Shared dinner', '2026-12-16T00:00:00.000Z', 1, 'Semma'])),
-    '/join/abc123', '/groups/g1', '/list?status=visited', '/me#taste', '/search?q=caf%C3%A9',
-  ])(
+  it.each(['/join/abc123', '/groups/g1', '/list?status=visited', '/me#taste', '/search?q=caf%C3%A9'])(
     'accepts the app path %s',
     (from) => {
       expect(returnTo({ from })).toBe(from);

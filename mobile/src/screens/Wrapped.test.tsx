@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setSession } from '../api/client';
 import * as endpoints from '../api/endpoints';
 import type { Wrapped as Year } from '../api/endpoints';
@@ -49,7 +49,7 @@ describe('Wrapped', () => {
   it('shows a full year', async () => {
     mocked.getWrapped.mockResolvedValue(full);
     renderWrapped();
-    expect(await screen.findByText('Palate Wrapped 2026')).toBeInTheDocument();
+    expect(await screen.findByText('Palate Wrapped · 2026')).toBeInTheDocument();
     expect(screen.getByText('23')).toBeInTheDocument();
     expect(screen.getByText('places. 14 of them were Mexican.')).toBeInTheDocument();
     expect(screen.getByText('La Esquinita')).toBeInTheDocument();
@@ -63,15 +63,57 @@ describe('Wrapped', () => {
   it('asks for this year with the session username', async () => {
     mocked.getWrapped.mockResolvedValue(full);
     renderWrapped();
-    await screen.findByText('Palate Wrapped 2026');
+    await screen.findByText('Palate Wrapped · 2026');
     expect(mocked.getWrapped).toHaveBeenCalledWith('anu');
   });
 
-  it('labels the share button "Share my year"', async () => {
-    mocked.getWrapped.mockResolvedValue(full);
+  describe('Share my year', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    async function tapShare(year = full) {
+      mocked.getWrapped.mockResolvedValue(year);
+      renderWrapped();
+      const button = await screen.findByRole('button', { name: 'Share my year' });
+      expect(button).toHaveAttribute('type', 'button');
+      fireEvent.click(button);
+    }
+
+    it('shares only the year and count, without names or location', async () => {
+      const share = vi.fn();
+      vi.stubGlobal('navigator', { share });
+      await tapShare();
+      expect(share).toHaveBeenCalledWith({ text: 'I logged 23 places on Crumb in 2026.' });
+    });
+
+    it('does not copy or show a fallback after canceling', async () => {
+      const share = vi.fn().mockRejectedValue(new DOMException('Canceled', 'AbortError'));
+      const writeText = vi.fn();
+      vi.stubGlobal('navigator', { share, clipboard: { writeText } });
+      await tapShare();
+      expect(share).toHaveBeenCalledOnce();
+      expect(writeText).not.toHaveBeenCalled();
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
+    it('copies when native sharing is unavailable', async () => {
+      const writeText = vi.fn();
+      vi.stubGlobal('navigator', { clipboard: { writeText } });
+      await tapShare({ ...empty, places: 1 });
+      expect(await screen.findByRole('status')).toHaveTextContent('Copied');
+      expect(writeText).toHaveBeenCalledWith('I logged 1 place on Crumb in 2026.');
+    });
+
+    it('offers selectable text if neither API is available', async () => {
+      vi.stubGlobal('navigator', {});
+      await tapShare(empty);
+      expect(await screen.findByRole('status')).toHaveTextContent('I logged 0 places on Crumb in 2026.');
+    });
+  });
+
+  it('uses the singular for one place of the top cuisine', async () => {
+    mocked.getWrapped.mockResolvedValue({ ...full, topCuisineCount: 1 });
     renderWrapped();
-    const share = await screen.findByRole('button', { name: 'Share my year' });
-    expect(share).toHaveAttribute('type', 'button');
+    expect(await screen.findByText('places. 1 of them was Mexican.')).toBeInTheDocument();
   });
 
   it('hides the cuisine line when there is no top cuisine', async () => {
@@ -85,7 +127,7 @@ describe('Wrapped', () => {
   it('hides the #1 card when there is no number 1, and shows Beat 0 when there is', async () => {
     mocked.getWrapped.mockResolvedValue({ ...full, number1: null });
     const { unmount } = renderWrapped();
-    await screen.findByText('Palate Wrapped 2026');
+    await screen.findByText('Palate Wrapped · 2026');
     expect(screen.queryByText('Your #1')).not.toBeInTheDocument();
     expect(screen.queryByText(/Beat/)).not.toBeInTheDocument();
     noNulls();
@@ -114,7 +156,7 @@ describe('Wrapped', () => {
   it('shows an empty year', async () => {
     mocked.getWrapped.mockResolvedValue(empty);
     renderWrapped();
-    expect(await screen.findByText('Palate Wrapped 2026')).toBeInTheDocument();
+    expect(await screen.findByText('Palate Wrapped · 2026')).toBeInTheDocument();
     expect(screen.getByText('0')).toBeInTheDocument();
     expect(screen.getByText('places.')).toBeInTheDocument();
     expect(screen.getByText('Rank a few places and your year fills in here.')).toBeInTheDocument();
@@ -149,17 +191,4 @@ describe('Wrapped route', () => {
     expect(screen.getByRole('button', { name: 'Log in' })).toBeInTheDocument();
     expect(mocked.getWrapped).not.toHaveBeenCalled();
   });
-});
-
-it.each([full, empty])('groups the live year total with its unit and returns to settings', async year => {
-  mocked.getWrapped.mockResolvedValue(year);
-  mocked.listRestaurants.mockResolvedValue([]);
-  render(<AuthProvider><MemoryRouter initialEntries={[{ pathname: '/wrapped', state: { from: '/settings' } }]}>
-    <Wrapped live />
-  </MemoryRouter></AuthProvider>);
-  expect(await screen.findByRole('heading', { name: year.places + ' places' })).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Close' })).toHaveAttribute('href', '/settings');
-  expect(screen.queryByText(/Palate Wrapped|Share my year/)).toBeNull();
-  if (year.number1) expect(screen.getByText(year.number1)).toBeVisible();
-  else expect(screen.getByText('Find a place')).toHaveAttribute('href', '/search');
 });

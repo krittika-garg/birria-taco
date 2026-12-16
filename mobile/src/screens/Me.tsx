@@ -75,7 +75,6 @@ export function Me() {
 
       <Link className="btn" to="/me/taste">Taste & diet</Link>
       <Link className="btn primary" to="/wrapped">See my Palate Wrapped</Link>
-      <a className="btn link" href="/scooch/live">Open Scooch</a>
       <button className="btn link" onClick={logOut}>Log out</button>
       <button className="btn link" onClick={everywhere}>Log out on every device</button>
     </main>
@@ -87,11 +86,9 @@ function Friends({ following, onChange }: { following: string[]; onChange: (name
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const [removed, setRemoved] = useState('');
   async function run(action: () => Promise<unknown>, next: string[]) {
     setBusy(true);
     setError('');
-    setRemoved('');
     try {
       await action();
       onChange(next);
@@ -107,8 +104,7 @@ function Friends({ following, onChange }: { following: string[]; onChange: (name
   async function add(event: FormEvent) {
     event.preventDefault();
     const username = name.trim();
-    if (!username) return;
-    if (following.includes(username)) return setError(`You already follow @${username}.`);
+    if (following.includes(username)) return setName('');
     if (await run(() => follow(username), [...following, username].sort())) setName('');
   }
 
@@ -118,17 +114,12 @@ function Friends({ following, onChange }: { following: string[]; onChange: (name
       <form className="row" onSubmit={add}>
         <label className="field grow">
           <span className="sr-only">Username to follow</span>
-          <input value={name} onChange={(e) => { setName(e.target.value); setError(''); }}
-            placeholder="Follow a username"
-            autoCorrect="off" spellCheck={false} autoCapitalize="none" autoComplete="off" required />
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Follow a username"
+            autoCapitalize="none" autoComplete="off" required />
         </label>
         <button className="btn small" disabled={busy}>Follow</button>
       </form>
       {error && <p role="alert" className="error">{error}</p>}
-      {removed && <div className="row" role="status">
-        <span>Unfollowed @{removed}</span>
-        <button className="btn small" disabled={busy} onClick={() => run(() => follow(removed), [...following, removed].sort())}>Undo</button>
-      </div>}
       {following.length === 0 ? (
         <p className="muted small">You're not following anyone yet.</p>
       ) : (
@@ -137,10 +128,7 @@ function Friends({ following, onChange }: { following: string[]; onChange: (name
             <li key={friend} className="card row">
               <span className="card-title">@{friend}</span>
               <button className="btn small" disabled={busy} aria-label={`Unfollow ${friend}`}
-                onClick={async () => {
-                  const ok = await run(() => unfollow(friend), following.filter((f) => f !== friend));
-                  if (ok) setRemoved(friend);
-                }}>
+                onClick={() => run(() => unfollow(friend), following.filter((f) => f !== friend))}>
                 Unfollow
               </button>
             </li>

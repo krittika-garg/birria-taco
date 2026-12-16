@@ -21,7 +21,6 @@ from flask import request
 from flask_restx import Namespace, Resource
 
 import data.db_connect as dbc
-from data import menus
 from places.load import geo_point
 from places.load_venues import VENUES_COLLECT, name_key
 from security.jwt_auth import login_required
@@ -147,22 +146,3 @@ class Venue(Resource):
         if venue is None:
             return {MESSAGE: VENUE_NOT_FOUND}, HTTPStatus.NOT_FOUND
         return {'venue': venue}
-
-
-@ns.route(VENUE_EP + '/menu')
-@ns.param('venue_id', 'The catalog venue id')
-@ns.response(401, UNAUTHORIZED)
-@ns.response(503, AUTH_UNAVAILABLE)
-class Menu(Resource):
-    method_decorators = [login_required]
-
-    @ns.response(200, 'The latest menu sample or null if unavailable. '
-                 'Includes source_url, checked_on (YYYY-MM-DD), and items '
-                 'with section, name and optional USD price_cents.')
-    @ns.response(404, VENUE_NOT_FOUND)
-    def get(self, venue_id):
-        """Look up a menu for one location, independent of private saves."""
-        key = {dbc.MONGO_ID: venue_id}
-        if not dbc.read_one(VENUES_COLLECT, key):
-            return {MESSAGE: VENUE_NOT_FOUND}, HTTPStatus.NOT_FOUND
-        return {'menu': dbc.read_one(menus.COLLECTION, key)}

@@ -15,7 +15,6 @@ export type Bucket = 'liked' | 'fine' | 'disliked';
 export type Answer = 'better' | 'worse' | 'same';
 
 export interface Restaurant {
-  venue_id?: string | null;
   _id: string;
   name: string;
   city: string;
@@ -836,44 +835,3 @@ export const listNeighborhoods = (borough?: Borough) =>
       }),
     ),
   );
-
-// Following events are rankings, not posts. A name is available on demand
-// through prediction, never through someone else's private restaurant row.
-export const getFeed = () =>
-  api<{ feed: (Omit<RankingEntry, 'score'> & { user: string })[] }>('/feed')
-    .then(({ feed }) => feed.map(({ restaurant_id, ranked_at, user, bucket }) =>
-      ({ restaurantId: restaurant_id, rankedAt: ranked_at, user, bucket })));
-
-export const getSimilarity = (username: string) =>
-  api<{ similarity: { score: number; method: 'tau' | 'cuisine' | 'none'; overlap: number } }>(
-    `/users/${enc(username)}/similarity`,
-  ).then(r => r.similarity);
-
-export const getPrediction = (restaurantId: string) =>
-  api<{ name: string; prediction: { score: number | null; method: 'ranked' | 'neighbors' | 'cuisine' | 'none' } }>(
-    '/predicted-score' + query({ restaurant_id: restaurantId }),
-  ).then(({ name, prediction }) => ({ name, ...prediction }));
-
-export const getRestaurant = (id: string) =>
-  api<{ restaurant: Restaurant }>(`/restaurants/${enc(id)}`).then(r => r.restaurant);
-
-// PUT replaces the complete row. Keep the link and coordinates even on a status change.
-export const updateRestaurant = (row: Restaurant) => {
-  const { _id, name, city, cuisine, notes, rating, status, location, venue_id } = row;
-  const [lon, lat] = location?.coordinates ?? [];
-  return api<{ restaurant: Restaurant }>(`/restaurants/${enc(_id)}`, {
-    method: 'PUT', body: { name, city, cuisine, notes, rating, status, venue_id, lat, lon },
-  }).then(r => r.restaurant);
-};
-
-export const removeRestaurant = (id: string) =>
-  api<unknown>(`/restaurants/${enc(id)}`, { method: 'DELETE' });
-
-interface VenueMenu {
-  source_url: string;
-  checked_on: string;
-  items: { name: string; section: string; price_cents?: number }[];
-}
-
-export const getVenueMenu = (venueId: string) =>
-  api<{ menu: VenueMenu | null }>(`/venues/${enc(venueId)}/menu`).then(r => r.menu);

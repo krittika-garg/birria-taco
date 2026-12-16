@@ -112,11 +112,11 @@ describe('List: add a place', () => {
     await user.type(box(), 'birria');
     await wait(250);
     const result = await screen.findByRole('button', { name: /Birria Corner/ });
-    expect(result).toHaveTextContent('Bushwick, 1.2 km away');
+    expect(result).toHaveTextContent('Bushwick · 1.2 km');
     await user.click(result);
     const picked = screen.getByRole('group', { name: 'Picked place' });
     expect(picked).toHaveTextContent('12 Main St');
-    expect(picked).toHaveTextContent('Bushwick');
+    expect(picked).toHaveTextContent('Cuisine unknown · Bushwick');
     await user.click(screen.getByRole('radio', { name: 'Want to try' }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(mocked.addRestaurant).toHaveBeenCalledWith({
