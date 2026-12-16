@@ -274,6 +274,10 @@ it('lands on a nested comment and labels both sides of a reply without granting 
   await user.click(row.getByLabelText('Comment options'));
   expect(screen.queryByText('Delete')).toBeNull();
   await user.click(screen.getByLabelText('Back to comments'));
+  const firstLike = screen.getByLabelText('Like comment by ren');
+  expect(firstLike.querySelector('small')).toBeNull();
+  await user.click(firstLike);
+  expect(firstLike).toHaveTextContent('1');
   const heart = row.getByLabelText('Like comment by maya');
   await user.click(heart);
   expect(heart).toHaveTextContent('3');
@@ -281,8 +285,9 @@ it('lands on a nested comment and labels both sides of a reply without granting 
   await user.click(row.getByText('Reply'));
   const field = screen.getByLabelText('Add a comment');
   expect(field).toHaveFocus();
-  await user.type(field, 'Yes');
-  await user.click(screen.getByText('🙌'));
+  expect(screen.queryByLabelText('Add emoji')).toBeNull();
+  expect(screen.getByLabelText('Mention a friend')).toBeVisible();
+  await user.type(field, 'Yes🙌');
   expect(field).toHaveValue('Yes🙌');
   await user.click(screen.getByLabelText('Add'));
   const reply = (await screen.findByText('Yes🙌')).closest('article')!;

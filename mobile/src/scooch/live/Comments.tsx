@@ -248,15 +248,6 @@ function Sheet({ tapped, rows, subject, owner = 'You', postAuthor, portraits, ch
               onClick={() => { change(next); focusEditor(); }}><CommentFace name={name} portraits={portraits} />@{name}</button>;
           })}</div>;
         }}</Load>}
-        {save && mention === undefined && !draft.edit && <div className="quick-comment" role="group" aria-label="Add emoji">
-          {['❤️','🙌','🔥','😋','😍','😂'].map(emoji => <button key={emoji} disabled={busy || text.length + emoji.length > 500}
-            onMouseDown={e => e.preventDefault()} onClick={() => {
-              const field = input.current!;
-              field.setRangeText(emoji, field.selectionStart, field.selectionEnd, 'end');
-              change(field.value);
-              focusEditor();
-            }}>{emoji}</button>)}
-        </div>}
         <div className="writer">
           {save && <div className="writer-face">
             <CommentFace name={owner} portraits={portraits} />

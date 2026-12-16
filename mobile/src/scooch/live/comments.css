@@ -52,10 +52,10 @@
 .thread-body > header .ph { font-size: 20px; }
 .thread-context:not(:only-child) { border-bottom: 1px solid var(--separator); margin: 0 16px 6px; padding-inline: 0; }
 .response {
-  padding: 7px 6px 0 12px; display: grid; grid-template-columns: 32px minmax(0,1fr) 44px;
+  padding: 7px 6px 0 12px; display: grid; grid-template-columns: 32px minmax(0,1fr) minmax(44px,max-content);
   gap: 8px; align-items: start;
 }
-.response[data-reply=true] { position: relative; padding-left: 52px; grid-template-columns: 24px minmax(0,1fr) 44px; }
+.response[data-reply=true] { position: relative; padding-left: 52px; grid-template-columns: 24px minmax(0,1fr) minmax(44px,max-content); }
 /* Trace the reply group in segments so a multi-line reply can grow freely. */
 .response:first-child:has(~ .response) { position: relative; }
 .response:first-child:has(~ .response)::before, .response-expand:has(+ .response)::after,
@@ -72,10 +72,10 @@
 .response p { white-space: pre-wrap; margin-top: 2px; font-size: 15px; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 .response p.cut { -webkit-line-clamp: 5; }
 .response .reply-name { color: var(--plate-blue); }
-.response .response-mark { color: var(--label-2); flex-direction: column; margin-top: 6px; }
+.response .response-mark { color: var(--label-2); justify-content: flex-start; gap: 2px; padding: 0; margin-top: 6px; }
 .thread-body .response .response-mark i { font-size: 19px; }
 .sc .discussion .response .response-mark[aria-pressed=true], .author-liked i { color: var(--tomato); }
-.response-mark small { font-size: 12px; padding-top: 2px; }
+.response-mark small { white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; }
 .response-tools { display: flex; gap: 8px; margin: -8px 0 -8px -3px; }
 .response-tools button, .response > div > button, .thread-body .response-expand {
   color: var(--label-2); font-weight: 550; font-size: 13px; padding: 0;
@@ -150,10 +150,6 @@
   .thread-options blockquote { animation: thread-quote 170ms ease-out; }
 }
 @keyframes thread-quote { from { opacity: .45; translate: 0 4px; } }
-.quick-comment { display: flex; justify-content: space-evenly; overflow-x: auto; scrollbar-width: none; }
-.thread-body .quick-comment button { flex: none; padding: 0; font-size: 23px; }
-@media (max-height: 500px) { .quick-comment { display: none; } }
-.discussion[data-compact] .quick-comment { display: none; }
 .comment-mentions { display: flex; gap: 16px; min-height: 44px; overflow-x: auto; padding-inline: 14px; scroll-padding-inline: 14px; scroll-snap-type: x proximity; scrollbar-width: none; }
 .thread-body .comment-mentions button { flex: none; gap: 6px; color: var(--plate-blue); scroll-snap-align: start; font-size: 14px; padding: 0; }
 .comment-mentions .cr-avatar { width: 26px; }
@@ -163,7 +159,5 @@
   .thread-body .response-mark:hover { color: var(--tomato); }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .quick-comment button { transition: scale 140ms ease-out; }
-  .quick-comment button:active { scale: 1.22; }
   .thread-target { animation: thread-quote 170ms ease-out; }
 }
