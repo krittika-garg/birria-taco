@@ -1,4 +1,4 @@
-import { threadPreview, activityPortraits } from './activityPortraits';
+import { postPreview, activityPortraits } from './activityPortraits';
 import { BookmarkFolder } from './BookmarkFolder';
 import { feedArchive } from './routes';
 import { useAuth } from '../../auth/useAuth';
@@ -9,6 +9,7 @@ import { Heading } from './AccountHeading';
 import { Link, useLocation, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { getFeed, getPrediction, getSimilarity, listRestaurants, type Restaurant } from '../../api/endpoints';
 import { LiveComments } from './Comments';
+import { PostCaption } from './PostCaption';
 import { ActivityPost, FeedHeader } from '../ActivityPost';
 import { PlanMeal } from '../../screens/Groups';
 import { PartSvg } from '../Brand';
@@ -60,14 +61,14 @@ function Ranking({ focused, compare, records, event, record, update, archive, op
   }, [visible]);
   // History still opens after a post rolls off the server feed.
   const read = async () => {
-    const [ranking, others, venue] = await Promise.all([
+    const [ranking, post, venue] = await Promise.all([
       history && record ? { name: record.name, score: null, method: 'none' as const } : getPrediction(restaurantId),
-      threadPreview(session, key), feedVenue(restaurantId),
+      postPreview(session, key, restaurantId), feedVenue(restaurantId),
     ]);
-    return { ...ranking, others, venue };
+    return { ...ranking, ...post, venue };
   };
   return <div ref={row} data-feed-row={key} className="activity-entry">
-    {visible && <Load read={read} failure="Couldn’t load this restaurant.">{({ name, score, method, others, venue }) => {
+    {visible && <Load read={read} failure="Couldn’t load this restaurant.">{({ name, score, method, comments: others, caption, venue }) => {
       const chosen = history && record ? new URLSearchParams(search).has('liked')
         ? record.favorite : new URLSearchParams(search).has('saved') ? record.bookmark :
           record.discussion ?? record.bookmark ?? record.favorite : undefined;
@@ -99,7 +100,7 @@ function Ranking({ focused, compare, records, event, record, update, archive, op
       </div>;
       const avatar = activityPortraits.get(session)?.[user];
       const media = <Photo id={photo} food dish={dish} priority={!!thread} link={false} />;
-      return <ActivityPost avatar={avatar} origin={inSaved ? 'me' : 'feed'} options={options}
+      return <ActivityPost caption={<PostCaption text={caption} feedId={key} />} avatar={avatar} origin={inSaved ? 'me' : 'feed'} options={options}
         food={!archive && !thread && <FoodTitle taste={taste} onDish={selectDish} initialDish={selected} id={photo ?? restaurantId}
           author={self ? undefined : user} planLabel={focused && self ? planLabel : undefined} name={name} venue={branch}
           venueId={venueId} address={chosen?.address} from={'/feed' + search} />} from={'/feed' + search} author={'@' + user} authorTo={self ? '/me' : '/friends?user=' + encodeURIComponent(user)}

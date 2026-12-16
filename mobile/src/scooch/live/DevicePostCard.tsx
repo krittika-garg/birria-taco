@@ -8,6 +8,7 @@ import { Heading } from './AccountHeading';
 import { useAuth } from '../../auth/useAuth';
 import { LiveComments } from './Comments';
 import { visitDraft, writeVisitDraft } from './discussion';
+import { PostCaption } from './PostCaption';
 import { ActivityPost } from '../ActivityPost';
 import { Load } from './Load';
 import { watchVisits, deletePost, getPosts, changeVisitComment, VisitConflict, type DevicePost } from './postStore';
@@ -54,11 +55,9 @@ export function DevicePostCard({ post, owner, remove, preview, count, score, inl
       lastFrame.set(session, { id: post.id, revision: post.revision, index: photoIndex, ratio });
     }
   }, [inline, session, post, photoIndex, ratio]);
-  const [showCaption, setShowCaption] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const { name, saved, venue, date, caption, photos, dishes, companions, id } = post;
-  const lengthy = owner && (caption.length > (inline ? 130 : 200) || caption.split('\n').length > (inline ? 3 : 5));
   const { pathname, search } = useLocation();
   const origin = pathname === '/me' ? 'me' : 'feed';
   const guests = companions.split(',').map(v => v.trim()).filter(v => /^@[a-z0-9_.-]+$/i.test(v));
@@ -104,7 +103,7 @@ export function DevicePostCard({ post, owner, remove, preview, count, score, inl
   const stats = !!count && <small className="visit-stats">
     {count === 1 ? '1 visit' : count + ' visits'}{score != null && <b>Your score {score.toFixed(1)}</b>}
   </small>;
-  return <ActivityPost author="You" origin={origin} from={pathname + search} authorTo={owner && origin !== 'me' ? '/me' : undefined}
+  return <ActivityPost author="You" caption={<PostCaption text={caption} feedId={id} />} origin={origin} from={pathname + search} authorTo={owner && origin !== 'me' ? '/me' : undefined}
     initial={(owner ?? preview)?.[0]?.toUpperCase()} avatar={avatar} status={status}
     detail={companions ? 'with ' + companions : ''} date={date + 'T12:00:00'}
     place={<>{name}{stats}</>} to={owner ? path : undefined} options={inline && more} media={media}
@@ -119,10 +118,7 @@ export function DevicePostCard({ post, owner, remove, preview, count, score, inl
       {post.photoNotes[photoIndex]?.favorite && <strong>Favorite dish </strong>}{post.photoNotes[photoIndex]?.caption}
     </p>}
     {dishes.length > 0 && <p className="post-dishes">{dishes.join(', ')}</p>}
-    {caption && <p className="post-caption">{lengthy && !showCaption ? <>
-      {[...caption.split('\n').slice(0, inline ? 3 : 5).join('\n')].slice(0, inline ? 120 : 180).join('').replace(/\s+\S*$/, '')}…
-      <button aria-expanded={false} onClick={() => setShowCaption(true)}>Read more</button>
-    </> : <>{caption}{lengthy && <button aria-expanded onClick={() => setShowCaption(false)}>Show less</button>}</>}</p>}
+    {!inline && caption && <PostCaption text={caption} preview={!owner} />}
     {post.labels?.trim() && <small className="visit-labels">{post.labels}</small>}
     {owner && <>
       <div className="post-tools">

@@ -7,7 +7,9 @@ import * as client from '../../api/client';
 import { setSession } from '../../api/client';
 import * as api from '../../api/endpoints';
 import { AuthProvider } from '../../auth/AuthContext';
-import { feedItem, updateReaction } from './feedStore';
+import { postPreview } from './activityPortraits';
+import * as photos from './Photo';
+import { eventKey, feedItem, updateReaction } from './feedStore';
 import { getPosts } from './postStore';
 
 vi.mock('../../api/endpoints');
@@ -266,6 +268,19 @@ it('opens the right simulated post, clears only that tint on Back and preserves 
   expect(pending).toHaveAttribute('href', '/friends?user=jin');
   expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ arrival, opened: ['like'] });
   expect(vi.mocked(client.api).mock.calls.filter(([path]) => path === '/dev/activity')).toHaveLength(1);
+});
+
+it('keeps a sample caption on one event even when the place repeats', async () => {
+  vi.stubEnv('TEST', undefined);
+  const session = client.getSession()!;
+  vi.spyOn(client, 'api').mockResolvedValue({ incoming: [{ kind: 'follow' }], portraits: {} });
+  vi.spyOn(photos, 'demoCatalog').mockResolvedValue({ saved: { r1: 'place', r2: 'place' },
+    venues: { place: { images: {}, caption: { ...event, text: 'Save me a slice' } } } });
+  const read = (e: Parameters<typeof eventKey>[0]) => postPreview(session, eventKey(e), e.restaurantId);
+  expect((await read(event)).caption).toBe('Save me a slice');
+  expect((await read({ ...event, user: 'ren' })).caption).toBeUndefined();
+  expect((await read({ ...event, restaurantId: 'r2' })).caption).toBeUndefined();
+  expect((await read({ ...event, rankedAt: '2026-10-02T08:00:00Z' })).caption).toBeUndefined();
 });
 
 it('never requests simulated incoming activity outside development', async () => {

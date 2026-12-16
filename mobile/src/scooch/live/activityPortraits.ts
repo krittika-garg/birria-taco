@@ -1,3 +1,4 @@
+import { demoCatalog } from './Photo';
 import { api, type Session } from '../../api/client';
 import type { Message } from './discussion';
 import { eventKey, type RankingEvent } from './feedStore';
@@ -27,7 +28,14 @@ export async function preview(session: Session) {
   return demo;
 }
 
-export async function threadPreview(session: Session, key: string) {
-  const event = (await preview(session))?.incoming.find(n => n.kind === 'comment' && eventKey(n.ranking) === key);
-  return event?.kind === 'comment' ? event.comments : undefined;
+export async function postPreview(session: Session, key: string, id: string) {
+  const demo = await preview(session);
+  if (!demo) return {};
+  const event = demo.incoming.find(n => n.kind === 'comment' && eventKey(n.ranking) === key);
+  const photos = await demoCatalog();
+  const caption = photos?.venues[photos.saved[id]]?.caption;
+  return {
+    comments: event?.kind === 'comment' ? event.comments : undefined,
+    caption: caption && eventKey(caption) === key ? caption.text : undefined,
+  };
 }

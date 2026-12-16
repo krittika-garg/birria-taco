@@ -11,11 +11,11 @@ export function FeedHeader({ children }: { children: ReactNode }) {
 }
 
 type Props = {
-  status?: string; author: string; dish?: string; authorTo?: string; origin?: string; from?: string; avatar?: string; place: ReactNode; to?: string; initial?: string; date: string; detail: string;
+  caption?: ReactNode; status?: string; author: string; dish?: string; authorTo?: string; origin?: string; from?: string; avatar?: string; place: ReactNode; to?: string; initial?: string; date: string; detail: string;
   food?: ReactNode; media: ReactNode; options?: ReactNode; children: ReactNode;
 };
 
-export function ActivityPost({ status, dish, author, authorTo, origin = 'feed', from, avatar, place, to, initial, date, detail, media, options, food, children }: Props) {
+export function ActivityPost({ caption, status, dish, author, authorTo, origin = 'feed', from, avatar, place, to, initial, date, detail, media, options, food, children }: Props) {
   const when = new Date(date);
   const stamp = <time className="cr-t-foot" dateTime={date}>{when.toLocaleDateString(undefined, {
     month: 'short', day: 'numeric', year: when.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
@@ -39,6 +39,7 @@ export function ActivityPost({ status, dish, author, authorTo, origin = 'feed', 
       {food ? null : to ? <Link className="cr-t-headline" to={to} state={state}>{place}</Link> :
         <div className="cr-t-headline">{place}</div>}
     </div>
+    {food && caption}
     {food ? food : authorTo && to && author.startsWith('@') ? <Link tabIndex={-1} aria-hidden="true" className="activity-photo" to={to} state={state}>{media}</Link> :
       <div className="activity-photo">{media}</div>}
     {children}

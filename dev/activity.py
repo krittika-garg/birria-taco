@@ -9,6 +9,35 @@ from flask import g
 from security.jwt_auth import login_required
 
 
+# Fictional friends in the sandbox. Never copy a private restaurant note.
+CAPTIONS = {
+    ('sihan', 'dohmh-41358592'):
+        'I owe Ren an apology about squash on pizza.',
+    ('sihan', 'dohmh-50001546'):
+        'I thought we could share the ramen. '
+        'Maya split the matzoh ball with a chopstick and slid the smaller '
+        'half my way. Next time we’re getting two bowls.',
+    ('jonah', 'dohmh-40366132'): 'Dad still folds his slice.',
+    ('ren', 'dohmh-50155808'):
+        'I took the ferry to Red Hook for a walk and left with half a '
+        'pound of brisket. Ate most of it on the ride back. Somebody remind '
+        'me to bring napkins next time.',
+    ('maya', 'dohmh-50109190'): 'Missed my train. Got a cheeseburger.',
+    ('sihan', 'dohmh-50070905'): 'I kept a piece of bread for the last of the dip.',
+}
+
+
+def sample_captions(feed, saved):
+    for row in feed:
+        rid = row['restaurant_id']
+        venue = saved[rid]
+        text = CAPTIONS.get((row['user'], venue))
+        if text:
+            yield venue, dict(user=row['user'], restaurantId=rid,
+                              rankedAt=row['ranked_at'], bucket=row['bucket'],
+                              text=text)
+
+
 def register_activity(app, feed, saved, venues):
     portraits = {
         p.stem: 'data:image/jpeg;base64,' + b64encode(p.read_bytes()).decode()

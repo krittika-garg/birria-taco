@@ -55,7 +55,12 @@
 .my-visits .food-post .food-info { margin-bottom: 6px; }
 .my-visits .food-post .visit-stats { margin-top: 0; font-weight: 450; }
 .my-visits .food-post .visit-stats b { font: inherit; letter-spacing: 0; }
-.my-visits .food-post .post-caption { font: 430 15px/21px var(--font-sans); }
+/* A diner's words travel with the byline, independent of the current dish. */
+.sc .food-post .post-caption {
+  margin: 4px 0 11px; font: 430 15px/20px var(--font-sans);
+  letter-spacing: -.006em; text-wrap: pretty;
+}
+.sc .food-post .post-caption:has(button[aria-expanded=false]) { text-wrap: balance; }
 .my-visits .food-post .post-tools { margin-left: -10px; }
 .my-visits .food-post .last-comment { padding-left: 10px; }
 .my-visits .food-post .visit-actions { gap: 16px; }
@@ -64,4 +69,4 @@
 
 .food-post .post-person [role=status] { margin-left: 6px; color: var(--plate-blue); font-size: 13px; }
 .sc .pick-actions [role=alert] { color: var(--label-2); font-size: 14px; font-weight: 450; margin-right: 4px; }
-.my-visits .food-post .post-caption button { margin-block: -11px; vertical-align: baseline; color: var(--plate-blue); }
+.sc .food-post .post-caption button { margin-block: -12px; vertical-align: baseline; color: var(--plate-blue); }

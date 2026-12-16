@@ -312,6 +312,7 @@ it('keeps reactions next to the author and venue when a post has no photo or sco
   await user.click(heart);
   expect(heart).toHaveAttribute('aria-pressed', 'true');
   expect(screen.queryByText('Predicted score')).toBeNull();
+  expect(heart.closest('article')!.querySelector('.post-caption')).toBeNull();
   expect(screen.queryByRole('link', { name: /Liked on this device/ })).toBeNull();
   expect(screen.getByLabelText('Plan a meal at Cafe')).toHaveAttribute('href', '/groups?plan=1&name=Cafe');
   await user.click(screen.getByLabelText('Save post for Cafe'));
@@ -322,7 +323,7 @@ it('keeps reactions next to the author and venue when a post has no photo or sco
 });
 
 it('lets the author expand a note without leaving Home or leaking private text', async () => {
-  const post = { id: 'v1', name: 'Cafe', date: '2026-12-15', caption: 'First\nSecond\nThird\nLast',
+  const post = { id: 'v1', name: 'Cafe', date: '2026-12-15', caption: 'First\n\nThird\nLast',
     privateNote: 'For me', companions: '@alex', dishes: [], photos: [], comments: [], private: false };
   render(<AuthProvider><MemoryRouter initialEntries={['/feed']}>
     <DevicePostCard post={post} owner="sam" inline status="Visit saved" />
@@ -330,8 +331,13 @@ it('lets the author expand a note without leaving Home or leaking private text',
   expect(screen.getByRole('status')).toHaveTextContent('Visit saved');
   expect(screen.getByText('Cafe').closest('a')).toHaveAttribute('href', '/search?q=Cafe');
   expect(screen.queryByText('Open place')).toBeNull();
+  const note = screen.getByText(/First/);
+  expect(note.previousElementSibling).toHaveClass('post__head');
+  expect(note.nextElementSibling).toHaveClass('food-info');
+  expect(note.textContent).toContain('First Third…');
   expect(screen.queryByText(/Last/)).toBeNull();
   await userEvent.click(screen.getByText('Read more'));
+  expect(note.textContent).toContain(post.caption);
   expect(screen.getByText(/Last/)).toBeVisible();
   expect(screen.queryByText(/For me/)).toBeNull();
   await userEvent.click(screen.getByText('Show less'));

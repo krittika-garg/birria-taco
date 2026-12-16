@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from playwright.sync_api import expect, sync_playwright
 
+from dev.activity import CAPTIONS, sample_captions
 from dev.seed import check_local, sandbox
 from mobile.e2e_scooch import serve_app
 
@@ -229,7 +230,13 @@ if __name__ == '__main__':
         client.environ_base['HTTP_AUTHORIZATION'] = 'Bearer ' + token
         data = client.get('/dev/photos').json
         check_activity(app, client, password, data['saved'], scripts)
+        captions = dict(sample_captions(client.get('/feed').json['feed'],
+                                        data['saved']))
+        assert len(captions) == len(CAPTIONS)
         for key, venue in data['venues'].items():
+            assert venue.get('caption') == captions.get(key)
+            if key in captions:
+                assert captions[key]['text'] not in scripts
             assert venue['images'] == photos[key.removeprefix('dohmh-')]
         for event in client.get('/feed').json['feed']:
             assert data['saved'][event['restaurant_id']] in data['venues']
