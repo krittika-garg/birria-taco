@@ -274,3 +274,17 @@ Menu credit and device visit authorship are separate. The development catalog ca
 ### Authored captions on Home
 
 [corner](https://mobbin.com/screens/47f8a837-ebe5-4b71-af06-6370e5a5925b?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) puts a friend’s words near their portrait. [Beli](https://mobbin.com/screens/3ee1c49d-56c5-45e6-9ec5-b6cf2e059ffa?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) gives post notes a longer measure below photos. Of three placements tried on Home, the full-width line between byline and photo kept the voice attached to the author while swiping menu images. At x16, 15 px Inter on a 20 px line plus 11 px before the image adds 31 px for one line or 51 for two. A blank caption adds nothing. Collapsed notes condense whitespace. Expansion restores the original line breaks. Returning from a venue or Plan remembers only open post IDs for this login. A public caption has its own source and never uses a private note.
+
+## Create a post after a meal
+
+The pencil in Home and Log a visit in Profile start with a restaurant. A ranked restaurant, specific menu dish or past meal can supply that context. A past meal suggests its diners, each selected explicitly. Changing the restaurant clears its dishes and keeps the caption, photos and companions. Preview is optional. A post can contain just words, one dish or one photo. The existing visit store and device-only privacy boundary still apply.
+
+| Part | Design contract |
+| --- | --- |
+| Restaurant | Search matches and recent visits keep the same 48 px image column and 12 px gap. A branch address distinguishes search hits. After selection the name leads in Fraunces with the street below. The full name wraps even at 320 px. |
+| Caption and photos | Match Home’s reading order on a 16 px gutter. Give the first thought a borderless 18/24 px field that can grow. With media, reduce its minimum to two lines. The first photo establishes the cover. Keep add and camera controls visible until six photos. |
+| Details | Keep icons at x16 and fields at x50. Rules start under the text. Summarize multiple dishes with the first plus a count, and people with portraits and a count. The choices open over the same draft. Menu images and profile portraits appear only when available. Selection marks, custom entry and Done share a sheet. Cancel abandons tentative selections. The private note stays out of every preview. |
+| Commit | Keep privacy and the device destination beside Save. A muted disabled button identifies the minimum content. A feed preview uses Home’s author, caption and full-width image treatment without follow-up actions. A private preview uses the private visit card. Editing returns to the previous scroll position. Ordinary saves return to Home, meal saves to the recap. |
+| Motion | Reuse the 300 ms sheet entrance, 180 ms dismissal and pull-to-cancel. Mark selection over 160 ms and settle the new place and preview in 200 ms. Honor reduced motion. Preserve keyboard focus on return without drawing a touch outline. |
+
+Regression path for small and large phone viewports. Start from Profile, choose a place, add caption and photo, pick a dish, change venue, leave with browser Back and reopen. Check restoration before discarding. From a ranked restaurant’s menu select a dish, write a post, save, open recap, edit and return. From Home try mixed menu and custom entries, a companion, a private note, preview and a private save. Check visibility in Private visits and absence from Home.

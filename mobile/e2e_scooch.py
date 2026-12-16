@@ -111,17 +111,42 @@ def visit_post(page):
 
     expect(page.get_by_text('Preview', exact=True)).to_be_disabled()
     page.get_by_label('Caption').fill('Order the special')
-    page.get_by_label('With whom').fill('@friend')
-    page.get_by_label('Dish name').fill('House special')
+    for picker, label, entry, action in [
+        ('Choose companions', 'With whom', '@friend', '@friend'),
+        ('Choose dishes', 'Dish name', 'House special', 'Add'),
+    ]:
+        page.get_by_role('button', name=picker).click()
+        modal = page.get_by_role('dialog')
+        modal.get_by_label(label).fill(entry)
+        modal.get_by_role('button', name=action, exact=True).click()
+        expect(modal.get_by_role('button', name=entry, exact=True)).to_have_attribute('aria-pressed', 'true')
+        modal.get_by_role('button', name='Done').click()
+        expect(modal).to_have_count(0)
     expect(page.locator('input[type=file][capture=environment]')).to_have_count(1)
     upload = page.locator('input[type=file][multiple]')
     upload.set_input_files({'name': 'bad.jpg', 'mimeType': 'image/jpeg',
                             'buffer': b'invalid image'})
     expect(page.get_by_role('alert')).to_be_visible()
-    upload.set_input_files(Path(__file__).parent / 'public/scooch/birria-dip.jpg')
-    expect(page.get_by_alt_text('Photo 1')).to_be_visible()
+    photos = Path(__file__).parent / 'public/scooch'
+    upload.set_input_files([photos / 'birria-dip.jpg', photos / 'birria-overhead.jpg'])
+    page.get_by_role('button', name='Edit photo 2').click()
+    editor = page.get_by_role('dialog', name='Edit photo')
+    editor.get_by_label('Photo caption').fill('Mulitas')
+    editor.get_by_label('Favorite dish').click()
+    editor.get_by_text('Square crop').click()
+    editor.get_by_label('Crop position').press('End')
+    editor.get_by_text('Make cover').click()
+    editor.get_by_text('Done').click()
+    page.get_by_role('button', name='Edit photo 1').click()
+    editor.get_by_text('Remove photo').click()
+    tap('Undo')
     tap('Preview')
-    expect(page.get_by_text('House special')).to_be_visible()
+    review = page.get_by_role('article')
+    expect(review.get_by_text('House special')).to_be_visible()
+    expect(review).to_contain_text('Favorite dish Mulitas')
+    expect(review.get_by_role('link')).to_have_count(0)
+    assert review.get_by_alt_text('Mango Bar photo 1').evaluate(
+        'async img => { await img.decode(); return img.naturalWidth === img.naturalHeight; }')
     page.get_by_label('Edit post').click()
     expect(page.get_by_label('Caption')).to_have_value('Order the special')
     tap('Save visit')
