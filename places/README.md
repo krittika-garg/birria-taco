@@ -58,13 +58,3 @@ rest are parks, cemeteries, airports and other special areas, flagged with
 ~~~
 python places/fetch_nyc_neighborhoods.py
 ~~~
-
-### Optional venue menus
-
-Run `python -m data.menus` before loading any menus. This creates the validated
-`venue_menus` collection once and refuses a conflicting validator. No backfill
-is required. On rollback leave the collection intact.
-Authenticated `GET /venues/{venue_id}/menu` returns a snapshot keyed by venue
-ID, `menu: null` for a known venue without one, or 404 for an unknown venue.
-Each sample records a source URL, date and dishes with optional USD cents.
-Ingestion, refresh, normalization and recommendations remain unimplemented.

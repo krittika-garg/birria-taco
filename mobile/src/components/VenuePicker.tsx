@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { searchVenues, type Venue } from '../api/endpoints';
 import { usePosition } from '../location/usePosition';
 import './VenuePicker.css';
@@ -17,10 +17,8 @@ type Search =
  */
 export function VenuePicker({
   onPick,
-  onManual, live, result,
+  onManual,
 }: {
-  live?: boolean;
-  result?: (venue: Venue) => ReactNode;
   onPick: (venue: Venue) => void;
   /** "Can't find it?": the text typed so far. */
   onManual: (typed: string) => void;
@@ -56,15 +54,13 @@ export function VenuePicker({
 
   return (
     <div className="stack venue-picker">
-      <label className={live ? 'cr-search cr-glass pl-field' : 'field'}>
-        {live ? <i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" /> : 'Find the place'}
+      <label className="field">
+        Find the place
         <input
-          className={live ? 'query cr-grow' : undefined}
-          aria-label="Find the place"
           type="search"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={live ? 'Places' : 'Start typing a name'}
+          placeholder="Start typing a name"
           autoComplete="off"
         />
       </label>
@@ -77,16 +73,13 @@ export function VenuePicker({
         <ul className="venue-results" aria-label="Matching places">
           {current.venues.map((v) => (
             <li key={v.id}>
-              <button type="button" className={live ? 'cr-row-item' : 'venue-result'} onClick={() => onPick(v)}>
-                {result ? result(v) : <>
-                {live && <span className="live-plate"><i className="ph ph-fork-knife" /></span>}
-                <span className="cr-col"><span className="card-title">{v.name}</span>
+              <button type="button" className="venue-result" onClick={() => onPick(v)}>
+                <span className="card-title">{v.name}</span>
                 <span className="muted small">
-                  {[v.neighborhood?.name ?? (live ? v.cuisine : null), v.distanceKm !== null ? `${v.distanceKm.toFixed(1)} km away` : null]
+                  {[v.neighborhood?.name, v.distanceKm !== null ? `${v.distanceKm.toFixed(1)} km` : null]
                     .filter(Boolean)
-                    .join(', ')}
-                </span></span>
-                </>}
+                    .join(' · ')}
+                </span>
               </button>
             </li>
           ))}
@@ -109,7 +102,7 @@ export function PickedVenue({ venue, onChange }: { venue: Venue; onChange: () =>
       </div>
       <span className="muted small">{venue.address}</span>
       <span className="small">
-        {[venue.cuisine, venue.neighborhood?.name].filter(Boolean).join(' in ')}
+        {[venue.cuisine ?? 'Cuisine unknown', venue.neighborhood?.name].filter(Boolean).join(' · ')}
       </span>
     </div>
   );

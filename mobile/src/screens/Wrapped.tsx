@@ -1,16 +1,12 @@
 import { useEffect, useState } from 'react';
-import { returnTo } from '../auth/returnTo';
-import { Link, useLocation } from 'react-router-dom';
-import { Photo } from '../scooch/live/Photo';
-import { getWrapped, listRestaurants, type Wrapped as Year } from '../api/endpoints';
+import { Link } from 'react-router-dom';
+import { getWrapped, type Wrapped as Year } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 
-export function Wrapped({ live }: { live?: boolean }) {
-  const back = returnTo(useLocation().state) ?? '/me';
+export function Wrapped() {
   const { session } = useAuth();
   const username = session?.username;
   const [year, setYear] = useState<Year | null>(null);
-  const [attempt, retry] = useState(0);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -23,61 +19,30 @@ export function Wrapped({ live }: { live?: boolean }) {
     return () => {
       active = false;
     };
-  }, [username, attempt]);
+  }, [username]);
 
   return (
-    <main className={live ? 'screen year-page' : 'screen wrapped'}>
-      {live && <header className="account-heading">
-        <Link to={back} aria-label="Close"><i className="ph ph-x" /></Link>
-        <h1>Your year</h1>
-      </header>}
+    <main className="screen wrapped">
+      <div className="story-bars" aria-hidden="true">
+        {[1, 2, 3, 4, 5].map((n) => <span key={n} className={n <= 3 ? 'on' : ''} />)}
+      </div>
       {error ? (
         <p role="alert" className="error">{error}</p>
       ) : !year ? (
         <p>Loading…</p>
       ) : (
-        <YearStory year={year} live={live} />
+        <YearStory year={year} />
       )}
-      {error && <button className="btn" onClick={() => { setError(''); retry(n => n + 1); }}>Retry</button>}
-      {!live && <Link className="btn link light" to={back}>Close</Link>}
+      <Link className="btn link light" to="/me">Close</Link>
     </main>
   );
 }
 
 /** Each line hides when its field is null, so an empty year never prints "null". */
-function YearStory({ year: w, live }: { year: Year; live?: boolean }) {
-  const [photo, setPhoto] = useState<string>();
-  useEffect(() => {
-    if (!live || !w.number1 || !import.meta.env.DEV) return;
-    let active = true;
-    // The year endpoint gives a name only. Never guess between namesakes.
-    listRestaurants().then(rows => {
-      const matches = rows.filter(r => r.name === w.number1);
-      if (active && matches.length === 1) setPhoto(matches[0]._id);
-    }).catch(() => {});
-    return () => { active = false; };
-  }, [live, w.number1]);
-  if (live) return <>
-    <section className="year-total">
-      <span>{w.year}</span>
-      <h2>{w.places} {w.places === 1 ? 'place' : 'places'}</h2>
-      <span>{w.places ? 'Added to your lists' : 'Save a place to start your year.'}</span>
-    </section>
-    {w.number1 && <section className="year-best">
-      <Photo id={photo} food />
-      <div><span>Your #1</span><h2>{w.number1}</h2></div>
-    </section>}
-    <dl className="year-details">
-      {w.number1 && w.beat > 0 && <div><dt>Places it outranked</dt><dd>{w.beat}</dd></div>}
-      {w.topCuisine && <div><dt>Top cuisine</dt><dd>{w.topCuisine} ({w.topCuisineCount})</dd></div>}
-      {w.homeTurf && <div><dt>Home turf</dt><dd>{w.homeTurf}</dd></div>}
-      {w.eatenWith && <div><dt>Most meals with</dt><dd>{w.eatenWith}</dd></div>}
-    </dl>
-    {!w.places && <Link className="btn primary" to="/search">Find a place</Link>}
-  </>;
+function YearStory({ year: w }: { year: Year }) {
   return (
     <>
-      <span className="eyebrow light">Palate Wrapped {w.year}</span>
+      <span className="eyebrow light">Palate Wrapped · {w.year}</span>
       <div className="stack tight big-stat">
         <span>This year you ate at</span>
         <strong className="huge">{w.places}</strong>

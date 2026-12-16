@@ -41,7 +41,7 @@ describe('TasteDiet', () => {
     });
     renderTaste();
     expect(await screen.findByText('BSAN')).toBeInTheDocument();
-    expect(screen.getByText('bold, social')).toBeInTheDocument();
+    expect(screen.getByText('bold · social')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Retake the quiz' })).toHaveAttribute('href', '/onboarding');
   });
 
