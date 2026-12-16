@@ -31,18 +31,20 @@ export function PostPhoto({ photo, alt }: { photo: ArrayBuffer; alt: string }) {
 const lastFrame = new WeakMap<Session, { id: string; revision?: number; index: number; ratio: number }>();
 
 export function DevicePostCard({ post, owner, remove, preview, count, score, inline, status }: { status?: string; inline?: boolean; count?: number; score?: number; post: DevicePost; owner?: string; preview?: string; remove?: () => void }) {
+  const portrait = owner ?? preview;
+  inline ||= !!preview && !post.private;
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState('');
   const gallery = useRef<HTMLDivElement>(null);
   const session = useAuth().session;
-  const [avatar, setAvatar] = useState(() => inline && owner && session
-    ? readDetails(owner).photo || activityPortraits.get(session)?.[owner] : undefined);
+  const [avatar, setAvatar] = useState(() => inline && portrait && session
+    ? readDetails(portrait).photo || activityPortraits.get(session)?.[portrait] : undefined);
   useEffect(() => {
-    if (inline && owner && session && !avatar) {
-      loadPortraits(session).then(demo => setAvatar(demo?.portraits[owner]));
+    if (inline && portrait && session && !avatar) {
+      loadPortraits(session).then(demo => setAvatar(demo?.portraits[portrait]));
     }
-  }, [session, owner, inline, avatar]);
-  const frame = inline && session && !post.private ? lastFrame.get(session) : undefined;
+  }, [session, portrait, inline, avatar]);
+  const frame = inline && !preview && session && !post.private ? lastFrame.get(session) : undefined;
   const [initial] = useState(frame?.id === post.id && frame.revision === post.revision ? frame : undefined);
   const [photoIndex, selectPhoto] = useState(initial?.index ?? 0);
   const [ratio, setRatio] = useState(initial?.ratio ?? 1);
@@ -51,10 +53,10 @@ export function DevicePostCard({ post, owner, remove, preview, count, score, inl
     if (el && initial) el.scrollLeft = initial.index * el.clientWidth;
   }, [initial]);
   useEffect(() => {
-    if (inline && session && !post.private && post.photos.length) {
+    if (inline && !preview && session && !post.private && post.photos.length) {
       lastFrame.set(session, { id: post.id, revision: post.revision, index: photoIndex, ratio });
     }
-  }, [inline, session, post, photoIndex, ratio]);
+  }, [inline, preview, session, post, photoIndex, ratio]);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const { name, saved, venue, date, caption, photos, dishes, companions, id } = post;
@@ -103,15 +105,17 @@ export function DevicePostCard({ post, owner, remove, preview, count, score, inl
   const stats = !!count && <small className="visit-stats">
     {count === 1 ? '1 visit' : count + ' visits'}{score != null && <b>Your score {score.toFixed(1)}</b>}
   </small>;
-  return <ActivityPost author="You" caption={<PostCaption text={caption} feedId={id} />} origin={origin} from={pathname + search} authorTo={owner && origin !== 'me' ? '/me' : undefined}
-    initial={(owner ?? preview)?.[0]?.toUpperCase()} avatar={avatar} status={status}
+  const card = <ActivityPost author="You" caption={<PostCaption text={caption} feedId={preview ? undefined : id} preview={!!preview} />} origin={origin} from={pathname + search} authorTo={owner && origin !== 'me' ? '/me' : undefined}
+    initial={(owner ?? preview)?.[0]?.toUpperCase()} avatar={inline ? avatar : undefined} status={status}
     detail={companions ? 'with ' + companions : ''} date={date + 'T12:00:00'}
-    place={<>{name}{stats}</>} to={owner ? path : undefined} options={inline && more} media={media}
+    place={<>{name}{stats}</>} to={owner ? path : undefined} options={inline && owner && more} media={media}
     food={inline && <>
       {media}
       <div className="food-info">
-        <Link to={path} state={{ returnBack: true, from: pathname + search, tab: origin }}><b>{name}</b>{stats}</Link>
-        {plan}
+        {preview ? <b>{name}</b> : <>
+          <Link to={path} state={{ returnBack: true, from: pathname + search, tab: origin }}><b>{name}</b>{stats}</Link>
+          {plan}
+        </>}
       </div>
     </>}>
     {post.photoNotes?.[photoIndex] && <p className="photo-note" aria-live="polite">
@@ -154,6 +158,7 @@ export function DevicePostCard({ post, owner, remove, preview, count, score, inl
       {error && <p role="alert" className="error">{error}</p>}
     </>}
   </ActivityPost>;
+  return preview && inline ? <div className="activity-feed my-visits">{card}</div> : card;
 }
 
 type VisitScope = 'public' | 'private';

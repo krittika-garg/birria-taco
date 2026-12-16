@@ -11,8 +11,8 @@ export function VisitNote({ value = '', update }: { value?: string; update?: (no
       ref.current?.showModal();
       ref.current?.querySelector("textarea")?.focus();
     }}>
-      <i aria-hidden="true" className="ph ph-lock-simple" />Private note
-      <span>{update ? value ? 'Edit' : 'Add' : 'Read'}</span>
+      <i aria-hidden="true" className="ph ph-note" />Private note
+      {update ? <><span className="visit-value">{value ? 'Edit' : 'Add'}</span><i className="ph ph-caret-right" /></> : <span>Read</span>}
     </button>
     <dialog ref={ref} className="venue-panel note-panel" aria-label="Visit note" onKeyDown={e => e.stopPropagation()}
       onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if (e.target === e.currentTarget) close(); }}

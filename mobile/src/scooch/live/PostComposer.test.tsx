@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -34,14 +34,18 @@ it('leaves private notes behind, keeps edits through review and posts only on re
   const user = open();
   await user.click(await screen.findByText('Cafe'));
   expect(screen.getByLabelText('Caption')).toHaveValue('');
-  await user.click(await screen.findByLabelText('Tacos'));
-  await user.type(screen.getByLabelText('With whom'), 'Maya');
+  await user.click(await screen.findByLabelText('Choose dishes'));
+  await user.click(screen.getByRole('button', { name: 'Tacos' }));
+  await user.click(screen.getByRole('button', { name: 'Done' }));
+  await user.click(screen.getByLabelText('Choose companions'));
+  await user.type(screen.getByLabelText('With whom'), 'Maya{Enter}');
+  await user.click(screen.getByRole('button', { name: 'Done' }));
   await user.click(screen.getByText('Preview'));
-  expect(screen.getByText('Tacos')).toBeVisible();
+  expect(within(screen.getByRole('article')).getByText('Tacos')).toBeVisible();
   expect(savePost).not.toHaveBeenCalled();
   await user.click(screen.getByLabelText('Edit post'));
-  expect(screen.getByLabelText('With whom')).toHaveValue('Maya');
-  expect(await screen.findByLabelText('Tacos')).toBeChecked();
+  expect(screen.getByLabelText('Choose companions')).toHaveTextContent('Maya');
+  expect(await screen.findByLabelText('Choose dishes')).toHaveTextContent('Tacos');
   await user.click(screen.getByText('Save visit'));
   expect(await screen.findByText('Feed')).toBeVisible();
   expect(savePost).toHaveBeenCalledWith('sam', expect.objectContaining({
@@ -53,9 +57,11 @@ it('leaves private notes behind, keeps edits through review and posts only on re
 it('blocks future visits and preserves a private draft after a storage failure', async () => {
   vi.mocked(savePost).mockRejectedValueOnce(new Error('Quota'));
   const user = open('?name=Cafe&venue=v1&saved=r1&rank=2');
-  expect(screen.getByText('Write a post')).toBeVisible();
+  expect(screen.getByText('New post')).toBeVisible();
   expect(screen.getByText('Preview')).toBeDisabled();
-  await user.type(await screen.findByLabelText('Dish name'), 'Corn');
+  await user.click(await screen.findByLabelText('Choose dishes'));
+  await user.type(screen.getByLabelText('Dish name'), 'Corn{Enter}');
+  await user.click(screen.getByRole('button', { name: 'Done' }));
   await user.click(screen.getByRole('switch'));
   const date = screen.getByLabelText('Visit date');
   fireEvent.change(date, { target: { value: '2099-12-01' } });
@@ -63,7 +69,7 @@ it('blocks future visits and preserves a private draft after a storage failure',
   fireEvent.change(date, { target: { value: '2025-12-01' } });
   await user.click(screen.getByText('Save privately'));
   expect(await screen.findByRole('alert')).toHaveTextContent('Check storage');
-  expect(screen.getByDisplayValue('Corn')).toBeVisible();
+  expect(screen.getByText('Corn')).toBeVisible();
   await user.click(screen.getByText('Save privately'));
   expect(await screen.findByText('Feed')).toBeVisible();
   expect(savePost).toHaveBeenCalledWith('sam', expect.objectContaining({ private: true, dishes: ['Corn'] }));
@@ -77,10 +83,10 @@ it('posts directly from the editor with the selected dish kept after choosing fr
   await user.click(await screen.findByLabelText('Choose dishes'));
   await user.click(screen.getByRole('button', { name: 'Elote' }));
   await user.click(screen.getByRole('button', { name: 'Done' }));
-  expect(screen.getByLabelText('Elote')).toBeChecked();
-  expect(screen.getByRole('switch')).toHaveAccessibleDescription(/Your feed and Activity on this device/);
+  expect(screen.getByLabelText('Choose dishes')).toHaveTextContent('Elote');
+  expect(screen.getByRole('switch')).toHaveAccessibleDescription(/Your feed on this device/);
   await user.click(screen.getByRole('switch'));
-  expect(screen.getByText('Save privately')).toHaveAccessibleDescription(/Private visits only on this device/);
+  expect(screen.getByText('Save privately')).toHaveAccessibleDescription(/Private visits on this device/);
   await user.click(screen.getByRole('switch'));
   await user.click(screen.getByText('Save visit'));
   expect(await screen.findByText('Feed')).toBeVisible();
@@ -106,9 +112,11 @@ it('dates a past meal and includes only the diners explicitly selected', async (
     mealWhen: '2026-01-10T18:30:00', fromMeal: 'm1', companions: ['@sam', '@june', '@riley'],
   });
   expect(screen.getByLabelText('Visit date')).toHaveValue('2026-01-10');
+  await user.click(screen.getByLabelText('Choose companions'));
   expect(screen.queryByRole('button', { name: '@sam' })).toBeNull();
   expect(screen.getByLabelText('With whom')).toHaveValue('');
   await user.click(screen.getByText('@june'));
+  await user.click(screen.getByRole('button', { name: 'Done' }));
   await user.type(screen.getByLabelText('Caption'), 'Good');
   await user.click(screen.getByText('Save visit'));
   expect(await screen.findByText('Meal recap')).toBeVisible();
@@ -152,18 +160,20 @@ it('keeps the personal note off the preview while carrying labels through review
 it('accepts explicit companion toggles from Following without replacing a typed name', async () => {
   vi.mocked(api.getFollowing).mockResolvedValue(['mae', 'jonah']);
   const user = open('?name=Cafe');
-  await user.type(screen.getByLabelText('With whom'), 'Sue');
   await user.click(await screen.findByLabelText('Choose companions'));
+  await user.type(screen.getByLabelText('With whom'), 'Sue{Enter}');
   await user.click(screen.getByText('@mae'));
   await user.click(screen.getByText('@jonah'));
   await user.click(screen.getByText('@mae'));
   await user.click(screen.getByRole('button', { name: 'Done' }));
-  expect(screen.getByLabelText('With whom')).toHaveValue('Sue, @jonah');
+  expect(screen.getByLabelText('Choose companions')).toHaveTextContent('2 people');
+  await user.click(screen.getByLabelText('Choose companions'));
+  for (const name of ['Sue', '@jonah']) expect(screen.getByRole('button', { name, pressed: true })).toBeVisible();
 });
 
 it('starts a new ranked visit on the selected dish without copying private text', async () => {
   const user = open('?name=Cafe&venue=v1&rank=2', { dish: 'Tacos', privateNote: 'irrelevant' });
-  expect(await screen.findByLabelText('Tacos')).toBeChecked();
+  expect(await screen.findByLabelText('Choose dishes')).toHaveTextContent('Tacos');
   await user.click(screen.getByLabelText('Add private note'));
   expect(screen.getByLabelText('Private note')).toHaveValue('');
   await user.type(screen.getByLabelText('Private note'), 'Cancel me');
@@ -188,4 +198,19 @@ it('keeps stale edits until the diner chooses to reload the latest private visit
   expect(await screen.findByLabelText('Caption')).toHaveValue('Latest');
   expect(screen.getByRole('switch', { name: 'Keep private' })).toBeChecked();
   expect(savePost).toHaveBeenCalledTimes(1);
+});
+
+it('abandons pending changes and keeps hand-entered dishes usable without a menu', async () => {
+  vi.mocked(api.getVenueMenu).mockRejectedValue(new Error('Unavailable'));
+  const user = open('?name=Cafe&venue=v1');
+  await user.click(await screen.findByLabelText('Choose dishes'));
+  await user.type(screen.getByLabelText('Dish name'), 'Plantains{Enter}');
+  expect(screen.getByRole('button', { name: 'Plantains', pressed: true })).toBeVisible();
+  await user.click(screen.getByLabelText('Cancel dishes'));
+  expect(screen.getByText('Preview')).toBeDisabled();
+  await user.click(screen.getByLabelText('Choose dishes'));
+  await user.type(screen.getByLabelText('Dish name'), 'Plantains{Enter}plantains{Enter}');
+  await user.click(screen.getByRole('button', { name: 'Done' }));
+  await user.click(screen.getByText('Save visit'));
+  expect(savePost).toHaveBeenCalledWith('sam', expect.objectContaining({ dishes: ['Plantains'] }));
 });

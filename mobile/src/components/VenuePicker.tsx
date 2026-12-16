@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { searchVenues, type Venue } from '../api/endpoints';
 import { usePosition } from '../location/usePosition';
 import './VenuePicker.css';
@@ -17,9 +17,10 @@ type Search =
  */
 export function VenuePicker({
   onPick,
-  onManual, live,
+  onManual, live, result,
 }: {
   live?: boolean;
+  result?: (venue: Venue) => ReactNode;
   onPick: (venue: Venue) => void;
   /** "Can't find it?": the text typed so far. */
   onManual: (typed: string) => void;
@@ -77,6 +78,7 @@ export function VenuePicker({
           {current.venues.map((v) => (
             <li key={v.id}>
               <button type="button" className={live ? 'cr-row-item' : 'venue-result'} onClick={() => onPick(v)}>
+                {result ? result(v) : <>
                 {live && <span className="live-plate"><i className="ph ph-fork-knife" /></span>}
                 <span className="cr-col"><span className="card-title">{v.name}</span>
                 <span className="muted small">
@@ -84,6 +86,7 @@ export function VenuePicker({
                     .filter(Boolean)
                     .join(', ')}
                 </span></span>
+                </>}
               </button>
             </li>
           ))}

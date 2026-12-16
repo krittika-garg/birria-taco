@@ -31,3 +31,23 @@ export async function addVisitPhotos(existing: ArrayBuffer[], files: File[]) {
   if (photos.length === existing.length) throw Error('These photos are already in your album.');
   return photos;
 }
+
+// Object-position and canvas sample the same fraction of the overflowing axis.
+export async function adjustPhoto(img: HTMLImageElement, square: boolean, offset: number, mono: boolean) {
+  await img.decode();
+  const canvas = document.createElement('canvas');
+  const { naturalWidth: width, naturalHeight: height } = img;
+  canvas.width = square ? Math.min(width, height) : width;
+  canvas.height = square ? canvas.width : height;
+  const ctx = canvas.getContext('2d')!;
+  ctx.drawImage(img, (canvas.width - width) * offset, (canvas.height - height) * offset);
+  if (mono) {
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = pixels.data;
+    for (let i = 0; i < d.length; i += 4) d[i] = d[i+1] = d[i+2] = .2126*d[i] + .7152*d[i+1] + .0722*d[i+2];
+    ctx.putImageData(pixels, 0, 0);
+  }
+  const result = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', .9));
+  if (!result) throw Error();
+  return result.arrayBuffer();
+}
