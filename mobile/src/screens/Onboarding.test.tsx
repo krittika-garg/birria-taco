@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { setSession } from '../api/client';
 import * as endpoints from '../api/endpoints';
 import type { TasteProfile, TasteQuiz } from '../api/endpoints';
 import { Onboarding } from './Onboarding';
@@ -126,6 +127,62 @@ describe('Onboarding', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Skip' }));
     expect(screen.getByText('The list')).toBeInTheDocument();
     expect(mocked.submitTasteQuiz).not.toHaveBeenCalled();
+  });
+
+  describe('leaving and coming back', () => {
+    beforeEach(() => setSession({ username: 'anu', accessToken: 'a', refreshToken: 'r' }));
+
+    async function answerTwoAndLeave() {
+      const { unmount } = renderQuiz();
+      await screen.findByText('Question 1 of 3');
+      await pick('Somewhere new');
+      await pick('Mild please');
+      await pick('Back');
+      unmount();
+    }
+
+    it('restores the step and the answers', async () => {
+      await answerTwoAndLeave();
+      renderQuiz();
+      expect(await screen.findByText('Question 2 of 3')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Mild please' })).toHaveAttribute('aria-pressed', 'true');
+      await pick('Mild please');
+      await pick('A crowd');
+      await pick('See my result');
+      expect(mocked.submitTasteQuiz).toHaveBeenCalledWith({ q1: 'a', q2: 'b', q3: 'a' });
+      await screen.findByRole('heading', { name: 'BSAN' });
+      expect(sessionStorage).toHaveLength(0);
+    });
+
+    it('starts over after Skip', async () => {
+      await answerTwoAndLeave();
+      const { unmount } = renderQuiz();
+      await screen.findByText('Question 2 of 3');
+      await userEvent.click(screen.getByRole('link', { name: 'Skip' }));
+      unmount();
+      renderQuiz();
+      expect(await screen.findByText('Question 1 of 3')).toBeInTheDocument();
+    });
+
+    it('starts over when the questions changed', async () => {
+      await answerTwoAndLeave();
+      mocked.getTasteQuiz.mockResolvedValue({ version: 2, questions: [...quiz.questions].reverse() });
+      renderQuiz();
+      expect(await screen.findByText('Question 1 of 3')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { pressed: true })).toBeNull();
+    });
+
+    it('keeps the answers when submitting fails', async () => {
+      mocked.submitTasteQuiz.mockRejectedValue(new Error('Server error'));
+      const { unmount } = renderQuiz();
+      await screen.findByText('Question 1 of 3');
+      await answerAll();
+      await pick('See my result');
+      await screen.findByRole('alert');
+      unmount();
+      renderQuiz();
+      expect(await screen.findByRole('button', { name: 'A crowd' })).toHaveAttribute('aria-pressed', 'true');
+    });
   });
 
   it('shows a load error and retries', async () => {

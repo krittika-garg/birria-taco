@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import {
   decide, getGroup, getPick, getSuggestions, getVotes, leaveGroup, shareLocation, vote,
-  type Group, type GroupPick, type LatLon, type Meal, type Suggestions, type Votes,
+  type Group, type GroupPick, type LatLon, type Meal, type PlaceChoice, type Suggestions, type Votes,
 } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import { NeighborhoodPicker } from '../location/NeighborhoodPicker';
@@ -25,9 +25,12 @@ type Load =
 type Share = { where: LatLon; ok: true } | { where: LatLon; ok: false; message: string };
 
 interface Card {
-  restaurantId: string;
+  /** Null for a catalog place no member saved. */
+  restaurantId: string | null;
+  /** The catalog venue, when known; never null along with restaurantId. */
+  venueId: string | null;
   name: string;
-  /** "Group score X · N min avg trip", or null for a voted place that isn't a suggestion. */
+  /** "Group score X, N min avg trip" or the like, or null for a voted place that isn't a suggestion. */
   meta: string | null;
   votes: number;
 }
@@ -35,22 +38,60 @@ interface Card {
 const isGone = (err: unknown) => err instanceof ApiError && err.status === 404;
 const messageOf = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
 
+const trip = (minutes: number) => `${Math.round(minutes)} min avg trip`;
+
 /** Suggestions as vote cards, plus a plain card for any voted place that isn't among them. */
 function cardsFrom(places: Suggestions | null, votes: Votes): Card[] {
-  const count = new Map(votes.tally.map((t) => [t.restaurantId, t.votes]));
+  const rows = new Map(votes.tally.map((t) => [t.restaurantId, t]));
   const suggested = (places?.suggestions ?? []).map(
     (s): Card => ({
       restaurantId: s.restaurantId,
+      venueId: rows.get(s.restaurantId)?.venueId ?? null,
       name: s.name,
-      meta: `Group score ${s.groupScore.toFixed(1)} · ${Math.round(s.estTripMin)} min avg trip`,
-      votes: count.get(s.restaurantId) ?? 0,
+      meta: `Group score ${s.groupScore.toFixed(1)}, ${trip(s.estTripMin)}`,
+      votes: rows.get(s.restaurantId)?.votes ?? 0,
     }),
   );
   const shown = new Set(suggested.map((c) => c.restaurantId));
   const extra = votes.tally
     .filter((t) => !shown.has(t.restaurantId))
-    .map((t): Card => ({ restaurantId: t.restaurantId, name: t.name, meta: null, votes: t.votes }));
+    .map((t): Card => ({ ...t, meta: null }));
   return [...suggested, ...extra];
+}
+
+/** The same for catalog places. One a member has saved since is in the tally, so it has a card already. */
+function catalogCardsFrom(places: Suggestions | null, votes: Votes): Card[] {
+  const count = new Map(votes.catalogTally.map((t) => [t.venueId, t.votes]));
+  const saved = new Set(votes.tally.map((t) => t.venueId));
+  const suggested = (places?.catalog ?? [])
+    .filter((s) => !saved.has(s.venueId))
+    .map((s): Card => ({
+      restaurantId: null,
+      venueId: s.venueId,
+      name: s.name,
+      meta: [s.address, trip(s.estTripMin)].filter(Boolean).join(', '),
+      votes: count.get(s.venueId) ?? 0,
+    }));
+  const shown = new Set(suggested.map((c) => c.venueId));
+  const extra = votes.catalogTally
+    .filter((t) => !shown.has(t.venueId))
+    .map((t): Card => ({ ...t, restaurantId: null, meta: null }));
+  return [...suggested, ...extra];
+}
+
+const choiceOf = (card: Card): PlaceChoice =>
+  card.restaurantId !== null ? { restaurantId: card.restaurantId } : { venueId: card.venueId! };
+
+/** The place with the most votes of either kind, or null for a tie or no votes. */
+function leaderOf(votes: Votes) {
+  const [first, second] = [...votes.tally, ...votes.catalogTally].sort((a, b) => b.votes - a.votes);
+  if (!first || first.votes === 0 || second?.votes === first.votes) return null;
+  return {
+    name: first.name,
+    // The API picks a saved leader itself and settles ties, but it only
+    // takes a catalog place by its id.
+    choice: 'restaurantId' in first ? undefined : { venueId: first.venueId },
+  };
 }
 
 /** /groups/:id — members, countdown, location, the pick, and voting on a place. */
@@ -190,11 +231,11 @@ export function GroupDetail() {
     }
   }
 
-  async function castVote(restaurantId: string) {
+  async function castVote(choice: PlaceChoice) {
     setBusy(true);
     setActionError('');
     try {
-      await vote(id, restaurantId);
+      await vote(id, choice);
     } catch (err) {
       // 409: decided meanwhile; the refresh below shows the decision.
       if (!(err instanceof ApiError && err.status === 409)) fail(err, 'Could not save your vote');
@@ -214,16 +255,16 @@ export function GroupDetail() {
     }
   }
 
-  async function lockIn(restaurantId?: string) {
+  async function lockIn(choice?: PlaceChoice) {
     setBusy(true);
     setActionError('');
     setNotice('');
     try {
-      const meal = await decide(id, restaurantId);
+      const meal = await decide(id, choice);
       setVotes((v) => v && { ...v, decision: meal });
       setChoosing(false);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 409 && restaurantId === undefined) {
+      if (err instanceof ApiError && err.status === 409 && choice === undefined) {
         setChoosing(true);
         setNotice('No clear leader yet. Tap a place to lock it in.');
       } else {
@@ -270,14 +311,58 @@ export function GroupDetail() {
 
   const isHost = group.host === session?.username;
   const cards = cardsFrom(places, votes);
-  const total = Math.max(1, votes.tally.reduce((sum, t) => sum + t.votes, 0));
-  const leader = votes.tally[0] && votes.tally[0].votes > (votes.tally[1]?.votes ?? 0) ? votes.tally[0] : null;
+  const catalogCards = catalogCardsFrom(places, votes);
+  const hasPlaces = cards.length + catalogCards.length > 0;
+  const total = Math.max(1, [...votes.tally, ...votes.catalogTally].reduce((sum, t) => sum + t.votes, 0));
+  const leader = leaderOf(votes);
   const sharedHere = share !== null && share.where === where;
+  const noMatch =
+    pick !== null && places !== null && catalogCards.length === 0 &&
+    !places.suggestions.some((s) => s.cuisine === pick.cuisine);
+  const pickText = pick && (
+    <>
+      {pick.why}
+      {pick.midpoint !== null && ` Fair midpoint: ${pick.midpoint}.`}
+    </>
+  );
+
+  const voteCard = (c: Card) => {
+    const mine = c.restaurantId !== null ? votes.myVote === c.restaurantId : votes.myVoteVenueId === c.venueId;
+    const decided =
+      decision !== null &&
+      (decision.restaurantId !== null ? decision.restaurantId === c.restaurantId : decision.venueId === c.venueId);
+    return (
+      <li key={c.restaurantId ?? c.venueId}>
+        <button
+          type="button"
+          className={`card vote${mine ? ' mine' : ''}${decided ? ' decided' : ''}`}
+          aria-pressed={mine}
+          disabled={busy || decision !== null}
+          onClick={() => (choosing && isHost ? lockIn(choiceOf(c)) : castVote(choiceOf(c)))}
+        >
+          <span className="row">
+            <span className="stack tight">
+              <span className="card-title">{c.name}</span>
+              {c.meta && <span className="muted small">{c.meta}</span>}
+            </span>
+            {(decision ? decided : mine) && <i className="ph-fill ph-check-circle" aria-hidden="true" />}
+            <span className="score" aria-label={`${c.votes} ${c.votes === 1 ? 'vote' : 'votes'}`}>
+              {c.votes}
+            </span>
+          </span>
+          <span aria-hidden="true" className="bar"><span style={{ width: `${(c.votes / total) * 100}%` }} /></span>
+          {decided && <span className="pill decided">Decided</span>}
+          {mine && <span className="muted small">Your vote</span>}
+          {choosing && isHost && !decision && <strong>Lock in</strong>}
+        </button>
+      </li>
+    );
+  };
 
   const options = <>
       {!decision && (
         <section className="stack" aria-label="Your location">
-          {!cards.length && places === null && <>
+          {!hasPlaces && places === null && <>
             <h2 className="display small">Find a meeting point</h2>
             <p className="muted">Share a starting point to find saved places between you.</p>
           </>}
@@ -302,6 +387,9 @@ export function GroupDetail() {
             setManual(false);
             position.pick(n);
           }} />}
+          {wantShare && status === 'locating' && position.slow && (
+            <p role="status" className="muted small">Still finding you…</p>
+          )}
           {wantShare && status === 'needs-pick' && (
             <>
               <p className="muted small">{enableHint(position.problem)}</p>
@@ -317,13 +405,16 @@ export function GroupDetail() {
         </section>
       )}
 
-      {pick && !decision && (
+      {pick && decision ? (
+        <details className="card pick-closed">
+          <summary>Best for everyone: {pick.cuisine}</summary>
+          <p className="muted small">{pickText}</p>
+        </details>
+      ) : pick && (
         <div className="meal-pick">
           <strong className="display small">{pick.cuisine}</strong>
-          <span>
-            {pick.why}
-            {pick.midpoint !== null && ` Fair midpoint: ${pick.midpoint}.`}
-          </span>
+          <span>{pickText}</span>
+          {noMatch && <span>None of your saved places match.</span>}
         </div>
       )}
 
@@ -353,12 +444,12 @@ export function GroupDetail() {
         </div>
       )}
 
-      {!cards.length && options}
-      {places && !cards.length && !decision && <section className="stack">
+      {!hasPlaces && options}
+      {places && !hasPlaces && !decision && <section className="stack">
         <h2 className="display small">No saved places near the midpoint</h2>
         <Link className="btn primary" to="/list">Open my lists</Link>
       </section>}
-      {cards.length > 0 && <div className="row">
+      {hasPlaces && <div className="row">
         <h2 className="display small">{decision ? 'The places' : 'Vote on a place'}</h2>
         <span className="muted">{votes.voted} of {votes.members} voted</span>
       </div>}
@@ -368,46 +459,23 @@ export function GroupDetail() {
       )}
       {actionError && <p role="alert" className="error">{actionError}</p>}
 
-      {cards.length > 0 && (
-        <ul className="cards">
-          {cards.map((c) => {
-            const mine = votes.myVote === c.restaurantId;
-            const chosen = decision?.restaurantId === c.restaurantId;
-            return (
-              <li key={c.restaurantId}>
-                <button
-                  type="button"
-                  className={(decision ? chosen : mine) ? 'card vote chosen' : 'card vote'}
-                  aria-pressed={mine}
-                  disabled={busy || decision !== null}
-                  onClick={() => (choosing && isHost ? lockIn(c.restaurantId) : castVote(c.restaurantId))}
-                >
-                  <span className="row">
-                    <span className="stack tight">
-                      <span className="card-title">{c.name}</span>
-                      {c.meta && <span className="muted small">{c.meta}</span>}
-                    </span>
-                    {(decision ? chosen : mine) && <i className="ph-fill ph-check-circle" aria-hidden="true" />}
-                    <span className="score" aria-label={`${c.votes} ${c.votes === 1 ? 'vote' : 'votes'}`}>
-                      {c.votes}
-                    </span>
-                  </span>
-                  <span aria-hidden="true" className="bar"><span style={{ width: `${(c.votes / total) * 100}%` }} /></span>
-                  {choosing && isHost && !decision && <strong>Lock in</strong>}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+      {cards.length > 0 && <ul className="cards">{cards.map(voteCard)}</ul>}
+
+      {catalogCards.length > 0 && (
+        <>
+          <h2 className="display small">More {places?.catalog[0]?.cuisine ?? 'places'} nearby</h2>
+          <p className="muted small">Nobody in the group has saved these yet.</p>
+          <ul className="cards">{catalogCards.map(voteCard)}</ul>
+        </>
       )}
 
       {isHost && !decision && !choosing && (
         leader ? (
-          <button type="button" className="btn primary" disabled={busy} onClick={() => lockIn()}>
+          <button type="button" className="btn primary" disabled={busy} onClick={() => lockIn(leader.choice)}>
             Lock it in: {leader.name}
           </button>
         ) : (
-          cards.length > 0 && (
+          hasPlaces && (
             <button type="button" className="btn" disabled={busy} onClick={() => setChoosing(true)}>
               Tap a place to lock it in
             </button>
@@ -426,7 +494,7 @@ export function GroupDetail() {
           Back to voting
         </button>
       )}
-      {cards.length > 0 && options}
+      {hasPlaces && options}
       {!isHost && !decision && (
         <button className="btn link" disabled={busy} onClick={leave}>Leave group</button>
       )}

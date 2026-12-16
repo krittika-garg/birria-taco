@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Neighborhood } from '../api/endpoints';
-import { enableHint, GPS_TIMEOUT_MS, usePosition } from './usePosition';
+import { enableHint, GPS_SLOW_MS, GPS_TIMEOUT_MS, usePosition } from './usePosition';
 
 type Success = (p: { coords: { latitude: number; longitude: number } }) => void;
 type Failure = (e: { code: number; PERMISSION_DENIED: 1; POSITION_UNAVAILABLE: 2; TIMEOUT: 3 }) => void;
@@ -149,6 +149,59 @@ describe('usePosition', () => {
       renderHook(() => usePosition({ prompt: false }));
       await Promise.resolve();
       expect(getCurrentPosition).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('when GPS is slow', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+    const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+    const found = { coords: { latitude: 1, longitude: 2 } };
+
+    it('waits 15 s and says so after 5', () => {
+      const { result } = renderHook(() => usePosition());
+      expect(GPS_TIMEOUT_MS).toBe(15_000);
+      wait(GPS_SLOW_MS - 1);
+      expect(result.current.slow).toBe(false);
+      wait(1);
+      expect(GPS_SLOW_MS).toBe(5000);
+      expect(result.current).toMatchObject({ status: 'locating', slow: true });
+      act(() => calls[0].ok(found));
+      expect(result.current).toMatchObject({ status: 'ready', slow: false });
+    });
+
+    it.each([
+      ['success', () => calls[0].ok(found)],
+      ['failure', () => calls[0].fail(geoError(3))],
+    ])('clears the timer on %s', (_, settle) => {
+      const { result } = renderHook(() => usePosition());
+      act(settle);
+      expect(vi.getTimerCount()).toBe(0);
+      wait(GPS_SLOW_MS);
+      expect(result.current.slow).toBe(false);
+    });
+
+    it('starts over on retry, and stops when a neighborhood is picked', () => {
+      const { result } = renderHook(() => usePosition());
+      wait(GPS_SLOW_MS);
+      act(() => result.current.locate());
+      expect(result.current).toMatchObject({ status: 'locating', slow: false });
+      expect(vi.getTimerCount()).toBe(1);
+      wait(GPS_SLOW_MS);
+      expect(result.current.slow).toBe(true);
+      act(() => result.current.pick(chelsea));
+      expect(result.current).toMatchObject({ status: 'ready', slow: false });
+    });
+
+    it('clears the timer on unmount', () => {
+      const { unmount } = renderHook(() => usePosition());
+      expect(vi.getTimerCount()).toBe(1);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
     });
   });
 

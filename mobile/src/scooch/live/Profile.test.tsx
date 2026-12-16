@@ -21,6 +21,7 @@ function open() {
 beforeEach(() => {
   vi.resetAllMocks();
   setSession({ username: 'amy', accessToken: 'a', refreshToken: 'r' });
+  service.getTasteProfile.mockRejectedValue(new Error('Offline'));
   service.getFollowers.mockResolvedValue(['jo']);
   service.getFollowing.mockResolvedValue(['milo']);
   service.listRestaurants.mockResolvedValue([]);

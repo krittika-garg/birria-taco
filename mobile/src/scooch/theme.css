@@ -640,11 +640,12 @@ svg.sco-wm { display: inline-block; flex: none; width: auto; overflow: visible; 
 .sc--plain { background: var(--bg); }
 .sc--ink { background: #000; color: #fff; }
 .sc * { box-sizing: border-box; }
-.sc__scroll { position: absolute; inset: 0; overflow: hidden; padding: 56px 16px 120px; display: flex; flex-direction: column; gap: 16px; }
+.sc__scroll { position: absolute; inset: 0; overflow: hidden; padding: 56px 16px calc(120px + var(--bar-lift, 0px)); display: flex; flex-direction: column; gap: 16px; }
 .sc__top { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .sc__top .cr-t-large { flex: 1; }
-.sc__bottom { position: absolute; left: 16px; right: 16px; bottom: 26px; display: flex; flex-direction: column; gap: 10px; z-index: 20; }
-.sc__fade { position: absolute; left: 0; right: 0; bottom: 0; height: 140px; background: linear-gradient(to top, var(--bg-grouped) 30%, transparent); pointer-events: none; z-index: 19; }
+/* --bar-lift is set by live/live.css only: what a phone's home indicator needs beyond the 26px here. */
+.sc__bottom { position: absolute; left: 16px; right: 16px; bottom: calc(26px + var(--bar-lift, 0px)); display: flex; flex-direction: column; gap: 10px; z-index: 20; }
+.sc__fade { position: absolute; left: 0; right: 0; bottom: 0; height: calc(140px + var(--bar-lift, 0px)); background: linear-gradient(to top, var(--bg-grouped) 30%, transparent); pointer-events: none; z-index: 19; }
 .sc--plain .sc__fade { background: linear-gradient(to top, var(--bg) 30%, transparent); }
 .sc__dim { position: absolute; inset: 0; background: rgba(0,0,0,.32); z-index: 30; }
 .sc__sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 31; }
@@ -1168,7 +1169,7 @@ svg.sco-wm { display: inline-block; flex: none; width: auto; overflow: visible; 
 /* ---------- toasts sit above the bars, never mid-content ---------- */
 .sc > .cr-toast { bottom: 34px !important; top: auto !important; }
 .sc:has(> .sc__bottom > .cr-glass, > .sc__bottom > .cr-composer__field, > .sc__bottom > .cr-rsvp-bar) > .cr-toast { bottom: 96px !important; }
-.sc:has(> .sc__bottom .cr-tabbar) > .cr-toast { bottom: 84px !important; }
+.sc:has(> .sc__bottom .cr-tabbar) > .cr-toast { bottom: calc(84px + var(--bar-lift, 0px)) !important; }
 .sc:has(> .sc__bottom .cr-accessory) > .cr-toast { bottom: 154px !important; }
 .sc > .cr-toast.f2-toast-hi { bottom: auto !important; top: 112px !important; }
 

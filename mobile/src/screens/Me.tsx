@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { follow, getFollowers, getFollowing, getNoteCount, listRestaurants, unfollow } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import { MeBadges } from '../components/MeBadges';
+import { QuizCard } from '../components/QuizCard';
 import './Me.css';
 
 export function Me() {
@@ -65,6 +66,8 @@ export function Me() {
         <Stat value={notes} label="notes" />
       </div>
       {error && <p role="alert" className="error">{error}</p>}
+
+      <QuizCard />
 
       {following && <Friends following={following} onChange={setFollowing} />}
 

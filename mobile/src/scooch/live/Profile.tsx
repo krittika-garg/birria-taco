@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { getFollowers, getFollowing, getNoteCount, getTasteProfile } from '../../api/endpoints';
 import { useAuth } from '../../auth/useAuth';
 import { MeBadges } from '../../components/MeBadges';
+import { QuizCard } from '../../components/QuizCard';
 import { Friends } from '../../screens/Me';
 import { Load } from './Load';
 import { library } from './Places';
@@ -35,6 +36,7 @@ export function Profile() {
       <Load read={() => getFollowers(name)}>{people => <Link to="/friends?tab=followers"><b>{people.length}</b>Followers</Link>}</Load>
       <Load read={() => getFollowing(name)}>{people => <Link to="/friends"><b>{people.length}</b>Following</Link>}</Load>
     </div>
+    <QuizCard />
     <div className="cr-list">
       <Row to="/me/taste" icon="fork-knife">Your taste</Row>
     </div>

@@ -7,6 +7,7 @@ import {
   searchVenues, updateRestaurant, type Restaurant, type Status, type Venue,
 } from '../../api/endpoints';
 import './places.css';
+import { QuizCard } from '../../components/QuizCard';
 import { NeighborhoodPicker } from '../../location/NeighborhoodPicker';
 import { AddForm } from '../../screens/List';
 import { NumberBadge } from '../Ranking';
@@ -167,7 +168,7 @@ export function MyLists({ want = false }: { want?: boolean }) {
 }
 
 export function Lists({ want, query = '' }: { want: boolean; query?: string }) {
-  return <Load read={library}>{rows => {
+  return <>{!want && <QuizCard />}<Load read={library}>{rows => {
     const saved = rows.filter(r => !r.rank && r.place.status === 'want_to_try');
     const visited = rows.filter(r => r.rank || r.place.status !== 'want_to_try');
     const matches = query ? rows.filter(({ place }) => place.name.toLowerCase().includes(query.toLowerCase())) : want ? saved : visited;
@@ -184,7 +185,7 @@ export function Lists({ want, query = '' }: { want: boolean; query?: string }) {
           </Link>
         </div>}
     </>;
-  }}</Load>;
+  }}</Load></>;
 }
 
 export function Place() {

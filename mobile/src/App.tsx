@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useMatch } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { useAuth } from './auth/useAuth';
 import { BottomNav } from './components/BottomNav';
@@ -27,13 +27,15 @@ type Mode = { live?: boolean };
 function LoggedIn({ live }: Mode) {
   const { session } = useAuth();
   const { pathname, search } = useLocation();
+  // Skip is the way out of the quiz, so a tab can't lose the answers.
+  const inQuiz = useMatch('/onboarding') !== null;
   // Remember the page so Login can come back to it (e.g. an invite link).
   if (!session) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
   if (live) return <Outlet key={session.username} />;
   return (
     <div className="app">
       <Outlet />
-      <BottomNav />
+      {!inQuiz && <BottomNav />}
     </div>
   );
 }

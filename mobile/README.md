@@ -86,13 +86,31 @@ npm run dev
 
 Open the URL Vite prints (http://localhost:5173). In dev, every request to `/api/...`
 is forwarded to the Flask server on port 8000, so you don't need any extra setup.
-To try it on your phone, open the "Network" URL Vite prints while your phone is on
-the same Wi-Fi.
 
-Browsers only share your location with HTTPS pages (and localhost), so over plain
-http on your phone, Nearby can't find you and Groups and Add a place fall back to
-picking a neighborhood. To test location on your phone, run the HTTPS dev server
-instead:
+### On your phone
+
+The recommended way is a [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
+quick tunnel. It needs no account, works on campus Wi-Fi that keeps devices from
+reaching each other, and gives you an HTTPS address, which browsers require before
+they share your location. With `./local.sh` running, start each of these in its own
+terminal:
+
+~~~
+npm run dev:tunnel
+cloudflared tunnel --url http://localhost:5173
+~~~
+
+Open the `https://….trycloudflare.com` address cloudflared prints on your phone.
+**That address is public while the tunnel runs**: anyone who has it can reach your
+dev server and, through `/api`, your local API. So use local data only, and stop
+cloudflared (Ctrl+C) when you're done. Check that `mobile/.env.local` doesn't set
+`VITE_API_URL`, or the app you open will use that deployed API instead of the local
+one. `npm run dev` doesn't accept tunnel addresses.
+
+Without a tunnel, open the "Network" URL Vite prints while your phone is on the same
+Wi-Fi. Browsers only share your location with HTTPS pages (and localhost), so over
+plain http on your phone, Nearby can't find you and Groups and Add a place fall back
+to picking a neighborhood. The HTTPS dev server gets around that:
 
 ~~~
 npm run dev:https
