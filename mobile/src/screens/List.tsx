@@ -1,15 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link } from 'react-router-dom';
-import {
-  addRestaurant,
-  getRankings,
-  listRestaurants,
-  type Restaurant,
-  type Status,
-  type Venue,
-} from '../api/endpoints';
+import { addRestaurant, getRankings, listRestaurants, type Restaurant, type Status, type Venue } from '../api/endpoints';
+import { CookieMark } from '../components/Cookie';
+import { Empty, ErrorNote, LoadingRows } from '../components/Feedback';
+import { Icon } from '../components/Icon';
+import { PlaceText, PlaceTile, tint } from '../components/PlaceText';
+import { Screen } from '../components/Screen';
+import { Segmented } from '../components/Segmented';
+import { Sheet } from '../components/Sheet';
 import { QuizCard } from '../components/QuizCard';
 import { PickedVenue, VenuePicker } from '../components/VenuePicker';
+import { rise } from '../motion';
 
 export function List() {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
@@ -18,7 +20,7 @@ export function List() {
   const [error, setError] = useState('');
   const [adding, setAdding] = useState(false);
   const [search, setSearch] = useState('');
-
+  const [tab, setTab] = useState<Status>('visited');
   const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
@@ -37,76 +39,126 @@ export function List() {
     };
   }, [reloads]);
 
-  // Ranked places first, best score first; then the rest.
-  const sorted = restaurants.filter((r) =>
-    r.name.toLowerCase().includes(search.trim().toLowerCase()),
-  ).sort(
-    (a, b) => (scores.get(b._id) ?? -1) - (scores.get(a._id) ?? -1),
-  );
+  const ranked = restaurants
+    .filter((r) => scores.has(r._id))
+    .sort((a, b) => scores.get(b._id)! - scores.get(a._id)!);
+  // Numbered before searching, so a search never changes a place's rank.
+  const positions = new Map(ranked.map((r, i) => [r._id, i + 1]));
+  const matches = (r: Restaurant) => r.name.toLowerCase().includes(search.trim().toLowerCase());
+  const wanted = restaurants.filter((r) => r.status === 'want_to_try' && !scores.has(r._id));
+  const unranked = restaurants.filter((r) => r.status !== 'want_to_try' && !scores.has(r._id));
+
+  const inTab = tab === 'visited' ? [...ranked, ...unranked] : wanted;
+  const shown = { ranked: ranked.filter(matches), unranked: unranked.filter(matches), wanted: wanted.filter(matches) };
+  const ready = !loading && !error;
 
   return (
-    <main className="screen">
-      <header className="screen-head">
-        <h1 className="display">My list</h1>
-        <button className="btn small" onClick={() => setAdding(!adding)}>
-          {adding ? 'Close' : 'Add a place'}
-        </button>
-      </header>
+    <Screen title="My list" action={
+      <button className="round-btn accent glass" aria-label="Add a place" onClick={() => setAdding(true)}><Icon name="plus" size={22} /></button>
+    }>
       <QuizCard />
-      <input
-        type="search"
-        placeholder="Search restaurants..."
-        aria-label="Search restaurants"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-      {adding && <AddForm onAdded={() => { setAdding(false); setReloads((n) => n + 1); }} />}
-      {loading && <p className="muted">Warming up the oven…</p>}
-      {error && <p role="alert" className="error">{error}</p>}
-      {!loading && !error && restaurants.length === 0 && (
-        <div className="empty">
-          <p className="display small">No crumbs yet</p>
-          <p className="muted">Add the last place you ate at, then rank it.</p>
+      <div className="search">
+        <Icon name="search" size={18} />
+        <input type="search" placeholder="Search restaurants" aria-label="Search restaurants"
+          value={search} onChange={(e) => setSearch(e.target.value)} />
+      </div>
+      <Segmented legend="Which places to show" value={tab} onChange={setTab} options={[
+        { value: 'visited', label: ready ? `Been (${shown.ranked.length + shown.unranked.length})` : 'Been' },
+        { value: 'want_to_try', label: ready ? `Want to try (${shown.wanted.length})` : 'Want to try' },
+      ]} />
+
+      {loading && <LoadingRows />}
+      {error && <ErrorNote message={error} onRetry={() => { setError(''); setLoading(true); setReloads((n) => n + 1); }} />}
+      {ready && (
+        <div key={tab} className="stack loose">
+          {inTab.length === 0 ? (
+            <Empty title={tab === 'visited' ? 'No crumbs yet' : 'Nowhere on the menu yet'}
+              text={tab === 'visited' ? 'Add the last place you ate at, then rank it.' : "Save a place you've been meaning to try."}>
+              <button className="btn primary" onClick={() => setAdding(true)}>Add your {tab === 'visited' ? 'first place' : 'first pick'}</button>
+            </Empty>
+          ) : !inTab.some(matches) && (
+            <Empty title="No matching restaurants" text="Try a different search." />
+          )}
+
+          {tab === 'visited' && shown.unranked.length > 0 && (
+            <section aria-labelledby="unranked-title">
+              <h2 id="unranked-title" className="title">Ready to rank</h2>
+              <ul className="shelf">
+                {shown.unranked.map((r, i) => (
+                  <motion.li key={r._id} {...rise(i)}>
+                    <Link className={`shelf-card ${tint(r)}`} aria-label={`Rank ${r.name}`} to={`/rank?id=${r._id}`}>
+                      <PlaceText place={r} />
+                      <span className="pill">Rank it</span>
+                    </Link>
+                  </motion.li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {tab === 'visited' && shown.ranked.length > 0 && (
+            <section aria-labelledby="ranked-title">
+              <h2 id="ranked-title" className="title">Ranked</h2>
+              <ol className="rows">
+                {shown.ranked.map((r, i) => {
+                  const position = positions.get(r._id)!;
+                  const top = position === 1;
+                  return (
+                    <motion.li key={r._id} className={top ? `top-place ${tint(r)}` : 'place'} {...rise(i)}>
+                      <span className="position"><span className="sr-only">Number </span>{position}</span>
+                      {!top && <PlaceTile place={r} />}
+                      <PlaceText place={r} />
+                      <span className="score">
+                        {top && <CookieMark size={124} />}
+                        <span><span className="sr-only">Score </span>{scores.get(r._id)!.toFixed(1)}</span>
+                      </span>
+                    </motion.li>
+                  );
+                })}
+              </ol>
+            </section>
+          )}
+
+          {tab === 'want_to_try' && shown.wanted.length > 0 && (
+            <ul className="rows">
+              {shown.wanted.map((r, i) => (
+                <motion.li key={r._id} className="place" {...rise(i)}><PlaceTile place={r} /><PlaceText place={r} /></motion.li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
-      {!loading && !error && restaurants.length > 0 && sorted.length === 0 && (
-        <div className="empty">
-          <p className="display small">No matching restaurants</p>
-          <p className="muted">Try a different search.</p>
-        </div>
-      )}
-      <ul className="cards">
-        {sorted.map((r) => {
-          const score = scores.get(r._id);
-          const wantToTry = r.status === 'want_to_try';
-          return (
-            <li key={r._id} className="card row">
-              <div className="stack tight">
-                <span className="card-title">{r.name}</span>
-                <span className="muted small">{[r.cuisine, r.city].filter(Boolean).join(' · ')}</span>
-              </div>
-              {score !== undefined ? (
-                <span className="score">{score.toFixed(1)}</span>
-              ) : wantToTry ? (
-                <span className="pill">Want to try</span>
-              ) : (
-                <Link className="btn small" to={`/rank?id=${r._id}`}>Rank it</Link>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </main>
+
+      <AnimatePresence>
+        {adding && (
+          <Sheet key="add" title="Add a place" onClose={() => setAdding(false)}>
+            <AddForm initialStatus={tab} onAdded={(status) => {
+              setAdding(false);
+              setTab(status);
+              setSearch('');
+              setReloads((n) => n + 1);
+            }} />
+          </Sheet>
+        )}
+      </AnimatePresence>
+    </Screen>
   );
 }
 
-export function AddForm({ onAdded, initial, live }: { live?: boolean; onAdded: () => void; initial?: string }) {
+export function AddForm({ onAdded, initial, live, initialStatus = 'visited' }: {
+  live?: boolean;
+  onAdded: (status: Status) => void;
+  /** Scooch passes the typed name; its pages style the plain form below. */
+  initial?: string;
+  initialStatus?: Status;
+}) {
   const [name, setName] = useState(initial ?? '');
-  const [saving, setSaving] = useState(false);
+  const scooch = initial !== undefined;
   const [city, setCity] = useState('New York');
   const [cuisine, setCuisine] = useState('');
-  const [status, setStatus] = useState<Status>('visited');
+  const [status, setStatus] = useState<Status>(initialStatus);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   // Search the catalog by default; manual entry is the fallback.
   const [manual, setManual] = useState(initial !== undefined);
   const [venue, setVenue] = useState<Venue | null>(null);
@@ -114,22 +166,18 @@ export function AddForm({ onAdded, initial, live }: { live?: boolean; onAdded: (
   async function submit(event: FormEvent) {
     event.preventDefault();
     // Enter in the search box isn't a save.
-    if (saving || (!venue && !manual)) return;
-    setSaving(true);
+    if (busy || (!venue && !manual)) return;
+    setBusy(true);
+    setError('');
     try {
       await addRestaurant(
         venue ? { name: venue.name, city: 'New York', status, venueId: venue.id } : { name, city, cuisine, status },
       );
-      onAdded();
+      onAdded(status);
     } catch (err) {
-      setSaving(false);
       setError(err instanceof Error ? err.message : 'Could not save it');
+      setBusy(false);
     }
-  }
-
-  function addManually(typed: string) {
-    setName(typed);
-    setManual(true);
   }
 
   if (live) return <form className="cr-col" style={{ gap: 14 }} onSubmit={submit}>
@@ -150,31 +198,44 @@ export function AddForm({ onAdded, initial, live }: { live?: boolean; onAdded: (
         </button>)}
       </div>
     </div>
-    <button className="cr-btn cr-press cr-btn--primary cr-btn--lg" disabled={saving}>Add place</button>
+    <button className="cr-btn cr-press cr-btn--primary cr-btn--lg" disabled={busy}>Add place</button>
     {error && <p role="alert">{error}</p>}
   </form>;
 
   return (
-    <form className="card stack" onSubmit={submit}>
+    <form className="stack loose" onSubmit={submit}>
       {venue ? (
         <PickedVenue venue={venue} onChange={() => setVenue(null)} />
       ) : !manual ? (
-        <VenuePicker onPick={setVenue} onManual={addManually} />
+        <VenuePicker onPick={setVenue} onManual={(typed) => { setName(typed); setManual(true); }} />
       ) : (
         <>
-          <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
-          <label className="field">City<input value={city} onChange={(e) => setCity(e.target.value)} required /></label>
-          <label className="field">Cuisine<input value={cuisine} onChange={(e) => setCuisine(e.target.value)} /></label>
-          {initial === undefined && <button type="button" className="btn link" onClick={() => setManual(false)}>Search instead</button>}
+          {scooch ? <>
+            <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
+            <label className="field">City<input value={city} onChange={(e) => setCity(e.target.value)} required /></label>
+            <label className="field">Cuisine<input value={cuisine} onChange={(e) => setCuisine(e.target.value)} /></label>
+          </> : <>
+            <div className="fields">
+              <label><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" required /></label>
+              <label><span>City</span><input value={city} onChange={(e) => setCity(e.target.value)} required /></label>
+              <label><span>Cuisine</span><input value={cuisine} onChange={(e) => setCuisine(e.target.value)} placeholder="Optional" /></label>
+            </div>
+            <button type="button" className="text-btn" onClick={() => setManual(false)}>Search instead</button>
+          </>}
         </>
       )}
-      {(venue || manual) && <fieldset className="segmented">
+      {(venue || manual) && (scooch ? <fieldset className="segmented">
         <legend className="sr-only">Have you been?</legend>
         <label><input type="radio" checked={status === 'visited'} onChange={() => setStatus('visited')} /> Been there</label>
         <label><input type="radio" checked={status === 'want_to_try'} onChange={() => setStatus('want_to_try')} /> Want to try</label>
-      </fieldset>}
-      {error && <p role="alert" className="error">{error}</p>}
-      {(venue || manual) && <button className="btn primary" disabled={saving}>Save</button>}
+      </fieldset> : (
+        <Segmented legend="Have you been?" value={status} onChange={setStatus} options={[
+          { value: 'visited', label: 'Been there' },
+          { value: 'want_to_try', label: 'Want to try' },
+        ]} />
+      ))}
+      {error && (scooch ? <p role="alert" className="error">{error}</p> : <ErrorNote message={error} />)}
+      {(venue || manual) && <button className="btn primary" disabled={busy}>{scooch ? 'Save' : busy ? 'Saving…' : 'Save'}</button>}
     </form>
   );
 }

@@ -25,6 +25,8 @@ PUBLIC_ROUTES = {
     '/refresh',
     '/register',
     '/neighborhoods',
+    # An image tag can't send a token: the signed, expiring link is the key.
+    '/notes/<string:note_id>/photo',
     '/neighborhoods/<string:code>/leaderboard',
     '/neighborhoods/at',
     '/states',

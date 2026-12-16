@@ -249,7 +249,7 @@ describe('notes', () => {
     const fetchMock = respond(201, { note: rawOwn });
     await expect(api.createNote({ text: 'Get the consomé', lat: 40.7, lon: -73.9, placeName: 'Corner' })).resolves.toEqual({
       id: 'n1', text: 'Get the consomé', restaurantId: null, placeName: 'Corner',
-      neighborhood: null, createdAt: '2026-12-01T00:00:00+00:00', expiresAt: '2027-03-01T00:00:00+00:00',
+      neighborhood: null, createdAt: '2026-12-01T00:00:00+00:00', expiresAt: '2027-03-01T00:00:00+00:00', photoUrl: null,
     });
     expect(sent(fetchMock).body).toEqual({ text: 'Get the consomé', lat: 40.7, lon: -73.9, place_name: 'Corner' });
   });

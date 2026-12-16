@@ -3,6 +3,8 @@ import { Link, useHref } from 'react-router-dom';
 import { createGroup, listGroups, type Group } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import { msLeft, timeLeft } from './groupTime';
+import { Empty, ErrorNote } from '../components/Feedback';
+import { Screen } from '../components/Screen';
 import './Groups.css';
 
 type Load =
@@ -79,8 +81,7 @@ export function Groups({ live }: { live?: boolean }) {
   </div>;
 
   return (
-    <main className="screen">
-      <h1 className="display">Groups</h1>
+    <Screen title="Groups">
       <p className="muted">Decide where to eat together. Groups close on their own after a while.</p>
 
       {created ? (
@@ -90,25 +91,23 @@ export function Groups({ live }: { live?: boolean }) {
           {creating ? 'Starting…' : 'Start a group'}
         </button>
       )}
-      {createError && <p role="alert" className="error">{createError}</p>}
+      {createError && <ErrorNote message={createError} />}
 
       {load.state === 'loading' && <p className="muted">Loading your groups…</p>}
 
       {load.state === 'error' && (
-        <div className="stack">
-          <p role="alert" className="error">{load.message}</p>
+        <div className="error">
+          <p role="alert">{load.message}</p>
           <button type="button" className="btn small" onClick={retry}>Retry</button>
         </div>
       )}
 
       {load.state === 'ready' &&
         (load.groups.length === 0 ? (
-          <div className="empty">
-            <p className="muted">No active groups. Start one and share the link.</p>
-          </div>
+          <Empty title="No groups yet" text="No active groups. Start one and share the link." />
         ) : (
           <>
-            <h2 className="display small">Active groups</h2>
+            <h2 className="title">Active groups</h2>
             <ul className="cards">
               {load.groups.map((g) => (
                 <li key={g.id}>
@@ -126,7 +125,7 @@ export function Groups({ live }: { live?: boolean }) {
             </ul>
           </>
         ))}
-    </main>
+    </Screen>
   );
 }
 

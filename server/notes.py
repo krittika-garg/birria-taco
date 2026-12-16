@@ -9,6 +9,9 @@ What is stored:
   neighborhood {name, code}, the optional restaurant_id, created_at and
   expires_at. A note left at a restaurant takes the restaurant's
   location, never the author's; otherwise the author chose the point.
+- note photos: an optional square JPEG per note, as a file named
+  <note id>.jpg in NOTE_PHOTO_DIR, outside the database. Only the
+  author is ever given its link, which is signed and expires.
 - note_finds: reader, note_id and found_at, so a reader's finds can be
   counted (badges). A find has no location and no copy of the note.
 - rate_limits: one counter per user per minute and per day, keyed
@@ -20,8 +23,10 @@ the query string, so web-server access logs (which record URLs) never
 see them; this module logs nothing, and error messages never echo them.
 
 Retention:
-- notes expire 90 days after they are written (TTL index on
-  expires_at), or when their author deletes them (a hard delete).
+- notes are kept until their author deletes them (a hard delete, with
+  the photo). expires_at is "active until": 90 days after writing, a
+  note stops being found nearby or counted, but its author still sees
+  it in GET /notes.
 - finds stay after their note expires or is deleted: they say only that
   someone found something, and badges earned from them stay put.
 - rate-limit counters expire when their window ends.
@@ -36,13 +41,19 @@ Why the limits:
 - GET /users/<name>/notes/count is visible only to that user and to
   their followers; anyone else gets the same 404 as for an unknown user.
 """
+import base64
+import binascii
+import hashlib
+import hmac
+import os
 from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
 from math import ceil
+from pathlib import Path
 
 from bson import ObjectId
 from bson.errors import InvalidId
-from flask import g, request
+from flask import current_app, g, request, send_file
 from flask_restx import Namespace, Resource, fields
 
 import data.db_connect as dbc
@@ -64,6 +75,7 @@ MESSAGE = 'Message'
 NOTES_EP = '/notes'
 NOTE_EP = '/notes/<string:note_id>'
 NEARBY_EP = '/notes/nearby'
+PHOTO_EP = '/notes/<string:note_id>/photo'
 COUNT_EP = '/users/<string:username>/notes/count'
 
 NOTES_COLLECT = 'notes'
@@ -86,6 +98,11 @@ MAX_RESULTS = 5
 DISTANCE_STEP_M = 50
 MINUTE_LIMIT = 10
 DAY_LIMIT = 100
+PHOTO_PREFIX = 'data:image/jpeg;base64,'
+MAX_PHOTO_BYTES = 2 * 1024 * 1024
+PHOTO_LINK_HOURS = 1
+PHOTO_DIR = Path(os.environ.get(
+    'NOTE_PHOTO_DIR', Path(__file__).resolve().parent.parent / 'note_photos'))
 
 JSON_REQUIRED = 'JSON object required'
 TEXT_ERROR = f'text must be 1 to {MAX_TEXT} characters'
@@ -96,6 +113,9 @@ PLACE_NAME_ERROR = f'place_name must be 1 to {MAX_PLACE_NAME} characters'
 NO_LOCATION = 'That restaurant has no location'
 NOTE_NOT_FOUND = 'Note not found'
 RATE_LIMITED = 'Too many nearby lookups; try again later'
+PHOTO_ERROR = ('photo must be a data:image/jpeg;base64 JPEG of at most '
+               f'{MAX_PHOTO_BYTES // 1024 // 1024} MB')
+PHOTO_NOT_FOUND = 'Photo not found'
 
 NOTE_BODY = ns.model('NoteBody', {
     'text': fields.String(required=True,
@@ -107,6 +127,9 @@ NOTE_BODY = ns.model('NoteBody', {
     'lon': fields.Float(description='Longitude of the note'),
     'place_name': fields.String(
         description=f'1 to {MAX_PLACE_NAME} characters, with lat and lon'),
+    'photo': fields.String(
+        description='Optional square JPEG as data:image/jpeg;base64,...; '
+                    f'at most {MAX_PHOTO_BYTES // 1024 // 1024} MB'),
 })
 
 NEARBY_BODY = ns.model('NearbyBody', {
@@ -178,6 +201,51 @@ def parse_note_body(data):
             'place_name': place_name}, None
 
 
+def parse_photo(value):
+    """
+    JPEG bytes from a data:image/jpeg;base64 string, or None; raises
+    ValueError when it is not a JPEG within MAX_PHOTO_BYTES.
+    """
+    if value is None:
+        return None
+    # base64 is 4 characters per 3 bytes: refuse long text before decoding.
+    if (not isinstance(value, str) or not value.startswith(PHOTO_PREFIX)
+            or len(value) > len(PHOTO_PREFIX) + MAX_PHOTO_BYTES * 4 // 3 + 4):
+        raise ValueError(PHOTO_ERROR)
+    try:
+        jpeg = base64.b64decode(value[len(PHOTO_PREFIX):], validate=True)
+    except binascii.Error:
+        raise ValueError(PHOTO_ERROR) from None
+    # JPEG start-of-image and end-of-image markers.
+    if (len(jpeg) > MAX_PHOTO_BYTES or not jpeg.startswith(b'\xff\xd8\xff')
+            or not jpeg.rstrip(b'\0').endswith(b'\xff\xd9')):
+        raise ValueError(PHOTO_ERROR)
+    return jpeg
+
+
+def _photo_path(note_id):
+    return PHOTO_DIR / f'{note_id}.jpg'
+
+
+def _photo_sig(note_id, expires):
+    key = current_app.config['JWT_SECRET_KEY'].encode()
+    return hmac.new(key, f'photo:{note_id}:{expires}'.encode(),
+                    hashlib.sha256).hexdigest()
+
+
+def photo_url(note, now):
+    """
+    A signed link to note's photo, or None. It works for 1 to 2 hours;
+    rounding to the hour keeps it stable so the app can cache the image.
+    """
+    if not note.get('photo'):
+        return None
+    note_id = str(note['_id'])
+    expires = (int(now.timestamp()) // 3600 + 1 + PHOTO_LINK_HOURS) * 3600
+    return (f'/notes/{note_id}/photo?expires={expires}'
+            f'&sig={_photo_sig(note_id, expires)}')
+
+
 def short_neighborhood(neighborhood):
     """{name, code} of a neighborhood doc, or None."""
     if not neighborhood:
@@ -201,8 +269,9 @@ def new_note(author, text, place_name, location, neighborhood, now,
     }
 
 
-def own_view(note):
-    """A note as its author sees it after writing it."""
+def own_view(note, now):
+    """A note as its author sees it, with where and its photo link."""
+    lon, lat = note['location']['coordinates']
     return {
         'id': str(note['_id']),
         'text': note['text'],
@@ -211,6 +280,9 @@ def own_view(note):
         'neighborhood': note['neighborhood'],
         CREATED_AT: _iso(note[CREATED_AT]),
         EXPIRES_AT: _iso(note[EXPIRES_AT]),
+        'lat': lat,
+        'lon': lon,
+        'photo_url': photo_url(note, now),
     }
 
 
@@ -321,21 +393,41 @@ def _can_see_count(viewer, target):
 class Notes(Resource):
     method_decorators = [login_required]
 
+    @ns.response(200, 'All your notes, expired ones too, oldest first, '
+                 'as {notes: [{id, text, restaurant_id, place_name, '
+                 'neighborhood, created_at, expires_at, lat, lon, '
+                 'photo_url}]}; photo_url is a signed link or null')
+    def get(self):
+        """Your own notes, expired ones included, oldest first."""
+        now = _now()
+        notes = dbc.read(NOTES_COLLECT, no_id=False,
+                         filt={AUTHOR: g.current_user})
+        # shortcut: whole archive in one reply, page by year if it grows.
+        notes.sort(key=lambda note: (note[CREATED_AT], note['_id']))
+        return {'notes': [own_view(note, now) for note in notes]}
+
     @ns.expect(NOTE_BODY)
     @ns.response(201, 'Saved, as {note: {id, text, restaurant_id, '
-                 'place_name, neighborhood, created_at, expires_at}}')
+                 'place_name, neighborhood, created_at, expires_at, lat, '
+                 'lon, photo_url}}')
     @ns.response(400, 'The body is not a valid note, or the restaurant '
                  'has no location')
     @ns.response(404, RESTAURANT_NOT_FOUND)
     def post(self):
         """
         Leave a note (1-280 characters) at a restaurant in your list, or
-        at lat, lon with a place_name. It expires after 90 days.
+        at lat, lon with a place_name, with an optional photo. It stops
+        being found nearby after 90 days; you keep it in GET /notes.
         """
         me = g.current_user
-        body, error = parse_note_body(request.get_json(silent=True))
+        data = request.get_json(silent=True)
+        body, error = parse_note_body(data)
         if error:
             return {MESSAGE: error}, HTTPStatus.BAD_REQUEST
+        try:
+            jpeg = parse_photo(data.get('photo'))
+        except ValueError as err:
+            return {MESSAGE: str(err)}, HTTPStatus.BAD_REQUEST
         now = _now()
         if 'restaurant_id' in body:
             restaurant = _own_restaurant(body['restaurant_id'], me)
@@ -353,8 +445,18 @@ class Notes(Resource):
             note = new_note(
                 me, body['text'], body['place_name'], geo_point(lat, lon),
                 short_neighborhood(find_neighborhood(lat, lon)), now)
-        note['_id'] = dbc.create(NOTES_COLLECT, note).inserted_id
-        return {'note': own_view(note)}, HTTPStatus.CREATED
+        note['_id'] = ObjectId()
+        if jpeg:
+            PHOTO_DIR.mkdir(parents=True, exist_ok=True)
+            _photo_path(note['_id']).write_bytes(jpeg)
+            note['photo'] = True
+        try:
+            dbc.create(NOTES_COLLECT, note)
+        except Exception:
+            if jpeg:
+                _photo_path(note['_id']).unlink(missing_ok=True)
+            raise
+        return {'note': own_view(note, now)}, HTTPStatus.CREATED
 
 
 @ns.route(NOTE_EP)
@@ -368,14 +470,39 @@ class Note(Resource):
     @ns.response(404, f'{NOTE_NOT_FOUND}, or it is not yours')
     def delete(self, note_id):
         """
-        Delete one of your notes for good. Finds of it stay, since they
-        hold no location.
+        Delete one of your notes and its photo for good. Finds of it
+        stay, since they hold no location.
         """
         obj_id = _object_id(note_id)
         if obj_id is None or not dbc.delete(
                 NOTES_COLLECT, {'_id': obj_id, AUTHOR: g.current_user}):
             return {MESSAGE: NOTE_NOT_FOUND}, HTTPStatus.NOT_FOUND
+        _photo_path(obj_id).unlink(missing_ok=True)
         return {MESSAGE: 'Note deleted'}
+
+
+@ns.route(PHOTO_EP)
+@ns.param('note_id', 'The note id')
+class NotePhoto(Resource):
+    @ns.param('expires', 'From photo_url')
+    @ns.param('sig', 'From photo_url')
+    @ns.response(200, 'The JPEG')
+    @ns.response(404, PHOTO_NOT_FOUND + ', or the link is wrong or old')
+    def get(self, note_id):
+        """
+        A note's photo. No login, so an image tag can load it: the
+        signed, expiring photo_url only its author is given is the key.
+        """
+        expires = request.args.get('expires', '')
+        sig = request.args.get('sig', '')
+        obj_id = _object_id(note_id)
+        if (obj_id is None or not expires.isdigit()
+                or int(expires) < _now().timestamp()
+                or not hmac.compare_digest(sig, _photo_sig(obj_id, expires))
+                or not _photo_path(obj_id).is_file()):
+            return {MESSAGE: PHOTO_NOT_FOUND}, HTTPStatus.NOT_FOUND
+        return send_file(_photo_path(obj_id), mimetype='image/jpeg',
+                         max_age=PHOTO_LINK_HOURS * 3600)
 
 
 @ns.route(NEARBY_EP)

@@ -1,3 +1,4 @@
+import base64
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from math import pi
@@ -134,6 +135,12 @@ class FakeDb:
         return str(note['_id'])
 
 
+@pytest.fixture(autouse=True)
+def photo_dir(monkeypatch, tmp_path):
+    monkeypatch.setattr(nt, 'PHOTO_DIR', tmp_path)
+    return tmp_path
+
+
 @pytest.fixture
 def fake(monkeypatch):
     db = FakeDb()
@@ -169,7 +176,9 @@ def test_note_at_a_point(fake):
     assert datetime.fromisoformat(note['created_at']) == NOW
     assert datetime.fromisoformat(note['expires_at']) == NOW + timedelta(
         days=90)
-    assert 'location' not in note and 'lat' not in note
+    assert 'location' not in note
+    assert (note['lat'], note['lon']) == (40.72, -74.0)
+    assert note['photo_url'] is None
 
     [stored] = fake.colls[nt.NOTES_COLLECT]
     assert str(stored['_id']) == note['id']
@@ -313,6 +322,86 @@ def test_cannot_delete_someone_elses_note(fake):
 def test_delete_missing_note(fake, note_id):
     response = client_for('alice').delete(f'/notes/{note_id}')
     assert response.status_code == 404
+
+
+def test_delete_removes_the_photo(fake, photo_dir):
+    note_id = fake.add_note('alice', north_of_here(10), photo=True)
+    (photo_dir / f'{note_id}.jpg').write_bytes(JPEG)
+    assert client_for('alice').delete(f'/notes/{note_id}').status_code == 200
+    assert not (photo_dir / f'{note_id}.jpg').exists()
+
+
+# Photos
+
+JPEG = b'\xff\xd8\xff\xe0' + b'pixels' + b'\xff\xd9'
+
+
+def data_url(raw):
+    return nt.PHOTO_PREFIX + base64.b64encode(raw).decode()
+
+
+def post_photo_note(photo):
+    return client_for('alice').post(nt.NOTES_EP, json={
+        'text': 'x', 'lat': 40.72, 'lon': -74.0, 'place_name': 'Here',
+        'photo': photo})
+
+
+def test_note_with_photo_stores_file_and_signed_link(fake, photo_dir):
+    response = post_photo_note(data_url(JPEG))
+    assert response.status_code == 201
+    note = response.get_json()['note']
+    assert (photo_dir / f"{note['id']}.jpg").read_bytes() == JPEG
+    [stored] = fake.colls[nt.NOTES_COLLECT]
+    assert stored['photo'] is True and 'pixels' not in str(stored)
+
+    # The link works without a login, so an image tag can load it.
+    photo = app.test_client().get(note['photo_url'])
+    assert photo.status_code == 200
+    assert photo.mimetype == 'image/jpeg' and photo.data == JPEG
+
+
+@pytest.mark.parametrize('photo', [
+    7,
+    'data:image/png;base64,' + base64.b64encode(JPEG).decode(),
+    nt.PHOTO_PREFIX + 'not base64!',
+    data_url(b'GIF89a not a jpeg'),
+    data_url(b'\xff\xd8\xff truncated'),
+    data_url(JPEG[:-2] + b'x' * nt.MAX_PHOTO_BYTES + b'\xff\xd9'),
+])
+def test_bad_photos(fake, photo_dir, photo):
+    response = post_photo_note(photo)
+    assert response.status_code == 400
+    assert response.get_json() == {nt.MESSAGE: nt.PHOTO_ERROR}
+    assert fake.colls[nt.NOTES_COLLECT] == [] and not any(photo_dir.iterdir())
+
+
+def test_photo_link_must_match_and_be_fresh(fake, clock):
+    url = post_photo_note(data_url(JPEG)).get_json()['note']['photo_url']
+    other_id = str(ObjectId())
+    anon = app.test_client()
+    assert anon.get(url[:-1] + ('0' if url[-1] != '0' else '1')
+                    ).status_code == 404
+    assert anon.get(url.replace(url.split('/')[2], other_id)
+                    ).status_code == 404
+    assert anon.get(url.split('?')[0]).status_code == 404
+    clock['at'] = NOW + timedelta(hours=3)
+    assert anon.get(url).status_code == 404
+
+
+# The archive
+
+def test_list_my_notes_oldest_first_with_expired(fake):
+    old = fake.add_note('alice', [-74.0, 40.7], text='old',
+                        created_at=NOW - timedelta(days=400),
+                        expires_at=NOW - timedelta(days=310))
+    new = fake.add_note('alice', [-73.9, 40.8], text='new')
+    fake.add_note('bob', [-74.0, 40.7])
+    response = client_for('alice').get(nt.NOTES_EP)
+    assert response.status_code == 200
+    notes = response.get_json()['notes']
+    assert [n['id'] for n in notes] == [old, new]
+    assert (notes[0]['lat'], notes[0]['lon']) == (40.7, -74.0)
+    assert notes[0]['photo_url'] is None
 
 
 # Finding notes nearby

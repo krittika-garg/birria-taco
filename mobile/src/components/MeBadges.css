@@ -1,10 +1,9 @@
-.badge-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 12px; font-weight: 600; }
-.badge-icon { width: 56px; height: 56px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  background: var(--gold); color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 22px; }
-.badge-meta { font-size: 11px; font-weight: 500; color: var(--line); }
-.badge-tile progress { width: 64px; height: 6px; appearance: none; border: none; border-radius: 3px; background: rgba(255,246,234,.2); overflow: hidden; }
-.badge-tile progress::-webkit-progress-bar { background: rgba(255,246,234,.2); border-radius: 3px; }
-.badge-tile progress::-webkit-progress-value { background: var(--cream); border-radius: 3px; }
-.badge-tile progress::-moz-progress-bar { background: var(--cream); border-radius: 3px; }
-.badge-tile.locked .badge-label { opacity: .7; }
-.badge-tile.locked .badge-icon { background: #4A362B; color: #A08A7A; filter: grayscale(1); }
+.badge-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.2; }
+.badge-icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--dough); box-shadow: inset 0 0 0 4px var(--crust); font-family: var(--display); font-size: 28px; }
+.badge-meta { font-size: 13px; font-weight: 500; color: var(--muted); }
+.badge-tile progress { width: 64px; height: 6px; appearance: none; border: none; border-radius: 3px; background: var(--fill-press); overflow: hidden; }
+.badge-tile progress::-webkit-progress-bar { background: var(--fill-press); border-radius: 3px; }
+.badge-tile progress::-webkit-progress-value { background: var(--accent); border-radius: 3px; }
+.badge-tile progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
+.badge-tile.locked { color: var(--muted); font-weight: 500; }
+.badge-tile.locked .badge-icon { background: var(--fill-press); box-shadow: none; color: var(--muted); }

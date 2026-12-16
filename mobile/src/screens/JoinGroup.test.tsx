@@ -94,9 +94,14 @@ describe('invite link when logged out', () => {
       </AuthProvider>,
     );
     expect(mocked.joinGroup).not.toHaveBeenCalled();
+    // jsdom has no modal dialogs.
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    HTMLDialogElement.prototype.close = function () { this.open = false; };
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
     await userEvent.type(screen.getByLabelText('Username'), 'anu');
     await userEvent.type(screen.getByLabelText('Password'), 'secret-pass');
-    await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+    // The sheet's submit button, not the welcome screen's.
+    await userEvent.click(screen.getAllByRole('button', { name: 'Log in' }).at(-1)!);
     expect(await screen.findByRole('heading', { name: 'dan’s group' })).toBeInTheDocument();
     expect(mocked.joinGroup).toHaveBeenCalledWith('t');
     expect(mocked.getGroup).toHaveBeenCalledWith('g1');

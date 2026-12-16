@@ -8,10 +8,13 @@ import {
   nearbyNotes,
   type FoundNote,
   type LatLon,
+  type OwnNote,
   type Restaurant,
 } from '../api/endpoints';
 import { placeLatLon } from '../location/places';
 import { enableHint, usePosition } from '../location/usePosition';
+import { Icon } from '../components/Icon';
+import { squarePhoto } from './notePhoto';
 import './Nearby.css';
 
 /** Never poll faster than this. */
@@ -191,7 +194,8 @@ function NotesHere({ where }: { where: LatLon }) {
   );
 }
 
-function LeaveNote({ here }: { here: LatLon | null }) {
+/** The note form. onLeft hears about each note it leaves; withPhoto adds a photo picker (the Notes tab). */
+export function LeaveNote({ here, onLeft, withPhoto = false }: { here: LatLon | null; onLeft?: (note: OwnNote) => void; withPhoto?: boolean }) {
   // Saved places that have a location: the only ones a note can be left at.
   const [places, setPlaces] = useState<Restaurant[] | null>(null);
   const [placesError, setPlacesError] = useState('');
@@ -199,6 +203,7 @@ function LeaveNote({ here }: { here: LatLon | null }) {
   const [choice, setChoice] = useState('');
   const [placeName, setPlaceName] = useState('');
   const [text, setText] = useState('');
+  const [photo, setPhoto] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
@@ -261,12 +266,14 @@ function LeaveNote({ here }: { here: LatLon | null }) {
     try {
       const note =
         atHere && here
-          ? await createNote({ text: trimmed, lat: here.lat, lon: here.lon, placeName: name })
-          : await createNote({ text: trimmed, restaurantId: selected });
+          ? await createNote({ text: trimmed, lat: here.lat, lon: here.lon, placeName: name, photo: photo || undefined })
+          : await createNote({ text: trimmed, restaurantId: selected, photo: photo || undefined });
       setText('');
+      setPhoto('');
       setPlaceName('');
       setLastId(note.id);
       setDone(`Note left at ${note.placeName}. Friends who follow you will see it nearby.`);
+      onLeft?.(note);
     } catch (err) {
       const seconds = waitOf(err);
       setError(
@@ -313,6 +320,29 @@ function LeaveNote({ here }: { here: LatLon | null }) {
                 maxLength={MAX_PLACE_NAME}
                 placeholder="What is this spot called?"
               />
+            </label>
+          )}
+
+          {!withPhoto ? null : photo ? (
+            <div className="note-photo">
+              <img src={photo} alt="Your photo" />
+              <button type="button" className="round-btn glass" aria-label="Remove photo" onClick={() => setPhoto('')}>
+                <Icon name="close" size={16} />
+              </button>
+            </div>
+          ) : (
+            <label className="note-photo-add">
+              <Icon name="plus" size={20} /> Add a photo
+              <input type="file" accept="image/*" className="sr-only" onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                try {
+                  setPhoto(await squarePhoto(file));
+                } catch {
+                  setError('Could not read that photo');
+                }
+              }} />
             </label>
           )}
 

@@ -15,6 +15,9 @@ const tokens = { access_token: 'a', refresh_token: 'r', token_type: 'bearer' };
 
 beforeEach(() => {
   vi.resetAllMocks();
+  // jsdom has no modal dialogs.
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; };
   mocked.login.mockResolvedValue(tokens as Awaited<ReturnType<typeof endpoints.login>>);
   mocked.register.mockResolvedValue(tokens as Awaited<ReturnType<typeof endpoints.register>>);
 });
@@ -38,16 +41,18 @@ const renderLogin = (state?: unknown) =>
   );
 
 async function logIn() {
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
   await userEvent.type(screen.getByLabelText('Username'), 'anu');
   await userEvent.type(screen.getByLabelText('Password'), 'secret-pass');
-  await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+  // The sheet's submit button, not the welcome screen's.
+  await userEvent.click(screen.getAllByRole('button', { name: 'Log in' }).at(-1)!);
 }
 
 async function signUp() {
-  await userEvent.click(screen.getByRole('button', { name: 'New here? Sign up' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
   await userEvent.type(screen.getByLabelText('Username'), 'anu');
   await userEvent.type(screen.getByLabelText('Password'), 'secret-pass');
-  await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
+  await userEvent.click(screen.getAllByRole('button', { name: 'Sign up' }).at(-1)!);
 }
 
 describe('Login', () => {
@@ -66,10 +71,10 @@ describe('Login', () => {
 
   it('returns there after signing up too', async () => {
     renderLogin({ from: '/join/abc123' });
-    await userEvent.click(screen.getByRole('button', { name: 'New here? Sign up' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
     await userEvent.type(screen.getByLabelText('Username'), 'anu');
     await userEvent.type(screen.getByLabelText('Password'), 'secret-pass');
-    await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
+    await userEvent.click(screen.getAllByRole('button', { name: 'Sign up' }).at(-1)!);
     expect(await screen.findByTestId('where')).toHaveTextContent('/join/abc123');
   });
 
@@ -110,7 +115,7 @@ describe('Login', () => {
     await signUp();
     expect(await screen.findByRole('alert')).toHaveTextContent('Username taken');
     await userEvent.click(screen.getByRole('button', { name: 'Have an account? Log in' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+    await userEvent.click(screen.getAllByRole('button', { name: 'Log in' }).at(-1)!);
     expect(await screen.findByTestId('where')).toHaveTextContent(/^\/list$/);
     expect(mocked.login).toHaveBeenCalledWith('anu', 'secret-pass');
   });

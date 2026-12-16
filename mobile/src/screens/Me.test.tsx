@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -65,7 +65,7 @@ describe('Me', () => {
     renderMe();
     await userEvent.click(await screen.findByRole('button', { name: 'Unfollow matt' }));
     expect(mocked.unfollow).toHaveBeenCalledWith('matt');
-    expect(screen.queryByText('@matt')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('@matt')).not.toBeInTheDocument());
     expect(stat('following')).toBe('2');
   });
 

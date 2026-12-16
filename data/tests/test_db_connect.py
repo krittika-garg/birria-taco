@@ -180,8 +180,8 @@ def test_delete_returns_count(fake_collection):
 
 DECORATED_HELPERS = [
     'create', 'read', 'read_one', 'update', 'update_raw', 'upsert',
-    'delete', 'delete_many', 'pop_one', 'create_index', 'read_dict',
-    'fetch_all_as_dict', 'upsert_many',
+    'delete', 'delete_many', 'pop_one', 'create_index', 'drop_index',
+    'read_dict', 'fetch_all_as_dict', 'upsert_many',
 ]
 
 
@@ -235,9 +235,14 @@ def test_initialize_indexes(monkeypatch):
     import data.db_connect as dbc
 
     create_index = Mock()
+    drop_index = Mock()
     monkeypatch.setattr(dbc, 'create_index', create_index)
+    monkeypatch.setattr(dbc, 'drop_index', drop_index)
 
     dbc.initialize_indexes()
+
+    # Notes are kept after expires_at now: their old TTL index goes.
+    drop_index.assert_called_once_with('notes', 'expires_at_1')
 
     assert create_index.call_args_list == [
         call('users', [('username', 1)], unique=True),
@@ -257,7 +262,6 @@ def test_initialize_indexes(monkeypatch):
         call('venues', [('neighborhood.code', 1)]),
         call('venues', [('name_key', 1)]),
         call('notes', [('location', '2dsphere')]),
-        call('notes', [('expires_at', 1)], expireAfterSeconds=0),
         call('notes', [('author', 1), ('created_at', -1)]),
         call('note_finds', [('reader', 1), ('note_id', 1)], unique=True),
         call('rate_limits', [('expires_at', 1)], expireAfterSeconds=0),

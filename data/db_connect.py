@@ -179,6 +179,13 @@ def create_index(collection, keys, db=SE_DB, **kwargs):
 
 
 @needs_connection
+def drop_index(collection, name, db=SE_DB):
+    """Drop an index by name if it exists."""
+    if name in client[db][collection].index_information():
+        client[db][collection].drop_index(name)
+
+
+@needs_connection
 def read(collection, db=SE_DB, no_id=True, filt=None,
          projection=None, limit=0) -> list:
     """
@@ -245,9 +252,10 @@ def initialize_indexes():
     create_index('venues', [('source.camis', 1)], unique=True)
     create_index('venues', [('neighborhood.code', 1)])
     create_index('venues', [('name_key', 1)])
-    # Location notes: geo lookups, 90-day expiry, an author's notes.
+    # Location notes: geo lookups and an author's notes. Notes are kept
+    # after expires_at now, so drop the TTL index that deleted them.
     create_index('notes', [('location', '2dsphere')])
-    create_index('notes', [('expires_at', 1)], expireAfterSeconds=0)
+    drop_index('notes', 'expires_at_1')
     create_index('notes', [('author', 1), ('created_at', -1)])
     create_index('note_finds', [('reader', 1), ('note_id', 1)], unique=True)
     create_index('rate_limits', [('expires_at', 1)], expireAfterSeconds=0)

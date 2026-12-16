@@ -7,7 +7,7 @@
  * overrides, are keyed by data that must stay as it is). Restaurant,
  * RankingEntry and RankStep predate this and are still the raw shapes.
  */
-import { ApiError, api, type TokenResponse } from './client';
+import { ApiError, BASE_URL, api, type TokenResponse } from './client';
 import type { Allergy, Borough, Diet, TasteLevel } from './vocab';
 
 export type Status = 'visited' | 'want_to_try';
@@ -459,6 +459,8 @@ export interface OwnNote {
   neighborhood: NoteNeighborhood | null;
   createdAt: string;
   expiresAt: string;
+  /** A square photo, or null. */
+  photoUrl: string | null;
 }
 
 /** A note as a reader finds it: no coordinates, a rounded distance. */
@@ -481,6 +483,7 @@ interface ApiOwnNote {
   neighborhood: NoteNeighborhood | null;
   created_at: string;
   expires_at: string;
+  photo_url?: string | null;
 }
 
 interface ApiFoundNote {
@@ -496,9 +499,13 @@ interface ApiFoundNote {
 const toNeighborhoodName = (n: NoteNeighborhood | null) => n && { name: n.name, code: n.code };
 
 /** Leave a note at one of your saved places, or at a point you name. */
-export type NewNote =
+export type NewNote = (
   | { text: string; restaurantId: string }
-  | { text: string; lat: number; lon: number; placeName: string };
+  | { text: string; lat: number; lon: number; placeName: string }
+) & {
+  /** A square JPEG as a data: URL. */
+  photo?: string;
+};
 
 export const MAX_NOTE_LENGTH = 280;
 
@@ -507,8 +514,8 @@ export const createNote = (note: NewNote) =>
     method: 'POST',
     body:
       'restaurantId' in note
-        ? { text: note.text, restaurant_id: note.restaurantId }
-        : { text: note.text, lat: note.lat, lon: note.lon, place_name: note.placeName },
+        ? { text: note.text, restaurant_id: note.restaurantId, photo: note.photo }
+        : { text: note.text, lat: note.lat, lon: note.lon, place_name: note.placeName, photo: note.photo },
   }).then(
     ({ note: n }): OwnNote => ({
       id: n.id,
@@ -518,7 +525,33 @@ export const createNote = (note: NewNote) =>
       neighborhood: toNeighborhoodName(n.neighborhood),
       createdAt: n.created_at,
       expiresAt: n.expires_at,
+      photoUrl: n.photo_url ? BASE_URL + n.photo_url : null, // the server's link is relative to the API
     }),
+  );
+
+/** One of your notes, with where you left it (null when the server leaves it out). */
+export interface MyNote extends OwnNote {
+  lat: number | null;
+  lon: number | null;
+}
+
+/** All your own notes, expired ones too, oldest first. Needs the backend's GET /notes (see the notes-view PR). */
+export const listMyNotes = () =>
+  api<{ notes: (ApiOwnNote & { lat?: number; lon?: number })[] }>('/notes').then((r) =>
+    r.notes.map(
+      (n): MyNote => ({
+        id: n.id,
+        text: n.text,
+        restaurantId: n.restaurant_id,
+        placeName: n.place_name,
+        neighborhood: toNeighborhoodName(n.neighborhood),
+        createdAt: n.created_at,
+        expiresAt: n.expires_at,
+        photoUrl: n.photo_url ? BASE_URL + n.photo_url : null, // the server's link is relative to the API
+        lat: n.lat ?? null,
+        lon: n.lon ?? null,
+      }),
+    ),
   );
 
 /** Your own notes only; anyone else's 404s. */
