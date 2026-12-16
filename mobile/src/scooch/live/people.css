@@ -1,0 +1,96 @@
+.sc .people { gap: 16px; }
+.people .people-tabs { display: flex; border-bottom: 1px solid var(--line); margin-top: -12px; }
+.people-tabs a { flex: 1; display: grid; place-items: center; min-height: 44px; color: var(--muted); font-size: 15px; }
+.people-tabs a[aria-current] { font-weight: 600; color: var(--label); box-shadow: inset 0 -2px; }
+.sc .friend-search {
+  display: flex; align-items: center; gap: 8px; border-radius: 14px; background: var(--surface-2);
+  width: 100%; min-height: 46px; padding: 0 0 0 12px;
+}
+.sc .friend-search input[type=search], .sc .friend-invite input {
+  appearance: none; -webkit-appearance: none; border: 0; font: 400 16px var(--font-sans); color: var(--label);
+}
+.sc .friend-search input[type=search] { flex: 1; min-width: 0; height: 46px; background: transparent; padding: 0; text-align: left; }
+.sc .friend-search input::-webkit-search-cancel-button { display: none; }
+.sc .friend-search i { color: var(--label-2); font-size: 19px; }
+.sc .friend-search input::placeholder { color: var(--label-2); opacity: 1; }
+.sc .friend-search button { display: grid; place-items: center; width: 44px; min-height: 44px; }
+.sc .friend-search:focus-within { outline: 2px solid var(--plate-blue); }
+.sc .friend-search input:focus { outline: none; }
+.sc .friend-retry { color: var(--plate-blue); min-height: 44px; font-weight: 600; }
+.people small, .guest-search small { display: block; font: 400 13px/18px var(--font-sans); color: var(--label-2); }
+.people h2 { font: 650 20px/26px var(--font-sans); letter-spacing: -.03em; }
+.people .friend-row, .friend-link, .people .friend-invite, .friend-invite div, .undo-follow {
+  display: flex; align-items: center; gap: 10px; font-size: 16px; color: var(--label);
+}
+.people .friend-row { border-bottom: 1px solid var(--line); gap: 8px; }
+.people .friend-row:last-child { border: 0; }
+.friend-link { flex: 1; min-width: 0; min-height: 70px; padding-block: 10px; }
+.people .avatar { width: 42px; height: 42px; font: 650 21px var(--font-serif); background: var(--plate-blue-soft); color: var(--plate-blue); }
+.people :is(.follow,.unfollow,.friend-plan,.friend-hide,.friend-invite button,.friend-more,.undo-follow button) {
+  display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: 14px;
+  color: var(--plate-blue); min-width: 44px; min-height: 44px; flex-shrink: 0;
+}
+.people .friend-plan i { font-size: 19px; }
+.people .friend-hide { color: var(--label-2); margin: 0 -10px 0 -8px; }
+.people .friend-hide i { font-size: 17px; }
+.people :is(.follow,.unfollow), .people .friend-profile .friend-plan {
+  background: var(--label); color: var(--bg); padding-inline: 14px; border-radius: 14px;
+}
+.people .unfollow { background: var(--fill-2); color: var(--label); }
+.people .friend-invite { background: var(--plate-blue-soft); padding: 10px 6px 10px 14px; border-radius: 18px; gap: 0; flex-wrap: wrap; }
+.friend-invite div { flex: 1; }
+.friend-invite i, .people .friend-invite small { color: var(--plate-blue); }
+.friend-invite > :is(label,small) { width: 100%; padding: 6px 8px; text-align: center; }
+.friend-invite input { width: 100%; margin-top: 6px; padding: 10px; background: var(--bg); border-radius: 10px; }
+.people .friend-profile { display: grid; gap: 8px; }
+.friend-profile > header { display: flex; align-items: center; gap: 12px; overflow-wrap: anywhere; }
+.friend-profile h2 { font: 650 24px/30px var(--font-sans); }
+.friend-profile > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; width: 100%; margin-top: 8px; }
+.people .friend-match { font-size: 15px; color: var(--label-2); }
+.undo-follow { justify-content: space-between; }
+.guest-search { display: grid; gap: 10px; min-width: 0; }
+.guest-search .meal-choices label span { overflow-wrap: anywhere; }
+
+.sc .people .friend-profile .avatar { flex: none; width: 58px; height: 58px; font-size: 26px; }
+.sc .people .friend-link .avatar { width: 42px; height: 42px; font-size: 21px; }
+.sc .people .friend-row .friend-plan { color: var(--plate-blue); }
+.sc .people .friend-profile a.friend-plan { color: var(--bg); }
+.sc .people button.unfollow { color: var(--label-2); }
+.friend-thumb { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 12px; background: var(--surface-2); }
+.friend-thumb i { color: var(--label-2); }
+.friend-thumb > * { grid-area: 1/1; }
+@media (prefers-reduced-motion: no-preference) {
+  .people :is(.friend-link,.friend-plan,.follow,.unfollow,.friend-invite button), .guest-search .meal-choices label {
+    transition: opacity .14s ease;
+  }
+  .people :is(.friend-link,.friend-plan,.follow,.unfollow,.friend-invite button):active,
+  .guest-search .meal-choices label:active { opacity: .62; }
+}
+.sc .people button.follow { color: var(--bg); }
+.sc .people .friend-profile[data-following=false] .friend-plan { background: var(--fill-2); color: var(--label); }
+.sc .people .friend-connections .friend-link { color: var(--label); border-bottom: 1px solid var(--line); }
+.sc .people .friend-more, .sc .friend-invite input { min-height: 44px; }
+.sc .friend-retry { min-width: 48px; }
+
+.people .friend-link > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.people .recent-places .friend-link b { font: 650 17px/21px var(--font-serif); }
+.people .recent-places .friend-link small { margin-top: 3px; }
+.people .ranking-visibility { justify-self: start; }
+@media (max-width: 360px) {
+  .people .friend-profile > div .friend-plan { padding-inline: 4px; }
+}
+
+.profile-share h2 { overflow-wrap: anywhere; }
+.profile-share p { margin: 8px 0 20px; line-height: 1.4; }
+.profile-share input { display: block; width: 100%; min-height: 44px; margin-bottom: 12px; font-size: 16px; }
+.profile-share .profile-initial {
+  display:grid; place-items:center; flex:none; width:52px; aspect-ratio:1;
+  border-radius:50%; background:var(--plate-blue); color:white; font:600 28px/1 var(--font-serif);
+}
+.account-ui .profile-share p { text-align:left; text-wrap:pretty; margin-bottom:16px; }
+.account-ui .profile-share .share-heading button { border-radius:50%; background:none; }
+.people .people-section { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.people .people-section button { flex: none; color: var(--plate-blue); font: 600 15px var(--font-sans); min-height: 44px; }
+.recent-people .friend-link { min-height: 48px; overflow-wrap: anywhere; }
+.recent-people .friend-link i { font-size: 20px; color: var(--label-2); }
+.recent-people .friend-link b { min-width: 0; }

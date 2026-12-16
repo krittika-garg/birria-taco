@@ -1,0 +1,251 @@
+* { box-sizing: border-box; min-width: 0; }
+body { background: #eee7dc; }
+.scooch { width: min(100%, 440px); height: 100dvh; margin: auto; position: relative; overflow: hidden; isolation: isolate; background: var(--bg); }
+.layer { position: absolute; inset: 0; background: black; }
+.layer .sc__scroll { overflow-x: hidden; }
+.layer .sc:has(.sc__sheet,.sc__center) > .sc__scroll { overflow: hidden !important; }
+.layer > .sc { position: absolute !important; inset: 0; height: 100% !important; width: 100% !important; }
+.sc [hidden] { display: none !important; }
+.layer .sc__scroll, .layer .web-body, .layer .sc__sheet .cr-sheet { overflow-y: auto !important; overscroll-behavior: contain; scrollbar-width: none; }
+.layer > .sc > .sc__scroll { height: auto !important; max-height: none !important; inset: 0 !important; }
+.layer .sc__sheet .cr-sheet { max-height: calc(100dvh - 60px); }
+@media (max-height: 740px) {
+  .layer .sc__sheet .cr-sheet > * { flex-shrink: 0; }
+}
+.sc .query::placeholder { color: var(--label-3); }
+.sc:has(.query:focus,.matches) .ql-kb { display: none; }
+.sc .ql-kb__row > span { flex-shrink: 1; }
+.layer .cr-chips--scroll, .layer .tonight { overflow-x: auto !important; scrollbar-width: none; }
+.sc__sheet .cr-sheet > :first-child, .cr-grabber { touch-action: pan-x; }
+.sc :is(button,a,[role=checkbox],[role=switch]) { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.layer :is(button,.cr-btn,.cr-chip,.cr-icon-btn,a.cr-card,.ct-plan,[role=radio]){transition:transform .15s ease-out,opacity .13s}
+.layer :is(button,.cr-btn,.cr-chip,a.cr-card,[role=radio]):active{transform:scale(.97);transition-duration:.06s}
+.layer .cr-icon-btn:active{transform:scale(.92);transition-duration:.06s}
+.layer a.cr-card:active,.layer .ct-plan:active{transform:scale(.98)}
+.layer .cr-row-item{transition:background-color .25s ease-out}
+.layer .cr-row-item:active{background-color:rgba(127,120,110,.14);transition-duration:0s}
+.layer [role=switch] *{transition:transform .2s var(--spring-snappy),background-color .16s}
+:root{--spring-snappy:linear(0,0.047,0.155,0.288,0.424,0.55,0.659,0.75,0.823,0.879,0.921,0.952,0.973,0.987,0.996,1.002,1.005,1.006,1.006,1.006,1.005,1.004,1.003,1.003,1.002,1.001,1.001,1.001,1)}
+.sc [aria-pressed=true][data-place] i, .sc [aria-pressed=true][aria-label*="Want to try"] i { color: #3552a0; font-family: Phosphor-Fill !important; }
+.sc [role=checkbox][aria-checked=true] { background: #3552a0; color: white; display: grid; place-items: center; }
+.web-body [role=checkbox][aria-checked=true]::after { content: '✓'; }
+.sc .query { background: transparent; border: 0; font: inherit; color: inherit; }
+.matches { position: absolute; inset: 94px 0 calc(156px + var(--bar-lift, 0px)); overflow: auto; z-index: 15; background: var(--bg); padding: 16px; }
+.matches.in-lists { bottom: 0; }
+.loading { text-align: center; margin-top: 33vh; }
+.snack { position: absolute; bottom: calc(100px + var(--bar-lift, 0px)); z-index: 200; left: 50%; transform: translateX(-50%); background: #1c1b19; color: #fbf7f0; border-radius: 22px; padding: 11px 18px; width: max-content; max-width: 94%; pointer-events: none; }
+.scrim { position: fixed; inset: 0; z-index: 210; background: #0005; display: grid; align-items: end; justify-items: center; }
+.options { display: grid; background: var(--bg); border-radius: 28px; padding: 12px; width: min(94%,410px); margin-bottom: 24px; }
+.options button { font: inherit; color: var(--label); background: none; border: 0; padding: 14px; }
+.catalogue { max-width: 540px; margin: auto; padding: 24px; }
+.catalogue a { display: flex; justify-content: space-between; gap: 6px; color: var(--ink); padding: 12px 0; border-bottom: 1px solid #0002; text-decoration: none; }
+.catalogue small { color: #3552a0; }
+.catalogue input { padding: 12px; border-radius: 18px; width: 100%; font: inherit; border: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .sc *, .sc *::before, .sc *::after { animation: none !important; transition: none !important; }
+}
+[data-screen="LogHow"] [role=radio][aria-checked=false] { background: var(--surface-2) !important; color: var(--label) !important; }
+[data-screen="LogHow"] [role=radio][aria-checked=false] i { display: none; }
+[data-screen="LogHow"] [role=radio][aria-checked=true] { background: var(--label) !important; color: var(--bg) !important; }
+.sc .cr-vote__btn--veto.is-on { color: var(--bg) !important; }
+.sc .web-body > * { flex-shrink: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .sc .cr-toast { animation: toast-in .26s .04s var(--spring-snappy) backwards, toast-out .22s 2.4s ease-out forwards; }
+  .sc .cr-toast:has(a,button) { animation-delay: .16s, 4.5s; }
+}
+@keyframes toast-in { from { translate: 0 16px; opacity: 0; } }
+@keyframes toast-out { to { translate: 0 10px; opacity: 0; visibility: hidden; } }
+
+.sc:has(> .sc__bottom .cr-tabbar) > .sc__fade { opacity: .48; }
+.sc > .sc__bottom:has(.cr-tabbar) { bottom: max(22px, env(safe-area-inset-bottom)); }
+.sc .cr-tabbar-wrap { margin-inline: 6px; }
+.sc .cr-tabbar { height: 60px !important; padding-inline: 10px; }
+.sc .cr-tabbar .cr-tab--search::before { content: none; }
+.cr-tabbar { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.cr-tabbar .cr-tab { -webkit-user-drag: none; border-radius: var(--radius-pill); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sc .cr-tabbar {
+    background: color-mix(in srgb, var(--surface) 44%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(112%) contrast(.9);
+    backdrop-filter: blur(10px) saturate(112%) contrast(.9);
+    box-shadow: inset 0 1px 1px var(--glass-rim), inset 0 0 0 .5px var(--glass-hair), 0 3px 14px #24160215;
+  }
+}
+.cr-tabbar[data-pressed]::after {
+  background: radial-gradient(ellipse 35% 100% at calc((var(--slide) + .5) * 100% / var(--n)) 0, white, transparent), #fff4;
+}
+.cr-tabbar .cr-tabbar__lens {
+  pointer-events: none;
+  left: 10px;
+  width: calc((100% - 20px) / var(--n));
+  transform: none;
+  translate: calc(100% * var(--slide, var(--sel)));
+  scale: 1.15 1;
+  background: var(--glass-select);
+  transition: translate .32s var(--spring-commit), scale .32s var(--spring-commit), box-shadow .18s;
+}
+.cr-tabbar[data-pressed] .cr-tabbar__lens {
+  scale: calc(1.22 + .26 * var(--stretch)) calc(1.21 - .18 * var(--stretch));
+  background: linear-gradient(150deg, #fff8, #ffffff1a 48%, #ffffff52);
+  box-shadow: inset 0 2px 3px #fff, inset 0 -2px 4px #fff9, inset 0 0 0 .5px #fff5, 0 3px 10px #24160229;
+}
+.cr-tabbar[data-sliding] .cr-tabbar__lens { transition: scale .1s ease-out, box-shadow .18s; }
+.cr-tabbar .cr-ico { filter: drop-shadow(0 0 1px var(--surface)) drop-shadow(0 0 3px var(--surface)); transition: scale .22s var(--spring-commit); }
+.cr-tabbar [data-over] .cr-ico { scale: 1.16; font-family: Phosphor-Fill !important; }
+.cr-tabbar[data-pressed] [aria-current]:not([data-over]) .cr-ico { font-family: Phosphor !important; }
+@media (prefers-reduced-motion: reduce) {
+  .sc .cr-tabbar .cr-tabbar__lens, .cr-tabbar .cr-ico { transition: none; }
+  .cr-tabbar[data-pressed] .cr-tabbar__lens { scale: 1.15 1; }
+  .cr-tabbar [data-over] .cr-ico { scale: 1; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .sc .cr-tabbar { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* All five destinations share a header baseline, including compact screens. */
+.account-ui { --root-top: 56px; }
+@media (max-height: 740px) { .account-ui { --root-top: 36px; } }
+.account-ui .sc > main:has(> .sc__top) {
+  padding-top: max(var(--root-top), calc(env(safe-area-inset-top) + 8px));
+  padding-inline: 16px;
+}
+.account-ui .sc .sc__top > h1.cr-t-large {
+  font: 700 28px/34px var(--font-sans) !important;
+  min-height: var(--tap-min); align-self: stretch; display: flex; align-items: center;
+  margin-block: 0; overflow-wrap: anywhere;
+}
+.account-ui .sc__top :is(button,a) { min-height: var(--tap-min); }
+.account-ui .cr-list .cr-row-item:focus-visible {
+  outline: 2px solid var(--plate-blue); outline-offset: -3px; border-radius: 12px;
+}
+@media (pointer: coarse) {
+  .account-ui .cr-list .cr-row-item:focus-visible { outline-color: transparent; background: var(--plate-blue-soft); }
+}
+
+/* A masked blur separates scrolling text from the bar on WebKit. */
+.account-ui .sc:has(> .sc__bottom .cr-tabbar):not(:has(> .restaurant-map)) > .sc__fade {
+  height: calc(106px + env(safe-area-inset-bottom));
+  background: var(--bg); opacity: .97;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  mask-image: linear-gradient(transparent, black 28%);
+}
+
+.account-ui .cr-tabbar { --glass-select: color-mix(in srgb, var(--label) 11%, transparent); }
+.account-ui .cr-tabbar .cr-tab:not([aria-current],[data-over]) { color: color-mix(in srgb, var(--label) 84%, transparent); }
+/* Retain a hint of the food photography while shielding menu prices. */
+.account-ui .sc:has(> .activity-feed img):has(> .sc__bottom .cr-tabbar) > .sc__fade { opacity: .88; }
+.account-ui .sc:has(> .sc__bottom .cr-tabbar) > main:is(.screen,.sc__scroll) {
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  scroll-padding-bottom: calc(112px + env(safe-area-inset-bottom));
+}
+
+/* Live navigation shares the glass layer across destinations. */
+.nav-photo { position: absolute; pointer-events: none; z-index: 12; object-fit: cover; }
+.account-ui .sc :is(.cr-icon-btn,.account-heading button,.account-heading a) { min-width: 44px; min-height: 44px; }
+.account-ui :is(.post-editor .account-heading,.rank-sheet .cr-sheet__head) { touch-action: none; user-select: none; -webkit-user-select: none; }
+.account-ui .sc .post-editor {
+  top: max(22px, env(safe-area-inset-top)); padding-top: 8px; background: var(--bg);
+  border-radius: 28px 28px 0 0; box-shadow: 0 -12px 0 -6px var(--surface-2);
+}
+.account-ui .sc:has(> .post-editor) { background: var(--label); }
+.account-ui .sc .post-editor .account-heading::before {
+  content: ""; position: absolute; top: 8px; left: 50%; translate: -50%; width: 36px; height: 5px;
+  border-radius: 5px; background: var(--fill);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .account-ui :is(.post-confirm,.venue-panel)[open] { animation: panel-enter .30s var(--spring-glass); }
+  .account-ui :is(.post-confirm,.venue-panel)[open]::backdrop { animation: panel-shade .2s ease; }
+  .account-ui :is(.post-confirm,.venue-panel)[open][inert]::backdrop { animation: panel-exit .18s ease-in forwards; }
+}
+@keyframes panel-enter { from { translate: 0 100%; } }
+/* One native action sheet for account, visit, venue and meal decisions. */
+.account-ui dialog:is(.venue-panel,.post-confirm) {
+  --destructive: #b3261e;
+  inset: auto 0 max(12px, env(safe-area-inset-bottom));
+  width: min(408px, calc(100% - 24px)); max-width: calc(100% - 24px);
+  margin: 0 auto; padding: 16px; border: 0; border-radius: 24px;
+  background: var(--bg); color: var(--label); text-align: center;
+}
+.account-ui [data-theme=dark] dialog:is(.venue-panel,.post-confirm) { --destructive: #ffa198; }
+.account-ui dialog:is(.venue-panel,.post-confirm)::backdrop { background: rgb(22 13 5 / .42); }
+.account-ui dialog:is(.venue-panel,.post-confirm) > h2 {
+  margin: 4px 0 12px; font: 620 22px/1.13 var(--font-serif); letter-spacing: -.4px; text-wrap: balance;
+}
+.account-ui .venue-panel .cr-col { flex-direction: column-reverse; gap: 0; }
+.account-ui .venue-panel .field { text-align: left; }
+.account-ui .venue-panel .cr-row button { flex: 1; }
+.account-ui .venue-panel .cr-btn, .account-ui .post-confirm > :is(button,a) {
+  display: flex; align-items: center; justify-content: center; min-height: 48px;
+  font: 600 17px/22px var(--font-sans); letter-spacing: -.4px;
+}
+.account-ui .post-confirm > :is(button,a) { width: 100%; border: none; border-radius: 24px; }
+.account-ui .venue-panel .cr-btn--danger, .account-ui .post-confirm > button:first-of-type { color: var(--destructive); }
+.account-ui .sc .venue-panel .cr-col > button.cr-btn:not(:first-child) { background: transparent; }
+.account-ui .venue-panel .cr-col > button:first-child, .account-ui .post-confirm > button:last-child {
+  margin-top: 8px; background: var(--fill-2);
+}
+.account-ui dialog:is(.venue-panel,.post-confirm) :is(a,button):focus-visible {
+  outline: 2px solid var(--plate-blue); outline-offset: -3px;
+}
+@media (pointer: coarse) {
+  .account-ui dialog:is(.venue-panel,.post-confirm) :is(a,button):focus-visible {
+    outline-color: transparent; background: var(--plate-blue-soft);
+  }
+}
+@keyframes panel-exit { to { opacity: 0; } }
+@keyframes panel-shade { from { opacity: 0; } }
+
+/* Preserve the initiating screen until its destination has a real cover. */
+.layer .sc > .nav-previous { z-index: 8; background-color: var(--bg); pointer-events: none; }
+.layer .sc > .nav-previous.behind-sheet { scale: .945; transform-origin: 50% 0; top: 10px !important; border-radius: 24px; filter: brightness(.8); }
+.layer .sc:has(.nav-previous.behind-sheet) { background: var(--label); }
+.layer .sc > .post-editor { z-index: 10; }
+
+/* Do not freeze a pending read into the inert scene behind a sheet. */
+.nav-previous.behind-sheet [role=status] { color: transparent; }
+
+/* A detail names its one parent. Reserve equal space to keep the title centered. */
+.account-ui .sc > main:has(> .parent-heading) {
+  padding-top: max(var(--root-top), calc(env(safe-area-inset-top) + 8px));
+  scroll-padding-top: calc(64px + env(safe-area-inset-top));
+}
+.account-ui .sc .parent-heading {
+  position: sticky; top: 0; z-index: 4; flex-shrink: 0;
+  display: grid; grid-template-columns: 86px 1fr 86px; align-items: center;
+  margin-inline: -6px;
+}
+.account-ui .sc .parent-heading::before {
+  content: ""; position: absolute; z-index: -1; inset: -64px -10px -12px;
+  background: var(--bg); pointer-events: none; mask-image: linear-gradient(black calc(100% - 12px), transparent);
+}
+.account-ui .sc .parent-heading a {
+  display: inline-flex; align-items: center; justify-content: start; gap: 2px; white-space: nowrap;
+  font: 450 16px/22px var(--font-sans); letter-spacing: -.35px;
+}
+.account-ui .sc .parent-heading a .ph { font-size: 19px; flex-shrink: 0; }
+.account-ui .sc .parent-heading h1 { margin-inline: auto; text-align: center; text-wrap: balance; }
+.account-ui .sc .parent-heading a:active { opacity: .5; }
+
+.account-ui .sc main :where(a:not(.cr-btn,.cr-row-item,.cr-card)):active { opacity: .62; }
+@media (prefers-reduced-motion: reduce) {
+  .account-ui .sc :is(button,.cr-btn,.cr-chip,.cr-icon-btn,.cr-press,[role=radio]):active {
+    transition: none; transform: none; opacity: .7;
+  }
+}
+.layer .sc > .nav-incoming { z-index: 9; background-color: var(--bg); box-shadow: -4px 0 18px #24160215; }
+/* A room can acquire its tint while it is above the previous screen.
+   Interpolating from transparent would show two dinner titles at once. */
+.layer .sc > .meal-room.nav-incoming:has(.meal-result) {
+  transition: none; background-color: var(--meal-wash, #ecd6b6);
+}
+
+.account-ui dialog:is(.venue-panel,.post-confirm) {
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overscroll-behavior: contain; box-shadow:var(--shadow-lift);
+}
+.account-ui dialog:is(.venue-panel,.post-confirm) :is(button,a):active { opacity:.72; }
+@media (prefers-reduced-motion:no-preference) {
+  .account-ui dialog:is(.venue-panel,.post-confirm) :is(button,a) { transition: scale .13s ease-out, opacity .13s; }
+  .account-ui dialog:is(.venue-panel,.post-confirm) :is(button,a):active { scale:.975; transition:none; }
+}
+.account-ui .sc [data-from-tap]:focus { outline: none; }

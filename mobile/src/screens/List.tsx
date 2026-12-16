@@ -83,7 +83,7 @@ export function List() {
             <li key={r._id} className="card row">
               <div className="stack tight">
                 <span className="card-title">{r.name}</span>
-                <span className="muted small">{[r.cuisine, r.city].filter(Boolean).join(' · ')}</span>
+                <span className="muted small">{[r.cuisine, r.city].filter(Boolean).join(' in ')}</span>
               </div>
               {score !== undefined ? (
                 <span className="score">{score.toFixed(1)}</span>
@@ -100,26 +100,32 @@ export function List() {
   );
 }
 
-function AddForm({ onAdded }: { onAdded: () => void }) {
-  const [name, setName] = useState('');
+export function AddForm({ onAdded, initial, live, saved }: { saved?: Restaurant[]; live?: boolean; onAdded: (status: Status) => void; initial?: string }) {
+  const [name, setName] = useState(initial ?? '');
+  const [saving, setSaving] = useState(false);
   const [city, setCity] = useState('New York');
   const [cuisine, setCuisine] = useState('');
   const [status, setStatus] = useState<Status>('visited');
   const [error, setError] = useState('');
   // Search the catalog by default; manual entry is the fallback.
-  const [manual, setManual] = useState(false);
+  const [manual, setManual] = useState(initial !== undefined);
   const [venue, setVenue] = useState<Venue | null>(null);
+
+  const duplicate = manual && saved?.find(r => r.name.toLowerCase() === name.trim().toLowerCase() &&
+    r.city.toLowerCase() === city.trim().toLowerCase());
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     // Enter in the search box isn't a save.
-    if (!venue && !manual) return;
+    if (saving || (!venue && (!manual || !name.trim() || !city.trim()))) return;
+    setSaving(true);
     try {
       await addRestaurant(
-        venue ? { name: venue.name, city: 'New York', status, venueId: venue.id } : { name, city, cuisine, status },
+        venue ? { name: venue.name, city: 'New York', status, venueId: venue.id } : { name: name.trim(), city: city.trim(), cuisine: cuisine.trim(), status },
       );
-      onAdded();
+      onAdded(status);
     } catch (err) {
+      setSaving(false);
       setError(err instanceof Error ? err.message : 'Could not save it');
     }
   }
@@ -130,7 +136,8 @@ function AddForm({ onAdded }: { onAdded: () => void }) {
   }
 
   return (
-    <form className="card stack" onSubmit={submit}>
+    <form className="card stack manual-entry" onSubmit={submit}>
+      {live && <h1 className="cr-t-title3">Add a place</h1>}
       {venue ? (
         <PickedVenue venue={venue} onChange={() => setVenue(null)} />
       ) : !manual ? (
@@ -139,17 +146,21 @@ function AddForm({ onAdded }: { onAdded: () => void }) {
         <>
           <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
           <label className="field">City<input value={city} onChange={(e) => setCity(e.target.value)} required /></label>
-          <label className="field">Cuisine<input value={cuisine} onChange={(e) => setCuisine(e.target.value)} /></label>
-          <button type="button" className="btn link" onClick={() => setManual(false)}>Search instead</button>
+          <label className="field">Cuisine<input placeholder="Optional" value={cuisine} onChange={(e) => setCuisine(e.target.value)} /></label>
+          {initial === undefined && <button type="button" className="btn link" onClick={() => setManual(false)}>Search instead</button>}
         </>
       )}
       {(venue || manual) && <fieldset className="segmented">
         <legend className="sr-only">Have you been?</legend>
-        <label><input type="radio" checked={status === 'visited'} onChange={() => setStatus('visited')} /> Been there</label>
-        <label><input type="radio" checked={status === 'want_to_try'} onChange={() => setStatus('want_to_try')} /> Want to try</label>
+        <label><input type="radio" name="visit-status" checked={status === 'visited'} onChange={() => setStatus('visited')} /> Been there</label>
+        <label><input type="radio" name="visit-status" checked={status === 'want_to_try'} onChange={() => setStatus('want_to_try')} /> Want to try</label>
       </fieldset>}
+      {duplicate && <div role="status">
+        You already saved {duplicate.name} in {duplicate.city}.
+        <Link className="cr-btn" state={{ returnBack: true, tab: 'search' }} to={'/saved/' + encodeURIComponent(duplicate._id)}>Open saved place</Link>
+      </div>}
       {error && <p role="alert" className="error">{error}</p>}
-      {(venue || manual) && <button className="btn primary">Save</button>}
+      {(venue || manual) && <button className="btn primary" disabled={saving || (!venue && (!name.trim() || !city.trim()))}>{saving ? 'Saving…' : duplicate ? 'Save as a different place' : 'Save'}</button>}
     </form>
   );
 }

@@ -291,3 +291,13 @@ def test_ping_gives_up_quickly_on_a_closed_port(fresh_connection,
     started = time.monotonic()
     assert dbc.ping(timeout=0.5) is False
     assert time.monotonic() - started < 5
+
+
+def test_ensure_collection_fails_closed(fake_collection):
+    fake_collection.options.return_value = {}
+    with pytest.raises(ValueError):
+        dbc.ensure_collection('test', {})
+    error = pm.errors.OperationFailure('permission denied', code=13)
+    dbc.client[dbc.SE_DB].create_collection.side_effect = error
+    with pytest.raises(pm.errors.OperationFailure):
+        dbc.ensure_collection('test', {})

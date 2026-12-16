@@ -89,7 +89,7 @@ describe('Onboarding', () => {
     await pick('See my result');
     expect(mocked.submitTasteQuiz).toHaveBeenCalledWith({ q1: 'a', q2: 'b', q3: 'a' });
     expect(await screen.findByRole('heading', { name: 'BSAN' })).toBeInTheDocument();
-    expect(screen.getByText('bold · social')).toBeInTheDocument();
+    expect(screen.getByText('bold, social')).toBeInTheDocument();
     const top = screen.getAllByRole('listitem').map((li) => li.textContent);
     expect(top.slice(0, 3)).toEqual(['Thai', 'Korean', 'Mexican']);
     expect(screen.queryByText('Pizza', { selector: 'li' })).toBeNull();

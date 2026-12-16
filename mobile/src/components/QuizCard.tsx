@@ -44,8 +44,10 @@ export function QuizCard() {
     setShow(false);
   }
 
+  // On Scooch boards, account-ui brings the form styles and data-account
+  // keeps the board's own click handling away from these controls.
   return (
-    <section aria-labelledby="quiz-card-title">
+    <section className="account-ui" data-account="" aria-labelledby="quiz-card-title">
       <div className="card">
         <span id="quiz-card-title" className="card-title">Finish your taste quiz</span>
         <span className="muted small">A few quick questions, for better picks and suggestions.</span>
