@@ -13,7 +13,8 @@ const DAY = 86_400_000;
 const at = (daysAgo: number) => new Date(new Date().setHours(12, 0, 0, 0) - daysAgo * DAY);
 const note = (id: string, daysAgo: number, extra: Partial<api.MyNote> = {}): api.MyNote => ({
   id, text: `note ${id}`, restaurantId: null, placeName: `Place ${id}`, neighborhood: null,
-  createdAt: at(daysAgo).toISOString(), expiresAt: at(daysAgo - 90).toISOString(),
+  // Expiry counts from now, not noon, so "in N days" doesn't depend on when the test runs.
+  createdAt: at(daysAgo).toISOString(), expiresAt: new Date(Date.now() + (90 - daysAgo) * DAY - 60_000).toISOString(),
   photoUrl: null, lat: 40.7, lon: -73.9, ...extra,
 });
 const dayName = (daysAgo: number) =>
