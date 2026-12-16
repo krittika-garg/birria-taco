@@ -15,6 +15,7 @@ export type Bucket = 'liked' | 'fine' | 'disliked';
 export type Answer = 'better' | 'worse' | 'same';
 
 export interface Restaurant {
+  venue_id?: string | null;
   _id: string;
   name: string;
   city: string;
@@ -245,12 +246,46 @@ const toSuggestion = (s: ApiSuggestion): Suggestion => ({
   estTripMin: s.est_trip_min,
 });
 
+/** A catalog place no member has saved, in the picked cuisine. */
+export interface CatalogSuggestion {
+  venueId: string;
+  name: string;
+  cuisine: string | null;
+  address: string | null;
+  distanceKm: number;
+  avgKm: number;
+  estTripMin: number;
+}
+
+interface ApiCatalogSuggestion {
+  venue_id: string;
+  source: 'catalog';
+  name: string;
+  cuisine: string | null;
+  address: string | null;
+  distance_km: number;
+  avg_km: number;
+  est_trip_min: number;
+}
+
+const toCatalogSuggestion = (s: ApiCatalogSuggestion): CatalogSuggestion => ({
+  venueId: s.venue_id,
+  name: s.name,
+  cuisine: s.cuisine,
+  address: s.address,
+  distanceKm: s.distance_km,
+  avgKm: s.avg_km,
+  estTripMin: s.est_trip_min,
+});
+
 export interface Suggestions {
   midpoint: LatLon;
   radiusKm: number;
   pick: GroupPick | null;
   /** Best group score first; empty when nobody saved a place nearby. */
   suggestions: Suggestion[];
+  /** Nearest first; empty unless none of suggestions is in the picked cuisine. */
+  catalog: CatalogSuggestion[];
 }
 
 interface ApiSuggestions {
@@ -258,6 +293,8 @@ interface ApiSuggestions {
   radius_km: number;
   pick: ApiPick | null;
   suggestions: ApiSuggestion[];
+  /** Absent from an API older than this app. */
+  catalog_suggestions?: ApiCatalogSuggestion[];
 }
 
 /** The backend's 404 message when no member has shared a location. */
@@ -281,6 +318,7 @@ export async function getSuggestions(
       radiusKm: r.radius_km,
       pick: toPick(r.pick),
       suggestions: r.suggestions.map(toSuggestion),
+      catalog: (r.catalog_suggestions ?? []).map(toCatalogSuggestion),
     };
   } catch (error) {
     if (error instanceof ApiError && error.status === 404 && error.message === NO_LOCATIONS) {
@@ -292,23 +330,37 @@ export async function getSuggestions(
 
 // --- votes ---------------------------------------------------------------
 
-/** Vote for a place any member saved, replacing your earlier vote. 409 once decided. */
-export const vote = (groupId: string, restaurantId: string) =>
-  api<{ vote: { restaurant_id: string } }>(`/groups/${enc(groupId)}/vote`, {
-    method: 'PUT',
-    body: { restaurant_id: restaurantId },
-  }).then((r) => ({ restaurantId: r.vote.restaurant_id }));
+/** A place any member saved, or a catalog venue. */
+export type PlaceChoice = { restaurantId: string } | { venueId: string };
+
+const choiceBody = (choice: PlaceChoice) =>
+  'venueId' in choice ? { venue_id: choice.venueId } : { restaurant_id: choice.restaurantId };
+
+/** Vote for a place, replacing your earlier vote. 409 once decided. */
+export const vote = (groupId: string, choice: PlaceChoice) =>
+  api<unknown>(`/groups/${enc(groupId)}/vote`, { method: 'PUT', body: choiceBody(choice) }).then(() => undefined);
 
 export interface TallyEntry {
   /** One entry stands for each place; votes for its other entries count too. */
   restaurantId: string;
+  /** The catalog venue it is linked to, or null. */
+  venueId: string | null;
+  name: string;
+  votes: number;
+}
+
+/** Votes for a catalog venue no member has saved. */
+export interface CatalogTallyEntry {
+  venueId: string;
   name: string;
   votes: number;
 }
 
 export interface Meal {
   mealId: string;
-  restaurantId: string;
+  /** Null when it was decided on a catalog venue nobody had saved. */
+  restaurantId: string | null;
+  venueId: string | null;
   name: string;
   cuisine: string | null;
   members: string[];
@@ -318,7 +370,8 @@ export interface Meal {
 
 interface ApiMeal {
   meal_id: string;
-  restaurant_id: string;
+  restaurant_id: string | null;
+  venue_id?: string | null;
   name: string;
   cuisine: string | null;
   members: string[];
@@ -329,6 +382,7 @@ interface ApiMeal {
 const toMeal = (m: ApiMeal): Meal => ({
   mealId: m.meal_id,
   restaurantId: m.restaurant_id,
+  venueId: m.venue_id ?? null,
   name: m.name,
   cuisine: m.cuisine,
   members: m.members,
@@ -339,8 +393,12 @@ const toMeal = (m: ApiMeal): Meal => ({
 export interface Votes {
   /** Most votes first. */
   tally: TallyEntry[];
+  /** Most votes first. */
+  catalogTally: CatalogTallyEntry[];
   /** The tally entry your vote counts for, or null. */
   myVote: string | null;
+  /** The catalogTally entry your vote counts for, or null. */
+  myVoteVenueId: string | null;
   voted: number;
   members: number;
   /** The host's decision; once set, voting is closed. */
@@ -348,8 +406,11 @@ export interface Votes {
 }
 
 interface ApiVotes {
-  tally: { restaurant_id: string; name: string; votes: number }[];
+  tally: { restaurant_id: string; venue_id?: string | null; name: string; votes: number }[];
+  /** This and the other optional fields are absent from an older API. */
+  catalog_tally?: { venue_id: string; name: string; votes: number }[];
   my_vote: string | null;
+  my_vote_venue_id?: string | null;
   voted: number;
   members: number;
   decision: ApiMeal | null;
@@ -358,8 +419,12 @@ interface ApiVotes {
 export const getVotes = (groupId: string) =>
   api<ApiVotes>(`/groups/${enc(groupId)}/votes`).then(
     (r): Votes => ({
-      tally: r.tally.map((t) => ({ restaurantId: t.restaurant_id, name: t.name, votes: t.votes })),
+      tally: r.tally.map((t) => ({
+        restaurantId: t.restaurant_id, venueId: t.venue_id ?? null, name: t.name, votes: t.votes,
+      })),
+      catalogTally: (r.catalog_tally ?? []).map((t) => ({ venueId: t.venue_id, name: t.name, votes: t.votes })),
       myVote: r.my_vote,
+      myVoteVenueId: r.my_vote_venue_id ?? null,
       voted: r.voted,
       members: r.members,
       decision: r.decision && toMeal(r.decision),
@@ -367,13 +432,14 @@ export const getVotes = (groupId: string) =>
   );
 
 /**
- * Host only: settle on a place. Without restaurantId, takes the vote
- * leader; that 409s on a tie or no votes, so pass the place the host taps.
+ * Host only: settle on a place. Without a choice, takes the vote leader;
+ * that 409s on a tie, no votes or a leader no member saved, so pass the
+ * place the host taps.
  */
-export const decide = (groupId: string, restaurantId?: string) =>
+export const decide = (groupId: string, choice?: PlaceChoice) =>
   api<{ meal: ApiMeal }>(`/groups/${enc(groupId)}/decide`, {
     method: 'POST',
-    body: restaurantId === undefined ? {} : { restaurant_id: restaurantId },
+    body: choice ? choiceBody(choice) : {},
   }).then((r) => toMeal(r.meal));
 
 // --- notes ---------------------------------------------------------------
@@ -803,3 +869,44 @@ export const listNeighborhoods = (borough?: Borough) =>
       }),
     ),
   );
+
+// Following events are rankings, not posts. A name is available on demand
+// through prediction, never through someone else's private restaurant row.
+export const getFeed = () =>
+  api<{ feed: (Omit<RankingEntry, 'score'> & { user: string })[] }>('/feed')
+    .then(({ feed }) => feed.map(({ restaurant_id, ranked_at, user, bucket }) =>
+      ({ restaurantId: restaurant_id, rankedAt: ranked_at, user, bucket })));
+
+export const getSimilarity = (username: string) =>
+  api<{ similarity: { score: number; method: 'tau' | 'cuisine' | 'none'; overlap: number } }>(
+    `/users/${enc(username)}/similarity`,
+  ).then(r => r.similarity);
+
+export const getPrediction = (restaurantId: string) =>
+  api<{ name: string; prediction: { score: number | null; method: 'ranked' | 'neighbors' | 'cuisine' | 'none' } }>(
+    '/predicted-score' + query({ restaurant_id: restaurantId }),
+  ).then(({ name, prediction }) => ({ name, ...prediction }));
+
+export const getRestaurant = (id: string) =>
+  api<{ restaurant: Restaurant }>(`/restaurants/${enc(id)}`).then(r => r.restaurant);
+
+// PUT replaces the complete row. Keep the link and coordinates even on a status change.
+export const updateRestaurant = (row: Restaurant) => {
+  const { _id, name, city, cuisine, notes, rating, status, location, venue_id } = row;
+  const [lon, lat] = location?.coordinates ?? [];
+  return api<{ restaurant: Restaurant }>(`/restaurants/${enc(_id)}`, {
+    method: 'PUT', body: { name, city, cuisine, notes, rating, status, venue_id, lat, lon },
+  }).then(r => r.restaurant);
+};
+
+export const removeRestaurant = (id: string) =>
+  api<unknown>(`/restaurants/${enc(id)}`, { method: 'DELETE' });
+
+interface VenueMenu {
+  source_url: string;
+  checked_on: string;
+  items: { name: string; section: string; price_cents?: number }[];
+}
+
+export const getVenueMenu = (venueId: string) =>
+  api<{ menu: VenueMenu | null }>(`/venues/${enc(venueId)}/menu`).then(r => r.menu);

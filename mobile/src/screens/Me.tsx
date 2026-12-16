@@ -8,6 +8,7 @@ import { ErrorNote } from '../components/Feedback';
 import { MeBadges } from '../components/MeBadges';
 import { Screen } from '../components/Screen';
 import { spring, t } from '../motion';
+import { QuizCard } from '../components/QuizCard';
 import './Me.css';
 
 export function Me() {
@@ -74,6 +75,8 @@ export function Me() {
         <span className="wrapped-cookies" aria-hidden="true"><CookieMark size={92} bites={1} /><CookieMark size={124} mood="liked" /></span>
       </Link>
 
+      <QuizCard />
+
       {following && <Friends following={following} onChange={setFollowing} />}
 
       <MeBadges username={name} />
@@ -82,6 +85,7 @@ export function Me() {
         <h2 id="account-title" className="title">Account</h2>
         <div className="group-list">
           <Link to="/me/taste">Taste & diet</Link>
+          <a href="/scooch/live">Open Scooch</a>
           <button onClick={logOut}>Log out</button>
           <button onClick={everywhere}>Log out on every device</button>
         </div>
@@ -90,7 +94,7 @@ export function Me() {
   );
 }
 
-function Friends({ following, onChange }: { following: string[]; onChange: (names: string[]) => void }) {
+export function Friends({ following, onChange, live }: { live?: boolean; following: string[]; onChange: (names: string[]) => void }) {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -112,25 +116,41 @@ function Friends({ following, onChange }: { following: string[]; onChange: (name
 
   async function add(event: FormEvent) {
     event.preventDefault();
-    const username = name.trim();
+    const username = live ? name.trim().replace(/^@/, '') : name.trim();
+    if (!username) return;
     if (following.includes(username)) return setName('');
     if (await run(() => follow(username), [...following, username].sort())) setName('');
   }
 
   return (
-    <section aria-labelledby="friends-title">
-      <h2 id="friends-title" className="title">Friends</h2>
-      <form className="follow" onSubmit={add}>
-        <label>
+    <section className={live ? 'stack' : undefined} aria-labelledby="friends-title">
+      <h2 id="friends-title" className={live ? 'sr-only' : 'title'}>Friends</h2>
+      <form className={live ? 'cr-search' : 'follow'} onSubmit={add}>
+        {live && <i className="ph ph-magnifying-glass cr-ico" aria-hidden="true" />}
+        <label className={live ? 'cr-row cr-grow' : undefined}>
           <span className="sr-only">Username to follow</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Follow a username"
+          <input className={live ? 'query cr-grow' : undefined} value={name} onChange={(e) => setName(e.target.value)}
+            placeholder={live ? 'Name or @username' : 'Follow a username'}
             autoCapitalize="none" autoComplete="off" required />
         </label>
-        <button className="btn small dark" disabled={busy}>Follow</button>
+        {live ? name.trim() && <button className="btn small" disabled={busy}>Follow</button>
+          : <button className="btn small dark" disabled={busy}>Follow</button>}
       </form>
-      {error && <ErrorNote message={error} />}
+      {error && (live ? <p role="alert" className="error">{error}</p> : <ErrorNote message={error} />)}
       {following.length === 0 ? (
-        <p className="muted">You're not following anyone yet.</p>
+        !live && <p className="muted">You're not following anyone yet.</p>
+      ) : live ? (
+        <ul className="cards">
+          {following.map((friend) => (
+            <li key={friend} className="card row">
+              <span className="card-title">@{friend}</span>
+              <button className="btn small" disabled={busy} aria-label={`Unfollow ${friend}`}
+                onClick={() => run(() => unfollow(friend), following.filter((f) => f !== friend))}>
+                Unfollow
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : (
         <ul className="rows">
           <AnimatePresence initial={false}>

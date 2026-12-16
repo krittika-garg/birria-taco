@@ -20,6 +20,9 @@ beforeEach(() => {
   mocked.getFollowing.mockResolvedValue(['dan', 'matt', 'sihan']);
   mocked.getBadges.mockResolvedValue([]);
   mocked.getNoteCount.mockResolvedValue(5);
+  mocked.getTasteProfile.mockResolvedValue({
+    cuisines: [], mean: null, ranked: 0, quiz: null, overrides: {}, restrictions: { diet: [], allergies: [] },
+  });
 });
 
 const renderMe = () =>
@@ -80,6 +83,29 @@ describe('Me', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Log out on every device' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Network down');
     expect(getSession()).not.toBeNull();
+  });
+
+  it('forgets unfinished quiz answers on logging out, unless that fails', async () => {
+    const start = () => sessionStorage.setItem('crumb.quiz.anu', '{}');
+    start();
+    mocked.logoutAll.mockRejectedValueOnce(new Error('Network down'));
+    mocked.logout.mockResolvedValue({});
+    renderMe();
+    await userEvent.click(screen.getByRole('button', { name: 'Log out on every device' }));
+    await screen.findByRole('alert');
+    expect(sessionStorage).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Log out on every device' }));
+    expect(sessionStorage).toHaveLength(0);
+
+    start();
+    setSession({ username: 'anu', accessToken: 'a', refreshToken: 'r' });
+    await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
+    expect(sessionStorage).toHaveLength(0);
+  });
+
+  it('reminds you of the taste quiz', async () => {
+    renderMe();
+    expect(await screen.findByText('Finish your taste quiz')).toBeInTheDocument();
   });
 
   it('shows the note count', async () => {

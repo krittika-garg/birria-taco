@@ -6,7 +6,6 @@ import { useAuth } from '../auth/useAuth';
 import { CookieMark } from '../components/Cookie';
 import { Icon } from '../components/Icon';
 import { rise, spring } from '../motion';
-import './Wrapped.css';
 
 export function Wrapped() {
   const { session } = useAuth();

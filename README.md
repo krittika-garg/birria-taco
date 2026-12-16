@@ -219,18 +219,31 @@ returns `404` to non-members.
 ### Voting
 
 Each member gets one vote, for any restaurant that someone in the group has
-saved. Votes go away when the group expires. Both endpoints return `404` to
+saved or any venue in the shared catalog. Votes go away when the group expires.
+These endpoints return `404` to
 non-members and for expired groups.
 
 - `PUT /groups/<id>/vote` with `{"restaurant_id": "..."}` casts your vote, or
-  replaces your earlier vote, and returns `{"vote": {"restaurant_id": "..."}}`.
-  It returns `400` without a `restaurant_id`, and `404` if no member has saved
-  that restaurant.
+  replaces your earlier vote, and returns
+  `{"vote": {"restaurant_id": "...", "venue_id": null}}`. To vote for a catalog
+  venue nobody saved, send `{"venue_id": "..."}` instead. It returns `400`
+  unless exactly one of them is given, and `404` if no member has saved that
+  restaurant or the venue doesn't exist.
 - `GET /groups/<id>/votes` returns
-  `{"tally": [{"restaurant_id", "name", "votes"}], "my_vote", "voted", "members"}`,
+  `{"tally": [{"restaurant_id", "venue_id", "name", "votes"}], "catalog_tally": [{"venue_id", "name", "votes"}], "my_vote", "my_vote_venue_id", "voted", "members", "decision"}`,
   with the most votes first and ties sorted by name. It doesn't show who voted
   for what. Votes from people who left the group, and votes for restaurants
-  that have since been deleted, are not counted.
+  that have since been deleted, are not counted. `catalog_tally` holds the
+  venues no member has saved; once a member saves one, its votes count in
+  `tally`.
+- `POST /groups/<id>/decide`, for the host, settles on a `restaurant_id` or
+  `venue_id`, or with an empty body on the place with the most votes. It returns
+  `201` with `{"meal": {...}}`, and `409` for an empty body when there are no
+  votes, a tie, or a leader that no member has saved (pass its `venue_id`).
+
+`GET /groups/<id>/suggestions` ranks the members' saved places near the group's
+midpoint. When none of them is in the picked cuisine, `catalog_suggestions` has
+up to three catalog venues that are, each with a `venue_id` to vote for.
 
 Live updates are not implemented yet.
 

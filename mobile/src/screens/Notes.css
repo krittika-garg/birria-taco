@@ -34,7 +34,7 @@
 .notes.on-map { position: relative; min-height: 100dvh; }
 .notes.on-map .notes-map { position: fixed; inset: 0; z-index: 0; height: auto; min-height: 0; border-radius: 0; }
 .notes.screen { padding-top: calc(24px + env(safe-area-inset-top)); }
-.notes .glass { background: rgb(255 255 255 / 0.6); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--glass-rim), 0 8px 24px rgb(29 20 18 / 0.14); }
+.notes .glass { background: rgb(255 255 255 / 0.6); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-rim), 0 8px 24px rgb(29 20 18 / 0.14); }
 .notes-chip { position: fixed; z-index: 3; top: calc(14px + env(safe-area-inset-top)); left: var(--gutter); margin: 0; padding: 10px 16px; border-radius: 999px; font-weight: 600; }
 .notes-card { position: fixed; z-index: 4; left: var(--gutter); right: var(--gutter); bottom: calc(160px + env(safe-area-inset-bottom)); display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 24px; }
 .notes-card img { width: 72px; height: 72px; flex: none; border-radius: 16px; object-fit: cover; }
@@ -75,3 +75,9 @@
   :root:has(.notes.on-map) .notes-add.glass { background: var(--accent); }
 }
 .notes-map-inner { position: absolute; inset: 0; }
+
+/* The note form (from Nearby.css) restyled for the Notes sheet; Scooch's Nearby keeps the original. */
+.sheet-panel .nearby-panel { padding-top: 0; border-top: none; }
+.sheet-panel .nearby-field :is(select, textarea) { min-height: 48px; padding: 12px 14px; border: none; border-radius: 14px; background: #fff; font-size: 17px; }
+.sheet-panel .nearby-field :is(select, textarea):focus { outline: 2px solid var(--ink); outline-offset: 0; }
+.sheet-panel .nearby-done { padding: 14px 16px; border: none; border-radius: var(--radius); background: #EAF4DC; }

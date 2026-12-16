@@ -9,4 +9,5 @@ MotionGlobalConfig.skipAnimations = true;
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
 });

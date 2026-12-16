@@ -3,6 +3,7 @@ import { ApiError } from '../api/client';
 import {
   MAX_NOTE_LENGTH,
   createNote,
+  deleteNote,
   listRestaurants,
   nearbyNotes,
   type FoundNote,
@@ -12,7 +13,6 @@ import {
 } from '../api/endpoints';
 import { placeLatLon } from '../location/places';
 import { enableHint, usePosition } from '../location/usePosition';
-import { Screen } from '../components/Screen';
 import { Icon } from '../components/Icon';
 import { squarePhoto } from './notePhoto';
 import './Nearby.css';
@@ -52,8 +52,11 @@ export function Nearby() {
   const here = position.status === 'ready' ? position.where : null;
 
   return (
-    <Screen title="Nearby">
-      <p className="muted">Notes from people you follow, left within 150 m of you.</p>
+    <main className="screen nearby">
+      <header className="stack tight">
+        <h1 className="display">Nearby</h1>
+        <p className="muted">Notes from people you follow, left within 150 m of you.</p>
+      </header>
 
       <section className="stack" aria-labelledby="nearby-notes-title">
         {here ? (
@@ -67,13 +70,13 @@ export function Nearby() {
         ) : (
           <>
             <h2 id="nearby-notes-title" className="display small">Notes here</h2>
-            <p className="muted" role="status">Finding you…</p>
+            <p className="muted" role="status">{position.slow ? 'Still finding you…' : 'Finding you…'}</p>
           </>
         )}
       </section>
 
       <LeaveNote here={here} />
-    </Screen>
+    </main>
   );
 }
 
@@ -191,8 +194,8 @@ function NotesHere({ where }: { where: LatLon }) {
   );
 }
 
-/** The note form. onLeft hears about each note it leaves. */
-export function LeaveNote({ here, onLeft }: { here: LatLon | null; onLeft?: (note: OwnNote) => void }) {
+/** The note form. onLeft hears about each note it leaves; withPhoto adds a photo picker (the Notes tab). */
+export function LeaveNote({ here, onLeft, withPhoto = false }: { here: LatLon | null; onLeft?: (note: OwnNote) => void; withPhoto?: boolean }) {
   // Saved places that have a location: the only ones a note can be left at.
   const [places, setPlaces] = useState<Restaurant[] | null>(null);
   const [placesError, setPlacesError] = useState('');
@@ -204,6 +207,21 @@ export function LeaveNote({ here, onLeft }: { here: LatLon | null; onLeft?: (not
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
+  const [lastId, setLastId] = useState('');
+
+  async function undo() {
+    setSending(true);
+    setError('');
+    try {
+      await deleteNote(lastId);
+      setDone('Note removed.');
+      setLastId('');
+    } catch (err) {
+      setError(messageOf(err, 'Could not remove the note'));
+    } finally {
+      setSending(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -244,6 +262,7 @@ export function LeaveNote({ here, onLeft }: { here: LatLon | null; onLeft?: (not
     setSending(true);
     setError('');
     setDone('');
+    setLastId('');
     try {
       const note =
         atHere && here
@@ -252,6 +271,7 @@ export function LeaveNote({ here, onLeft }: { here: LatLon | null; onLeft?: (not
       setText('');
       setPhoto('');
       setPlaceName('');
+      setLastId(note.id);
       setDone(`Note left at ${note.placeName}. Friends who follow you will see it nearby.`);
       onLeft?.(note);
     } catch (err) {
@@ -303,7 +323,7 @@ export function LeaveNote({ here, onLeft }: { here: LatLon | null; onLeft?: (not
             </label>
           )}
 
-          {photo ? (
+          {!withPhoto ? null : photo ? (
             <div className="note-photo">
               <img src={photo} alt="Your photo" />
               <button type="button" className="round-btn glass" aria-label="Remove photo" onClick={() => setPhoto('')}>
@@ -337,6 +357,7 @@ export function LeaveNote({ here, onLeft }: { here: LatLon | null; onLeft?: (not
           {error && <p className="error" role="alert">{error}</p>}
           {done && <p className="nearby-done" role="status">{done}</p>}
 
+          {lastId && <button className="btn link" type="button" disabled={sending} onClick={undo}>Undo note</button>}
           <button className="btn primary" type="submit" disabled={!canSend}>
             {sending ? 'Leaving…' : 'Leave note'}
           </button>

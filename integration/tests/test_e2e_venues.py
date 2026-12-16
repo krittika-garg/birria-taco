@@ -146,6 +146,7 @@ def test_linked_and_unlinked_votes_are_one_option(login, venues, db):
     body = amy.get(f'/groups/{group_id}/votes').get_json()
     # One option with both votes, shown as the venue-linked entry.
     assert body['tally'] == [{'restaurant_id': linked['_id'],
+                              'venue_id': BIRRIA,
                               'name': 'Birria Corner', 'votes': 2}]
     assert body['my_vote'] == linked['_id']
 
@@ -217,3 +218,26 @@ def test_suggestion_and_tally_show_the_same_entry(login, venues):
     [row] = bob.get(f'/groups/{group_id}/votes').get_json()['tally']
     assert row['restaurant_id'] == suggestion['restaurant_id']
     assert row['votes'] == 2
+
+
+def test_menu_migration_is_additive(login, venues, db):
+    from data import menus
+    from pymongo.errors import WriteError
+
+    bob = login('bob')
+    url = f'/venues/{BIRRIA}/menu'
+    assert bob.get(url).get_json() == {'menu': None}
+    menus.migrate()
+    collection = db[menus.COLLECTION]
+    assert collection.count_documents({}) == 0
+    sample = {'_id': BIRRIA, 'source_url': 'https://example.org/menu',
+              'checked_on': '2026-01-01',
+              'items': [{'section': 'Main', 'name': 'Taco'}]}
+    collection.insert_one(sample)
+    menus.migrate()
+    load_fixture()
+    assert bob.get(url).get_json() == {'menu': sample}
+    assert bob.get(f'/venues/{THAI_BASIL}/menu').get_json() == {'menu': None}
+    with pytest.raises(WriteError):
+        collection.update_one({}, {'$set': {'items.0.price_cents': -1}})
+    assert bob.get(url).get_json() == {'menu': sample}

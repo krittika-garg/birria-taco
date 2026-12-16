@@ -120,7 +120,7 @@ export function Notes() {
 
 function NewNote({ onLeft }: { onLeft: (note: OwnNote) => void }) {
   const position = usePosition({ allowPicker: false });
-  return <LeaveNote here={position.status === 'ready' ? position.where : null} onLeft={onLeft} />;
+  return <LeaveNote here={position.status === 'ready' ? position.where : null} onLeft={onLeft} withPhoto />;
 }
 
 /** The last 90 days, one dot each: what's still active. */

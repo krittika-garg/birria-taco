@@ -85,7 +85,7 @@ describe('invite link when logged out', () => {
     mocked.getGroup.mockResolvedValue(group);
     mocked.getSuggestions.mockResolvedValue(null);
     mocked.getPick.mockResolvedValue(null);
-    mocked.getVotes.mockResolvedValue({ tally: [], myVote: null, voted: 0, members: 2, decision: null });
+    mocked.getVotes.mockResolvedValue({ tally: [], catalogTally: [], myVote: null, myVoteVenueId: null, voted: 0, members: 2, decision: null });
     render(
       <AuthProvider>
         <MemoryRouter initialEntries={['/join/t']}>

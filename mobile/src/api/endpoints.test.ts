@@ -118,6 +118,8 @@ describe('getSuggestions', () => {
       midpoint: { lat: 40.73, lon: -73.99 },
       radiusKm: 3,
       pick: null,
+      // Missing from an older API: none.
+      catalog: [],
       suggestions: [
         {
           restaurantId: 'r1', name: 'Birria Corner', cuisine: 'Mexican', groupScore: 8.6, estimated: 1,
@@ -142,6 +144,20 @@ describe('getSuggestions', () => {
     expect(result?.pick?.midpoint).toBe('Astoria');
   });
 
+  it('converts catalog suggestions', async () => {
+    respond(200, {
+      midpoint: { lat: 1, lon: 2 }, radius_km: 2, pick: null, suggestions: [],
+      catalog_suggestions: [{
+        venue_id: 'v1', source: 'catalog', name: 'Jerk Spot', cuisine: 'Caribbean', address: '1 Main St',
+        distance_km: 0.4, avg_km: 3, est_trip_min: 12,
+      }],
+    });
+    expect((await api.getSuggestions('g1'))?.catalog).toEqual([{
+      venueId: 'v1', name: 'Jerk Spot', cuisine: 'Caribbean', address: '1 Main St',
+      distanceKm: 0.4, avgKm: 3, estTripMin: 12,
+    }]);
+  });
+
   it('is null before anyone shares a location', async () => {
     respond(404, { Message: 'No member has shared a location yet' });
     await expect(api.getSuggestions('g1')).resolves.toBeNull();
@@ -159,21 +175,40 @@ describe('votes', () => {
     decided_by: 'anu', decided_at: '2026-12-13T20:00:00+00:00',
   };
   const meal = {
-    mealId: 'm1', restaurantId: 'r1', name: 'Birria Corner', cuisine: null, members: ['anu', 'dan'],
+    mealId: 'm1', restaurantId: 'r1', venueId: null, name: 'Birria Corner', cuisine: null, members: ['anu', 'dan'],
     decidedBy: 'anu', decidedAt: '2026-12-13T20:00:00+00:00',
   };
 
   it('votes', async () => {
-    const fetchMock = respond(200, { vote: { restaurant_id: 'r1' } });
-    await expect(api.vote('g1', 'r1')).resolves.toEqual({ restaurantId: 'r1' });
+    let fetchMock = respond(200, { vote: { restaurant_id: 'r1' } });
+    await api.vote('g1', { restaurantId: 'r1' });
     expect(sent(fetchMock)).toEqual({ path: '/groups/g1/vote', method: 'PUT', body: { restaurant_id: 'r1' } });
+
+    fetchMock = respond(200, { vote: { restaurant_id: null, venue_id: 'v1' } });
+    await api.vote('g1', { venueId: 'v1' });
+    expect(sent(fetchMock).body).toEqual({ venue_id: 'v1' });
   });
 
   it('converts an open tally with no vote of mine', async () => {
     respond(200, { tally: [{ restaurant_id: 'r1', name: 'Birria Corner', votes: 2 }], my_vote: null, voted: 2, members: 3, decision: null });
     await expect(api.getVotes('g1')).resolves.toEqual({
-      tally: [{ restaurantId: 'r1', name: 'Birria Corner', votes: 2 }],
-      myVote: null, voted: 2, members: 3, decision: null,
+      tally: [{ restaurantId: 'r1', venueId: null, name: 'Birria Corner', votes: 2 }],
+      catalogTally: [], myVote: null, myVoteVenueId: null, voted: 2, members: 3, decision: null,
+    });
+  });
+
+  it('converts votes for catalog places and a decision on one', async () => {
+    respond(200, {
+      tally: [{ restaurant_id: 'r1', venue_id: 'v9', name: 'Birria Corner', votes: 1 }],
+      catalog_tally: [{ venue_id: 'v1', name: 'Jerk Spot', votes: 2 }],
+      my_vote: null, my_vote_venue_id: 'v1', voted: 3, members: 3,
+      decision: { ...rawMeal, restaurant_id: null, venue_id: 'v1' },
+    });
+    await expect(api.getVotes('g1')).resolves.toEqual({
+      tally: [{ restaurantId: 'r1', venueId: 'v9', name: 'Birria Corner', votes: 1 }],
+      catalogTally: [{ venueId: 'v1', name: 'Jerk Spot', votes: 2 }],
+      myVote: null, myVoteVenueId: 'v1', voted: 3, members: 3,
+      decision: { ...meal, restaurantId: null, venueId: 'v1' },
     });
   });
 
@@ -190,8 +225,12 @@ describe('votes', () => {
     expect(sent(fetchMock)).toEqual({ path: '/groups/g1/decide', method: 'POST', body: {} });
 
     fetchMock = respond(201, { meal: { ...rawMeal, cuisine: 'Mexican' } });
-    expect((await api.decide('g1', 'r2')).cuisine).toBe('Mexican');
+    expect((await api.decide('g1', { restaurantId: 'r2' })).cuisine).toBe('Mexican');
     expect(sent(fetchMock).body).toEqual({ restaurant_id: 'r2' });
+
+    fetchMock = respond(201, { meal: { ...rawMeal, restaurant_id: null, venue_id: 'v1' } });
+    expect(await api.decide('g1', { venueId: 'v1' })).toMatchObject({ restaurantId: null, venueId: 'v1' });
+    expect(sent(fetchMock).body).toEqual({ venue_id: 'v1' });
   });
 
   it('surfaces a tie as a 409', async () => {
