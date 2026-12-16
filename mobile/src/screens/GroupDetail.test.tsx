@@ -40,16 +40,23 @@ const places: endpoints.Suggestions = {
   radiusKm: 2,
   pick: null,
   suggestions: [suggestion('r1', 'Birria Corner', 8.64, 12.2), suggestion('r2', 'La Esquinita', 8.1, 15)],
+  catalog: [],
 };
 
 const pick: endpoints.GroupPick = { cuisine: 'Mexican', why: 'Everyone rates it 7+.', score: 8.2, midpoint: 'Union Square' };
 
+const row = (restaurantId: string, name: string, count: number, venueId: string | null = null): endpoints.TallyEntry => ({
+  restaurantId, venueId, name, votes: count,
+});
+
 const votes = (over: Partial<endpoints.Votes> = {}): endpoints.Votes => ({
   tally: [
-    { restaurantId: 'r1', name: 'Birria Corner', votes: 2 },
-    { restaurantId: 'r9', name: 'Somewhere Else', votes: 1 },
+    row('r1', 'Birria Corner', 2),
+    row('r9', 'Somewhere Else', 1),
   ],
+  catalogTally: [],
   myVote: 'r1',
+  myVoteVenueId: null,
   voted: 3,
   members: 3,
   decision: null,
@@ -57,7 +64,7 @@ const votes = (over: Partial<endpoints.Votes> = {}): endpoints.Votes => ({
 });
 
 const meal = (restaurantId: string, name: string): endpoints.Meal => ({
-  mealId: 'm1', restaurantId, name, cuisine: 'Mexican', members: ['anu', 'dan', 'matt'], decidedBy: 'anu', decidedAt: '2026-12-13T19:00:00Z',
+  mealId: 'm1', restaurantId, venueId: null, name, cuisine: 'Mexican', members: ['anu', 'dan', 'matt'], decidedBy: 'anu', decidedAt: '2026-12-13T19:00:00Z',
 });
 
 beforeEach(() => {
@@ -218,15 +225,15 @@ describe('GroupDetail', () => {
   });
 
   it('votes and refreshes the tally', async () => {
-    mocked.vote.mockResolvedValue({ restaurantId: 'r2' });
+    mocked.vote.mockResolvedValue(undefined);
     renderDetail();
     await screen.findByRole('heading', { name: /With dan, matt/ });
     mocked.getVotes.mockResolvedValue(votes({
-      tally: [{ restaurantId: 'r2', name: 'La Esquinita', votes: 2 }, { restaurantId: 'r1', name: 'Birria Corner', votes: 1 }],
+      tally: [row('r2', 'La Esquinita', 2), row('r1', 'Birria Corner', 1)],
       myVote: 'r2',
     }));
     await userEvent.click(card('La Esquinita'));
-    expect(mocked.vote).toHaveBeenCalledWith('g1', 'r2');
+    expect(mocked.vote).toHaveBeenCalledWith('g1', { restaurantId: 'r2' });
     expect(await screen.findByRole('button', { name: /La Esquinita/, pressed: true })).toBeInTheDocument();
     expect(within(card('La Esquinita')).getByLabelText('2 votes')).toBeInTheDocument();
   });
@@ -242,7 +249,7 @@ describe('GroupDetail', () => {
       expect(mocked.getVotes).toHaveBeenCalledTimes(1);
       await act(() => vi.advanceTimersByTimeAsync(9_000));
       expect(mocked.getVotes).toHaveBeenCalledTimes(1);
-      mocked.getVotes.mockResolvedValue(votes({ tally: [{ restaurantId: 'r1', name: 'Birria Corner', votes: 3 }] }));
+      mocked.getVotes.mockResolvedValue(votes({ tally: [row('r1', 'Birria Corner', 3)] }));
       await act(() => vi.advanceTimersByTimeAsync(1_000));
       expect(mocked.getVotes).toHaveBeenCalledTimes(2);
       expect(within(card('Birria Corner')).getByLabelText('3 votes')).toBeInTheDocument();
@@ -274,7 +281,7 @@ describe('GroupDetail', () => {
   describe('deciding', () => {
     it('never presents a tied place as the sole winner', async () => {
       mocked.getVotes.mockResolvedValue(votes({ tally: [
-        { restaurantId: 'r1', name: 'A', votes: 1 }, { restaurantId: 'r2', name: 'B', votes: 1 },
+        row('r1', 'A', 1), row('r2', 'B', 1),
       ] }));
       renderDetail();
       expect(await screen.findByRole('button', { name: 'Break the tie' })).toBeEnabled();
@@ -285,7 +292,7 @@ describe('GroupDetail', () => {
       mocked.decide.mockResolvedValue(meal('r1', 'Birria Corner'));
       renderDetail();
       await userEvent.click(await screen.findByRole('button', { name: /Lock it in.*Birria Corner/ }));
-      expect(mocked.decide).toHaveBeenCalledWith('g1', 'r1');
+      expect(mocked.decide).toHaveBeenCalledWith('g1', { restaurantId: 'r1' });
       expect(await screen.findByRole('status')).toHaveTextContent('Birria Corner');
       expect(screen.getByRole('status')).toHaveTextContent('Meeting at');
       expect(screen.queryByRole('button', { name: /La Esquinita/ })).toBeNull();
@@ -310,8 +317,8 @@ describe('GroupDetail', () => {
 
     it('lets a host revise a tie choice or return to voting before finalizing', async () => {
       mocked.getVotes.mockResolvedValue(votes({ tally: [
-        { restaurantId: 'r1', name: 'Birria Corner', votes: 1 },
-        { restaurantId: 'r2', name: 'La Esquinita', votes: 1 },
+        row('r1', 'Birria Corner', 1),
+        row('r2', 'La Esquinita', 1),
       ] }));
       mocked.decide.mockResolvedValue(meal('r2', 'La Esquinita'));
       renderDetail();
@@ -324,7 +331,7 @@ describe('GroupDetail', () => {
       expect(mocked.decide).not.toHaveBeenCalled();
       expect(mocked.vote).not.toHaveBeenCalled();
       await userEvent.click(screen.getByRole('button', { name: /Lock it in.*La Esquinita/ }));
-      expect(mocked.decide).toHaveBeenCalledWith('g1', 'r2');
+      expect(mocked.decide).toHaveBeenCalledWith('g1', { restaurantId: 'r2' });
       expect(await screen.findByRole('status')).toHaveTextContent('La Esquinita');
     });
 
@@ -335,7 +342,7 @@ describe('GroupDetail', () => {
       await userEvent.click(await screen.findByRole('button', { name: 'Pick the winner' }));
       await userEvent.click(card('Birria Corner'));
       await userEvent.click(screen.getByText('Lock it in'));
-      expect(mocked.decide).toHaveBeenCalledWith('g1', 'r1');
+      expect(mocked.decide).toHaveBeenCalledWith('g1', { restaurantId: 'r1' });
     });
 
     it('shows a decision made by the host to everyone', async () => {
@@ -347,6 +354,135 @@ describe('GroupDetail', () => {
       expect(screen.getByRole('link', { name: 'Directions' })).toHaveAttribute('href', 'https://maps.apple.com/?daddr=Birria%20Corner');
       expect(screen.queryByRole('button', { name: /La Esquinita/ })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Share my location' })).toBeNull();
+    });
+  });
+
+  describe('once decided', () => {
+    it.each([
+      ['the place you voted for', 'r1', 'Birria Corner', 'r1'],
+      ['another place', 'r2', 'La Esquinita', 'r1'],
+    ])('marks %s as decided, and your vote, in words', async (_, decidedId, decidedName, mine) => {
+      mocked.getVotes.mockResolvedValue(votes({ myVote: mine, decision: meal(decidedId, decidedName) }));
+      renderDetail();
+      expect(await screen.findByRole('status')).toHaveTextContent(decidedName);
+      await userEvent.click(screen.getByRole('button', { name: 'Voting results' }));
+      expect(screen.getByText('Decided').nextElementSibling).toHaveTextContent(decidedName);
+      expect(screen.getByText('Your vote').nextElementSibling).toHaveTextContent('Birria Corner');
+    });
+
+    it('keeps the cuisine pick in the closed ballot', async () => {
+      mocked.getVotes.mockResolvedValue(votes({ decision: meal('r1', 'Birria Corner') }));
+      renderDetail();
+      await screen.findByRole('status');
+      expect(screen.queryByText(/Everyone rates it 7/)).toBeNull();
+      await userEvent.click(screen.getByRole('button', { name: 'Voting results' }));
+      expect(screen.getByText(/Everyone rates it 7/)).toBeVisible();
+    });
+  });
+
+  describe('places from the catalog', () => {
+    const caribbean: endpoints.GroupPick = { ...pick, cuisine: 'Caribbean' };
+    const spot = (venueId: string, name: string): endpoints.CatalogSuggestion => ({
+      venueId, name, cuisine: 'Caribbean', address: '1 Main St', distanceKm: 1, avgKm: 2, estTripMin: 11.6,
+    });
+    const withCatalog = { ...places, catalog: [spot('v1', 'Jerk Spot'), spot('v2', 'Roti House')] };
+
+    beforeEach(() => {
+      mocked.getPick.mockResolvedValue(caribbean);
+      mocked.getSuggestions.mockResolvedValue(withCatalog);
+    });
+
+    it('lists them under the picked cuisine, and votes by venue', async () => {
+      renderDetail();
+      expect(await screen.findByRole('heading', { name: 'More Caribbean nearby' })).toBeInTheDocument();
+      expect(screen.queryByText('None of your saved places match.')).toBeNull();
+      expect(card('Jerk Spot')).toHaveTextContent('1 Main St');
+      expect(within(card('Jerk Spot')).getByLabelText('12 min average trip')).toBeVisible();
+      mocked.getVotes.mockResolvedValue(votes({
+        myVote: null, myVoteVenueId: 'v1', catalogTally: [{ venueId: 'v1', name: 'Jerk Spot', votes: 1 }],
+      }));
+      await userEvent.click(card('Jerk Spot'));
+      expect(mocked.vote).toHaveBeenCalledWith('g1', { venueId: 'v1' });
+      expect(await screen.findByRole('button', { name: /Jerk Spot/, pressed: true })).toBeVisible();
+      expect(mocked.addRestaurant).not.toHaveBeenCalled();
+      expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1);
+    });
+
+    it('undoes a switch from a catalog vote to a saved vote by the original venue', async () => {
+      const before = votes({ myVote: null, myVoteVenueId: 'v1', catalogTally: [{ venueId: 'v1', name: 'Jerk Spot', votes: 1 }] });
+      mocked.getVotes.mockResolvedValueOnce(before).mockResolvedValueOnce(votes()).mockResolvedValueOnce(votes()).mockResolvedValue(before);
+      renderDetail();
+      await userEvent.click(await screen.findByRole('button', { name: /^Birria Corner/ }));
+      await userEvent.click(await screen.findByRole('button', { name: 'Undo vote change' }));
+      expect(mocked.vote).toHaveBeenLastCalledWith('g1', { venueId: 'v1' });
+      expect(await screen.findByRole('button', { name: /Jerk Spot/, pressed: true })).toBeVisible();
+    });
+
+    it('says so when the catalog has none either', async () => {
+      mocked.getSuggestions.mockResolvedValue(places);
+      renderDetail();
+      expect(await screen.findByText('None of your saved places match.')).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: /^More/ })).toBeNull();
+    });
+
+    it('says nothing about matches when a saved place is the picked cuisine', async () => {
+      mocked.getPick.mockResolvedValue(pick);
+      mocked.getSuggestions.mockResolvedValue(places);
+      renderDetail();
+      await screen.findByText('Mexican', { selector: 'strong' });
+      expect(screen.queryByText('None of your saved places match.')).toBeNull();
+    });
+
+    it('shows a place once a member has saved it only as theirs', async () => {
+      mocked.getVotes.mockResolvedValue(votes({ tally: [row('r7', 'Jerk Spot', 2, 'v1')], myVote: 'r7' }));
+      renderDetail();
+      await screen.findByRole('heading', { name: 'More Caribbean nearby' });
+      expect(within(card('Jerk Spot')).getByLabelText('2 votes')).toBeInTheDocument();
+      expect(card('Roti House')).toBeInTheDocument();
+    });
+
+    it('still shows a voted place that is no longer suggested', async () => {
+      mocked.getSuggestions.mockResolvedValue(places);
+      mocked.getVotes.mockResolvedValue(votes({ catalogTally: [{ venueId: 'v5', name: 'Doubles Cart', votes: 1 }] }));
+      renderDetail();
+      expect(await screen.findByRole('heading', { name: 'More places nearby' })).toBeInTheDocument();
+      expect(within(card('Doubles Cart')).getByLabelText('1 vote')).toBeInTheDocument();
+    });
+
+    it('uses the catalog address for a guest who has no local plan', async () => {
+      asGuest();
+      mocked.getVotes.mockResolvedValue(votes({ decision: {
+        ...meal('', 'Jerk Spot'), restaurantId: null, venueId: 'v1',
+      } }));
+      mocked.getVenue.mockResolvedValue({ id: 'v1', name: 'Jerk Spot', address: '1 Main St',
+        cuisine: 'Caribbean', neighborhood: null, distanceKm: null, location: { lat: 40, lon: -74 } });
+      renderDetail();
+      expect(await screen.findByText('1 Main St')).toBeVisible();
+      expect(screen.getByRole('link', { name: 'Directions' })).toHaveAttribute('href', 'https://maps.apple.com/?daddr=1%20Main%20St');
+    });
+
+    it('locks in a clear leader by its venue, and shows it decided', async () => {
+      mocked.getVotes.mockResolvedValue(votes({ catalogTally: [{ venueId: 'v1', name: 'Jerk Spot', votes: 3 }] }));
+      mocked.decide.mockResolvedValue({ ...meal('', 'Jerk Spot'), restaurantId: null, venueId: 'v1' });
+      renderDetail();
+      await userEvent.click(await screen.findByRole('button', { name: /Lock it in.*Jerk Spot/ }));
+      expect(mocked.decide).toHaveBeenCalledWith('g1', { venueId: 'v1' });
+      expect(await screen.findByRole('status')).toHaveTextContent('Jerk Spot');
+      expect(screen.queryByRole('button', { name: /Lock it in/ })).toBeNull();
+    });
+
+    it.each([
+      ['a saved place', { tally: [row('r1', 'Birria Corner', 2)], catalogTally: [{ venueId: 'v1', name: 'Jerk Spot', votes: 2 }] }],
+      ['another catalog place', { tally: [], catalogTally: [{ venueId: 'v1', name: 'Jerk Spot', votes: 1 }, { venueId: 'v2', name: 'Roti House', votes: 1 }] }],
+    ])('leaves a tie with %s to the host', async (_, tied) => {
+      mocked.getVotes.mockResolvedValue(votes(tied));
+      renderDetail();
+      await userEvent.click(await screen.findByRole('button', { name: 'Break the tie' }));
+      expect(mocked.decide).not.toHaveBeenCalled();
+      mocked.decide.mockResolvedValue({ ...meal('', 'Roti House'), restaurantId: null, venueId: 'v2' });
+      await userEvent.click(card('Roti House'));
+      await userEvent.click(screen.getByRole('button', { name: /Lock it in.*Roti House/ }));
+      expect(mocked.decide).toHaveBeenLastCalledWith('g1', { venueId: 'v2' });
     });
   });
 
@@ -362,6 +498,20 @@ describe('GroupDetail', () => {
       expect(await screen.findByText('Location shared: Chelsea')).toBeInTheDocument();
       expect(getCurrentPosition).not.toHaveBeenCalled();
       expect(mocked.shareLocation).toHaveBeenCalledWith('g1', center);
+    });
+
+    it('says it is still looking when GPS is slow', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      mocked.listNeighborhoods.mockResolvedValue([]);
+      renderDetail();
+      await user.click(await screen.findByRole('button', { name: 'Share my location' }));
+      expect(screen.queryByText('Still finding you…')).toBeNull();
+      await act(() => vi.advanceTimersByTimeAsync(5_000));
+      expect(screen.getByText('Still finding you…')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Sharing…' })).toBeDisabled();
+      act(() => gps[0].fail({ code: 3, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }));
+      expect(screen.queryByText('Still finding you…')).toBeNull();
     });
 
     it('does not ask for GPS until tapped, then shares it and reloads the pick and places', async () => {

@@ -8,6 +8,7 @@ import {
   type Status,
   type Venue,
 } from '../api/endpoints';
+import { QuizCard } from '../components/QuizCard';
 import { PickedVenue, VenuePicker } from '../components/VenuePicker';
 
 export function List() {
@@ -51,6 +52,7 @@ export function List() {
           {adding ? 'Close' : 'Add a place'}
         </button>
       </header>
+      <QuizCard />
       <input
         type="search"
         placeholder="Search restaurants..."

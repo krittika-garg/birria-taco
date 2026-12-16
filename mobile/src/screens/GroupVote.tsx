@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../api/client';
-import { addRestaurant, getVotes, listRestaurants, vote, type Group, type Restaurant, type Venue, type Votes } from '../api/endpoints';
+import { addRestaurant, getVotes, listRestaurants, vote, type Group, type Restaurant, type PlaceChoice, type Venue, type Votes } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import { Link } from 'react-router-dom';
 
@@ -12,7 +12,13 @@ function kept(key: string) {
 }
 
 // A private comparison is temporary. Only an explicit vote changes the real
-// tally. The API requires a saved restaurant ID, never a public venue ID.
+// tally. Only the explicit “Save & vote” flow in discovery creates a save.
+function current(votes: Votes): PlaceChoice | undefined {
+  if (votes.myVote) return { restaurantId: votes.myVote };
+  if (votes.myVoteVenueId) return { venueId: votes.myVoteVenueId };
+}
+const same = (a: Votes, b: Votes) => a.myVote === b.myVote && a.myVoteVenueId === b.myVoteVenueId;
+
 export function useGroupPicks(group: Group | null, votes: Votes | null, onVotes: (votes: Votes) => void) {
   const user = useAuth().session?.username;
   const id = group?.id;
@@ -30,7 +36,7 @@ export function useGroupPicks(group: Group | null, votes: Votes | null, onVotes:
   const ids = selection?.key === key ? selection.ids : kept(key);
   const [pending, wait] = useState('');
   const [error, warn] = useState<{ target: string; message: string }>();
-  const [change, changed] = useState<{ from: string; to: string; target: string }>();
+  const [change, changed] = useState<{ from: PlaceChoice; to: Votes; target: string }>();
   const active = useRef(false);
   useEffect(() => {
     if (!id) return;
@@ -50,45 +56,46 @@ export function useGroupPicks(group: Group | null, votes: Votes | null, onVotes:
     } catch { warn({ target: venue.id, message: 'Can’t keep a shortlist in this tab.' }); }
   }
 
-  async function cast(choice: string | Venue, undo = false) {
+  async function cast(choice: PlaceChoice | Venue, undo = false) {
     if (active.current || !id || !votes || votes.decision) return;
-    const target = undo && change ? change.target : typeof choice === 'string' ? choice : choice.id;
+    const target = undo && change ? change.target : 'id' in choice ? choice.id : 'restaurantId' in choice ? choice.restaurantId : choice.venueId;
     active.current = true;
     wait(target);
     warn(undefined);
     let added = false;
     let sent = false;
     try {
-      let row = typeof choice === 'string' ? choice : saved?.find(r => r.venue_id === choice.id)?._id;
-      // A diner may have switched devices, or the host may have decided
-      // while we were looking at a menu. Check before creating a new save.
-      if (undo || !row) {
+      const savedId = 'id' in choice && saved?.find(r => r.venue_id === choice.id)?._id;
+      if (undo || ('id' in choice && !savedId)) {
         const latest = await getVotes(id);
-        if (latest.decision || latest.myVote !== votes.myVote) {
+        if (latest.decision || !same(latest, votes)) {
           onVotes(latest);
           if (!latest.decision) warn({ target, message: 'Your vote changed. Review it before voting again.' });
           return;
         }
       }
-      if (!row && typeof choice !== 'string') {
+      let ballot: PlaceChoice;
+      if (!('id' in choice)) ballot = choice;
+      else if (savedId) ballot = { restaurantId: savedId };
+      else {
         const recent = await listRestaurants();
         const match = recent.find(r => r.venue_id === choice.id);
         const place = match ?? await addRestaurant({ name: choice.name, city: 'New York', venueId: choice.id, status: 'want_to_try' });
         added = !match;
         setSaved(match ? recent : [place, ...recent]);
-        row = place._id;
+        ballot = { restaurantId: place._id };
       }
-      if (!row) return;
-      const accepted = await vote(id, row);
+      await vote(id, ballot);
       sent = true;
       const result = await getVotes(id);
-      const pair = result.myVote && accepted?.restaurantId === row ? [result.myVote, row] : [];
+      const row = 'restaurantId' in ballot && ballot.restaurantId;
+      const pair = result.myVote && row ? [result.myVote, row] : [];
       remember({ key: receiptKey, pair });
       try { sessionStorage.setItem(receiptKey, JSON.stringify(pair)); } catch { /* in memory only */ }
       onVotes(result);
-      const switched = votes.myVote !== result.myVote || (selectedRow && selectedRow !== row);
-      changed(!undo && votes.myVote && result.myVote && switched ?
-        { from: selectedRow ?? votes.myVote, to: result.myVote, target } : undefined);
+      const from = selectedRow ? { restaurantId: selectedRow } : current(votes);
+      const switched = !same(votes, result) || (selectedRow && selectedRow !== row);
+      changed(!undo && from && current(result) && switched ? { from, to: result, target } : undefined);
       return true;
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) reload(n => n + 1);
@@ -103,7 +110,7 @@ export function useGroupPicks(group: Group | null, votes: Votes | null, onVotes:
     }
   }
 
-  const undo = change && votes?.myVote === change.to ? change : undefined;
+  const undo = change && votes && same(votes, change.to) ? change : undefined;
   return { ids, selectedRow, toggle, saved, failed, retry: () => reload(n => n + 1), votes, cast, busy: !!pending, pending, error, undo };
 }
 
@@ -121,8 +128,8 @@ export function VenueVote({ picks, venue }: { picks: Picks; venue: Venue }) {
   if (!votes || votes.decision) return null;
   const selected = ids.includes(venue.id);
   const memberSave = saved?.find(row => row.venue_id === venue.id);
-  const mine = !!memberSave && picks.selectedRow === memberSave._id;
-  const grouped = mine && (picks.selectedRow !== votes.myVote ||
+  const mine = votes.myVoteVenueId === venue.id || !!memberSave && picks.selectedRow === memberSave._id;
+  const grouped = mine && !!votes.myVote && (picks.selectedRow !== votes.myVote ||
     saved?.some(r => r._id !== picks.selectedRow && r.name === venue.name));
   return <div className="meal-vote-tools" role="group" aria-label={'Choices for ' + venue.name} aria-description={venue.address}>
     <button aria-pressed={selected} onClick={() => picks.toggle(venue)} title="Compare privately for this meal">
@@ -131,7 +138,7 @@ export function VenueVote({ picks, venue }: { picks: Picks; venue: Venue }) {
     {failed ? <button onClick={picks.retry}>Retry Lists</button> :
       <button disabled={busy || !saved || mine} aria-pressed={mine} onClick={() => picks.cast(venue)}>
         {mine && <i className="ph-bold ph-check" />}{pending === venue.id ? 'Voting…' : mine ? 'Your vote' :
-          !saved ? 'Checking…' : !memberSave ? 'Save & vote' : votes.myVote ? 'Switch vote' : 'Vote'}
+          !saved ? 'Checking…' : !memberSave ? 'Save & vote' : current(votes) ? 'Switch vote' : 'Vote'}
       </button>}
     {grouped && <small>Votes group places by name and area. Confirm the street before heading out.</small>}
     {picks.undo?.target === venue.id && <UndoVote picks={picks} />}

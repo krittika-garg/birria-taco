@@ -586,8 +586,8 @@ export function useBranch(pin?: Pin) {
   return branch && branch.id === venue && branch.name.toLowerCase() === pin?.name.toLowerCase() ? branch.address : undefined;
 }
 
-export function Arrival({ plan, name, companions, save, alternatives }: {
-  plan?: Plan; name: string; companions?: string[]; save?: (next: Plan) => boolean; alternatives?: string[];
+export function Arrival({ plan, name, winningPin, companions, save, alternatives }: {
+  plan?: Plan; name: string; winningPin?: Pin; companions?: string[]; save?: (next: Plan) => boolean; alternatives?: string[];
 }) {
   const owner = useAuth().session?.username;
   const tab = useLocation().state?.tab === 'feed' ? 'feed' : 'groups';
@@ -603,8 +603,8 @@ export function Arrival({ plan, name, companions, save, alternatives }: {
     const id = setTimeout(() => setNow(Date.now()), Math.min(delay, 86400000));
     return () => clearTimeout(id);
   }, [now, plan]);
-  // A decision identifies a saved row. A matching name alone cannot identify its branch.
-  const pin = plan?.winner ? plan.winningPin : name === plan?.pin.name ? plan.pin : undefined;
+  // Guests can receive the exact winning venue without having a local plan.
+  const pin = winningPin ?? (plan?.winner ? plan.winningPin : name === plan?.pin.name ? plan.pin : undefined);
   const [again, setAgain] = useState(false);
   const closeAgain = useCallback(() => setAgain(false), []);
   const address = useBranch(pin);

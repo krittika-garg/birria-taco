@@ -12,11 +12,13 @@ import {
   type TasteQuiz,
 } from '../api/endpoints';
 import { TasteEditor } from '../components/TasteEditor';
+import { clearProgress, loadProgress, saveProgress } from './quizProgress';
 import './Onboarding.css';
 
 /**
  * The taste quiz: one question per screen, then the result. Skipping stores
- * nothing; a profile whose quiz is null simply hasn't taken it.
+ * nothing; a profile whose quiz is null simply hasn't taken it. Leaving any
+ * other way keeps the answers so far (see quizProgress).
  */
 export function Onboarding() {
   const { state } = useLocation();
@@ -66,7 +68,15 @@ function Quiz() {
   useEffect(() => {
     let active = true;
     getTasteQuiz()
-      .then((q) => active && setQuiz(q))
+      .then((q) => {
+        if (!active) return;
+        const saved = loadProgress(q);
+        if (saved) {
+          setStep(saved.step);
+          setAnswers(saved.answers);
+        }
+        setQuiz(q);
+      })
       .catch((err) => active && setLoadError(err instanceof Error ? err.message : 'Could not load the quiz'));
     return () => {
       active = false;
@@ -93,7 +103,7 @@ function Quiz() {
         <h1 className="display">Taste quiz</h1>
         <p role="alert" className="error">{loadError}</p>
         <button className="btn primary" onClick={retry}>Retry</button>
-        <Link className="btn link" to={back} replace>Skip</Link>
+        <Link className="btn link" to={back} replace onClick={() => clearProgress()}>Skip</Link>
       </main>
     );
   }
@@ -103,7 +113,7 @@ function Quiz() {
       <main className="screen">
         <h1 className="display">Taste quiz</h1>
         <p className="muted">Loading the quiz…</p>
-        <Link className="btn link" to={back} replace>Skip</Link>
+        <Link className="btn link" to={back} replace onClick={() => clearProgress()}>Skip</Link>
       </main>
     );
   }
@@ -126,17 +136,24 @@ function Quiz() {
   const last = step === questions.length - 1;
   const allAnswered = questions.every((q) => answers[q.id] !== undefined);
 
+  function move(nextStep: number, nextAnswers: Record<string, string>) {
+    setStep(nextStep);
+    setAnswers(nextAnswers);
+    saveProgress(quiz!, { step: nextStep, answers: nextAnswers });
+  }
+
   function choose(optionId: string) {
-    setAnswers((a) => ({ ...a, [question.id]: optionId }));
     setSubmitError('');
-    if (!last) setStep(step + 1);
+    move(last ? step : step + 1, { ...answers, [question.id]: optionId });
   }
 
   async function submit() {
     setSubmitting(true);
     setSubmitError('');
     try {
-      setDone(await submitTasteQuiz(answers));
+      const saved = await submitTasteQuiz(answers);
+      clearProgress();
+      setDone(saved);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Could not save your answers');
     } finally {
@@ -148,7 +165,7 @@ function Quiz() {
     <main className="screen onboarding">
       <header className="screen-head">
         <h1 className="display">Taste quiz</h1>
-        {!submitting && <Link className="btn link" to={back} replace>Skip</Link>}
+        {!submitting && <Link className="btn link" to={back} replace onClick={() => clearProgress()}>Skip</Link>}
       </header>
       <div className="stack tight">
         <p className="small muted" id="quiz-progress" aria-live="polite">Question {step + 1} of {questions.length}</p>
@@ -178,7 +195,7 @@ function Quiz() {
       {submitError && <p role="alert" className="error">{submitError}</p>}
       <div className="quiz-nav">
         {step > 0 && (
-          <button type="button" className="btn" disabled={submitting} onClick={() => setStep(step - 1)}>Back</button>
+          <button type="button" className="btn" disabled={submitting} onClick={() => move(step - 1, answers)}>Back</button>
         )}
         {last && (
           <button

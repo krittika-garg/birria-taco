@@ -13,6 +13,11 @@
   --chip: #5B3A24;
   --gold: #E9B36B;
   --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  /* The tab bar's height (1px border, 8 + 44 + 8), and the home indicator
+     area below it. Screens end with room for both. */
+  --nav-h: 61px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --screen-end: calc(var(--nav-h) + var(--safe-b) + 24px);
   font-family: Inter, system-ui, sans-serif;
   color: var(--ink);
   background: var(--cream);
@@ -20,7 +25,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-button, input { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
 a { color: var(--red); }
@@ -28,8 +33,8 @@ a { color: var(--red); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .app { min-height: 100dvh; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; }
-.screen { flex: 1; padding: 24px 20px 96px; display: flex; flex-direction: column; gap: 16px; max-width: 480px; width: 100%; margin: 0 auto; }
-.screen.flush { padding: 0 0 96px; gap: 0; }
+.screen { flex: 1; padding: 24px 20px var(--screen-end); display: flex; flex-direction: column; gap: 16px; max-width: 480px; width: 100%; margin: 0 auto; }
+.screen.flush { padding: 0 0 var(--screen-end); gap: 0; }
 .screen-head, .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .row.start { justify-content: flex-start; }
 .row.tight { gap: 6px; }
@@ -56,8 +61,8 @@ a { color: var(--red); }
 .btn.cookie-btn { background: var(--gold); border-color: var(--gold); color: var(--ink); margin-top: auto; }
 
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
-.field input { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font-weight: 400; }
-.field input:focus { border-color: var(--ink); outline: none; }
+.field :is(input, select) { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font-weight: 400; }
+.field :is(input, select):focus { border-color: var(--ink); outline: none; }
 .segmented { border: none; padding: 0; margin: 0; display: flex; gap: 16px; }
 .segmented label { display: flex; align-items: center; gap: 6px; min-height: 44px; }
 
@@ -93,7 +98,7 @@ a { color: var(--red); }
 .banner.tall strong { color: var(--cream); }
 
 .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; display: flex; justify-content: space-around;
-  border-top: 1px solid var(--line); background: var(--paper); padding: 8px 0 calc(14px + env(safe-area-inset-bottom)); }
+  height: calc(var(--nav-h) + var(--safe-b)); border-top: 1px solid var(--line); background: var(--paper); padding: 8px 0 calc(8px + var(--safe-b)); }
 .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 56px; min-height: 44px; justify-content: center;
   text-decoration: none; color: var(--muted); font-size: 11px; font-weight: 600; }
 .tab.active { color: var(--red); }
@@ -138,12 +143,17 @@ a { color: var(--red); }
 
 /* Groups */
 .vote { width: 100%; border-color: var(--line); }
-.vote.chosen { border-color: var(--red); }
+.vote.mine { border-color: var(--muted); }
+.vote.decided { border: 4px solid var(--red); }
+.vote .pill.decided { background: var(--red); color: #fff; }
+.pick-closed { display: block; }
+.pick-closed summary { cursor: pointer; min-height: 24px; }
+.pick-closed p { margin: 8px 0 0; }
 .bar { display: block; height: 8px; border-radius: 4px; background: #F3E7D8; }
 .bar span { display: block; height: 8px; border-radius: 4px; background: var(--red); transition: width 200ms; }
 
 /* Wrapped */
-.wrapped { background: var(--ink); color: var(--cream); min-height: 100dvh; max-width: none; padding-bottom: 28px; }
+.wrapped { background: var(--ink); color: var(--cream); min-height: 100dvh; max-width: none; }
 .wrapped > * { width: 100%; max-width: 440px; margin-left: auto; margin-right: auto; }
 .story-bars { display: flex; gap: 4px; }
 .story-bars span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,246,234,.25); }

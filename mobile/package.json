@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:https": "vite --host --mode https",
+    "dev:tunnel": "vite --mode tunnel --strictPort",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",

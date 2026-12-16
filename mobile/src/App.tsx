@@ -34,6 +34,7 @@ type Mode = { live?: boolean };
 function LoggedIn({ live }: Mode) {
   const { session } = useAuth();
   const { pathname, search, hash } = useLocation();
+  const inQuiz = matchPath('/onboarding', pathname) !== null;
   // An invitation can be read before sign-in. Joining still requires an account.
   if (!session && live && matchPath('/join/:token', pathname)) {
     return <div className="scooch account-ui"><div className="layer"><div className="sc pa" data-theme="light">
@@ -46,7 +47,7 @@ function LoggedIn({ live }: Mode) {
   return (
     <div className="app">
       <Outlet />
-      <BottomNav />
+      {!inQuiz && <BottomNav />}
     </div>
   );
 }

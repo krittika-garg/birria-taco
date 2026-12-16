@@ -134,6 +134,7 @@ it('counts bookmarks on You and returns directly from Likes', async () => {
   vi.mocked(api.getFollowers).mockResolvedValue([]);
   vi.mocked(api.listRestaurants).mockResolvedValue([]);
   vi.mocked(api.getRankings).mockResolvedValue([]);
+  vi.mocked(api.getTasteProfile).mockRejectedValue(new Error('Offline'));
   const user = open('/me');
   await user.click(screen.getByRole('link', { name: 'Saved posts 1' }));
   await screen.findByText('Cafe');

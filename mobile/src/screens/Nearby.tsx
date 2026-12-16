@@ -76,7 +76,7 @@ export function Nearby({ live }: { live?: boolean }) {
         ) : (
           <>
             <h2 id="nearby-notes-title" className="display small">Notes here</h2>
-            <p className="muted" role="status">Finding you…</p>
+            <p className="muted" role="status">{position.slow ? 'Still finding you…' : 'Finding you…'}</p>
           </>
         )}
       </section>

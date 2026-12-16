@@ -4,7 +4,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { Photo } from '../scooch/live/Photo';
 import { getWrapped, listRestaurants, type Wrapped as Year } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
-import './Wrapped.css';
 
 export function Wrapped({ live }: { live?: boolean }) {
   const back = returnTo(useLocation().state) ?? '/me';

@@ -13,7 +13,7 @@ const group = {
   id: 'meal', members: ['ana', 'lou'], host: 'ana', inviteToken: 'test',
   expiresAt: new Date(Date.now() + 3600000).toISOString(),
 };
-const votes: api.Votes = { tally: [], members: 2, voted: 0, myVote: null, decision: null };
+const votes: api.Votes = { tally: [], catalogTally: [], myVoteVenueId: null, members: 2, voted: 0, myVote: null, decision: null };
 const venues: api.Venue[] = Array.from({ length: 9 }, (_, n) => ({
   id: 'v' + n, name: n < 2 ? 'Cafe' : 'Deli ' + n, address: n + ' Main St',
   cuisine: n === 5 ? 'Italian' : 'French', neighborhood: null, location: { lat: 40.7, lon: -74 }, distanceKm: null,
@@ -74,17 +74,17 @@ it('separates a private shortlist from the explicit save and vote for a second b
   const kept = within((await screen.findAllByRole('article'))[0]);
   expect(kept.getByText(/1 Main St/)).toBeVisible();
   service.addRestaurant.mockResolvedValue({ ...saved, _id: 'r1', venue_id: 'v1' });
-  service.vote.mockResolvedValue({ restaurantId: 'r1' });
+  service.vote.mockResolvedValue(undefined);
   service.getVotes.mockResolvedValueOnce(votes).mockResolvedValue({ ...votes, myVote: 'host-row', voted: 1 });
   await userEvent.click(kept.getByText('Save & vote'));
   expect(await kept.findByText('Your vote')).toBeVisible();
   expect(service.addRestaurant).toHaveBeenCalledWith(expect.objectContaining({ venueId: 'v1', status: 'want_to_try' }));
-  expect(service.vote).toHaveBeenCalledWith('meal', 'r1');
+  expect(service.vote).toHaveBeenCalledWith('meal', { restaurantId: 'r1' });
 });
 
 it('recovers a failed query, uses the actual group pick and never treats a suggested save as a venue ID', async () => {
   service.getSuggestions.mockResolvedValue({
-    midpoint: { lat: 40.72, lon: -74.03 }, radiusKm: 5,
+    midpoint: { lat: 40.72, lon: -74.03 }, radiusKm: 5, catalog: [],
     suggestions: [{ restaurantId: 'r0', name: 'Cafe', cuisine: null, groupScore: 8, estimated: 2, rating: null, savedBy: 1, distanceKm: 0, avgKm: 1, estTripMin: 2 }],
     pick: { cuisine: 'Italian', score: 8, midpoint: null, why: 'Group result' },
   });
@@ -108,17 +108,17 @@ it('withdraws voting after a decision or loss of membership while away', async (
 
 it('never loads a ballot for an already decided restaurant', async () => {
   service.getVotes.mockResolvedValue({ ...votes, decision: {
-    mealId: 'm', restaurantId: 'r', name: 'Cafe', members: group.members, cuisine: 'French', decidedBy: 'ana', decidedAt: '',
+    mealId: 'm', venueId: null, restaurantId: 'r', name: 'Cafe', members: group.members, cuisine: 'French', decidedBy: 'ana', decidedAt: '',
   } });
   open();
   expect(await screen.findByText('Meeting at Cafe.')).toBeVisible();
   expect(service.searchVenues).not.toHaveBeenCalled();
 });
 
-it('checks a stale unsaved choice before writing any personal save', async () => {
+it.each([{ myVote: 'elsewhere' }, { myVoteVenueId: 'v2' }])('checks a changed vote %o before saving', async changed => {
   open('v1');
   const card = within((await screen.findAllByRole('article'))[0]);
-  service.getVotes.mockResolvedValue({ ...votes, myVote: 'elsewhere', voted: 1 });
+  service.getVotes.mockResolvedValue({ ...votes, ...changed, voted: 1 });
   await userEvent.click(await card.findByText('Save & vote'));
   expect(await card.findByRole('alert')).toHaveTextContent('Your vote changed');
   expect(service.addRestaurant).not.toHaveBeenCalled();
@@ -130,7 +130,7 @@ it('honors only this user’s acknowledged branch and undoes switches inside a m
   service.getVotes.mockResolvedValue({ ...votes, myVote: 'rep', voted: 1 });
   sessionStorage.setItem('scooch.voteRow.lou.meal', JSON.stringify(['rep', 'r1']));
   sessionStorage.setItem('scooch.shortlist.lou.meal', JSON.stringify(['v1']));
-  service.vote.mockImplementation(async (_, restaurantId) => ({ restaurantId }));
+  service.vote.mockResolvedValue(undefined);
   open('v1');
   const [second, first] = (await screen.findAllByRole('article')).map(node => within(node));
   expect(screen.queryByText('Shortlisted')).toBeNull();
@@ -140,7 +140,7 @@ it('honors only this user’s acknowledged branch and undoes switches inside a m
   await userEvent.click(first.getByText('Switch vote'));
   expect(await first.findByText('Your vote')).toBeVisible();
   await userEvent.click(first.getByText('Undo vote change'));
-  expect(service.vote).toHaveBeenLastCalledWith('meal', 'r1');
+  expect(service.vote).toHaveBeenLastCalledWith('meal', { restaurantId: 'r1' });
   expect(await second.findByText('Your vote')).toBeVisible();
   expect(first.queryByText('Your vote')).toBeNull();
 });
@@ -149,7 +149,7 @@ it('keeps a completed save when the vote fails and retries without adding a seco
   open('v1');
   const card = within((await screen.findAllByRole('article'))[0]);
   service.addRestaurant.mockResolvedValue({ ...saved, _id: 'r1', venue_id: 'v1' });
-  service.vote.mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ restaurantId: 'r1' });
+  service.vote.mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined);
   await userEvent.click(await card.findByText('Save & vote'));
   expect(await card.findByRole('alert')).toHaveTextContent('Saved to Lists');
   service.getVotes.mockResolvedValue({ ...votes, myVote: 'rep', voted: 1 });
@@ -181,7 +181,7 @@ it('redirects a provisional time poll back to the meal without dates or voting',
 
 it('shows only actual item prices and measures from a real midpoint in the shortlist', async () => {
   service.getSuggestions.mockResolvedValue({
-    midpoint: { lat: 40.72, lon: -74.03 }, radiusKm: 5, pick: null, suggestions: [],
+    midpoint: { lat: 40.72, lon: -74.03 }, radiusKm: 5, catalog: [], pick: null, suggestions: [],
   });
   service.getVenueMenu.mockImplementation(async id => ({
     checked_on: '', source_url: '', items: [{ section: 'Dinner', name: 'Ravioli', price_cents: id === 'v1' ? 1450 : undefined }],

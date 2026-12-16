@@ -44,13 +44,17 @@ export interface Position {
   label: string | null;
   source: 'gps' | 'neighborhood' | null;
   problem: PositionProblem | null;
+  /** Still locating after GPS_SLOW_MS: say so, rather than look stuck. */
+  slow: boolean;
   /** Ask for GPS again. */
   locate: () => void;
   /** Use a neighborhood's center. Ignored when the picker isn't allowed. */
   pick: (n: Neighborhood) => void;
 }
 
-export const GPS_TIMEOUT_MS = 8000;
+/** Indoors and on laptops a first fix often takes over 8 seconds. */
+export const GPS_TIMEOUT_MS = 15_000;
+export const GPS_SLOW_MS = 5000;
 
 const GEO_OPTIONS: PositionOptions = {
   enableHighAccuracy: false,
@@ -72,7 +76,7 @@ function blocked(): PositionProblem | null {
 }
 
 function failed(problem: PositionProblem, allowPicker: boolean): Omit<Position, 'locate' | 'pick'> {
-  return { status: allowPicker ? 'needs-pick' : 'unavailable', where: null, label: null, source: null, problem };
+  return { status: allowPicker ? 'needs-pick' : 'unavailable', where: null, label: null, source: null, problem, slow: false };
 }
 
 async function alreadyGranted(): Promise<boolean> {
@@ -90,39 +94,49 @@ export function usePosition({ allowPicker = true, prompt = true, autoLocate = tr
     const problem = prompt ? blocked() : null;
     return problem
       ? failed(problem, allowPicker)
-      : { status: prompt ? 'locating' : 'idle', where: null, label: null, source: null, problem: null };
+      : { status: prompt ? 'locating' : 'idle', where: null, label: null, source: null, problem: null, slow: false };
   });
   // Each request gets an id; only the latest one's answer counts.
   const request = useRef(0);
   // False once unmounted: late answers are dropped.
   const alive = useRef({ current: true });
+  // Marks the latest request slow; cleared as soon as it ends in any way.
+  const slowTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const ask = useCallback(
-    (id: number) =>
+    (id: number) => {
+      clearTimeout(slowTimer.current);
+      slowTimer.current = setTimeout(() => setState((s) => ({ ...s, slow: true })), GPS_SLOW_MS);
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
           if (!alive.current.current || id !== request.current) return;
+          clearTimeout(slowTimer.current);
           setState({
             status: 'ready',
             where: { lat: coords.latitude, lon: coords.longitude },
             label: null,
             source: 'gps',
             problem: null,
+            slow: false,
           });
         },
         (error) => {
-          if (alive.current.current && id === request.current) setState(failed(problemOf(error), allowPicker));
+          if (!alive.current.current || id !== request.current) return;
+          clearTimeout(slowTimer.current);
+          setState(failed(problemOf(error), allowPicker));
         },
         GEO_OPTIONS,
-      ),
+      );
+    },
     [allowPicker],
   );
 
   const locate = useCallback(() => {
     const id = ++request.current;
+    clearTimeout(slowTimer.current);
     const problem = blocked();
     if (problem) return setState(failed(problem, allowPicker));
-    setState((s) => ({ ...s, status: 'locating', problem: null }));
+    setState((s) => ({ ...s, status: 'locating', problem: null, slow: false }));
     ask(id);
   }, [allowPicker, ask]);
 
@@ -130,7 +144,8 @@ export function usePosition({ allowPicker = true, prompt = true, autoLocate = tr
     (n: Neighborhood) => {
       if (!allowPicker) return;
       request.current++;
-      setState({ status: 'ready', where: n.center, label: n.name, source: 'neighborhood', problem: null });
+      clearTimeout(slowTimer.current);
+      setState({ status: 'ready', where: n.center, label: n.name, source: 'neighborhood', problem: null, slow: false });
     },
     [allowPicker],
   );
@@ -147,6 +162,7 @@ export function usePosition({ allowPicker = true, prompt = true, autoLocate = tr
     }
     return () => {
       live.current = false;
+      clearTimeout(slowTimer.current);
     };
     // Only on open: later requests come from locate().
     // eslint-disable-next-line react-hooks/exhaustive-deps

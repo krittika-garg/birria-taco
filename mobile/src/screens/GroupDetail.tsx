@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import {
   decide, listRestaurants, getGroup, getPick, getSuggestions, getVotes, leaveGroup, shareLocation,
-  type Group, type GroupPick, type LatLon, type Meal, type Suggestions, type Votes,
+  type Group, type GroupPick, type LatLon, type Meal, type PlaceChoice, type Suggestions, type Votes,
 } from '../api/endpoints';
 import { useAuth } from '../auth/useAuth';
 import { NeighborhoodPicker } from '../location/NeighborhoodPicker';
@@ -36,7 +36,9 @@ type Load =
 type Share = { where: LatLon; ok: true } | { where: LatLon; ok: false; message: string };
 
 interface Card {
-  restaurantId: string;
+  restaurantId?: string;
+  venueId?: string | null;
+  address?: string | null;
   name: string;
   cuisine?: string | null;
   minutes?: number;
@@ -49,21 +51,27 @@ const messageOf = (err: unknown, fallback: string) => (err instanceof Error && e
 
 /** Suggestions as vote cards, plus a plain card for any voted place that isn't among them. */
 function cardsFrom(places: Suggestions | null, votes: Votes): Card[] {
-  const count = new Map(votes.tally.map((t) => [t.restaurantId, t.votes]));
-  const suggested = (places?.suggestions ?? []).map(
-    (s): Card => ({
-      restaurantId: s.restaurantId,
-      name: s.name,
-      cuisine: s.cuisine, rating: s.rating, savedBy: s.savedBy, minutes: Math.round(s.estTripMin),
-      votes: count.get(s.restaurantId) ?? 0,
-    }),
-  );
-  const shown = new Set(suggested.map((c) => c.restaurantId));
-  const extra = votes.tally
-    .filter((t) => !shown.has(t.restaurantId))
-    .map((t): Card => ({ restaurantId: t.restaurantId, name: t.name, votes: t.votes }));
-  return [...suggested, ...extra];
+  const rows = new Map(votes.tally.map(t => [t.restaurantId, t]));
+  const cards: Card[] = (places?.suggestions ?? []).map(s => {
+    const row = rows.get(s.restaurantId);
+    rows.delete(s.restaurantId);
+    return { ...s, venueId: row?.venueId, minutes: Math.round(s.estTripMin), votes: row?.votes ?? 0 };
+  });
+  cards.push(...rows.values());
+
+  // A member may have saved a catalog suggestion since it was fetched.
+  const linked = new Set(votes.tally.map(t => t.venueId));
+  const catalog = new Map(votes.catalogTally.map(t => [t.venueId, t]));
+  for (const s of places?.catalog ?? []) {
+    if (linked.has(s.venueId)) continue;
+    cards.push({ ...s, minutes: Math.round(s.estTripMin), votes: catalog.get(s.venueId)?.votes ?? 0 });
+    catalog.delete(s.venueId);
+  }
+  return [...cards, ...catalog.values()];
 }
+
+const cardKey = (c: Card) => c.restaurantId ? 'saved:' + c.restaurantId : 'venue:' + c.venueId;
+const choiceOf = (c: Card): PlaceChoice => c.restaurantId ? { restaurantId: c.restaurantId } : { venueId: c.venueId! };
 
 function Itinerary({ plan, destination, venue, past }: { plan: Plan; destination: string; venue?: string; past?: boolean }) {
   return <section className="meal-result">
@@ -108,6 +116,8 @@ function MealRoom() {
     window.addEventListener('storage', refresh);
     return () => window.removeEventListener('storage', refresh);
   }, [user, id, plan]);
+  const [results, showResults] = useState(false);
+  const closeResults = useCallback(() => showResults(false), []);
   const [manualVote, showSaved] = useState(false);
   const closeSaved = useCallback(() => showSaved(false), []);
   const [rules, showRules] = useState(false);
@@ -190,9 +200,10 @@ function MealRoom() {
   const ended = ready && left <= 0;
   const [match, setMatch] = useState<Pin>();
   const decision: Meal | null = plan?.moved || plan?.times ? null : votes?.decision ?? null;
-  const winningPin = decision && (plan?.winner === decision.name && plan.winningPin ||
+  const winningPin = useMemo(() => decision && (decision.venueId ? { name: decision.name, venue: decision.venueId } :
+    plan?.winner === decision.name && plan.winningPin ||
     plan?.fixed && plan.pin.name === decision.name && plan.pin ||
-    [plan?.pin, match].find(pin => pin?.saved === decision.restaurantId)) || undefined;
+    [plan?.pin, match].find(pin => pin?.saved === decision.restaurantId)) || undefined, [decision, plan, match]);
   const details = useMemo(() => decision && plan ? {
     ...plan, winner: decision.name, winningPin,
     revision: (plan.revision ?? 0) + Number(!!plan.hosting && plan.winner !== decision.name),
@@ -319,9 +330,9 @@ function MealRoom() {
     }
   }
 
-  async function castVote(restaurantId: string) {
+  async function castVote(choice: PlaceChoice) {
     setActionError('');
-    if (await picks.cast(restaurantId)) showSaved(false);
+    if (await picks.cast(choice)) showSaved(false);
   }
 
   async function leave() {
@@ -338,11 +349,11 @@ function MealRoom() {
     }
   }
 
-  async function lockIn(restaurantId: string) {
+  async function lockIn(choice: PlaceChoice) {
     setBusy(true);
     setActionError('');
     try {
-      const meal = await decide(id, restaurantId);
+      const meal = await decide(id, choice);
       setVotes((v) => v && { ...v, decision: meal });
       setChoosing(false);
     } catch (err) {
@@ -478,15 +489,20 @@ function MealRoom() {
   const direct = !decision && !!plan?.fixed && !!plan.pin.name;
   const destination = decision?.name || (direct && plan?.pin.name);
   const cards = cardsFrom(places, votes);
-  const leader = votes.tally[0] && votes.tally[0].votes > (votes.tally[1]?.votes ?? 0) ? votes.tally[0] : null;
+  const [first, second] = [...cards].sort((a, b) => b.votes - a.votes);
+  const leader = first && first.votes > (second?.votes ?? 0) ? first : null;
+  const catalogStart = cards.findIndex(c => !c.restaurantId);
+  const myVote = cards.find(c => c.restaurantId ? c.restaurantId === votes.myVote : c.venueId === votes.myVoteVenueId);
+  const showCounts = !!myVote || isHost;
   const sharedHere = share !== null && share.where === where;
   const pending = plan?.guests.filter(name => !group.members.includes(name));
   const pin = plan?.pin;
   const readyToPick = choosing && isHost;
-  const chosen = readyToPick ? cards.find(c => c.restaurantId === finalist) : leader;
-  const tied = !leader && votes.tally.length > 1;
+  const chosen = readyToPick ? cards.find(c => cardKey(c) === finalist) : leader;
+  const tied = !leader && first?.votes > 0;
   const savedPin = pin?.venue ? picks.saved?.find(r => r.venue_id === pin.venue)?._id : pin?.saved;
-  const pinnedVote = savedPin && (picks.selectedRow === savedPin || cards.some(c => c.restaurantId === savedPin));
+  const pinnedVote = (savedPin && picks.selectedRow === savedPin) || cards.some(c =>
+    (savedPin && c.restaurantId === savedPin) || (pin?.venue && c.venueId === pin.venue));
   const votePin = !readyToPick && !pinnedVote && savedPin;
   const participated = votes.voted > 0 && votes.members > 1;
   const discover = '/groups/' + group.id + '/discover';
@@ -496,7 +512,7 @@ function MealRoom() {
     {plan && <Calendar plan={plan} />}
   </div>;
   const venuePath = pin?.venue ? '/venue/' + encodeURIComponent(pin.venue) : undefined;
-  const coverVenue = decision ? winningPin?.venue ?? decision.restaurantId : !plan?.cover ? pin?.venue : undefined;
+  const coverVenue = decision ? winningPin?.venue ?? decision.restaurantId ?? undefined : !plan?.cover ? pin?.venue : undefined;
   const roster = <div className="meal-guests">
     <Guestbook onChange={refreshParty} key={JSON.stringify([group.id, user, plan?.schedule, plan?.table])} group={group} user={user} seats={plan?.seats} solo={plan?.solo} schedule={plan?.schedule} pending={pending}
       title={plan && mealTitle(plan)} when={plan && whenLabel(plan.when)}
@@ -550,14 +566,28 @@ function MealRoom() {
           {details && (!!details.revision || !!decision) && <ShareChange plan={details} />}
           {direct && <Invite compact key={plan?.revision} plan={plan} group={group} />}
         </div>}
-        <Arrival name={destination} plan={details} save={save}
+        <Arrival name={destination} winningPin={winningPin} plan={details} save={save}
           alternatives={[...new Set(cards.map(c => c.name))]} companions={group.members.filter(n => n !== user)} />
+        {decision && <>
+          <button className="meal-more" aria-haspopup="dialog" onClick={() => showResults(true)}>Voting results</button>
+          {results && <GroupSheet heading="Voting results" close={closeResults}>
+            <div className="meal-scroll meal-tools">
+              <h2>Decided</h2><p>{decision.name}</p>
+              {myVote && <><h2>Your vote</h2><p>{myVote.name}</p></>}
+              {cards.filter(c => c.votes).map(c => <p className="row" key={cardKey(c)}>
+                <span>{c.name}</span><span>{c.votes} {c.votes === 1 ? 'vote' : 'votes'}</span>
+              </p>)}
+              {pick && <><h2>Group taste</h2><strong>{pick.cuisine}</strong>
+                <p>{pick.why}{pick.midpoint && ' Fair midpoint: ' + pick.midpoint + '.'}</p></>}
+            </div>
+          </GroupSheet>}
+        </>}
       </> : <>
         {pin?.name && !(participated && pinnedVote) && <div className="meal-pin">
           <i className="ph ph-map-pin" aria-hidden="true" />
           {venuePath ? <Link to={venuePath} state={{ returnBack: true, tab: state?.tab === 'feed' ? 'feed' : 'groups' }}>Suggested place: {pin.name} <i className="ph ph-caret-right" /></Link> :
             <span>Suggested place: {pin.name}</span>}
-          {votePin && <button className="btn" disabled={busy || stale} aria-label={'Vote for ' + pin.name} onClick={() => castVote(votePin)}>Vote</button>}
+          {votePin && <button className="btn" disabled={busy || stale} aria-label={'Vote for ' + pin.name} onClick={() => castVote({ restaurantId: votePin })}>Vote</button>}
         </div>}
         {!participated && invitation}
       </>}
@@ -567,7 +597,7 @@ function MealRoom() {
         <div className="meal-discovery" data-active={participated}>
           <Link className="meal-browse cr-press" to={discover} state={origin}>
             {participated ? <i className="ph ph-fork-knife" /> :
-              <span className="meal-cover" aria-hidden="true"><Cover index={1} /><Photo id={pin?.venue || cards[0]?.restaurantId} food /></span>}
+              <span className="meal-cover" aria-hidden="true"><Cover index={1} /><Photo id={pin?.venue || cards[0]?.venueId || cards[0]?.restaurantId} food /></span>}
             <span>Explore restaurants</span>
             <i className="ph ph-caret-right" aria-hidden="true" />
           </Link>
@@ -601,23 +631,24 @@ function MealRoom() {
             </div>
           </GroupSheet>}
           <ul className="cards">
-            {cards.map(c => {
-              const mine = (readyToPick ? finalist : votes.myVote) === c.restaurantId;
+            {cards.map((c, index) => {
+              const mine = readyToPick ? finalist === cardKey(c) : myVote === c;
               const row = picks.saved?.find(r => r._id === (mine && !readyToPick && picks.selectedRow || c.restaurantId));
               const merged = mine && !readyToPick && picks.selectedRow && picks.selectedRow !== c.restaurantId;
-              return <li key={c.restaurantId}>
+              return <li key={cardKey(c)}>
+                {index === catalogStart && <h3 className="display small">More {places?.catalog[0]?.cuisine ?? 'places'} nearby</h3>}
                 <button className={mine ? 'vote chosen' : 'vote'} aria-pressed={mine} disabled={busy || stale}
-                  onClick={() => readyToPick ? choose(c.restaurantId) : !mine && castVote(c.restaurantId)}>
-                  <Photo id={c.restaurantId} size={48} food />
+                  onClick={() => readyToPick ? choose(cardKey(c)) : !mine && castVote(choiceOf(c))}>
+                  <Photo id={c.venueId ?? c.restaurantId} size={48} food />
                   <span className="stack tight">
                     <strong>{c.name}</strong>
                     <span className="muted small">
-                      {merged ? 'By name and area' : row && ambiguous(picks.saved!, row) ? <Branch place={row} /> : c.cuisine}
+                      {merged ? 'By name and area' : row && ambiguous(picks.saved!, row) ? <Branch place={row} /> : c.address || c.cuisine}
                       {c.minutes !== undefined && <span aria-label={c.minutes + ' min average trip'}><br />{c.minutes} min avg.</span>}
                     </span>
                   </span>
                   <span className="meal-vote-state">
-                    {(votes.myVote || isHost) && <span className="meal-count" aria-label={c.votes + (c.votes === 1 ? ' vote' : ' votes')}>
+                    {showCounts && <span className="meal-count" aria-label={c.votes + (c.votes === 1 ? ' vote' : ' votes')}>
                       {c.votes} {c.votes === 1 ? 'vote' : 'votes'}
                     </span>}
                     <i aria-hidden="true" className={mine ? 'ph-fill ph-check-circle' : 'meal-unselected'} />
@@ -626,7 +657,7 @@ function MealRoom() {
                     {c.rating != null && <span>Group rating {Number(c.rating.toFixed(1))}/10</span>}
                     {(c.savedBy ?? 0) > 1 && <span>Saved by {c.savedBy}</span>}
                   </span>}
-                  {(votes.myVote || isHost) && c.votes > 0 && <span className="meal-tally" aria-hidden="true"
+                  {showCounts && c.votes > 0 && <span className="meal-tally" aria-hidden="true"
                     style={{ transform: 'scaleX(' + c.votes / Math.max(1, votes.members) + ')' }} />}
                 </button>
               </li>;
@@ -634,7 +665,7 @@ function MealRoom() {
           </ul>
           {!readyToPick && !stale && <UndoVote picks={picks} />}
           {isHost && <>
-            {chosen && <button className="btn primary meal-lock" disabled={busy || stale} onClick={() => lockIn(chosen.restaurantId)}>
+            {chosen && <button className="btn primary meal-lock" disabled={busy || stale} onClick={() => lockIn(choiceOf(chosen))}>
               <span>Lock it in</span><span>{chosen.name}</span>
             </button>}
             {!readyToPick && <button className={leader ? 'btn link meal-another' : 'btn'} disabled={busy} onClick={() => setChoosing(true)}>
@@ -657,7 +688,7 @@ function MealRoom() {
             {picks.error && <p role="alert">{picks.error.message}</p>}
             {stale ? <p role="status">Voting paused</p> : picks.failed ? <button className="btn" onClick={picks.retry}>Retry Lists</button> :
             !picks.saved ? <p role="status">Loading places…</p> : picks.saved.length ? <div className="meal-choices">
-            {picks.saved.map(r => <button key={r._id} disabled={busy} onClick={async () => { if (await picks.cast(r._id)) history.back(); }}>
+            {picks.saved.map(r => <button key={r._id} disabled={busy} onClick={async () => { if (await picks.cast({ restaurantId: r._id })) history.back(); }}>
               <Photo id={r.venue_id} size={44} /><span>{r.name}{ambiguous(picks.saved!, r) && <small><Branch place={r} /></small>}</span>
             </button>)}</div> :
             <Link className="btn primary" to={'/groups/' + id + '/discover'} state={{ returnBack: true }}>Find a place</Link>}
@@ -667,6 +698,8 @@ function MealRoom() {
             <h2>Group taste</h2>
             <strong>{pick.cuisine}</strong>
             <p>{pick.why}{pick.midpoint && ' Fair midpoint: ' + pick.midpoint + '.'}</p>
+            {places && catalogStart === -1 && !places.suggestions.some(s => s.cuisine === pick.cuisine) &&
+              <p>None of your saved places match.</p>}
           </section>}
           <section className="meal-location-tools" aria-label="Your location">
             {!cards.length && !places && <h2 className="display small">Find a meeting point</h2>}
@@ -685,6 +718,7 @@ function MealRoom() {
               setManual(false);
               position.pick(n);
             }} />}
+            {wantShare && status === 'locating' && position.slow && <p role="status">Still finding you…</p>}
             {wantShare && status === 'needs-pick' && <>
               <p className="muted small">{enableHint(position.problem)}</p>
               <NeighborhoodPicker onPick={position.pick} label="Or choose your neighborhood" />

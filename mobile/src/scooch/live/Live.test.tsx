@@ -1,5 +1,5 @@
 import { guideLink } from './Guide';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -7,6 +7,11 @@ import { AppRoutes } from '../../App';
 import * as storage from './postStore';
 import { setSession } from '../../api/client';
 import { AuthProvider } from '../../auth/AuthContext';
+import './LiveBoard';
+
+// Load the lazy screens up front, so no test's wait includes a cold import. Opening
+// one inside act also skips React's 300 ms minimum for a loading fallback.
+import.meta.glob('../views/*.tsx', { eager: true });
 
 const place = {
   _id: 'r2', venue_id: 'v2', name: 'Cafe', city: 'New York', notes: 'Window seat',
@@ -30,13 +35,14 @@ function open(path: string, routes: Record<string, unknown>) {
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 it('filters after joining ranks, including unlinked rows', async () => {
-  open('/list', {
-    'GET /restaurants': { restaurants: [place, { ...place, _id: 'r1', name: 'Soup', venue_id: null, status: 'visited' }] },
-    'GET /rankings': { rankings: [{ restaurant_id: 'other' }, { restaurant_id: 'r1' }] },
+  await act(async () => {
+    open('/list', {
+      'GET /restaurants': { restaurants: [place, { ...place, _id: 'r1', name: 'Soup', venue_id: null, status: 'visited' }] },
+      'GET /rankings': { rankings: [{ restaurant_id: 'other' }, { restaurant_id: 'r1' }] },
+    });
   });
-  // The first navigation cold-loads the design boards on CI.
-  await screen.findByText('Soup', {}, { timeout: 4000 });
-  await userEvent.click(screen.getByLabelText('Search your lists'));
+  await screen.findByText('Soup');
+  await act(() => userEvent.click(screen.getByLabelText('Search your lists')));
   await userEvent.type(await screen.findByLabelText('Search your lists'), 'soup');
   await screen.findByText('Soup');
   expect(screen.getByLabelText('Ranked 2')).toBeVisible();
@@ -536,4 +542,18 @@ it('sorts only within the current list, keeps true ranks and saves the filtered 
   expect(JSON.parse(localStorage.getItem(customKey)!)[0].ids).toEqual(['r3']);
   expect(fetch.mock.calls.every(([, init]) => init.method === 'GET')).toBe(true);
   localStorage.removeItem(customKey);
+});
+
+it.each(['/list', '/me'])('reminds you of the taste quiz on %s until dismissed', async path => {
+  const profile = { cuisines: [], mean: null, ranked: 0, quiz: null, overrides: {}, restrictions: { diet: [], allergies: [] } };
+  open(path, {
+    'GET /taste-profile': { profile },
+    'GET /restaurants': { restaurants: [] },
+    'GET /rankings': { rankings: [] },
+    'GET /users/sam/following': { following: [] },
+    'GET /users/sam/followers': { followers: [] },
+  });
+  expect(await screen.findByText('Take the quiz')).toHaveAttribute('href', '/scooch/live/onboarding');
+  await userEvent.click(screen.getByText('Dismiss'));
+  expect(screen.queryByText('Finish your taste quiz')).toBeNull();
 });

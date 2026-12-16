@@ -128,7 +128,7 @@ function Discover({ group, initial, user, back }: { group: Group; initial: Votes
     return <section className="discover-stop">
       <p>{title}</p>
       {winner && !plan?.times && !plan?.cancelled && <div className="meal-cover">
-        <Cover index={plan?.cover ?? defaultCover(id)} venue={plan?.winningPin?.venue ?? votes.decision?.restaurantId} />
+        <Cover index={plan?.cover ?? defaultCover(id)} venue={votes.decision?.venueId ?? plan?.winningPin?.venue ?? votes.decision?.restaurantId ?? undefined} />
       </div>}
       <h1 role="status">{plan?.cancelled ? 'Meal cancelled.' : plan?.times ? 'Choosing a time.' : winner ? 'Meeting at ' + winner + '.' :
         expired ? 'Voting has closed.' : paused}</h1>

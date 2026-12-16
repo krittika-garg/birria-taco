@@ -19,6 +19,7 @@ import { usePosition } from '../../location/usePosition';
 import { placeLatLon } from '../../location/places';
 import { matchesPlace, milesBetween, milesFrom, placeActions, verdicts } from './placeActions';
 import './places.css';
+import { QuizCard } from '../../components/QuizCard';
 import { Branch, ambiguous } from './Branch';
 import { Guide } from './Guide';
 import { readFeedback, recommend, signals } from './pickModel';
@@ -502,7 +503,7 @@ export function Lists({ want, query = '', store, custom }: {
     else if (value) filters.set(key, value); else filters.delete(key);
     replace(filters, { replace: true });
   }
-  return <Load read={library}>{base => {
+  return <>{!want && !custom && <QuizCard />}<Load read={library}>{base => {
     const rows = [...base, ...added.filter(p => !base.some(r => r.place._id === p._id)).map(place => ({ place, rank: undefined }))];
     const all = rows.map(r => r.place);
     const searched = query ? rows.filter(r => matchesPlace(r.place, query)) : rows;
@@ -559,7 +560,7 @@ export function Lists({ want, query = '', store, custom }: {
         {!query && !cuisine && !want && !rows.some(r => r.rank) && <small>Rank a place you’d revisit to guide your picks.</small>}
       </Link>}
     </>;
-  }}</Load>;
+  }}</Load></>;
 }
 
 export function Place() {

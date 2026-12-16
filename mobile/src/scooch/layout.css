@@ -30,10 +30,10 @@ body { background: #eee7dc; }
 .sc [role=checkbox][aria-checked=true] { background: #3552a0; color: white; display: grid; place-items: center; }
 .web-body [role=checkbox][aria-checked=true]::after { content: '✓'; }
 .sc .query { background: transparent; border: 0; font: inherit; color: inherit; }
-.matches { position: absolute; inset: 94px 0 156px; overflow: auto; z-index: 15; background: var(--bg); padding: 16px; }
+.matches { position: absolute; inset: 94px 0 calc(156px + var(--bar-lift, 0px)); overflow: auto; z-index: 15; background: var(--bg); padding: 16px; }
 .matches.in-lists { bottom: 0; }
 .loading { text-align: center; margin-top: 33vh; }
-.snack { position: absolute; bottom: 100px; z-index: 200; left: 50%; transform: translateX(-50%); background: #1c1b19; color: #fbf7f0; border-radius: 22px; padding: 11px 18px; width: max-content; max-width: 94%; pointer-events: none; }
+.snack { position: absolute; bottom: calc(100px + var(--bar-lift, 0px)); z-index: 200; left: 50%; transform: translateX(-50%); background: #1c1b19; color: #fbf7f0; border-radius: 22px; padding: 11px 18px; width: max-content; max-width: 94%; pointer-events: none; }
 .scrim { position: fixed; inset: 0; z-index: 210; background: #0005; display: grid; align-items: end; justify-items: center; }
 .options { display: grid; background: var(--bg); border-radius: 28px; padding: 12px; width: min(94%,410px); margin-bottom: 24px; }
 .options button { font: inherit; color: var(--label); background: none; border: 0; padding: 14px; }

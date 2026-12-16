@@ -5,6 +5,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { getFollowers, getFollowing, getNoteCount, getTasteProfile } from '../../api/endpoints';
 import { useAuth } from '../../auth/useAuth';
 import { MeBadges } from '../../components/MeBadges';
+import { QuizCard } from '../../components/QuizCard';
 import { readReactions, useReactionReset } from './feedStore';
 import { Heading } from './AccountHeading';
 import { Load } from './Load';
@@ -56,6 +57,7 @@ export function Profile() {
       </a>}
       {since && <small className="muted">Joined {since}</small>}
     </div>}
+    <QuizCard />
     <div className="profile-actions">
       <EditProfile username={name} details={details} onSave={update} />
       <InviteFriend owner={name} compact />

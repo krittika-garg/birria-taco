@@ -184,9 +184,11 @@ def journey(page, base, password):
     tap('Add private note')
     page.get_by_label('Private notes').fill('Grab a window seat')
     tap('Save note')
-    expect(page.get_by_text('Grab a window seat')).to_be_visible()
+    # Wait for the saved row, since the draft field already contains this text.
+    saved_note = page.get_by_role('button', name='Edit private note')
+    expect(saved_note).to_contain_text('Grab a window seat')
     page.reload()
-    expect(page.get_by_text('Grab a window seat')).to_be_visible()
+    expect(saved_note).to_contain_text('Grab a window seat')
 
 
 if __name__ == '__main__':

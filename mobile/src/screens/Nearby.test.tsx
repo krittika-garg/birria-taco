@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/client';
@@ -22,8 +22,8 @@ const daysAgo = (n: number) => new Date(NOW.getTime() - n * 86_400_000 - 3_600_0
 const here = { lat: 40.7, lon: -73.9 };
 const locate = vi.fn();
 const pick = vi.fn();
-const ready: Position = { status: 'ready', where: here, label: null, source: 'gps', problem: null, locate, pick };
-const denied: Position = { status: 'unavailable', where: null, label: null, source: null, problem: 'denied', locate, pick };
+const ready: Position = { status: 'ready', where: here, label: null, source: 'gps', problem: null, slow: false, locate, pick };
+const denied: Position = { status: 'unavailable', where: null, label: null, source: null, problem: 'denied', slow: false, locate, pick };
 
 const place = (id: string, name: string, withLocation = true): Restaurant => ({
   _id: id,
@@ -123,6 +123,10 @@ describe('Nearby notes', () => {
     expect(screen.getByText('Finding you…')).toBeInTheDocument();
     expect(mocked.nearbyNotes).not.toHaveBeenCalled();
 
+    usePosition.mockReturnValue({ ...ready, status: 'locating', where: null, slow: true });
+    rerender(<Nearby />);
+    expect(screen.getByText('Still finding you…')).toBeInTheDocument();
+
     mocked.nearbyNotes.mockReturnValue(new Promise(() => {}));
     usePosition.mockReturnValue(ready);
     rerender(<Nearby />);
@@ -189,15 +193,15 @@ describe('Nearby notes', () => {
   });
 
   it('restarts the 60 s timer after a manual refresh', async () => {
-    const user = setup();
     render(<Nearby />);
     await screen.findByText('No notes here. Leave the first one.');
 
     await advance(30_000);
-    const refresh = screen.getByRole('button', { name: 'Refresh' });
-    await user.click(refresh);
-    await advance(0); // Let the request settle and install the replacement timer.
-    expect(refresh).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    // Let the refresh settle inside act, so the timer restarts now. user.click can
+    // return before that, and act would then hold the restart until after the 59 s.
+    await advance(0);
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeEnabled();
     expect(mocked.nearbyNotes).toHaveBeenCalledTimes(2);
 
     await advance(59_000);

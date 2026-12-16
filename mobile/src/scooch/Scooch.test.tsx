@@ -1,7 +1,14 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import Scooch from './Scooch';
+
+// Scooch lazy-loads these large modules. Load them up front, so a slow first
+// import on a busy machine doesn't use up waitFor's 1 s.
+const views = import.meta.glob('./views/*.tsx');
+beforeAll(async () => {
+  await Promise.all(Object.values(views).map((load) => load()));
+}, 30_000);
 
 function open(name: string) {
   render(<MemoryRouter initialEntries={['/scooch/' + name]}><Scooch /></MemoryRouter>);

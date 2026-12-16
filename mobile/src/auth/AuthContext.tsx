@@ -1,6 +1,7 @@
 import { createContext, useEffect, useState, type ReactNode } from 'react';
 import { getSession, onSessionChange, setSession, sessionFromTokens, type Session } from '../api/client';
 import * as endpoints from '../api/endpoints';
+import { clearProgress } from '../screens/quizProgress';
 
 export interface AuthValue {
   session: Session | null;
@@ -35,12 +36,14 @@ export function AuthProvider({ children, home }: { children: ReactNode; home?: s
     logOut: async () => {
       const current = getSession();
       if (current?.username !== session?.username) return;
+      clearProgress();
       setSession(null);
       if (current) await endpoints.logout(current.refreshToken).catch(() => undefined);
     },
     // Unlike logOut, a failure throws and keeps you logged in: other devices still are.
     logOutEverywhere: async () => {
       await endpoints.logoutAll();
+      clearProgress();
       setSession(null);
     },
   };
