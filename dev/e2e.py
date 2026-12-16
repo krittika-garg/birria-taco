@@ -29,16 +29,23 @@ def check_activity(app, client, password, saved, scripts):
     assert other.get('/dev/activity').json == {'incoming': [], 'portraits': {}}
     feed = client.get('/feed').json['feed'] + other.get('/feed').json['feed']
     events = [demo['next'], *demo['incoming']]
-    assert len({e['id'] for e in events}) == len(events) == 8
+    assert len({e['id'] for e in events}) == len(events) == 9
     assert all(a['time'] > b['time'] for a, b in zip(events, events[1:]))
-    assert [e['read'] for e in events] == [False] * 3 + [True] * 5
+    assert [e['read'] for e in events] == [False] * 4 + [True] * 5
     for e in events:
         assert e['user'] in people and e['user'] != 'dani'
         if e['kind'] == 'follow':
             assert 'ranking' not in e
             continue
+        if e['kind'] == 'comment':
+            messages = {m['id']: m for m in e['comments']}
+            target = messages[e['commentId']]
+            assert target['author'] == e['user'] and target['at'] == e['time']
+            for row in messages.values():
+                assert row['author'] in people and row['text'] not in scripts
+                assert not row['parent'] or row['parent'] in messages
         rank = e['ranking']
-        assert rank['user'] == ('dani' if e['kind'] == 'like' else e['user'])
+        assert rank['user'] == ('dani' if e['kind'] in ('like', 'comment') else e['user'])
         assert rank['restaurantId'] in saved
         assert dict(user=rank['user'], restaurant_id=rank['restaurantId'],
                     bucket=rank['bucket'], ranked_at=rank['rankedAt']) in feed

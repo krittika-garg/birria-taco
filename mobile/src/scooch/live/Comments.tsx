@@ -4,12 +4,13 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { flushSync } from 'react-dom';
 import { applyComment, messages, StaleComment, type Change, type Draft, type Message, type SavedMessage } from './discussion';
 import { useCommentSheet } from './useCommentSheet';
-import { Conversation, type Action } from './CommentLine';
+import { CommentFace, Conversation, type Action } from './CommentLine';
 import { getFollowing } from '../../api/endpoints';
 import { Load } from './Load';
 import './comments.css';
 
 type Props = {
+  portraits?: Record<string, string>; postAuthor?: string;
   children: ReactNode; owner?: string; subject?: string; initial?: SavedMessage[]; draft?: Draft;
   save?: (change: Change) => Promise<SavedMessage[]>; write?: (draft?: Draft) => void;
   onOpen?: () => void; startOpen?: boolean; target?: string; onDismiss?: () => void; plan?: ReactNode; privateVisit?: boolean;
@@ -58,7 +59,7 @@ export function Comments(props: Props) {
       {save ? label : rows.length || null}
     </button>
     {save && !open && (resume || rows.length > 0) && <button className="last-comment" onClick={launch}>
-      {resume ? <span className="continue-draft">Continue draft</span> : <span><b>You</b> {rows[0].text}</span>}
+      {resume ? <span className="continue-draft">Continue draft</span> : <span><b>{rows[0].author || 'You'}</b> {rows[0].text}</span>}
     </button>}
     {open && <Sheet {...props} tapped={open === 'tap'} draft={draft} write={write} rows={rows} update={update} blocked={blocked}
       close={() => { if (open === 'key') opener.current?.focus({ preventScroll: true });
@@ -72,12 +73,13 @@ type SheetProps = Omit<Props, 'write' | 'draft'> & {
   draft: Draft; write: (draft: Draft) => void;
 };
 
-function Sheet({ tapped, rows, owner, children, close, update, blocked, privateVisit, save, draft, write, plan, target }: SheetProps) {
+function Sheet({ tapped, rows, subject, owner = 'You', postAuthor, portraits, children, close, update, blocked, privateVisit, save, draft, write, plan, target }: SheetProps) {
   const { ref, full, grip, dismiss } = useCommentSheet();
   const input = useRef<HTMLTextAreaElement>(null);
+  const backdrop = useRef(false);
   const scroll = useRef<HTMLElement>(null);
   const [busy, wait] = useState(false);
-  const [hint, notify] = useState('');
+  const [hint, notify] = useState(target && !rows.some(row => row.id === target) ? 'Comment unavailable' : '');
   const [undo, remember] = useState<Message>();
   const [error, fail] = useState('');
   const [focus, highlight] = useState(target);
@@ -87,6 +89,7 @@ function Sheet({ tapped, rows, owner, children, close, update, blocked, privateV
   const mention = /(?:^|\s)@([a-z0-9_.-]*)$/i.exec(text)?.[1];
   const reply = rows.find(m => m.id === draft.reply);
   const active = selected?.id ?? draft.edit?.id ?? reply?.id ?? focus;
+  const heading = rows.length ? subject : undefined;
   const stale = 'Comment changed elsewhere. Reload to see the latest.';
   function focusEditor() { input.current?.focus({ preventScroll: true }); }
   function reveal(id: string) {
@@ -94,8 +97,8 @@ function Sheet({ tapped, rows, owner, children, close, update, blocked, privateV
     match?.scrollIntoView?.({ block: 'nearest' });
   }
   useLayoutEffect(() => {
-    if (target) reveal(target);
-    else if (!rows.length || text) focusEditor();
+    if (active) reveal(active);
+    if (text && (!target || hint)) focusEditor();
     // Only on first open. The reader can scroll without the composer stealing focus.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -146,7 +149,7 @@ function Sheet({ tapped, rows, owner, children, close, update, blocked, privateV
       remember(type === 'delete' ? row : undefined);
       choose(undefined);
       notify(type === 'delete' ? 'Comment deleted' : type === 'restore' ? 'Restored' : '');
-      highlight(type === 'mark' || type === 'delete' ? undefined : row.id);
+      if (type !== 'mark') highlight(type === 'delete' ? undefined : row.id);
       if (type === 'edit' || type === 'add') focusEditor();
       if (type !== 'mark' && type !== 'delete') requestAnimationFrame(() => reveal(row.id));
     } catch (e) {
@@ -181,10 +184,14 @@ function Sheet({ tapped, rows, owner, children, close, update, blocked, privateV
     line?.querySelector<HTMLButtonElement>('[aria-label="Comment options"]')?.focus({ preventScroll: true });
   }
   return <dialog ref={ref} className="discussion" data-full={!menu && full} aria-label="Comments"
-    data-tapped={tapped || undefined}
+    data-tapped={tapped || !!target || undefined}
     onKeyDown={e => { e.stopPropagation(); delete e.currentTarget.dataset.tapped; }} onClose={close}
     onCancel={e => { e.preventDefault(); cancel(); }}
-    onClick={e => { if (e.target === e.currentTarget) cancel(); }}>
+    onPointerDown={e => { backdrop.current = e.target === e.currentTarget; }}
+    onClick={e => {
+      // A long press can replace the thread with its options before touchend.
+      if (backdrop.current && e.target === e.currentTarget) cancel();
+    }}>
     <div className="thread-body">
       <header>
         {menu ? <>
@@ -192,13 +199,19 @@ function Sheet({ tapped, rows, owner, children, close, update, blocked, privateV
           <strong>Comment options</strong>
         </> : <><button type="button" aria-label={save ? 'Close comments' : 'Close'} onClick={dismiss}><i className="ph ph-x" /></button>
         <button className="thread-grip" aria-expanded={full} aria-label={full ? 'Collapse comments' : 'Expand comments'} {...grip}>
-          Comments
+          {heading && <b>{heading}</b>}
+          <span>{heading ? rows.length + (rows.length === 1 ? ' comment' : ' comments') : 'Comments'}</span>
         </button>
         </>}
       </header>
       <section ref={scroll} tabIndex={0} aria-label="Thread" hidden={!!menu} aria-live="polite">
-        <div className="thread-context">{children}</div>
-        <Conversation own={!!save && !plan} rows={rows} active={active} owner={owner ?? 'You'} act={act} disabled={busy || !!draft.edit || !!menu} />
+        {!postAuthor && <div className="thread-context">{children}</div>}
+        {!rows.length && postAuthor && <div className="thread-empty">
+          <b>{subject}</b>
+          <span>No comments yet</span>
+        </div>}
+        <Conversation rows={rows} active={active} owner={owner} portraits={portraits}
+          postAuthor={postAuthor} act={act} disabled={busy || !!draft.edit || !!menu} />
       </section>
       {error || blocked ? <p className="thread-feedback" role="alert">{error || 'Draft not saved. Check device storage.'}</p> :
         hint && <div className="thread-feedback" role="status">{hint}
@@ -209,11 +222,10 @@ function Sheet({ tapped, rows, owner, children, close, update, blocked, privateV
           <blockquote>{selected.text}</blockquote>}
         {menu.mode === 'more' ? <>
           <button onClick={() => act(selected, 'reply')}><i className="ph ph-arrow-bend-up-left" aria-hidden="true" />Reply</button>
-          <button onClick={() => act(selected, 'edit')}><i className="ph ph-pencil-simple" aria-hidden="true" />Edit</button>
           <button onClick={() => copy(selected)}><i className="ph ph-copy" aria-hidden="true" />Copy</button>
           {!privateVisit && save && <button onClick={() => choose({ row: selected, mode: 'share' })}><i className="ph ph-export" aria-hidden="true" />Share</button>}
           {plan && <div className="comment-plan"><i className="ph ph-calendar-plus" />{plan}</div>}
-          <button className="thread-delete" onClick={() => choose({ row: selected, mode: 'delete' })}><i className="ph ph-trash" aria-hidden="true" />Delete</button>
+          {!selected.author && <button className="thread-delete" onClick={() => choose({ row: selected, mode: 'delete' })}><i className="ph ph-trash" aria-hidden="true" />Delete</button>}
         </> : menu.mode === 'delete' ?
           <button disabled={busy} className="thread-delete" onClick={() => commit({ type: 'delete', row: selected })}>Confirm delete</button> :
           menu.mode === 'share' ? <>
@@ -224,43 +236,48 @@ function Sheet({ tapped, rows, owner, children, close, update, blocked, privateV
               catch (e) { if ((e as Error).name !== 'AbortError') fail('Couldn’t share. Copy the text instead.'); }
             }}>Share text</button>}
           </> : <p>Select and copy the text above.</p>}
-        <button disabled={busy} onClick={cancel}>{menu.mode === 'delete' ? 'Keep' : 'Cancel'}</button>
+        {menu.mode === 'delete' && <button disabled={busy} onClick={cancel}>Keep</button>}
       </div> : <footer>
-        {save && <small><i className="ph ph-lock-simple" />{text && !blocked ? 'Draft saved' : 'Only you can see these comments'}</small>}
-        {(draft.edit || draft.reply) && <div className="thread-target">
-          <span>{draft.edit ? 'Editing comment' : 'Replying to'} <b>{draft.edit?.before ?? reply?.text ?? 'Removed comment'}</b></span>
-          <button aria-label={draft.edit ? 'Cancel edit' : 'Cancel reply'}
-            onClick={() => { write(draft.edit ? { ...draft, edit: undefined } : { text: draft.text }); fail(''); focusEditor(); }}>
-            <i className="ph ph-x" />
-          </button>
-        </div>}
-        {save && owner && mention !== undefined && <Load read={async () => {
+        {save && mention !== undefined && <Load pending={<div className="comment-mentions" />} read={async () => {
           try { return await getFollowing(owner); } catch { return []; }
         }}>{people => {
           const results = people?.filter(name => name.toLowerCase().startsWith(mention.toLowerCase())).slice(0, 5);
-          return results?.length ? <div className="comment-mentions">{results.map(name => {
+          return <div className="comment-mentions">{!results?.length && <span>No matching friends</span>}{results?.map(name => {
             const next = text.slice(0, text.length - mention.length) + name + ' ';
             return <button key={name} disabled={next.length > 500} onMouseDown={e => e.preventDefault()}
-              onClick={() => { change(next); focusEditor(); }}>@{name}</button>;
-          })}</div> : null;
+              onClick={() => { change(next); focusEditor(); }}><CommentFace name={name} portraits={portraits} />@{name}</button>;
+          })}</div>;
         }}</Load>}
-        {save && !text && !draft.edit && <div className="quick-comment" role="group" aria-label="Add emoji">
-          {['❤️','🔥','😋','😍','👏','@'].map(emoji => <button key={emoji} disabled={busy}
-            onMouseDown={e => e.preventDefault()} onClick={() => { change(emoji); focusEditor(); }}>{emoji}</button>)}
-        </div>}
-        <form aria-busy={busy} onClick={e => { if (e.target === e.currentTarget) focusEditor(); }} onSubmit={e => { e.preventDefault(); submit(); }}>
-          <textarea ref={input} rows={1} maxLength={500} readOnly={busy} aria-label={draft.edit ? 'Edit comment' : 'Add a comment'}
-            value={text} placeholder={draft.reply ? 'Add a reply' : 'Add a comment'} onChange={e => change(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === 'Enter' && !e.nativeEvent.isComposing && (e.metaKey || e.ctrlKey)) {
-                e.preventDefault(); submit();
-              }
-            }} />
-          {text.length > 449 && <output>{500 - text.length}</output>}
-          <button aria-label={draft.edit ? 'Save comment' : save ? 'Add' : 'Post comment'} disabled={busy || !text.trim()}>
-            <i className={'ph-bold ' + (draft.edit ? 'ph-check' : 'ph-arrow-up')} />
-          </button>
-        </form>
+        <div className="writer">
+          {save && <div className="writer-face">
+            <CommentFace name={owner} portraits={portraits} />
+            <i className="ph-fill ph-lock-simple" role="img" aria-label="Comments stay on this device" title="Comments stay on this device" />
+          </div>}
+          <div className="writer-box">
+            {(draft.edit || draft.reply) && <div className="thread-target">
+              <span>{draft.edit ? 'Editing comment' : reply ? <>Replying to <b>{reply.author ? '@' + reply.author : 'yourself'}</b></> : 'Removed comment'}</span>
+              <button type="button" aria-label={draft.edit ? 'Cancel edit' : 'Cancel reply'}
+                onClick={() => { write(draft.edit ? { ...draft, edit: undefined } : { text: draft.text }); fail(''); focusEditor(); }}>
+                <i className="ph ph-x" />
+              </button>
+            </div>}
+            <form aria-busy={busy} onClick={e => { if (e.target === e.currentTarget) focusEditor(); }} onSubmit={e => { e.preventDefault(); submit(); }}>
+              <textarea ref={input} rows={1} maxLength={500} readOnly={busy} aria-label={draft.edit ? 'Edit comment' : 'Add a comment'}
+                value={text} placeholder={draft.reply ? 'Add a reply' : 'Add a comment'} onChange={e => change(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing && (e.metaKey || e.ctrlKey)) {
+                    e.preventDefault(); submit();
+                  }
+                }} />
+              {text.length > 449 && <output>{500 - text.length}</output>}
+              {save && !text && !draft.edit && <button type="button" aria-label="Mention a friend"
+                onMouseDown={e => e.preventDefault()} onClick={() => { change('@'); focusEditor(); }}>@</button>}
+              <button hidden={!!save && !text && !draft.edit} aria-label={draft.edit ? 'Save comment' : save ? 'Add' : 'Post comment'} disabled={busy || !text.trim()}>
+                <i className={'ph-bold ' + (draft.edit ? 'ph-check' : 'ph-arrow-up')} />
+              </button>
+            </form>
+          </div>
+        </div>
       </footer>}
     </div>
   </dialog>;

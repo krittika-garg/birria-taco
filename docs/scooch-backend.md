@@ -111,18 +111,38 @@ preview and For you examples keep their original art.
 ### Simulated Activity
 
 In a fresh sandbox, open Activity in the Vite development client as `dani`.
-Two recent events sit above five older ones. After 30 seconds a simulated
+Three recent events sit above five older ones. After 30 seconds a simulated
 like arrives in this browser. Open a row to see its post or follower, then
 return. Use a fresh browser context to replay without disturbing existing data.
 
 Only this sandbox registers authenticated `GET /dev/activity`. Other accounts
 get an empty response. [Portraits and credits](../dev/portraits/README.md)
-belong to fictional diners. [Delivery times and likes](../dev/activity.py)
+belong to fictional diners. [Delivery times, comments and likes](../dev/activity.py)
 are simulated. The posts, ranking IDs, venues and follow links come from the
 disposable seed. Activity reads a snapshot, so later edits to rankings and
 follows do not refresh it. Opened IDs and the arrival schedule stay in the
 browser. Production still needs permission-checked events, profile media,
 read state and delivery. There are no notification writes or outbound alerts.
+
+### Comment notifications
+
+Open Maya’s question about Semma as Dani. The alert carries an event ID,
+the exact ranking tuple and a comment ID. Navigation carries the target ID,
+never the body or portrait. Back returns to the originating row. Another
+account receives no sample comments. Likes on other diners’ comments store
+IDs in the same account and ranking record as local replies. No comment,
+reaction or draft is sent to another diner. Clearing ranking activity removes
+those local additions. Reloading the sandbox with a new ranking creates a
+different thread.
+
+Replace the development preview with authenticated comment and reaction
+reads keyed by stable post and comment IDs. Check access on every deep
+link, including after account changes. Return the target with its ancestors,
+a cursor for surrounding replies, the authorized author profile, reaction
+count and viewer state. Omit a deleted or blocked target and preserve any
+draft. Require owner checks and version checks for edits and deletions.
+Deduplicate retried sends and likes, then return the canonical row and count.
+Only a successful server write should create an incoming alert.
 
 ## Next integration and review
 

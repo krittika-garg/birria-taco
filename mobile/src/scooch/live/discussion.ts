@@ -1,7 +1,8 @@
-// All messages in this device store belong to its signed-in owner. An ID is
+// Stored messages belong to this account. Other authors arrive read-only. An ID is
 // stable across sorting and edits. The V5/V6 journal stored plain strings.
 export type Message = {
   id: string; text: string; at?: number; edited?: boolean; parent?: string; marked?: boolean;
+  author?: string; likes?: number;
 };
 export type SavedMessage = Message | string;
 export type Draft = { text: string; reply?: string; edit?: { id: string; text: string; before: string } };
@@ -21,6 +22,7 @@ export function applyComment(rows: SavedMessage[], change: Change): Message[] {
   const all = messages(rows);
   const { row, type } = change;
   const current = all.find(m => m.id === row.id);
+  if ((current?.author || row.author) && type !== 'mark') throw new StaleComment();
   if (type === 'add' || type === 'restore') {
     if (current) return all;
     if (type === 'add' && row.parent && !all.some(m => m.id === row.parent)) throw new StaleComment();

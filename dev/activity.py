@@ -37,7 +37,27 @@ def register_activity(app, feed, saved, venues):
                 row['ranking'] = rankings['dani' if like else user, camis]
             return row
 
+        # Simulate a conversation on a real published ranking. The app stores
+        # only the signed-in diner's additions, never these diners' words.
+        def message(key, minutes, author, text, likes=0, parent=None):
+            return dict(id=key, author=author, text=text, likes=likes,
+                        at=start - minutes * 60000, parent=parent)
+
+        comments = [
+            message('table', 1, 'maya', 'Could we get a table for six?', 2),
+            message('order', 7, 'ren', 'That dosa is bigger than the plate.', 4),
+            message('chutney', 4, 'sihan', 'The coconut chutney is my favorite.',
+                    parent='order'),
+            message('share', 5, 'jonah', 'One each, please.', 1, 'order'),
+            message('dosa', 6, 'maya', 'I tried to share it once.', 2, 'order'),
+            message('dessert', 23, 'jonah', 'Did you save room for dessert?'),
+        ]
+        comment = dict(id='maya:table', user='maya', kind='comment',
+                       time=comments[0]['at'], read=False,
+                       ranking=rankings['dani', '50050375'],
+                       commentId='table', comments=comments)
         return dict(incoming=[
+            comment,
             event(3, 'sihan', '50001546', like=True),
             event(18, 'ren'),
             event(57, 'jonah', '40366132'),

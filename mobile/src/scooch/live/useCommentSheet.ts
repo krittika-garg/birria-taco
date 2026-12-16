@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -8,6 +9,7 @@ export function useCommentSheet() {
   const ref = useRef<HTMLDialogElement>(null);
   const [full, expand] = useState(false);
   const moved = useRef(false);
+  const resize = useRef<Animation>(undefined);
   const drag = useRef<{ y: number; height: number; id: number }>(undefined);
   useLayoutEffect(() => {
     const panel = ref.current!;
@@ -28,6 +30,7 @@ export function useCommentSheet() {
     window.addEventListener('resize', fit);
     return () => {
       opening?.cancel();
+      resize.current?.cancel();
       vv?.removeEventListener('resize', fit);
       vv?.removeEventListener('scroll', fit);
       window.removeEventListener('resize', fit);
@@ -43,6 +46,25 @@ export function useCommentSheet() {
     if (motion) motion.finished.then(() => panel.close(), () => panel.close());
     else panel.close();
   }
+  // Read both bounds in the same frame. Waiting until the next paint would
+  // show the destination for a frame before the animation begins.
+  function snap(expanded: boolean) {
+    const panel = ref.current!;
+    const before = panel.getBoundingClientRect();
+    resize.current?.cancel();
+    panel.style.removeProperty('height');
+    panel.removeAttribute('data-sizing');
+    flushSync(() => expand(expanded));
+    if (reduced() || !panel.animate) return;
+    const height = panel.offsetHeight;
+    panel.setAttribute('data-sizing', '');
+    const motion = panel.animate([
+      { height: before.height + 'px' },
+      { height: height + 'px' },
+    ], { duration: 260, easing: 'cubic-bezier(.2,.87,.26,1)' });
+    resize.current = motion;
+    motion.onfinish = () => panel.removeAttribute('data-sizing');
+  }
   function settle(e: PointerEvent<HTMLButtonElement>) {
     const start = drag.current;
     if (!start || e.pointerId !== start.id) return;
@@ -50,28 +72,25 @@ export function useCommentSheet() {
     const panel = ref.current!;
     const dy = e.clientY - start.y;
     if (Math.abs(dy) < 6 && e.type !== 'pointercancel') {
-      panel.style.removeProperty('height');
-      panel.style.removeProperty('transform');
+      if (panel.style.height) snap(full);
       return;
     }
     moved.current = true;
-    const before = panel.getBoundingClientRect().top;
     if (e.type !== 'pointercancel' && dy > (full ? 180 : 74)) return dismiss();
-    panel.style.removeProperty('height');
-    panel.style.removeProperty('transform');
-    if (e.type !== 'pointercancel' && Math.abs(dy) > 42) expand(dy < 0);
-    if (!reduced()) requestAnimationFrame(() => {
-      const delta = before - panel.getBoundingClientRect().top;
-      panel.animate?.([{ transform: 'translateY(' + delta + 'px)' }, { transform: 'none' }],
-        { duration: 220, easing: 'ease-out' });
-    });
+    snap(e.type !== 'pointercancel' && Math.abs(dy) > 42 ? dy < 0 : full);
   }
   const grip = {
     onPointerDown(e: PointerEvent<HTMLButtonElement>) {
-      if (e.button !== 0 || !e.isPrimary) return;
+      if (e.button !== 0 || !e.isPrimary || ref.current?.hasAttribute('data-closing')) return;
       moved.current = false;
       e.currentTarget.setPointerCapture(e.pointerId);
-      drag.current = { id: e.pointerId, y: e.clientY, height: ref.current!.offsetHeight };
+      const panel = ref.current!;
+      const height = panel.offsetHeight;
+      if (resize.current?.playState === 'running') {
+        panel.style.height = height + 'px';
+        resize.current.cancel();
+      }
+      drag.current = { id: e.pointerId, y: e.clientY, height };
     },
     onPointerMove(e: PointerEvent<HTMLButtonElement>) {
       const start = drag.current;
@@ -79,11 +98,11 @@ export function useCommentSheet() {
       const panel = ref.current!;
       const dy = e.clientY - start.y;
       if (Math.abs(dy) < 6) return;
-      panel.style.transform = dy > 0 ? 'translateY(' + dy + 'px)' : '';
-      panel.style.height = dy < 0 ? start.height - dy + 'px' : '';
+      panel.setAttribute('data-sizing', '');
+      panel.style.height = Math.max(1, start.height - dy) + 'px';
     },
     onPointerCancel: settle, onPointerUp: settle,
-    onClick() { if (!moved.current) expand(value => !value); moved.current = false; },
+    onClick(e: { detail: number }) { if (!moved.current || !e.detail) snap(!full); moved.current = false; },
   };
-  return { ref, full, grip, dismiss, expand };
+  return { ref, full, grip, dismiss };
 }

@@ -1,3 +1,4 @@
+import { threadPreview } from './Activity';
 import { activityPortraits } from './activityPortraits';
 import { BookmarkFolder } from './BookmarkFolder';
 import { feedArchive } from './routes';
@@ -15,7 +16,7 @@ import { PartSvg } from '../Brand';
 import { MyVisits } from './DevicePostCard';
 import { placeActions } from './placeActions';
 import { pulse } from '../motion';
-import { changeRankingComment, eventKey, readReactions, updateReaction, useReactionReset, type RankingEvent, type Reaction } from './feedStore';
+import { changeRankingComment, conversation, eventKey, readReactions, updateReaction, useReactionReset, type RankingEvent, type Reaction } from './feedStore';
 import { KeepPlace } from './KeepPlace';
 import { SharePlace } from './SharePlace';
 import { RankingOptions, HiddenNotice } from './Privacy';
@@ -70,10 +71,15 @@ function Ranking({ compare, records, event, record, update, archive, options, re
     return () => observer.disconnect();
   }, [visible]);
   // History still opens after a post rolls off the server feed.
-  const read = () => archive && record ? Promise.resolve({ name: record.name, score: null, method: 'none' as const }) :
-    getPrediction(restaurantId);
+  const read = async () => {
+    const [ranking, others] = await Promise.all([
+      archive && record ? { name: record.name, score: null, method: 'none' as const } : getPrediction(restaurantId),
+      threadPreview(session, key),
+    ]);
+    return { ...ranking, others };
+  };
   return <div ref={row} data-feed-row={key} className="activity-entry">
-    {visible && <Load read={read} failure="Couldn’t load this restaurant.">{({ name, score, method }) => {
+    {visible && <Load read={read} failure="Couldn’t load this restaurant.">{({ name, score, method, others }) => {
       const chosen = archive && record ? new URLSearchParams(search).has('liked')
         ? record.favorite : new URLSearchParams(search).has('saved') ? record.bookmark :
           record.discussion ?? record.bookmark ?? record.favorite : undefined;
@@ -102,20 +108,22 @@ function Ranking({ compare, records, event, record, update, archive, options, re
             <span>{match.overlap} shared {match.overlap === 1 ? 'place' : 'places'}</span>}
         </Load>
       </div>;
-      const avatar = state?.from === '/activity' && state.rankingOwner === session.username ? activityPortraits.get(session)?.[user] : undefined;
+      const avatar = activityPortraits.get(session)?.[user];
+      const media = <Photo id={photo} food dish={dish} priority={!!state?.comments} link={false} />;
       return <ActivityPost avatar={avatar} origin={inSaved ? 'me' : 'feed'} food={!archive && <FoodTitle taste={taste} onDish={selectDish} id={restaurantId} author={user} name={name} venue={branch} from={'/feed' + search} />} options={options} from={'/feed' + search} author={'@' + user} authorTo={self ? '/me' : '/friends?user=' + encodeURIComponent(user)}
         place={name} to={path} dish={dish} date={rankedAt} detail={reactions[bucket]}
-        media={<Photo id={photo} food dish={dish} link={false} />}>
+        media={<>{state?.comments && <span aria-hidden="true" className="thread-underlay">{media}</span>}{media}</>}>
         {archive && (dish || chosen?.address) && <Link className="archive-dish" to={path}
           state={{ tab: inSaved ? 'me' : 'feed', from: '/feed' + search, returnBack: true, dish }}>
           {dish && <strong>{dish}</strong>}{chosen?.address && <span>{chosen.address}</span>}
         </Link>}
         <div className="post-tools post-responses">
-          <LiveComments thread={'ranking:' + key} owner={session.username} subject={name} initial={record?.comments} draft={record?.draft}
+          <LiveComments thread={'ranking:' + key} owner={session.username} subject={name} postAuthor={user} portraits={activityPortraits.get(session)}
+            initial={conversation(record, others)} draft={record?.draft}
             plan={<Link to={placeActions(name, venueId).plan} state={planState}>{planLabel}</Link>}
             write={draft => updateReaction(session.username, event, name, { draft,
               ...(draft ? { discussion: { dish, venue: venueId, address: branch?.address ?? chosen?.address } } : {}) })}
-            save={async change => changeRankingComment(session.username, event, name, change)} onDismiss={refresh}>
+            save={async change => changeRankingComment(session.username, event, name, change, others)} onDismiss={refresh}>
             <Photo id={photo} food dish={dish} link={false} size={46} /><b>{name}</b><p>{dish && <>{dish}<br /></>}@{user} {reactions[bucket]}</p>
           </LiveComments>
           <button aria-label={'Like ' + name + ' on this device'} aria-pressed={!!record?.liked}
@@ -236,7 +244,7 @@ function AccountFeed({ owner }: { owner: string }) {
   }
   if (params.has('visits')) return <MyVisits history={params.get('visits') === 'private' ? 'private' : 'public'} />;
 
-  return <main className="sc__scroll activity-feed" key={reset + params.toString()}>
+  return <main className="sc__scroll activity-feed" data-discussing={!!item && state?.comments || undefined} key={reset + params.toString()}>
     {item || post ? <Heading title="Post" /> : page ?
       <Heading title={page} fallback={filter === 'comments' ? '/activity' : '/me'} /> : <>
       <FeedHeader>
