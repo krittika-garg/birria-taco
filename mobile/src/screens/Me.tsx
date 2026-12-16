@@ -118,14 +118,14 @@ export function Friends({ following, onChange, live }: { live?: boolean; followi
         <label className={live ? 'cr-row cr-grow' : 'field grow'}>
           <span className="sr-only">Username to follow</span>
           <input className={live ? 'query cr-grow' : undefined} value={name} onChange={(e) => setName(e.target.value)}
-            placeholder={live ? 'Name or @username' : 'Follow a username'}
+            placeholder={live ? '@username' : 'Follow a username'}
             autoCapitalize="none" autoComplete="off" required />
         </label>
         {(!live || name.trim()) && <button className="btn small" disabled={busy}>Follow</button>}
       </form>
       {error && <p role="alert" className="error">{error}</p>}
       {following.length === 0 ? (
-        !live && <p className="muted small">You're not following anyone yet.</p>
+        <p className="muted small">You're not following anyone yet.</p>
       ) : (
         <ul className="cards">
           {following.map((friend) => (

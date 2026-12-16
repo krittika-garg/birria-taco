@@ -16,7 +16,9 @@ import { Wrapped } from './screens/Wrapped';
 
 import { lazy } from 'react';
 import { Tabs } from './scooch/live/Tabs';
-import { Place, Search } from './scooch/live/Places';
+import { Feed } from './scooch/live/Feed';
+import { People, Profile, Settings } from './scooch/live/Profile';
+import { MyLists, Place, Search } from './scooch/live/Places';
 
 const LiveBoard = lazy(() => import('./scooch/live/LiveBoard'));
 
@@ -43,19 +45,30 @@ export function AppRoutes({ live }: Mode) {
     <Routes>
       <Route path="/login" element={<Login live={live} />} />
       <Route element={<LoggedIn live={live} />}>
-        {live && <Route path="/:page" element={<LiveBoard />} />}
+        {live && <>
+          <Route path="/:page" element={<LiveBoard />} />
+          <Route path="/following" element={<Navigate to="/feed" replace />} />
+          <Route path="/Plan" element={<Navigate to="/groups" replace />} />
+        </>}
         <Route element={live ? <Tabs /> : <Outlet />}>
           {live ? <>
+            <Route path="/feed" element={<Feed />} />
+            <Route path="/me" element={<Profile />} />
+            <Route path="/friends" element={<People />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/list" element={<MyLists />} />
+            <Route path="/want" element={<MyLists want />} />
+            <Route path="/search" element={<Search />} />
             <Route path="/browse" element={<Search />} />
             <Route path="/venue/:venue" element={<Place />} />
             <Route path="/saved/:saved" element={<Place />} />
           </> : <>
             <Route path="/list" element={<List />} />
-            <Route path="/groups" element={<Groups />} />
             <Route path="/me" element={<Me />} />
           </>}
           <Route path="/rank" element={<Rank live={live} />} />
           <Route path="/nearby" element={<Nearby />} />
+          <Route path="/groups" element={<Groups live={live} />} />
           <Route path="/groups/:id" element={<GroupDetail />} />
           <Route path="/join/:token" element={<JoinGroup />} />
           <Route path="/wrapped" element={<Wrapped live={live} />} />

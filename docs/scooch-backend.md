@@ -2,29 +2,27 @@
 
 ## Which UI writes real data?
 
-**/scooch/live** uses the existing Crumb session and the same 373 React boards as the Claude preview. Standard Crumb URLs remain available. Signing out affects both. SMS is deferred. See [menu storage and lookup](../places/README.md#optional-venue-menus).
+**`/scooch/live` opens the account app.** It shares Crumb’s session. Sign in with a username and password to return to the requested page, or to Feed by default. New accounts take the taste quiz and continue to Lists. An invitation takes precedence over the quiz. Signing out affects both apps. SMS and Apple sign-in are unavailable.
 
-**/scooch/all** lists the standalone preview. To inspect a particular state with account bindings, open `/scooch/live/<BoardID>` after signing in. [Route aliases](../mobile/src/scooch/live/routes.ts) keep existing links working. A board ID describes a visual state. It does not guarantee a persistent backend operation.
+[AppRoutes](../mobile/src/App.tsx) mounts five account tabs with [typed endpoints](../mobile/src/api/endpoints.ts). Old links still work. Under `/scooch/live`, `Main`, `FeedFollowing` and `following` open Feed. `Meals` and `Plan` open Meals without creating a group. `Lists`, `ListsWant`, `Search`, `Profile`, `Settings` and `FindFriends` open their account counterparts. See [aliases](../mobile/src/scooch/live/routes.ts).
 
-[LiveBoard](../mobile/src/scooch/live/LiveBoard.tsx) binds specific regions of the shared JSX to real account components. Those components and the explicit utility routes in [AppRoutes](../mobile/src/App.tsx) use [typed endpoints](../mobile/src/api/endpoints.ts). Board actions use the in-memory preview client. Never pass example IDs to an account operation. API failures must surface an error and retry. A fixture is never the fallback for a failed account request.
+**`/scooch/all` lists the design preview.** Its 373 states include fictional records. Direct links to other boards under `/scooch/live/<BoardID>` can still show examples. Only explicit [account bindings](../mobile/src/scooch/live/LiveBoard.tsx) on those boards access account data. Never send fixture IDs to account endpoints or replace a failed read with sample results.
 
-| Live path under /scooch/live | Supported today | Next boundary |
+| Account routes under `/scooch/live` | What works | Backend gaps |
 |---|---|---|
-| /login, /onboarding | Welcome, username/password registration and login, quiz, authenticated invite return | IDENT. No Apple, phone or guest auth. |
-| /search, /browse, /AddPlace, /venue/:venue | Prefix or neighborhood, distance with existing permission, venue details, dated menu highlights, linked save, manual entry | SEARCH, LIB. The client detects a matching venue ID in the current list. Concurrent saves can still duplicate. |
-| /list, /want, /ListsSearch, /saved/:saved, /rank | Ranked, Want to try and unranked rows, local name search, private notes, mark visited, rank, compare, tie, confirmed removal | VISIT, COLL, RANK. Visited is a status, not an event log. Delete removes the entire row and rank. |
-| /following, /friends | Latest 20 followed rankings, on-demand place name and prediction, similarity, follow by username and unfollow | FEED, PEOPLE, POST, STORY, PICKS. No public post projection or For you ranking. |
-| /groups, /join/:token, /groups/:id | Create, copy link, join, leave as guest, location or neighborhood, pick, suggestions, one changeable vote, host decision | PLAN, INV, RSVP, SLATE, BALLOT. Groups expire in two hours. No durable schedule, waitlist, veto or multi-approval. |
-| /nearby | Location notes from followed people, create at current or saved place, undo most recent creation while open | A personal notes history needs a read endpoint. Location permission is required to discover nearby notes. |
-| /me, /settings, /me/taste, /wrapped | Counts, ranks, friends, badges, cuisine overrides, diet and allergies, annual Wrapped, both logout options | PEOPLE, PRIV, TASTE, RECAP. No editable public profile, global privacy preferences or meal recaps. |
+| Feed · `/feed` | Latest 20 followed rankings, place names from prediction reads, expandable taste match, Find friends and Plan a meal. A new account sees an empty feed. | FEED, POST, STORY, PICKS. No stable post IDs, public media, comment or reaction writes, stories or personalized For you feed. |
+| Meals · `/groups`, `/join/:token`, `/groups/:id` | Plan a meal creates and opens a two-hour group. The host can share or copy the invite again. Members can join, choose a neighborhood or share location, see suggestions and change their single vote. The host decides. Guests can leave. | PLAN, INV, RSVP, SLATE, BALLOT. A decision records the choice. It does not reserve a table. Scheduling, RSVP, waitlists, vetoes and booking require separate contracts. |
+| Lists · `/list`, `/want`, `/saved/:saved`, `/rank` | Search Visited and Want to try, edit private notes, mark visited, compare or tie, view rank and confirm removal. Removing a saved row also removes its rank. | LIB, VISIT, COLL, RANK. Visited is a status. Repeated visits, collections and reranking need new operations. |
+| You · `/me`, `/friends`, `/settings`, `/me/taste`, `/wrapped` | Top ranks, saved count, followers and following, follow by username, unfollow, taste and diet edits, badges, annual Wrapped and confirmed sign-out on one or all devices. | PEOPLE, PRIV, TASTE, RECAP. Public profiles, privacy defaults and meal recaps remain open. |
+| Search · `/search`, `/browse`, `/venue/:venue`, `/nearby` | Name or neighborhood lookup, save directly to Want to try, manual entry, [menu highlights and source](../places/README.md#optional-venue-menus), location notes and undo. | SEARCH, LIB. Concurrent saves may duplicate. Menu ingestion and refresh, public photos and personal note history need services. |
 
 ## Local NYC demo
 
 With Docker and the project's Python dependencies, run `python -m dev.seed --local`
 from the root. In another terminal run `cd mobile && npm ci && npm run dev`.
 Open `/scooch/live/login` and use **dani** with the printed password. Try
-Lists → Semma → Venue details, Following → See place & taste match, Meals →
-Your group, and Search → Tacombi. The group expires after two hours.
+Lists → Semma → Venue details, Feed → Taste match, Meals →
+choose the active group, and Search → Tacombi. The group expires after two hours.
 
 Each run creates a disposable MongoDB 7 container on loopback and runs the menu
 migration first. Stopping the API removes the sandbox. No URI input, deploy
@@ -42,7 +40,7 @@ Accounts, rankings, notes, follows and votes are fictional and created through
 the existing Flask routes. The standard loaders handle geography and venues.
 The demo writes menu snapshots and photo references directly. Backend work remaining
 includes sourcing, validating and refreshing menus, dish matching and
-personalized discovery. The For you board still uses design examples.
+personalized discovery.
 
 ### Development photos
 
@@ -53,24 +51,23 @@ source. Restaurant menu photos can be shared across a chain's locations.
 Remote images require internet access and may change or disappear.
 
 Only the sandbox registers authenticated `GET /dev/photos`. Its saved ID map
-covers the fictional accounts created at startup. Following uses one menu
-photo from the ranked venue as an illustration. It is not an uploaded post.
+covers the fictional accounts created at startup. Feed uses a menu photo
+from the ranked venue as an illustration. The author did not upload it.
 The Vite development client reads the map once per page load. The production
 build strips the request and never imports the catalog. The standalone design
 preview and For you examples keep their original art.
 
-## Review the data boundaries
+## Next integration and review
 
-- **Feed** opens For you with sample posts, stories, photos, comments and reactions. Following loads real events. Find friends accepts a real username. Suggested people and contact invites are illustrative.
-- **Search** starts with the exported examples. Typing a place name searches venues. Open a returned row to save or log it. The neighborhood browser and Nearby notes are below the examples. Manual entry saves a visited restaurant using city because the existing write contract lacks a street address.
-- **Lists** shows the account library. Search by name across saved rows. Open a real row for notes, rank, comparison and removal. The illustrated Log a visit, filters, picks, collections, quick saves and map use sample records. A sample save never appears as an account save.
-- **Meals** shows the design’s scheduled plans. Start a group below the examples or in New meal for a real two-hour group. Invitations, RSVP, approval and veto on the example plans are local. Real group links use the existing single-choice vote.
-- **You** uses account identity and counts. The bio, photos, social activity and taste narrative are examples. Your taste → Starting point → Edit opens real preferences. Settings includes account badges, notes, annual Wrapped and sign-out.
-- **Release check**. Account signup explains the presence of examples. Before general release, remove sample actions or bind real operations with visible success, retry and authorization tests. The quiz, notes, voting tools, password forms and Wrapped adapt existing components. Native inputs, available data and omitted SMS flows affect geometry. Visual checks at one mobile size do not establish identical rendering across devices or every animation frame.
+Start with a public feed projection. Return stable event and post IDs, a permitted place name, author and media in one read. Exclude private notes. Implement authorized comment and reaction writes keyed by post ID and verify visibility with two accounts. Today [preview comments](../mobile/src/scooch/PreviewFeed.tsx) stay on the screen, reactions use the in-memory client and sharing may open the device share sheet. None publishes to the live feed.
 
-**Start the next backend slice with the feed projection.** Return stable event IDs, public venue name and allowed media in one response. Keep private notes out. Then replace the illustrative photo in Feed.tsx with the authorized media and add a two-user visibility test. Continue with idempotent saves, visits and plans. The remaining rows below are proposals, not a list of endpoints to implement from scratch.
+The [board index](scooch-boards.csv) tracks original design intent and work IDs. The API proposals below omit the local `/api` prefix. Hide unsupported actions in production and test authorization, success, retry and cancellation before release.
 
-Use [the board index](scooch-boards.csv) to look up the primary work item and design intent. Stage means first UI milestone. A board can depend on later work, such as a meal reminder on Lists. Hide missing actions in production. All paths below are suggestions unless described as existing. Paths omit Vite's local /api prefix.
+### Interaction references
+
+- [Luma event creation](https://mobbin.com/flows/6ee14a90-2007-4007-9763-9f17f90cc315?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) puts existing plans first and creation within reach. [Partiful invitations](https://mobbin.com/flows/4bf25b48-6147-4b82-860b-ccc2076bb634?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) keep Invite on the event. [Partiful polls](https://mobbin.com/flows/1cec9074-afa0-48e2-b169-2e3d2cc26926?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) separate guest input from the host’s final choice.
+- Compare restaurant selection with [Beli](https://mobbin.com/flows/4122b78f-1550-4ec0-bf56-96b046cb9813?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) and [OpenTable](https://mobbin.com/flows/9f77a046-e8f2-4a42-a385-e94a99ea0fc1?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp), and social interactions with [Instagram](https://mobbin.com/flows/04421fc7-b6a3-4509-8447-cb6cb91ead2e?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp).
+- Check [tab placement](https://mobbin.com/screens/a7322900-5308-4cdb-b639-48f9b01b53b2?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp) and [Apple’s Liquid Glass guidance](https://developer.apple.com/videos/play/wwdc2025/219/) on a physical device. Browser screenshots alone cannot verify motion or native rendering.
 
 ## Preview without a server
 
@@ -103,13 +100,13 @@ Eight typed operations reject with `ScoochError('unimplemented')` until supplied
 
 ## Design inventory
 
-The preview covers 373 design states. The 23 rows marked Deferred in the index depend on phone enrollment, SMS challenges, phone change, SMS deletion verification or message delivery. No Twilio, OTP, SMS recovery or phone collection. The diagrams and descriptions in the index describe the original design. The current preview uses sample identities and link-only web flows. Keep password login for real users. Require a real verification method before exposing account deletion or guest claims to live traffic. IDENT, DEL, MSG and WEB below describe future work. Native widgets, notification surfaces, Apple sign-in and system handoffs are illustrative only.
+The preview covers 373 design states. The 23 rows marked Deferred in the index depend on phone enrollment, SMS challenges, phone change, SMS deletion verification or message delivery. No Twilio, OTP, SMS recovery or phone collection. The diagrams and descriptions in the index describe the original design. The current preview uses sample identities and link-only web flows. Keep password login for real users. Require a real verification method before exposing account deletion or guest claims to live traffic. IDENT, DEL, MSG and WEB below describe future work. Native widgets, notification surfaces and Apple sign-in remain illustrative. Supported browsers can open the system share sheet.
 
 ## Existing code to reuse
 
 - **HTTP and auth.** Keep mobile/src/api/client.ts for tokens, refresh and failure handling. Keep wire conversions in the API layer, following endpoints.ts. Existing password login, registration, logout and logout-all remain available.
 - **Places.** server/venues.py supports prefix, neighborhood and proximity search. server/restaurants.py supports owner CRUD, filters and nearby. The mobile wrappers cover list, create, detail, update and remove. Existing personal rows use the raw venue_id field. NewRestaurant takes venueId. PUT preserves venue_id, coordinates, notes, cuisine, city, name and rating explicitly. A stale full-row update can overwrite concurrent edits. A PUT without venue_id unlinks a row. DELETE also drops its ranking.
-- **Personalization.** server/taste.py supports quiz, profile, overrides and restrictions. GET /users/{username}/similarity requires a followed user. GET /predicted-score?restaurant_id=… only scores a visible personal restaurant. getSimilarity and getPrediction display the signed similarity and 0–10 score separately. Existing badges, nearby notes and annual Wrapped stay usable. Notes are separate from post replies and Tonight.
+- **Personalization.** server/taste.py supports quiz, profile, overrides and restrictions. GET /users/{username}/similarity requires a followed user. GET /predicted-score?restaurant_id=… only scores a visible personal restaurant. Feed displays a qualitative taste match from getSimilarity separately from the 0–10 prediction. Existing badges, nearby notes and annual Wrapped stay usable. Notes are separate from post replies and Tonight.
 - **Groups.** server/groups.py expires groups after two hours. meetup.py offers location, midpoint, recommendations and a cuisine pick. votes.py replaces one restaurant vote per person and stores a meal when the host decides. Preserve current links and historical decisions. Do not reinterpret a historical decision as a pending invitation.
 - **Social.** follows.py covers follow, unfollow and lists of usernames. GET /feed in server/feed.py returns at most 20 followed ranking events with user and timestamp. getFeed reads these events. No public place projection, post content or pagination. Fetching another user's personal restaurant by ID is owner-restricted.
 

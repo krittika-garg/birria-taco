@@ -23,9 +23,6 @@ export function Wrapped({ live }: { live?: boolean }) {
 
   return (
     <main className="screen wrapped">
-      <div className="story-bars" aria-hidden="true">
-        {[1, 2, 3, 4, 5].map((n) => <span key={n} className={n <= 3 ? 'on' : ''} />)}
-      </div>
       {error ? (
         <p role="alert" className="error">{error}</p>
       ) : !year ? (
@@ -44,7 +41,7 @@ function YearStory({ year: w, live }: { year: Year; live?: boolean }) {
     <>
       <span className="eyebrow light">Palate Wrapped · {w.year}</span>
       <div className="stack tight big-stat">
-        <span>This year you ate at</span>
+        <span>{live ? 'This year you added' : 'This year you ate at'}</span>
         <strong className="huge">{w.places}</strong>
         <span className="display">
           {w.places === 1 ? 'place.' : 'places.'}

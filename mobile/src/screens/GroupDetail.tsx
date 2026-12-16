@@ -9,6 +9,7 @@ import { useAuth } from '../auth/useAuth';
 import { NeighborhoodPicker } from '../location/NeighborhoodPicker';
 import { enableHint, usePosition } from '../location/usePosition';
 import { msLeft, timeLeft } from './groupTime';
+import { Invite } from './Groups';
 import './Groups.css';
 
 const POLL_MS = 10_000;
@@ -29,7 +30,7 @@ interface Card {
   /** The catalog venue, when known; never null along with restaurantId. */
   venueId: string | null;
   name: string;
-  /** "Group score X · N min avg trip" or the like, or null for a voted place that isn't a suggestion. */
+  /** "Group score X, N min avg trip" or the like, or null for a voted place that isn't a suggestion. */
   meta: string | null;
   votes: number;
 }
@@ -47,7 +48,7 @@ function cardsFrom(places: Suggestions | null, votes: Votes): Card[] {
       restaurantId: s.restaurantId,
       venueId: rows.get(s.restaurantId)?.venueId ?? null,
       name: s.name,
-      meta: `Group score ${s.groupScore.toFixed(1)} · ${trip(s.estTripMin)}`,
+      meta: `Group score ${s.groupScore.toFixed(1)}, ${trip(s.estTripMin)}`,
       votes: rows.get(s.restaurantId)?.votes ?? 0,
     }),
   );
@@ -68,7 +69,7 @@ function catalogCardsFrom(places: Suggestions | null, votes: Votes): Card[] {
       restaurantId: null,
       venueId: s.venueId,
       name: s.name,
-      meta: [s.address, trip(s.estTripMin)].filter(Boolean).join(' · '),
+      meta: [s.address, trip(s.estTripMin)].filter(Boolean).join(', '),
       votes: count.get(s.venueId) ?? 0,
     }));
   const shown = new Set(suggested.map((c) => c.venueId));
@@ -81,16 +82,15 @@ function catalogCardsFrom(places: Suggestions | null, votes: Votes): Card[] {
 const choiceOf = (card: Card): PlaceChoice =>
   card.restaurantId !== null ? { restaurantId: card.restaurantId } : { venueId: card.venueId! };
 
-/** The place with the most votes of either kind, or null; tied when another has as many. */
+/** The place with the most votes of either kind, or null for a tie or no votes. */
 function leaderOf(votes: Votes) {
   const [first, second] = [...votes.tally, ...votes.catalogTally].sort((a, b) => b.votes - a.votes);
-  if (!first || first.votes === 0) return null;
-  const tied = second?.votes === first.votes;
+  if (!first || first.votes === 0 || second?.votes === first.votes) return null;
   return {
     name: first.name,
     // The API picks a saved leader itself and settles ties, but it only
     // takes a catalog place by its id.
-    choice: tied || 'restaurantId' in first ? undefined : { venueId: first.venueId },
+    choice: 'restaurantId' in first ? undefined : { venueId: first.venueId },
   };
 }
 
@@ -112,6 +112,7 @@ export function GroupDetail() {
   const [actionError, setActionError] = useState('');
 
   const position = usePosition({ prompt: false });
+  const [manual, setManual] = useState(false);
   const [wantShare, setWantShare] = useState(false);
   const [share, setShare] = useState<Share | null>(null);
   const sending = useRef<LatLon | null>(null);
@@ -158,20 +159,36 @@ export function GroupDetail() {
     return () => clearTimeout(timer);
   }, [ready, ended, left]);
 
-  // Only the tally refreshes, while voting is open.
+  // Refresh membership when someone joins or leaves. An empty ballot can
+  // become usable when a friend shares their location from another device.
   useEffect(() => {
     if (!open) return;
     let live = true;
     const timer = setInterval(() => {
       getVotes(id)
-        .then((v) => live && setVotes(v))
+        .then(async v => {
+          if (!live) return;
+          setVotes(v);
+          const changed = v.members !== group?.members.length;
+          if (changed) {
+            const latest = await getGroup(id);
+            if (live) setGroup(latest);
+          }
+          if (live && !v.decision && (changed || !places?.suggestions.length)) {
+            const next = await getSuggestions(id);
+            if (live) {
+              setPlaces(next);
+              setPick(next?.pick ?? null);
+            }
+          }
+        })
         .catch((err: unknown) => live && isGone(err) && setLoad({ state: 'gone' }));
     }, POLL_MS);
     return () => {
       live = false;
       clearInterval(timer);
     };
-  }, [id, open]);
+  }, [id, open, group?.members.length, places?.suggestions.length]);
 
   // Once the user asked to share and a position is ready, send it, then reload what depends on it.
   // (One send per position, even when StrictMode runs the effect twice; `mounted` drops late answers.)
@@ -295,6 +312,7 @@ export function GroupDetail() {
   const isHost = group.host === session?.username;
   const cards = cardsFrom(places, votes);
   const catalogCards = catalogCardsFrom(places, votes);
+  const hasPlaces = cards.length + catalogCards.length > 0;
   const total = Math.max(1, [...votes.tally, ...votes.catalogTally].reduce((sum, t) => sum + t.votes, 0));
   const leader = leaderOf(votes);
   const sharedHere = share !== null && share.where === where;
@@ -327,59 +345,48 @@ export function GroupDetail() {
               <span className="card-title">{c.name}</span>
               {c.meta && <span className="muted small">{c.meta}</span>}
             </span>
+            {(decision ? decided : mine) && <i className="ph-fill ph-check-circle" aria-hidden="true" />}
             <span className="score" aria-label={`${c.votes} ${c.votes === 1 ? 'vote' : 'votes'}`}>
               {c.votes}
             </span>
           </span>
-          <span className="bar"><span style={{ width: `${(c.votes / total) * 100}%` }} /></span>
+          <span aria-hidden="true" className="bar"><span style={{ width: `${(c.votes / total) * 100}%` }} /></span>
           {decided && <span className="pill decided">Decided</span>}
           {mine && <span className="muted small">Your vote</span>}
-          {choosing && isHost && !decision && <span className="pill">Lock in</span>}
+          {choosing && isHost && !decision && <strong>Lock in</strong>}
         </button>
       </li>
     );
   };
 
-  return (
-    <main className="screen">
-      <span className="eyebrow countdown" aria-live="polite">Group · ends in {timeLeft(left)}</span>
-      <h1 className="display">{isHost ? 'Your group' : `${group.host}’s group`}</h1>
-
-      <section className="stack tight" aria-label="Members">
-        <span className="row start">
-          <span className="avatars" aria-hidden="true">
-            {group.members.map((m, i) => (
-              <span key={m} className={`avatar c${i % 4}`}>{m.charAt(0).toUpperCase()}</span>
-            ))}
-          </span>
-          <span className="muted">
-            {group.members.length} {group.members.length === 1 ? 'member' : 'members'} · {votes.voted} voted
-          </span>
-        </span>
-        <span className="muted small">{group.members.join(', ')}</span>
-      </section>
-
-      {decision && (
-        <div className="banner tall" role="status">
-          <span className="eyebrow light">Voting is closed</span>
-          <strong className="display small">Decided: {decision.name}</strong>
-        </div>
-      )}
-
+  const options = <>
       {!decision && (
         <section className="stack" aria-label="Your location">
+          {!hasPlaces && places === null && <>
+            <h2 className="display small">Find a meeting point</h2>
+            <p className="muted">Share a starting point to find saved places between you.</p>
+          </>}
           <button
             type="button"
             className="btn"
             disabled={wantShare && status !== 'needs-pick'}
             onClick={() => {
+              setManual(false);
               setWantShare(true);
               setShare(null);
               position.locate();
             }}
           >
+            <i className="ph ph-navigation-arrow" aria-hidden="true" />
             {wantShare && status !== 'needs-pick' ? 'Sharing…' : 'Share my location'}
           </button>
+          {!manual && !wantShare && !sharedHere &&
+            <button className="btn link" onClick={() => setManual(true)}>Choose a neighborhood</button>}
+          {manual && !wantShare && <NeighborhoodPicker label="Share a neighborhood" onPick={n => {
+            setWantShare(true);
+            setManual(false);
+            position.pick(n);
+          }} />}
           {wantShare && status === 'locating' && position.slow && (
             <p role="status" className="muted small">Still finding you…</p>
           )}
@@ -403,22 +410,49 @@ export function GroupDetail() {
           <summary>Best for everyone: {pick.cuisine}</summary>
           <p className="muted small">{pickText}</p>
         </details>
-      ) : pick ? (
-        <div className="banner tall">
-          <span className="eyebrow light">Best for everyone</span>
+      ) : pick && (
+        <div className="meal-pick">
           <strong className="display small">{pick.cuisine}</strong>
           <span>{pickText}</span>
           {noMatch && <span>None of your saved places match.</span>}
         </div>
-      ) : (
-        <p className="muted">Not enough taste info for a pick yet</p>
       )}
 
-      <h2 className="display small">{decision ? 'The places' : 'Vote on a place'}</h2>
-      {places === null && <p className="muted">No one has shared a location yet</p>}
-      {places !== null && places.suggestions.length === 0 && (
-        <p className="muted">No saved places near the midpoint</p>
+  </>;
+
+  return (
+    <main className="screen meal-room">
+      <header className="row">
+        <Link to="/groups" className="meal-back"><i className="ph-bold ph-caret-left" aria-hidden="true" />Meals</Link>
+        <span className="muted countdown">Group ends in {timeLeft(left)}</span>
+      </header>
+      <section className="stack tight" aria-label="Members">
+        <h1 className="display">{isHost ? 'Your group' : `${group.host}’s group`}</h1>
+        <div className="row start">
+          <span className="cr-pile" aria-hidden="true">
+            {group.members.slice(0, 4).map(m => <span key={m} className="cr-avatar cr-avatar--md">{m.charAt(0).toUpperCase()}</span>)}
+          </span>
+          <span className="muted">{group.members.join(', ')}</span>
+        </div>
+      </section>
+      {!decision && isHost && <Invite compact group={group} />}
+
+      {decision && (
+        <div className="banner tall" role="status">
+          <span className="eyebrow light">Voting is closed</span>
+          <strong className="display small">Decided: {decision.name}</strong>
+        </div>
       )}
+
+      {!hasPlaces && options}
+      {places && !hasPlaces && !decision && <section className="stack">
+        <h2 className="display small">No saved places near the midpoint</h2>
+        <Link className="btn primary" to="/list">Open my lists</Link>
+      </section>}
+      {hasPlaces && <div className="row">
+        <h2 className="display small">{decision ? 'The places' : 'Vote on a place'}</h2>
+        <span className="muted">{votes.voted} of {votes.members} voted</span>
+      </div>}
 
       {choosing && !decision && (
         <p role="status" className="muted">{notice || 'Tap a place to lock it in'}</p>
@@ -441,7 +475,7 @@ export function GroupDetail() {
             Lock it in: {leader.name}
           </button>
         ) : (
-          cards.length + catalogCards.length > 0 && (
+          hasPlaces && (
             <button type="button" className="btn" disabled={busy} onClick={() => setChoosing(true)}>
               Tap a place to lock it in
             </button>
@@ -460,6 +494,7 @@ export function GroupDetail() {
           Back to voting
         </button>
       )}
+      {hasPlaces && options}
       {!isHost && !decision && (
         <button className="btn link" disabled={busy} onClick={leave}>Leave group</button>
       )}

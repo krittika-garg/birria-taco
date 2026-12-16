@@ -184,7 +184,7 @@ const PartScScrollMealsNeeds2 = (<div className="sc__scroll" style={{gap: "10px"
   </article>
   {shared.PartCrCardCrFridayBirria}
   <div className="sec-h"><b>Past</b><a href="/scooch/MealsScrolled" data-go="MealsScrolled">See all</a></div>
-  {shared.PartCrCardPlace}<Slot name="start" />
+  {shared.PartCrCardPlace}
 </div>);
 
 export default {
@@ -1485,7 +1485,11 @@ export default {
     </div>
   </div>),
 
-  Meals: (<div className="sc mx pb" data-theme="light">{PartScScrollMealsNeeds2}<div className="sc__fade" />{shared.PartScBottomFridayBirriaVote}</div>),
+  Meals: (<div className="sc mx pb" data-theme="light">
+    <Slot name="start">
+      {PartScScrollMealsNeeds2}<div className="sc__fade" />{shared.PartScBottomFridayBirriaVote}
+    </Slot>
+  </div>),
 
   MealsContextMenu: (<div className="sc mx pb" data-theme="light">
     {shared.PartScScrollMealsNeeds}

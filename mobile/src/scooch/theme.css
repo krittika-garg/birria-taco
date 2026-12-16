@@ -505,12 +505,8 @@ body {
 .cr-affinity__track > i { position: absolute; inset: 0 auto 0 0; width: var(--a, 50%); border-radius: inherit; background: var(--chile); }
 .cr-affinity__track > b { position: absolute; top: 50%; left: var(--a, 50%); width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2), 0 0 0 .5px rgba(0,0,0,.06); }
 
-.cr-verdict { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--fill-2); color: var(--label); white-space: nowrap; }
-.cr-verdict::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--label-3); }
-.cr-verdict--back::before { background: var(--chile); }
-.cr-verdict--once::before { background: var(--label-3); }
-.cr-verdict--skip::before { display: none; }
-.cr-verdict--over { background: rgba(0,0,0,.55); color: #fff; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.cr-verdict { font-size: 14px; line-height: 19px; font-weight: 600; color: var(--label); }
+.cr-verdict--over { color: #fff; text-shadow: 0 1px 4px #0008; }
 /* scrim under text that sits on a photo */
 .cr-scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(0,0,0,.62) 0%, rgba(0,0,0,.18) 45%, rgba(0,0,0,0) 65%); }
 .cr-scrim--top { background: linear-gradient(to bottom, rgba(0,0,0,.5) 0%, rgba(0,0,0,0) 35%), linear-gradient(to top, rgba(0,0,0,.62) 0%, rgba(0,0,0,0) 55%); }
@@ -763,7 +759,6 @@ svg.sco-wm { display: inline-block; flex: none; width: auto; overflow: visible; 
 .mx .cr-chip[aria-pressed="true"]:not(.cr-chip--hard) { background: var(--label); color: var(--bg); box-shadow: none; font-weight: 600; }
 .mx .cr-chip--hard[aria-pressed="true"] { background: var(--label); color: var(--bg); }
 /* fork B6 — social/lists/settings */
-.post .cr-verdict--over::before, .post__media .cr-verdict--over::before { background: #fff; }
 .feed-newpill { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); z-index: 22; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 20px; font-size: 15px; font-weight: 600; color: var(--label); box-shadow: var(--shadow-float); white-space: nowrap; }
 .feed-newpill .cr-avatar { width: 22px; height: 22px; font-size: 9px; }
 .react-burst { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(1.08); z-index: 6; width: 112px; height: 112px; display: grid; place-items: center; color: #fff; font-size: 84px; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
@@ -788,7 +783,6 @@ svg.sco-wm { display: inline-block; flex: none; width: auto; overflow: visible; 
 .ctx { position: absolute; left: 24px; right: 24px; top: 96px; z-index: 32; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .ctx__preview { display: flex; flex-direction: column; width: 100%; overflow: hidden; padding: 0; border-radius: 22px; box-shadow: var(--shadow-lift); color: var(--label); }
 .crop-dim { position: absolute; left: 0; right: 0; height: 10%; z-index: 5; background: rgba(0,0,0,.6); }
-.cr-celebrate .cr-verdict--over::before { background: #fff; }
 /* fork A6 — meals */
 
 .mx:has(.mtk--birria), .sc__stack:has(.mtk--birria) { --mt-hi:#ecd5ca; --mt-wash:#f7eee9; --mt-surface:#fffbf8; --mt-surface-2:#f1e4dd; --mt-ink-2:#6b4a3e; --mt-tint:#8a3a24; }
@@ -827,8 +821,8 @@ svg.sco-wm { display: inline-block; flex: none; width: auto; overflow: visible; 
 .cp-iv { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .cp-iv .cr-ico--sm { font-size: 14px; }
 .cp-ivs { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.cp-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-.cp-with::before { display: none; }
+.cp-pills { display: flex; flex-wrap: wrap; gap: 0 4px; }
+.cp-pills .cp-with { font-weight: 400; }
 .cp-acts { display: flex; gap: 14px; }
 .cp-acts a { color: inherit; }
 .cp-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: -2px; }
@@ -1165,8 +1159,6 @@ svg.sco-wm { display: inline-block; flex: none; width: auto; overflow: visible; 
 .sc a[style*="color: var(--chile-text)"] { color: var(--label) !important; text-decoration: underline; text-decoration-color: var(--separator); text-underline-offset: 3px; }
 .cr-otp > span.is-active { box-shadow: inset 0 0 0 2px var(--label); }
 .cr-banner__icon { color: var(--label); }
-.cr-verdict--back::before { background: var(--label); }
-.cr-verdict--over.cr-verdict--back::before { background: #fff; }
 .cr-live__bar > i { background: #fff; }
 .fl-dot { background: var(--label); }
 .sec-h > a { color: var(--label); }
@@ -2299,7 +2291,7 @@ svg.sco-wm--svg { display: inline-block; flex: none; }
 .sc .nt-di__v, .sc .nt-di-x__r b, .sc .nt-di--min b, .sc .nt-di28 b { color: #f5eee2 !important; }
 .sc .cr-live__bar > i { background: #a9baf0 !important; }
 .sc .s2-swipe { background: var(--sc-ink) !important; color: var(--sc-on-ink) !important; }
-.sc .cr-affinity__track > i, .sc .cr-verdict--back::before { background: var(--label) !important; }
+.sc .cr-affinity__track > i { background: var(--label) !important; }
 .sc .cr-avatar[data-hue="1"] { --c: #8a6a36; }
 .sc .cr-banner__icon { color: var(--label) !important; }
 [data-theme="dark"] .bn[data-t3], .gx.gx--dark { --g-t-ancho: #3a322c !important; --g-ti-ancho: #d8c6b8 !important; }
@@ -2326,7 +2318,6 @@ svg.sco-wm--svg { display: inline-block; flex: none; }
 /* allergy footnotes: the glyph sits beside its line */
 .sc .cpx-note { display: inline-flex !important; gap: 6px; align-items: center; }
 
-.sc .cr-verdict--over.cr-verdict--back::before { background: #fff !important; }
 /* Your taste chip: ink (beats the generic .sc .cr-btn surface) */
 .sc.pa .cr-btn.pa-taste { background: var(--sc-ink) !important; color: var(--sc-on-ink) !important; box-shadow: none !important; }
 .sc.pa .cr-btn.pa-taste > svg, .sc.pa .cr-btn.pa-taste .ph { color: var(--sc-on-ink) !important; }
@@ -2339,7 +2330,6 @@ svg.sco-wm--svg { display: inline-block; flex: none; }
 
 .rk-ledger { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
 .sc .rk-ledger .cr-verdict { background: none !important; padding: 0; height: auto; font-size: 15px; font-weight: 600; color: var(--label); gap: 6px; }
-.sc .rk-ledger .cr-verdict::before { width: 6px; height: 6px; }
 
 .sc .tonight { gap: 10px !important; }
 .sc .tonight__i { width: 66px !important; }

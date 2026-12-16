@@ -22,7 +22,7 @@ def serve(port):
     from data import menus
     db.initialize_indexes()
     menus.migrate()
-    for i, name in enumerate(['Mango Cafe', 'Mango Bar']):
+    for i, name in enumerate(['Mango Cafe', 'Mango Bar', 'Lemon Deli']):
         db.create('venues', {
             '_id': f'v{i}', 'name': name, 'name_key': name.lower(),
             'source': {'camis': str(i)}, 'address': 'New York',
@@ -113,7 +113,7 @@ def journey(page, origin):
         if text in {'Search', 'Lists', 'Meals', 'You', 'Feed',
                     'Find friends', 'Settings'}:
             page.get_by_role('link', name=text, exact=True).first.click()
-        elif text == 'Start a group':
+        elif text == 'Plan a meal':
             page.get_by_role('button', name=text).click()
         else:
             page.get_by_text(text, exact=True).first.click()
@@ -165,8 +165,7 @@ def journey(page, origin):
         png = page.screenshot(animations='disabled')
         return Image.open(BytesIO(png)).convert('RGB')
 
-    for route, board in [('feed', 'Main'), ('groups', 'Meals'),
-                         ('LogCompare', 'LogCompare'),
+    for route, board in [('LogCompare', 'LogCompare'),
                          ('MealInvite', 'MealInvite')]:
         reference = shot(board, board)
         live = shot('live/' + route, board)
@@ -199,9 +198,32 @@ def journey(page, origin):
     vote.click()
     expect(vote).to_have_attribute('aria-pressed', 'true')
     assert not writes, writes
+    # Sample comments and votes stay outside the authenticated account.
+    page.goto(origin + '/scooch/Main')
+    post = page.locator('.activity-post').first
+    post.get_by_role('button', name='Comments').click()
+    sheet = page.get_by_role('dialog', name='Comments')
+    send = sheet.get_by_role('button', name='Post comment')
+    expect(send).to_be_disabled()
+    sheet.get_by_label('Add a comment').fill('Try the weekend menu')
+    send.click()
+    expect(sheet.get_by_text('Try the weekend menu')).to_be_visible()
+    sheet.get_by_role('button', name='Close').click()
+    expect(sheet).to_be_hidden()
+
+    # Legacy links lead to real account states without creating a meal.
+    page.goto(origin + '/scooch/live/Plan')
+    expect(page.get_by_role('button', name='Plan a meal')).to_be_visible()
+    expect(page.get_by_text('Sunday dumplings')).to_have_count(0)
+    page.goto(origin + '/scooch/live/following')
+    page.wait_for_url('**/live/feed')
+    expect(page.get_by_role('link', name='Find friends')).to_be_visible()
+    expect(page.get_by_text('Friday birria')).to_have_count(0)
+    expect(page.get_by_text('Maya', exact=True)).to_have_count(0)
+    assert not writes, writes
+
     # Land 15 px into the neighboring tab from 4 px inside each edge.
     routes = ['feed', 'groups', 'list', 'me', 'search']
-    page.goto(origin + '/scooch/live/feed')
     for start, end in [(0, 1), (1, 2), (2, 3), (3, 4),
                        (4, 3), (3, 2), (2, 1), (1, 0)]:
         slide_tab(page, start, end, edge=True)
@@ -230,7 +252,6 @@ def journey(page, origin):
     tap('Back to my list')
     find('Mango Bar')
     tap('Been there')
-    tap('Rank it')
     tap('Would go back')
     tap('Next')
     tap('Too close to call')
@@ -249,16 +270,16 @@ def journey(page, origin):
     tap('Undo note')
     expect(page.get_by_text('Note removed.')).to_be_visible()
 
-    tap('Meals')
-    tap('Start a group')
-    tap('Open group')
+    # The feed shortcut opens the room directly, just like Meals.
+    tap('Feed')
+    tap('Plan a meal')
     page.context.grant_permissions(['geolocation'])
     tap('Share my location')
     tap('Mango Bar')
     tap('Lock it in: Mango Bar')
     expect(page.get_by_text('Decided: Mango Bar')).to_be_visible()
     tap('Meals')
-    tap('Start a group')
+    tap('Plan a meal')
     invite = page.get_by_label('Invite link').input_value()
     assert invite.startswith(origin + '/scooch/live/join/')
     tap('You')
@@ -269,9 +290,11 @@ def journey(page, origin):
     page.goto(invite)
     register('guest')
     tap('Leave group')
-    expect(page.get_by_role('button', name='Start a group')).to_be_visible()
+    expect(page.get_by_role('button', name='Plan a meal')).to_be_visible()
 
     tap('You')
+    expect(page.get_by_text('9 meals with Maya')).to_have_count(0)
+    expect(page.get_by_text('Birria-Landia')).to_have_count(0)
     tap('Find friends')
     page.get_by_label('Username to follow').fill('host')
     tap('Follow')
@@ -280,15 +303,13 @@ def journey(page, origin):
         status=503, json={'Message': 'Offline'}), times=1)
     page.get_by_label('Back', exact=True).first.click()
     tap('Feed')
-    tap('Following')
     expect(page.get_by_role('alert')).to_have_text('Offline')
     tap('Retry')
-    tap('See place & taste match')
+    page.get_by_role('button', name='Taste match').first.click()
     expect(page.get_by_text('Mango Bar')).to_be_visible()
     expect(page.get_by_text('Window seat')).to_have_count(0)
     tap('You')
     tap('Your taste')
-    page.get_by_label('Edit preferences').click()
     page.get_by_label('Mexican', exact=True).select_option('love')
     tap('Save cuisines')
     page.get_by_text('Saved', exact=True).wait_for()
@@ -302,10 +323,11 @@ def journey(page, origin):
     tap('You')
     tap('Settings')
     tap('Your year')
-    expect(page.get_by_text('This year you ate at')).to_be_visible()
+    expect(page.get_by_text('This year you added')).to_be_visible()
     tap('Close')
     tap('Settings')
     tap('Log out on every device')
+    page.get_by_role('dialog').get_by_role('button', name='Sign out').click()
     tap('Sign in with username')
     page.get_by_label('Username').fill('host')
     page.get_by_label('Password').fill(password)
@@ -318,6 +340,20 @@ def journey(page, origin):
     tap('Confirm removal')
     expect(page.get_by_text('Mango Bar')).to_be_visible()
     expect(page.get_by_text('Mango Cafe')).to_have_count(0)
+    # The search bookmark persists without opening the venue. The in-list
+    # search includes both visited and unvisited places.
+    tap('Search')
+    page.get_by_label('Find the place').fill('Lemon')
+    page.get_by_label('Save Lemon Deli to Want to try').click()
+    expect(page.get_by_label('View Lemon Deli in Lists')).to_be_visible()
+    tap('Lists')
+    page.get_by_label('Search your lists').fill('Lemon')
+    expect(page.get_by_text('Lemon Deli')).to_be_visible()
+    expect(page.get_by_text('Mango Bar')).to_have_count(0)
+    page.get_by_label('Search your lists').clear()
+    page.get_by_role('tab', name='Want to try').click()
+    page.reload()
+    expect(page.get_by_text('Lemon Deli')).to_be_visible()
     assert not errors, errors
 
 
