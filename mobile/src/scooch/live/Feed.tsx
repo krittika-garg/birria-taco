@@ -1,9 +1,8 @@
-import { threadPreview } from './Activity';
-import { activityPortraits } from './activityPortraits';
+import { threadPreview, activityPortraits } from './activityPortraits';
 import { BookmarkFolder } from './BookmarkFolder';
 import { feedArchive } from './routes';
 import { useAuth } from '../../auth/useAuth';
-import { FoodStream, FoodTitle, getSelectedDish, useFeedVenue } from './FoodStream';
+import { FoodStream, FoodTitle, getSelectedDish, feedVenue } from './FoodStream';
 import { Photo } from './Photo';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Heading } from './AccountHeading';
@@ -35,8 +34,8 @@ const reactions = { liked: 'would go back', fine: 'would try somewhere else', di
 
 type Change = Partial<Pick<Reaction, 'saved' | 'liked' | 'comments' | 'bookmark' | 'favorite' | 'folder'>>;
 
-function Ranking({ compare, records, event, record, update, archive, options, refresh, library }: {
-  compare: typeof getSimilarity; records: Reaction[]; library?: Restaurant[]; options?: ReactNode; refresh: () => void;
+function Ranking({ focused, compare, records, event, record, update, archive, options, refresh, library }: {
+  focused?: boolean; compare: typeof getSimilarity; records: Reaction[]; library?: Restaurant[]; options?: ReactNode; refresh: () => void;
   event: RankingEvent; record?: Reaction; archive: boolean;
   update: (name: string, change: Change) => void;
 }) {
@@ -46,20 +45,9 @@ function Ranking({ compare, records, event, record, update, archive, options, re
   const inSaved = feedArchive(new URLSearchParams(search)) === 'Saved posts';
   const key = eventKey(event);
   const [error, setError] = useState(false);
-  const receipt = useRef<HTMLAnchorElement>(null);
-  const [notice, setNotice] = useState<'saved' | 'liked'>();
-  useEffect(() => {
-    if (!notice) return;
-    const link = receipt.current;
-    if (link && link.getBoundingClientRect().bottom > innerHeight - 96) {
-      link.scrollIntoView?.({ block: 'nearest', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-    }
-    const timer = setTimeout(() => setNotice(undefined), 3200);
-    return () => clearTimeout(timer);
-  }, [notice]);
+  const history = archive || focused;
   const [visible, show] = useState(typeof IntersectionObserver === 'undefined');
-  const [currentDish, selectDish] = useState(() => getSelectedDish(session, restaurantId));
-  const venue = useFeedVenue(restaurantId, visible);
+  const [currentDish, selectDish] = useState<string>();
   const row = useRef<HTMLDivElement>(null);
   // /feed omits public names. Resolve only approaching rows, never private restaurant records.
   useEffect(() => {
@@ -72,21 +60,23 @@ function Ranking({ compare, records, event, record, update, archive, options, re
   }, [visible]);
   // History still opens after a post rolls off the server feed.
   const read = async () => {
-    const [ranking, others] = await Promise.all([
-      archive && record ? { name: record.name, score: null, method: 'none' as const } : getPrediction(restaurantId),
-      threadPreview(session, key),
+    const [ranking, others, venue] = await Promise.all([
+      history && record ? { name: record.name, score: null, method: 'none' as const } : getPrediction(restaurantId),
+      threadPreview(session, key), feedVenue(restaurantId),
     ]);
-    return { ...ranking, others };
+    return { ...ranking, others, venue };
   };
   return <div ref={row} data-feed-row={key} className="activity-entry">
-    {visible && <Load read={read} failure="Couldn’t load this restaurant.">{({ name, score, method, others }) => {
-      const chosen = archive && record ? new URLSearchParams(search).has('liked')
+    {visible && <Load read={read} failure="Couldn’t load this restaurant.">{({ name, score, method, others, venue }) => {
+      const chosen = history && record ? new URLSearchParams(search).has('liked')
         ? record.favorite : new URLSearchParams(search).has('saved') ? record.bookmark :
           record.discussion ?? record.bookmark ?? record.favorite : undefined;
       const branch = venue?.name === name && (!chosen || chosen.venue === venue.id) ? venue : undefined;
       const venueId = chosen ? chosen.venue : branch?.id;
-      const dish = chosen ? chosen.dish : currentDish;
+      const selected = chosen ? chosen.dish : getSelectedDish(session, restaurantId);
+      const dish = archive ? selected : currentDish ?? selected;
       const photo = chosen ? chosen.venue : restaurantId;
+      const thread = focused && state?.comments;
       const path = venueId ? '/venue/' + encodeURIComponent(venueId) : '/search?q=' + encodeURIComponent(name);
       function react(field: 'liked' | 'saved', button: HTMLElement) {
         const active = !record?.[field];
@@ -94,7 +84,6 @@ function Ranking({ compare, records, event, record, update, archive, options, re
           const choice = field === 'saved' ? 'bookmark' : 'favorite';
           update(name, { [field]: active, [choice]: active ? { dish, venue: venueId, address: branch?.address ?? chosen?.address } : undefined });
           setError(false);
-          setNotice(active ? field : undefined);
           if (active) pulse(button, field === 'liked');
         } catch { setError(true); }
       }
@@ -103,22 +92,25 @@ function Ranking({ compare, records, event, record, update, archive, options, re
       const planLabel = self ? 'Plan here' : 'Plan with @' + user;
       const taste = self ? null : <div className="activity-detail cr-t-sub">
         {score !== null && <b>{method === 'ranked' ? 'Your score' : 'Predicted score'} {score.toFixed(1)}/10</b>}
-        <Load read={() => compare(user)} failure="Couldn’t compare tastes.">{match =>
+        <Load read={() => compare(user)} pending={null} failure="Couldn’t compare tastes.">{match =>
           match?.method && match.method !== 'none' && match.overlap > 0 &&
             <span>{match.overlap} shared {match.overlap === 1 ? 'place' : 'places'}</span>}
         </Load>
       </div>;
       const avatar = activityPortraits.get(session)?.[user];
-      const media = <Photo id={photo} food dish={dish} priority={!!state?.comments} link={false} />;
-      return <ActivityPost avatar={avatar} origin={inSaved ? 'me' : 'feed'} food={!archive && <FoodTitle taste={taste} onDish={selectDish} id={restaurantId} author={user} name={name} venue={branch} from={'/feed' + search} />} options={options} from={'/feed' + search} author={'@' + user} authorTo={self ? '/me' : '/friends?user=' + encodeURIComponent(user)}
+      const media = <Photo id={photo} food dish={dish} priority={!!thread} link={false} />;
+      return <ActivityPost avatar={avatar} origin={inSaved ? 'me' : 'feed'} options={options}
+        food={!archive && !thread && <FoodTitle taste={taste} onDish={selectDish} initialDish={selected} id={photo ?? restaurantId}
+          author={self ? undefined : user} planLabel={focused && self ? planLabel : undefined} name={name} venue={branch}
+          venueId={venueId} address={chosen?.address} from={'/feed' + search} />} from={'/feed' + search} author={'@' + user} authorTo={self ? '/me' : '/friends?user=' + encodeURIComponent(user)}
         place={name} to={path} dish={dish} date={rankedAt} detail={reactions[bucket]}
-        media={<>{state?.comments && <span aria-hidden="true" className="thread-underlay">{media}</span>}{media}</>}>
+        media={<>{thread && <span aria-hidden="true" className="thread-underlay">{media}</span>}{media}</>}>
         {archive && (dish || chosen?.address) && <Link className="archive-dish" to={path}
           state={{ tab: inSaved ? 'me' : 'feed', from: '/feed' + search, returnBack: true, dish }}>
           {dish && <strong>{dish}</strong>}{chosen?.address && <span>{chosen.address}</span>}
         </Link>}
         <div className="post-tools post-responses">
-          <LiveComments thread={'ranking:' + key} owner={session.username} subject={name} postAuthor={user} portraits={activityPortraits.get(session)}
+          <LiveComments thread={'ranking:' + key} owner={session.username} compact={!archive} subject={name} postAuthor={user} portraits={activityPortraits.get(session)}
             initial={conversation(record, others)} draft={record?.draft}
             plan={<Link to={placeActions(name, venueId).plan} state={planState}>{planLabel}</Link>}
             write={draft => updateReaction(session.username, event, name, { draft,
@@ -128,20 +120,17 @@ function Ranking({ compare, records, event, record, update, archive, options, re
           </LiveComments>
           <button aria-label={'Like ' + name + ' on this device'} aria-pressed={!!record?.liked}
             onClick={e => react('liked', e.currentTarget)}>
-            <i className={(record?.liked ? 'ph-fill' : 'ph') + ' ph-heart'} />{record?.liked && <small>1</small>}
+            <i className={(record?.liked ? 'ph-fill' : 'ph') + ' ph-heart'} />
           </button>
           <SharePlace name={name} venue={venueId} address={branch?.address ?? chosen?.address} dish={dish} suggest />
+          {record?.saved && !archive && <Link className="feed-receipt" aria-label="Saved on this device. View saved posts"
+            state={{ from: '/feed' + search, returnBack: true }} to="/feed?saved=1">View saved</Link>}
           <button aria-label={record?.saved ? 'Remove saved post for ' + name : 'Save post for ' + name}
             aria-pressed={!!record?.saved} onClick={e => react('saved', e.currentTarget)}>
             <i className={(record?.saved ? 'ph-fill' : 'ph') + ' ph-bookmark-simple'} />
           </button>
         </div>
         {error && <p role="alert">Couldn’t save. Check browser storage.</p>}
-        {notice && !inSaved && <Link ref={receipt} className="post-receipt" state={{ from: '/feed' + search, returnBack: true }} to={'/feed?' + notice + '=1'}>
-          <Photo id={photo} food dish={(notice === 'saved' ? record?.bookmark : record?.favorite)?.dish} link={false} size={44} />
-          <span role="status"><b>{(notice === 'saved' ? record?.bookmark : record?.favorite)?.dish ?? name}</b>
-            {notice === 'saved' ? 'Saved' : 'Liked'} on this device</span> View
-        </Link>}
         {inSaved && record?.saved && <BookmarkFolder post={record} records={records} save={folder => update(name, { folder })} />}
         {inSaved && (venueId ?
           <KeepPlace name={name} venue={venueId} dish={dish} existing={library?.find(r => r.venue_id === venueId)} /> :
@@ -179,7 +168,7 @@ function AccountFeed({ owner }: { owner: string }) {
     return request;
   }
   const friendsOrigin = { from: '/feed' + useLocation().search, tab: 'feed', returnBack: true };
-  const filter = filters.find(key => params.has(key)) ?? 'home';
+  const filter = params.has('item') || params.has('post') ? 'home' : filters.find(key => params.has(key)) ?? 'home';
   const post = params.get('post');
   const { state } = useLocation();
   const navigate = useNavigate();
@@ -199,13 +188,14 @@ function AccountFeed({ owner }: { owner: string }) {
   const query = !item && draft.view === filter ? draft.text : '';
   function setQuery(text: string) { setDraft({ view: filter, text }); }
   const page = feedArchive(params);
-  const archive = !!page || !!item;
-  const rows = records.filter(r => item ? eventKey(r) === item :
+  const archive = !!page;
+  const rows = records.filter(r => item ? eventKey(r) === item && !names?.includes(r.user) :
     filter === 'comments' ? r.comments.length || r.draft : filter === 'saved' ? r.saved : r.liked);
   if (item && !rows.length && !reset && state?.rankingOwner === owner && state.ranking &&
       eventKey(state.ranking) === item && !names?.includes(state.ranking.user)) {
     rows.push({ ...state.ranking, liked: false, saved: false, comments: [], updatedAt: 0 });
   }
+  const fromActivity = state?.returnBack && state.from === '/activity';
   // One account read per archive, never one per card. Recheck before writing.
   const checkLibrary = page === 'Saved posts' && rows.some(r => r.bookmark?.venue || r.favorite?.venue);
   const [library, setLibrary] = useState<Restaurant[]>();
@@ -227,9 +217,9 @@ function AccountFeed({ owner }: { owner: string }) {
     if (!archive && names?.includes(event.user)) {
       return key === undo ? <HiddenNotice key={key} name={event.user} undo={() => change(event.user, false)} /> : null;
     }
-    return <Ranking compare={compare} records={records} library={library} key={key} event={event} record={(archive ? rows : records).find(r => eventKey(r) === key)} archive={archive}
+    return <Ranking focused={item === key} compare={compare} records={records} library={library} key={key} event={event} record={(archive || item === key ? rows : records).find(r => eventKey(r) === key)} archive={archive}
       refresh={() => setRecords(readReactions(owner))}
-      options={archive ? undefined : <RankingOptions name={event.user} change={hide => {
+      options={archive || event.user === owner ? undefined : <RankingOptions name={event.user} change={hide => {
         if (!change(event.user, hide)) return false;
         setUndo(key);
         return true;
@@ -240,15 +230,19 @@ function AccountFeed({ owner }: { owner: string }) {
   function tab(key: Filter, text: string) {
     const switching = key === 'saved' || key === 'liked';
     return <Link replace={switching} data-return={switching ? '' : undefined} state={switching ? state : undefined} to={key === 'home' ? '/feed' : '/feed?' + key + '=1'} onClick={() => setQuery('')}
-      aria-current={key === filter && !item && !post ? 'page' : undefined}>{text}</Link>;
+      aria-current={key === filter ? 'page' : undefined}>{text}</Link>;
   }
   if (params.has('visits')) return <MyVisits history={params.get('visits') === 'private' ? 'private' : 'public'} />;
 
   return <main className="sc__scroll activity-feed" data-discussing={!!item && state?.comments || undefined} key={reset + params.toString()}>
-    {item || post ? <Heading title="Post" /> : page ?
+    {page ?
       <Heading title={page} fallback={filter === 'comments' ? '/activity' : '/me'} /> : <>
       <FeedHeader>
-        <Link to="/activity" state={friendsOrigin} aria-label="Activity"><i className="ph ph-bell cr-ico" /></Link>
+        {item || post ? <Link className="feed-return" data-return="" replace to={fromActivity ? '/activity' : '/feed'}
+          aria-label={fromActivity ? 'Back to activity' : 'Back to Feed'}
+          onClick={e => { if (fromActivity) { e.preventDefault(); navigate(-1); } }}>
+          <i className="ph ph-caret-left cr-ico" />
+        </Link> : <Link to="/activity" state={friendsOrigin} aria-label="Activity"><i className="ph ph-bell cr-ico" /></Link>}
         <Link to="/post" state={{ returnBack: true }} aria-label="Log a visit"><i className="ph ph-pencil-simple cr-ico" /></Link>
         <PlanMeal className="activity-plan" />
       </FeedHeader>
@@ -259,13 +253,13 @@ function AccountFeed({ owner }: { owner: string }) {
       <Link to="/friends" state={friendsOrigin} aria-label="Find friends"><i className="ph ph-user-plus cr-ico" /></Link>
     </nav>
     </>}
-    {post ? <MyVisits id={post} /> : archive ? <section className={item ? 'activity-following' : 'activity-following feed-history'}>
+    {archive ? <section className="activity-following feed-history">
       <div className="feed-toggle">
-        {!item && filter !== 'comments' && <>{tab('saved', 'Bookmarks')}{tab('liked', 'Likes')}</>}
+        {filter !== 'comments' && <>{tab('saved', 'Bookmarks')}{tab('liked', 'Likes')}</>}
         <span className="cr-t-foot">On this device</span>
       </div>
       {filter === 'comments' && <MyVisits commented />}
-      {!item && (rows.length > 2 || query || rows.some(r => r.folder)) && <label className="cr-search">
+      {(rows.length > 2 || query || rows.some(r => r.folder)) && <label className="cr-search">
         <i className="ph ph-magnifying-glass" />
         <input className="query cr-grow" type="search" aria-label="Search saved activity" placeholder="Place, dish, folder or person"
           value={query} onChange={e => setQuery(e.target.value)} />
@@ -275,22 +269,28 @@ function AccountFeed({ owner }: { owner: string }) {
         }}><i className="ph-fill ph-x-circle" /></button>}
       </label>}
       {matches.length ? matches.map(card) : <div className="feed-blank">
-        <h2>{item ? 'Post unavailable' : query ? 'No matches' :
+        <h2>{query ? 'No matches' :
           filter === 'comments' ? 'No comments on rankings' : filter === 'saved' ? 'No saved posts yet' : 'No likes yet'}</h2>
-        {!query && !item && <p>{filter === 'saved' ? 'Tap a bookmark to keep a recommendation.' :
+        {!query && <p>{filter === 'saved' ? 'Tap a bookmark to keep a recommendation.' :
           filter === 'liked' ? 'Tap a heart to revisit a favorite.' : 'Comment on a friend’s ranking to find it here.'}</p>}
         {query ? <button onClick={() => setQuery('')}>Clear search</button> : tab('following', 'See what friends ranked')}
       </div>}
     </section> : filter === 'nearby' ? <section className="activity-following">
       <FoodStream nearby owner={owner} events={[]} render={card} empty={null} />
     </section> : <>
-      <MyVisits home />
+      {!item && <MyVisits home id={post || undefined} />}
       <section className="activity-following">
         {names === null ? <div role="alert">Can’t check hidden rankings. Check browser storage and reload.</div> :
+        <>
+        {item && rows.length > 0 && card(rows[0])}
         <Load read={getFeed} failure="Couldn’t load friends’ rankings.">{events => {
+          // An Activity link brings the matching card to the front of Home.
+          // Older local reactions survive even after the server window moves on.
           const visible = events.filter(e => !names.includes(e.user) || eventKey(e) === undo);
+          const focus = item && !rows.length && visible.find(e => eventKey(e) === item);
+          const rest = item ? visible.filter(e => eventKey(e) !== item) : visible;
           const hiddenLast = visible.length === 1 && names.includes(visible[0].user);
-          const empty = events.length ? <div className="feed-blank">
+          const empty = item || post ? null : events.length ? <div className="feed-blank">
             <h2>All recent rankings are hidden</h2>
             <Link to="/privacy" state={friendsOrigin}>Manage hidden rankings</Link>
           </div> : filter === 'home' ? <div className="food-friends">
@@ -303,9 +303,12 @@ function AccountFeed({ owner }: { owner: string }) {
             <Link className="cr-btn cr-press cr-btn--primary" to="/friends" state={friendsOrigin}>Find friends</Link>
             <Link className="feed-search" to="/search">Explore restaurants</Link>
           </div>;
-          return filter === 'home' ? <FoodStream owner={owner} events={visible} render={card} empty={empty} /> :
+          return filter === 'home' ? <>
+            {item && !rows.length && (focus ? card(focus) : <p role="status">Post unavailable</p>)}
+            <FoodStream owner={owner} events={rest} render={card} empty={empty} />
+          </> :
             visible.length ? <>{visible.map(card)}{hiddenLast && empty}</> : empty;
-        }}</Load>}
+        }}</Load></>}
       </section>
     </>}
   </main>;

@@ -88,7 +88,7 @@ function taste(match: Match) {
 
 function RecentPlace({ id, user, name, verdict }: { id: string; user: string; name: string; verdict: string }) {
   const { state } = useLocation();
-  const venue = useFeedVenue(id, true);
+  const venue = useFeedVenue(id);
   const branch = venue?.name === name ? venue.id : undefined;
   const dish = getSelectedDish(useAuth().session!, id);
   const from = { returnBack: true, tab: state?.tab ?? 'me', dish };

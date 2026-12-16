@@ -12,7 +12,7 @@ function parent(from: string | null, directory: boolean, feed: boolean) {
   if (from === '/activity') return ['/activity', 'Activity'];
   if (from?.startsWith('/feed?')) {
     const params = new URLSearchParams(from.slice(6));
-    if (params.has('item') || params.has('post')) return [from, 'Post'];
+    if (params.has('item') || params.has('post')) return [from, 'Feed'];
     if (params.has('following')) return [from, 'Following'];
     if (params.has('comments')) return [from, 'Comments'];
     if (params.has('saved') || params.has('liked')) return [from, 'Saved'];

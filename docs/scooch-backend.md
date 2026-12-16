@@ -108,6 +108,19 @@ The Vite development client reads the map once per page load. The production
 build strips the request and never imports the catalog. The standalone design
 preview and For you examples keep their original art.
 
+### Inline posts
+
+Activity and existing `/feed?item=…` or `/feed?post=…` links put the matching
+ranking or public device visit first in For you. A comment alert opens only
+its own thread. Back returns to Activity. Hidden or unavailable items leave
+the remaining feed usable. The selected dish travels with the restaurant,
+share and planning actions. Photo position stays in memory for this session.
+
+Development menu photos carry source width and height after the image and
+credit URLs. The lead image sets a stable frame across each carousel.
+A production feed needs authorized venue and media IDs, dimensions, credits
+and dish names with each post. Do not use the seed lookup in production.
+
 ### Simulated Activity
 
 In a fresh sandbox, open Activity in the Vite development client as `dani`.

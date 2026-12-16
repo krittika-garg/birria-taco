@@ -20,6 +20,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(api.getSimilarity).mockResolvedValue({ method: 'none', score: 0, overlap: 0 });
   setSession({ username: 'sam', accessToken: 'a', refreshToken: 'r' });
+  vi.mocked(api.getFeed).mockResolvedValue([]);
   vi.mocked(api.listGroups).mockResolvedValue([]);
   vi.mocked(api.getFollowing).mockResolvedValue([]);
   vi.mocked(api.getFollowers).mockResolvedValue([]);
@@ -39,10 +40,46 @@ it('opens the exact ranking, restores the link on Back and keeps the thread loca
   expect(row).toHaveAttribute('href', feedItem(event));
   expect(screen.queryByText(/Not mine|Hidden text/)).toBeNull();
   await user.click(row);
-  expect(await screen.findByRole('heading', { name: 'Post' })).toBeVisible();
+  expect(await screen.findByRole('link', { name: 'For you' })).toBeVisible();
+  expect(screen.queryByRole('heading', { name: 'Post' })).toBeNull();
   await user.click(screen.getByRole('link', { name: 'Back to activity' }));
   await waitFor(() => expect(screen.getByRole('link', { name: /Maki/ })).toHaveFocus());
-  expect(api.getFeed).not.toHaveBeenCalled();
+  expect(api.getFeed).toHaveBeenCalledOnce();
+});
+
+it('leads with the exact linked event once and keeps other cards in the feed', async () => {
+  const next = { ...event, user: 'max', restaurantId: 'r2' };
+  vi.mocked(api.getFeed).mockResolvedValue([next, event]);
+  vi.mocked(api.getPrediction).mockImplementation(async id =>
+    ({ name: id === 'r1' ? 'Maki' : 'Tea', method: 'none', score: null }));
+  open(feedItem(event));
+  await screen.findByLabelText('Comments on Tea');
+  expect(screen.getAllByRole('article').map(card => card.querySelector('.food-info b')?.textContent))
+    .toEqual(['Maki', 'Tea']);
+  expect(api.getRestaurant).not.toHaveBeenCalled();
+});
+
+it('never promotes hidden rankings or another account’s history through a stale link', async () => {
+  updateReaction('sam', event, 'Hidden place', { liked: true });
+  updateReaction('other', event, 'Someone else', { saved: true });
+  localStorage.setItem('scooch.hidden.sam', JSON.stringify([event.user]));
+  vi.mocked(api.getFeed).mockResolvedValue([event]);
+  open(feedItem(event));
+  expect(await screen.findByText('Post unavailable')).toBeVisible();
+  expect(document.body).not.toHaveTextContent(/Hidden place|Someone else/);
+  expect(api.getPrediction).not.toHaveBeenCalled();
+});
+
+it('keeps private visits out of stale links and shows other rankings below', async () => {
+  vi.stubGlobal('indexedDB', {});
+  vi.mocked(getPosts).mockResolvedValue([{ name: 'Private meal', id: 'private', photos: [],
+    comments: [], private: true, date: '', caption: 'Secret', companions: '', dishes: [] }]);
+  vi.mocked(api.getFeed).mockResolvedValue([event]);
+  vi.mocked(api.getPrediction).mockResolvedValue({ name: 'Maki', method: 'none', score: null });
+  open('/feed?post=private');
+  expect(await screen.findByText('Visit unavailable on this device.')).toBeVisible();
+  expect(await screen.findByLabelText('Comments on Maki')).toBeVisible();
+  expect(document.body).not.toHaveTextContent(/Private meal|Secret/);
 });
 
 it('combines completed actions in one dated link without exposing the comment', async () => {
@@ -113,10 +150,11 @@ it('retains reactions when the visit database is unavailable', async () => {
 it('keeps an archived post address when following an old Feed link', async () => {
   updateReaction('sam', event, 'Cafe', { liked: true });
   open(feedItem(event).replace('/feed', '/following'));
-  expect(await screen.findByRole('heading', { name: 'Post' })).toBeVisible();
   expect(await screen.findByRole('link', { name: 'Cafe' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'For you' })).toBeVisible();
+  expect(screen.queryByRole('heading', { name: 'Post' })).toBeNull();
   expect(screen.getByRole('link', { name: 'Back to Feed' })).toHaveAttribute('href', '/feed');
-  expect(api.getFeed).not.toHaveBeenCalled();
+  expect(api.getFeed).toHaveBeenCalledOnce();
 });
 
 it('retains old comments links without a nested Activity gateway', async () => {
@@ -196,6 +234,7 @@ it('distinguishes followers from suggested diners and allows restoring a dismiss
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });

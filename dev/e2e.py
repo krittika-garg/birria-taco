@@ -96,7 +96,8 @@ def journey(page, base, password):
     dock.get_by_role('link', name='Feed').click()
     page.get_by_role('link', name='Activity', exact=True).click()
     page.get_by_role('link', name=place).first.click()
-    expect(page.get_by_role('article')).to_contain_text(place)
+    expect(page.get_by_role('article').first).to_contain_text(place)
+    expect(page.get_by_role('link', name='For you', exact=True)).to_be_visible()
     page.get_by_role('link', name='Back to activity').click()
     expect(page).to_have_url(base + '/activity')
     dock.get_by_role('link', name='Feed').click()
@@ -213,7 +214,9 @@ if __name__ == '__main__':
     assert scripts and '/dev/photos' not in scripts
     assert '/dev/activity' not in scripts and 'scooch.dev.activity' not in scripts
     for menu in photos.values():
-        for url, source in menu.values():
+        for name, (url, source, *size) in menu.items():
+            if name != "cover":
+                assert len(size) == 2 and min(size) > 0
             assert url.startswith('https://') and source.startswith('https://')
             assert url not in scripts
     with sandbox() as (app, password), serve_app(app) as server, \

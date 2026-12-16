@@ -9,6 +9,7 @@ import { remember } from '../../screens/GroupPlan';
 import { Comments } from './Comments';
 import { applyComment, type Message } from './discussion';
 import { Feed } from './Feed';
+import { DevicePostCard } from './DevicePostCard';
 import { Privacy } from './Privacy';
 import { feedItem, readReactions, updateReaction } from './feedStore';
 
@@ -303,4 +304,36 @@ it('keeps an unfinished message when the linked comment disappears', async () =>
   expect(screen.getByText('Comment unavailable')).toBeVisible();
   expect(screen.getByLabelText('Add a comment')).toHaveValue('Friday');
   expect(screen.getByLabelText('Add a comment')).toHaveFocus();
+});
+
+it('keeps reactions next to the author and venue when a post has no photo or score', async () => {
+  const user = open();
+  const heart = await screen.findByLabelText('Like Cafe on this device');
+  await user.click(heart);
+  expect(heart).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.queryByText('Predicted score')).toBeNull();
+  expect(screen.queryByRole('link', { name: /Liked on this device/ })).toBeNull();
+  expect(screen.getByLabelText('Plan a meal at Cafe')).toHaveAttribute('href', '/groups?plan=1&name=Cafe');
+  await user.click(screen.getByLabelText('Save post for Cafe'));
+  expect(screen.getByText('View saved')).toHaveAttribute('href', '/feed?saved=1');
+  await user.click(screen.getByLabelText('Remove saved post for Cafe'));
+  expect(screen.queryByText('View saved')).toBeNull();
+  expect(heart).toHaveAttribute('aria-pressed', 'true');
+});
+
+it('lets the author expand a note without leaving Home or leaking private text', async () => {
+  const post = { id: 'v1', name: 'Cafe', date: '2026-12-15', caption: 'First\nSecond\nThird\nLast',
+    privateNote: 'For me', companions: '@alex', dishes: [], photos: [], comments: [], private: false };
+  render(<AuthProvider><MemoryRouter initialEntries={['/feed']}>
+    <DevicePostCard post={post} owner="sam" inline status="Visit saved" />
+  </MemoryRouter></AuthProvider>);
+  expect(screen.getByRole('status')).toHaveTextContent('Visit saved');
+  expect(screen.getByText('Cafe').closest('a')).toHaveAttribute('href', '/search?q=Cafe');
+  expect(screen.queryByText('Open place')).toBeNull();
+  expect(screen.queryByText(/Last/)).toBeNull();
+  await userEvent.click(screen.getByText('Read more'));
+  expect(screen.getByText(/Last/)).toBeVisible();
+  expect(screen.queryByText(/For me/)).toBeNull();
+  await userEvent.click(screen.getByText('Show less'));
+  expect(screen.getByLabelText('View recap')).toHaveAttribute('href', '/album/v1');
 });

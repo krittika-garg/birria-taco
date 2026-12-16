@@ -14,7 +14,7 @@ type Props = {
 };
 
 type Catalog = {
-  venues: Record<string, { images: Record<string, [string, string]> }>;
+  venues: Record<string, { images: Record<string, [string, string, number?, number?]> }>;
   saved: Record<string, string>;
 };
 
