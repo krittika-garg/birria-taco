@@ -1,4 +1,4 @@
-import { applyComment, validDraft, type Change, type Draft, type SavedMessage } from './discussion';
+import { applyComment, messages, validDraft, type Message, type Change, type Draft, type SavedMessage } from './discussion';
 import { useEffect } from 'react';
 import type { getFeed } from '../../api/endpoints';
 
@@ -7,7 +7,7 @@ export type RankingEvent = Awaited<ReturnType<typeof getFeed>>[number];
 export type Choice = { dish?: string; venue?: string; address?: string };
 export type Reaction = RankingEvent & {
   folder?: string; bookmark?: Choice; favorite?: Choice; discussion?: Choice;
-  name: string; saved: boolean; liked: boolean; comments: SavedMessage[]; draft?: Draft; updatedAt: number;
+  name: string; saved: boolean; liked: boolean; comments: SavedMessage[]; commentLikes?: string[]; draft?: Draft; updatedAt: number;
 };
 
 // /feed is a rolling window, with no stable event ID. Keep the exact published
@@ -27,6 +27,7 @@ export function readReactions(owner: string): Reaction[] {
     const rows = JSON.parse(localStorage.getItem(store(owner)) ?? '[]');
     return Array.isArray(rows) ? rows.filter(r => typeof r?.name === 'string' && typeof r?.user === 'string' &&
       (r.folder === undefined || typeof r.folder === 'string') && validChoice(r.discussion) && validChoice(r.bookmark) && validChoice(r.favorite) &&
+      (!r.commentLikes || Array.isArray(r.commentLikes)) &&
       Array.isArray(r.comments) && r.comments.every((m: SavedMessage) =>
         typeof m === 'string' || (typeof m?.text === 'string' && typeof m.id === 'string')) &&
       (!r.draft || validDraft(r.draft))) : [];
@@ -34,7 +35,7 @@ export function readReactions(owner: string): Reaction[] {
 }
 
 export function updateReaction(owner: string, event: RankingEvent, name: string,
-  change: Partial<Pick<Reaction, 'saved' | 'liked' | 'comments' | 'draft' | 'bookmark' | 'favorite' | 'discussion' | 'folder'>>) {
+  change: Partial<Pick<Reaction, 'saved' | 'liked' | 'comments' | 'commentLikes' | 'draft' | 'bookmark' | 'favorite' | 'discussion' | 'folder'>>) {
   const records = readReactions(owner);
   const key = eventKey(event);
   const existing = records.find(row => eventKey(row) === key);
@@ -42,15 +43,25 @@ export function updateReaction(owner: string, event: RankingEvent, name: string,
   const next = { saved: false, liked: false, comments: [], ...existing, user, restaurantId, rankedAt, bucket, name, ...change, updatedAt: Date.now() };
   if (!next.saved) delete next.folder;
   const kept = records.filter(row => eventKey(row) !== key);
-  if (next.saved || next.liked || next.comments.length || next.draft) kept.unshift(next);
+  if (next.saved || next.liked || next.comments.length || next.commentLikes?.length || next.draft) kept.unshift(next);
   localStorage.setItem(store(owner), JSON.stringify(kept));
   return kept;
 }
 
-export function changeRankingComment(owner: string, event: RankingEvent, name: string, change: Change) {
+// Read other diners from the current session only. Do not copy their words
+// into the device journal or count their comments as this diner's activity.
+export function conversation(record?: Reaction, others: Message[] = []) {
+  const own = messages(record?.comments ?? []);
+  return own.concat(others.map(row => ({ ...row, marked: record?.commentLikes?.includes(row.id) })));
+}
+
+export function changeRankingComment(owner: string, event: RankingEvent, name: string, change: Change, others?: Message[]) {
   const latest = readReactions(owner).find(r => eventKey(r) === eventKey(event));
-  const comments = applyComment(latest?.comments ?? [], change);
-  updateReaction(owner, event, name, { comments });
+  const comments = applyComment(conversation(latest, others), change);
+  const commentLikes = comments.filter(m => m.author && m.marked).map(m => m.id);
+  updateReaction(owner, event, name, {
+    comments: comments.filter(m => !m.author), commentLikes: commentLikes.length ? commentLikes : undefined,
+  });
   return comments;
 }
 

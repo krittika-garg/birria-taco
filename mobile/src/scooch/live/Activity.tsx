@@ -4,8 +4,8 @@ import { api, type Session } from '../../api/client';
 import { useHiddenRankings } from './hiddenRankings';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
-import { feedItem, readReactions, useReactionReset, type Reaction, type RankingEvent } from './feedStore';
-import { messages, visitDraft, type SavedMessage } from './discussion';
+import { eventKey, feedItem, readReactions, useReactionReset, type Reaction, type RankingEvent } from './feedStore';
+import { messages, visitDraft, type Message, type SavedMessage } from './discussion';
 import { watchVisits, getPosts } from './postStore';
 import { Load } from './Load';
 import { Heading } from './AccountHeading';
@@ -43,33 +43,47 @@ function discussion(rows: SavedMessage[], draft: boolean) {
   return { label, draft, time: latest?.at, state: label ? { ...origin, comments: true, commentId: draft ? undefined : latest?.id } : origin };
 }
 
-function reactionDetail({ saved, liked, comments, user }: Reaction) {
+function reactionDetail({ saved, liked, comments, user }: Reaction, owner: string) {
   const actions = [];
   if (saved) actions.push('saved');
   if (liked) actions.push('liked');
   if (comments.length) actions.push('commented on');
   const label = actionsList.format(actions);
-  return <>{label && 'You ' + label + ' '}<span className="event-handle">@{user}’s</span> post</>;
+  return <>{label && 'You ' + label + ' '}<span className="event-handle">{user === owner ? 'your' : '@' + user + '’s'}</span> post</>;
 }
 
 type Notice = {
   id: string; user: string; time: number; read: boolean;
-} & ({ kind: 'follow'; ranking?: never } | { kind: 'rank' | 'like'; ranking: RankingEvent & { name: string } });
+} & ({ kind: 'follow'; ranking?: never } | { kind: 'rank' | 'like' | 'comment'; comments?: Message[]; commentId?: string; ranking: RankingEvent & { name: string } });
 type Demo = { incoming: Notice[]; next?: Notice; portraits: Record<string, string> };
 
 // Reuse the immutable demo during a detail push, so Back can paint immediately.
 // Receipts, local posts, and reactions are always read again. A new login gets
 // a different session object, even when the username stays the same.
-const previews = new WeakMap<Session, Demo>();
+const previews = new WeakMap<Session, Promise<Demo | null>>();
 
 // Only seeded development accounts can supply notifications. Keep identities, photos
 // and ranking payloads out of persistent storage. Opening a row never updates a server.
+async function preview(session: Session) {
+  if (!import.meta.env.DEV || import.meta.env.TEST) return;
+  const request = previews.get(session) ?? api<Demo>('/dev/activity').catch(() => null);
+  previews.set(session, request);
+  const demo = await request;
+  if (!demo) previews.delete(session);
+  if (!demo?.incoming?.length) return;
+  activityPortraits.set(session, demo.portraits);
+  return demo;
+}
+
+export async function threadPreview(session: Session, key: string) {
+  const event = (await preview(session))?.incoming.find(n => n.kind === 'comment' && eventKey(n.ranking) === key);
+  return event?.kind === 'comment' ? event.comments : undefined;
+}
+
 async function sample(session: Session) {
   if (!import.meta.env.DEV || import.meta.env.TEST) return;
-  const demo = previews.get(session) ?? await api<Demo>('/dev/activity').catch(() => null);
-  if (!demo?.incoming?.length) return;
-  previews.set(session, demo);
-  activityPortraits.set(session, demo.portraits);
+  const demo = await preview(session);
+  if (!demo) return;
   const key = 'scooch.dev.activity.' + session.username;
   const read = () => {
     try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; }
@@ -87,13 +101,14 @@ async function sample(session: Session) {
 
 function noticeRow(n: Notice, owner: string) {
   const ranking = n.ranking;
+  const comment = n.kind === 'comment' ? n.comments?.find(m => m.id === n.commentId) : undefined;
   return {
-    notice: n, author: n.user, time: n.time, icon: n.kind === 'like' ? 'heart' : n.kind === 'follow' ? 'user-plus' : '',
+    notice: n, author: n.user, time: n.time, icon: comment ? 'chat-circle' : n.kind === 'like' ? 'heart' : n.kind === 'follow' ? 'user-plus' : '',
     to: ranking ? feedItem(ranking) : '/friends?user=' + encodeURIComponent(n.user),
     name: n.user, photo: ranking?.restaurantId, food: true, choice: undefined, upload: undefined,
-    detail: ranking ? <>{n.kind === 'like' ? <>liked your post <span className="inbox-sr">about </span></> : 'ranked '}
+    detail: comment ? <><span className="inbox-sr">commented on your post </span>“{comment.text}”<b>{ranking?.name}</b></> : ranking ? <>{n.kind === 'like' ? <>liked your post <span className="inbox-sr">about </span></> : 'ranked '}
       <b>{ranking.name.replaceAll('-', '‑')}</b></> : 'started following you',
-    thread: { draft: false, label: '', state: ranking ? { ...origin, ranking, rankingOwner: owner } : origin },
+    thread: { draft: false, label: '', state: ranking ? { ...origin, ranking, rankingOwner: owner, comments: !!comment, commentId: comment?.id } : origin },
   };
 }
 
@@ -108,12 +123,20 @@ async function historyFor(session: Session) {
     detail: 'You logged a visit', to: '/feed?post=' + encodeURIComponent(p.id),
     thread: discussion(p.comments ?? [], !!visitDraft(user, p.id)),
   }));
-  const actions = readReactions(user).filter(r => Number.isFinite(new Date(r.updatedAt).getTime())).map(row => ({
+  const actions = readReactions(user).filter(r => {
+    if (!Number.isFinite(new Date(r.updatedAt).getTime())) return false;
+    if (r.saved || r.liked || r.draft) return true;
+    // The original alert already returns to this reply. Keep its place
+    // instead of inserting a second copy of the same dish on Back.
+    const latest = messages(r.comments)[0];
+    return latest && !(latest.parent && demo?.incoming.some(n => n.kind === 'comment' &&
+      n.commentId === latest.parent && eventKey(n.ranking) === eventKey(r)));
+  }).map(row => ({
     author: row.user, upload: undefined, name: row.name, choice: row.discussion ?? row.bookmark ?? row.favorite,
     photo: row.restaurantId, food: true, time: row.updatedAt,
     thread: discussion(row.comments, !!row.draft),
     icon: row.comments.length ? 'chat-circle' : row.saved ? 'bookmark-simple' : 'heart',
-    detail: reactionDetail(row),
+    detail: reactionDetail(row, user),
     to: feedItem(row),
   }));
   const rows = [...visits, ...actions]

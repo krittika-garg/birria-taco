@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -6,6 +6,8 @@ import { setSession } from '../../api/client';
 import * as api from '../../api/endpoints';
 import { AuthProvider } from '../../auth/AuthContext';
 import { remember } from '../../screens/GroupPlan';
+import { Comments } from './Comments';
+import { applyComment, type Message } from './discussion';
 import { Feed } from './Feed';
 import { Privacy } from './Privacy';
 import { feedItem, readReactions, updateReaction } from './feedStore';
@@ -253,4 +255,47 @@ it('organizes the bookmarked dish locally without changing the liked plate or it
   await user.click(screen.getByLabelText('Remove saved post for Cafe'));
   expect(readReactions('sam')[0].folder).toBeUndefined();
   expect(api.addRestaurant).not.toHaveBeenCalled();
+});
+
+it('lands on a nested comment and labels both sides of a reply without granting edit rights', async () => {
+  const user = userEvent.setup();
+  let rows: Message[] = [
+    { id: 'four', parent: 'root', text: 'Later' },
+    { id: 'three', parent: 'root', text: 'Earlier' },
+    { id: 'two', parent: 'root', text: 'A table for six?', author: 'maya', likes: 2 },
+    { id: 'root', text: 'Which night?', author: 'ren' },
+  ];
+  render(<Comments subject="Semma" owner="sam" postAuthor="sam" initial={rows} startOpen target="two"
+    onOpen={() => {}} save={async change => (rows = applyComment(rows, change))}>Semma</Comments>);
+  const line = screen.getByText('A table for six?').closest('article')!;
+  const row = within(line);
+  expect(line).toHaveAttribute('data-active', 'true');
+  expect(row.queryByText('Edit')).toBeNull();
+  await user.click(row.getByLabelText('Comment options'));
+  expect(screen.queryByText('Delete')).toBeNull();
+  await user.click(screen.getByLabelText('Back to comments'));
+  const heart = row.getByLabelText('Like comment by maya');
+  await user.click(heart);
+  expect(heart).toHaveTextContent('3');
+  expect(heart).toHaveAttribute('aria-pressed', 'true');
+  await user.click(row.getByText('Reply'));
+  const field = screen.getByLabelText('Add a comment');
+  expect(field).toHaveFocus();
+  await user.type(field, 'Yes');
+  await user.click(screen.getByText('🙌'));
+  expect(field).toHaveValue('Yes🙌');
+  await user.click(screen.getByLabelText('Add'));
+  const reply = (await screen.findByText('Yes🙌')).closest('article')!;
+  expect(screen.getByText('A table for six?')).toBeVisible();
+  expect(reply).toHaveTextContent('@maya Yes🙌');
+  expect(reply).toHaveAttribute('data-reply', 'true');
+  expect(rows[0]).toMatchObject({ parent: 'two', text: 'Yes🙌' });
+});
+
+it('keeps an unfinished message when the linked comment disappears', async () => {
+  render(<Comments startOpen owner="sam" postAuthor="ren" target="gone" draft={{ text: 'Friday' }}
+    onOpen={() => {}} initial={[]}>Menu</Comments>);
+  expect(screen.getByText('Comment unavailable')).toBeVisible();
+  expect(screen.getByLabelText('Add a comment')).toHaveValue('Friday');
+  expect(screen.getByLabelText('Add a comment')).toHaveFocus();
 });

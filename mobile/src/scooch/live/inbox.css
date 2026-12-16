@@ -23,7 +23,7 @@
 .inbox-row .thread-action { display: block; color: var(--plate-blue); font-weight: 560; margin-top: 2px; }
 .inbox > [role=status] { color: var(--label-2); font-size: 14px; }
 .inbox-row { --tile-size: 48px; }
-.inbox .sparse .inbox-row, .inbox-row[data-incoming=like] { --tile-size: 56px; }
+.inbox .sparse .inbox-row, .inbox-row:is([data-incoming=like],[data-incoming=comment]) { --tile-size: 56px; }
 .inbox-row > img, .inbox-row::after {
   flex: none; width: var(--tile-size); height: var(--tile-size); border-radius: calc(var(--tile-size) / 6);
 }
@@ -85,7 +85,7 @@
 .inbox-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .inbox-row[data-incoming] strong { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .inbox-row[data-incoming] b { font-weight: inherit; }
-.inbox-row[data-incoming=like] b {
+.inbox-row:is([data-incoming=like],[data-incoming=comment]) b {
   display: block; color: var(--label); font: 600 17px/21px var(--font-serif); letter-spacing: -.45px;
 }
 .inbox-row[data-unread] { background: #e6f0fd; }
@@ -98,6 +98,20 @@
 .account-ui .sc .inbox .inbox-row[data-unread]:is(:active, [data-pressed]) { background: #cbdff9; }
 
 /* Keep the post column fixed even during the first catalog lookup. */
-.inbox-row:is([data-incoming=rank],[data-incoming=like]):not(:has(> img))::after {
+.inbox-row:is([data-incoming=rank],[data-incoming=like],[data-incoming=comment]):not(:has(> img))::after {
   content: "";
+}
+
+/* A notification opens the discussion directly. The same dish, enlarged,
+   is the backdrop while the conversation is the active destination. */
+.activity-feed[data-discussing]:has(.discussion[open]) .activity-photo:has(> img) {
+  position: absolute; inset: 0; z-index: 20; overflow: hidden;
+}
+.thread-underlay { display: none; }
+.activity-feed[data-discussing]:has(.discussion[open]) .activity-photo:has(> img) .thread-underlay {
+  display: block; position: absolute; inset: -40px; filter: blur(25px);
+}
+.activity-feed .thread-underlay img { height: 100%; }
+.activity-feed[data-discussing]:has(.discussion[open]) .activity-photo > img {
+  height: 40dvh; border-radius: 0; mask-image: linear-gradient(black 82%, transparent);
 }
